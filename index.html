@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Curso MATLAB para SEP · EPSOL</title>
+<meta name="claude:search" content="Portal de un curso de MATLAB para sistemas eléctricos de potencia: índice por módulos con los temas vistos, códigos .m para descargar, páginas de retroalimentación y ejercicios, presentaciones y carpetas de Drive. Tiene buscador, avance del temario y temas pendientes. Estilo de sitio de curso o aula virtual.">
+<style>
+  /* VOICE: claro y ordenado, de manual técnico de curso
+     IDEA: la ruta del curso como un unifilar: cada módulo es un bus que lleva al siguiente
+     PICTURE: barra de avance tipo unifilar con los módulos vistos y pendientes
+     COLOUR/TYPE: azul marino, cian y naranja del curso; Arial
+     LAYOUT: encabezado, ruta, buscador y tarjetas por módulo */
+  :root{color-scheme:light;--navy:#021A3A;--blue:#1FA0C8;--blue2:#249FD9;--teal:#43C2C3;--green:#7ED957;--orange:#F7891E;--light:#f2f8fb;--line:#d6e3ec;--muted:#4a6378}
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  body{font-family:Arial,Helvetica,sans-serif;color:var(--navy);background:#fff;line-height:1.55;overflow-x:clip}
+  a{color:var(--blue2)}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+  .top{height:10px;background:linear-gradient(90deg,var(--blue) 0 35%,var(--teal) 35% 75%,var(--green) 75%)}
+  .hero{background:var(--navy);color:#fff;padding:clamp(28px,5vw,56px) max(5vw,16px)}
+  .hero .in{max-width:1100px;margin:0 auto}
+  .kicker{color:var(--orange);font-weight:700;letter-spacing:.06em;font-size:13px}
+  .hero h1{font-size:clamp(28px,4.4vw,44px);line-height:1.08;margin:8px 0 10px;text-wrap:balance}
+  .hero p{max-width:70ch;font-size:17px;color:#d7e6f2}
+  .rule{width:110px;height:6px;background:var(--orange);margin:16px 0}
+  .stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+  .stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:10px 16px;min-width:130px}
+  .stat b{display:block;font-size:26px;color:#fff}
+  .stat span{font-size:13px;color:#b9cde0}
+</style>
+<div class="top"></div>
+<header class="hero"><div class="in">
+  <div class="kicker">EPSOL · CURSO DE CAPACITACIÓN</div>
+  <h1>MATLAB para Sistemas Eléctricos de Potencia</h1>
+  <div class="rule"></div>
+  <p>Todo el material del curso en un solo lugar: presentaciones, códigos, retroalimentaciones y ejercicios de cada módulo. El objetivo es dominar MATLAB desde cero como base para modelar sistemas de potencia, probar protecciones y llegar a las pruebas HIL con OPAL-RT.</p>
+  <div class="stats" id="stats"></div>
+</div></header>
+
+<style>
+  .band{padding:clamp(24px,4vw,44px) max(5vw,16px)}
+  .in{max-width:1100px;margin:0 auto}
+  h2{font-size:24px;margin-bottom:6px}
+  .sub{color:var(--muted);margin-bottom:16px}
+  .ruta{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:0;margin-top:22px}
+  .ruta::before{content:"";position:absolute;left:0;right:0;top:15px;height:4px;background:linear-gradient(90deg,var(--blue2) 0 var(--avance),#d6e3ec var(--avance))}
+  .nodo{position:relative;text-align:center;padding:0 4px}
+  @media(max-width:700px){.ruta::before{display:none}.nodo{margin-bottom:12px}}
+  .nodo i{display:block;width:34px;height:34px;margin:0 auto 8px;border-radius:50%;background:var(--blue2);color:#fff;font-style:normal;font-weight:700;line-height:34px;border:3px solid #fff;box-shadow:0 0 0 2px var(--blue2)}
+  .nodo.falta i{background:#fff;color:var(--muted);box-shadow:0 0 0 2px #c4d3df}
+  .nodo a{font-size:13px;font-weight:700;color:var(--navy);text-decoration:none}
+  .nodo.falta span{font-size:13px;color:var(--muted)}
+</style>
+<section class="band"><div class="in">
+  <h2>Ruta del curso</h2>
+  <p class="sub">Cada módulo usa lo del anterior: del cálculo en p.u. a la Zbus, de la Zbus a las fallas, de las fallas a la protección y a la prueba del relevador.</p>
+  <div class="ruta" id="ruta"></div>
+</div></section>
+
+<style>
+  .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+  .tools input{flex:1 1 260px;font-size:16px;padding:11px 14px;border:2px solid var(--line);border-radius:10px}
+  .tools input:focus{outline:none;border-color:var(--blue2)}
+  .chip{border:2px solid var(--line);background:#fff;border-radius:99px;padding:8px 14px;font-size:14px;font-weight:700;color:var(--navy);cursor:pointer;min-height:40px}
+  .chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
+  .card{border:2px solid var(--blue);border-radius:14px;padding:18px 18px 14px;display:flex;flex-direction:column;background:#fff}
+  .card .num{font-size:13px;font-weight:700;color:var(--orange);letter-spacing:.05em}
+  .card h3{font-size:20px;line-height:1.2;margin:4px 0 6px}
+  .card p{font-size:15px;color:var(--muted);margin-bottom:8px}
+  .temas{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .temas span{background:var(--light);border:1px solid var(--line);border-radius:6px;font-size:12.5px;padding:2px 8px}
+  .rec{list-style:none;border-top:1px solid var(--line);padding-top:10px;margin-top:auto}
+  .rec li{display:flex;gap:8px;align-items:baseline;padding:4px 0;font-size:15px}
+  .rec b{flex:none;font-size:11px;letter-spacing:.04em;background:var(--navy);color:#fff;border-radius:5px;padding:1px 6px;min-width:48px;text-align:center}
+  .rec b.m{background:var(--orange)}
+  .rec b.c{background:#7b3fe4}
+  .rec b.d{background:#188038}
+  .rec a{text-decoration:none;font-weight:700;overflow-wrap:anywhere}
+  .rec a:hover{text-decoration:underline}
+  .rec small{color:var(--muted)}
+  .pend{border-style:dashed;border-color:#b6c7d4;background:#fafcfd}
+  .vacio{display:none;color:var(--muted);padding:20px 0}
+</style>
+<section class="band" style="background:var(--light)"><div class="in">
+  <h2>Módulos y material</h2>
+  <p class="sub">Etiquetas: <b>PÁGINA</b> se abre aquí mismo, <b style="color:var(--orange)">CÓDIGO</b> descarga el .m, <b style="color:#7b3fe4">CANVA</b> abre la presentación y <b style="color:#188038">DRIVE</b> abre la carpeta del módulo.</p>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Buscar tema, código o página (por ejemplo: Zbus, COMTRADE, 51N)">
+    <div id="chips"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="vacio" id="vacio">No hay módulos que coincidan con la búsqueda.</p>
+</div></section>
+
+<style>
+  .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+  .box{border:2px solid var(--blue);border-radius:14px;padding:16px 18px;background:#fff}
+  .box h3{color:var(--blue);font-size:15px;letter-spacing:.04em;margin-bottom:8px}
+  .box ul{margin-left:20px}
+  .box li{margin-bottom:5px}
+  code{background:#eef5f9;padding:1px 5px;border-radius:4px;font-family:Consolas,Menlo,monospace;font-size:14px;overflow-wrap:anywhere}
+  footer{background:var(--navy);color:#b9cde0;text-align:center;font-size:14px;padding:22px 16px}
+  .bottom{height:12px;background:var(--orange)}
+</style>
+<section class="band"><div class="in two">
+  <div class="box">
+    <h3>REFERENCIAS DEL CURSO</h3>
+    <ul>
+      <li><a href="https://drive.google.com/drive/folders/1wm32Rsjip7R2LV8WZjUp-Pgxz_G-e5OD" target="_blank" rel="noopener">Temario, guía y referencia de funciones</a> (Drive)</li>
+      <li><a href="https://drive.google.com/drive/folders/1ztK7q4A5VInf7HKTrK3PtM2xFmd00Ujn" target="_blank" rel="noopener">Libros de MATLAB</a> (Drive)</li>
+      <li><a href="https://drive.google.com/drive/folders/13brCgxot4s9WU8VZn4hoi0bsnsPfedwu" target="_blank" rel="noopener">Carpeta completa del curso</a> (Drive)</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h3>CÓMO USAR LOS CÓDIGOS</h3>
+    <ul>
+      <li>Descarga los .m de un módulo en una misma carpeta y hazla la carpeta actual de MATLAB.</li>
+      <li>Los scripts se corren con <b>Run</b> o por secciones con <code>Ctrl + Enter</code>.</li>
+      <li>Los simuladores con ventana (<code>simulador_fallas_*.m</code>) piden MATLAB R2021a o más reciente.</li>
+      <li>Todos usan el mismo sistema de ejemplo: red de 1000 MVA, T1 de 500 kVA 23/0.48 kV y dos motores de 100 HP (falla trifásica de 12.84 kA).</li>
+    </ul>
+  </div>
+</div></section>
+
+<footer>EPSOL · Curso MATLAB para Sistemas Eléctricos de Potencia · 2026</footer>
+<div class="bottom"></div>
+
+<script>
+{
+const DRIVE = id => 'https://drive.google.com/drive/folders/' + id;
+const MODULOS = [
+  { n: '01', titulo: 'Fundamentos de MATLAB', estado: 'visto',
+    desc: 'Entorno de MATLAB, variables, vectores y matrices, números complejos y fasores, sistema en por unidad y por qué MATLAB es la base para llegar a las pruebas HIL.',
+    temas: ['Entorno', 'Fasores', 'Por unidad', 'Fortescue', 'MATLAB y HIL'],
+    rec: [
+      { t: 'p', txt: 'Retroalimentación de la sesión 1', href: '01-fundamentos/retro-sesion-1.html' },
+      { t: 'p', txt: 'Práctica 1 · Análisis de un sistema eléctrico', href: '01-fundamentos/practica-1.html' },
+      { t: 'm', txt: 'practica_1_sistema_electrico.m', href: '01-fundamentos/practica_1_sistema_electrico.m' },
+      { t: 'c', txt: 'Presentación · MATLAB para SEP, sesión 1', href: 'https://www.canva.com/design/DAHavf99YEQ/view' },
+      { t: 'd', txt: 'Carpeta del módulo', href: DRIVE('197eRkSr0VzytR0MZ6mO_SgdAS7tksiAh') } ] },
+  { n: '02', titulo: 'Matrices, Ybus y Zbus', estado: 'visto',
+    desc: 'Componentes simétricas, vectores, índices, operaciones con punto, sistemas de ecuaciones, armado de la Ybus con un for, modelo π y falla trifásica con la Zbus.',
+    temas: ['Componentes simétricas', 'Índices lógicos', '* contra .*', 'A\\b', 'Ybus', 'Zbus'],
+    rec: [
+      { t: 'p', txt: 'Retroalimentación (diapositivas 42 a 61)', href: '02-matrices-ybus-zbus/retro-diapos-42-61.html' },
+      { t: 'p', txt: '5 ejercicios con solución', href: '02-matrices-ybus-zbus/ejercicios-diapos-42-61.html' },
+      { t: 'c', txt: 'Presentación · diapositivas 42 a 76', href: 'https://www.canva.com/design/DAHavf99YEQ/view' },
+      { t: 'd', txt: 'Carpeta del módulo', href: DRIVE('1tIa47eihxgTNMFV4Q6AOG8-BzEMUPkmb') } ] },
+  { n: '03', titulo: 'Cortocircuito trifásico en p.u.', estado: 'visto',
+    desc: 'El ejemplo de 12.84 kA resuelto a mano, con un código básico paso a paso y con una versión avanzada con Zbus, X/R, pico, aportaciones, validación y reporte.',
+    temas: ['Por unidad', 'Reducción serie-paralelo', 'Zbus', 'X/R e ip', 'Sensibilidad', 'Reporte'],
+    rec: [
+      { t: 'p', txt: 'Retroalimentación de cortocircuito', href: '03-cortocircuito-pu/retro-cortocircuito.html' },
+      { t: 'm', txt: 'cortocircuito_pu_sencillo.m (básico)', href: '03-cortocircuito-pu/cortocircuito_pu_sencillo.m' },
+      { t: 'm', txt: 'cortocircuito_pu_avanzado.m (Zbus y reporte estilo ETAP)', href: '03-cortocircuito-pu/cortocircuito_pu_avanzado.m' },
+      { t: 'm', txt: 'cortocircuito_pu_memoria.m (memoria de cálculo)', href: '03-cortocircuito-pu/cortocircuito_pu_memoria.m' },
+      { t: 'c', txt: 'Presentación · Cortocircuito por el método en p.u.', href: 'https://www.canva.com/design/DAHcggcV68c/view' },
+      { t: 'd', txt: 'Carpeta del módulo', href: DRIVE('1XMxCJnee7qirajhBe_1MaGtBLen-aL8F') } ] },
+  { n: '04', titulo: 'Fallas asimétricas', estado: 'visto',
+    desc: 'Redes de secuencia, Zbus1, Zbus2 y Zbus0, fallas 1F, 2F y 2FT, efecto de la conexión del transformador y de la resistencia de falla. Incluye dos simuladores interactivos.',
+    temas: ['Redes de secuencia', 'Δ–Y', '1F · 2F · 2FT', 'Aterrizamiento', '√3/2'],
+    rec: [
+      { t: 'p', txt: 'Retroalimentación de fallas asimétricas', href: '04-fallas-asimetricas/retro-fallas-asimetricas.html' },
+      { t: 'm', txt: 'fallas_asimetricas_paso_a_paso.m (código en vivo)', href: '04-fallas-asimetricas/fallas_asimetricas_paso_a_paso.m' },
+      { t: 'm', txt: 'simulador_fallas_sencillo.m (ventana sencilla)', href: '04-fallas-asimetricas/simulador_fallas_sencillo.m' },
+      { t: 'm', txt: 'simulador_fallas_asimetricas.m (versión completa)', href: '04-fallas-asimetricas/simulador_fallas_asimetricas.m' },
+      { t: 'd', txt: 'Carpeta del módulo', href: DRIVE('1ARKHxbC7-eaZLyKk0qob9O3OHFTqDtgb') } ] },
+  { n: '05', titulo: 'De MATLAB a COMTRADE', estado: 'visto',
+    desc: 'La falla calculada se convierte en formas de onda (prefalla, falla con CD e interruptor abierto) y se guarda en COMTRADE para reproducirla en la maleta de pruebas.',
+    temas: ['IEEE C37.111', '.cfg y .dat', 'Formas de onda', 'Maleta de pruebas', 'HIL'],
+    rec: [
+      { t: 'p', txt: 'Explicación paso a paso', href: '05-comtrade/comtrade-explicacion.html' },
+      { t: 'm', txt: 'exportar_comtrade_falla.m', href: '05-comtrade/exportar_comtrade_falla.m' },
+      { t: 'm', txt: 'falla_1F_demo_TC2000.cfg (COMTRADE de ejemplo)', href: '05-comtrade/falla_1F_demo_TC2000.cfg' },
+      { t: 'm', txt: 'falla_1F_demo_TC2000.dat', href: '05-comtrade/falla_1F_demo_TC2000.dat' },
+      { t: 'd', txt: 'Carpeta del módulo', href: DRIVE('1EARwOYk5x5YnLd8M1DCoHnMqVbX6cyQz') } ] },
+  { n: '06', titulo: 'Protección 51 / 51N y coordinación', estado: 'visto',
+    desc: 'Arranque, curvas IEC e IEEE, dial y margen de coordinación entre el primario y el secundario de T1, curva de daño, inrush y puntos de prueba para la maleta.',
+    temas: ['50 · 51 · 51N', 'Curvas IEC/IEEE', 'Coordinación', 'TCC', 'Puntos de prueba'],
+    rec: [
+      { t: 'p', txt: 'Explicación con gráficas y ejercicios', href: '06-proteccion-51/proteccion-51-explicacion.html' },
+      { t: 'm', txt: 'proteccion_51_coordinacion.m', href: '06-proteccion-51/proteccion_51_coordinacion.m' },
+      { t: 'd', txt: 'Carpeta del módulo', href: DRIVE('1Rg7k7fCkf9990m4tF2HFY8EiIE2q6l5V') } ] },
+  { n: '07', titulo: 'Flujos de carga', estado: 'pendiente',
+    desc: 'Gauss-Seidel y Newton-Raphson programados con la Ybus, y validación contra MATPOWER.',
+    temas: ['Gauss-Seidel', 'Newton-Raphson', 'MATPOWER'], rec: [] },
+  { n: '08', titulo: 'Simulink y Simscape Electrical', estado: 'pendiente',
+    desc: 'Modelar el mismo sistema en Simulink, simular la falla en el tiempo y comparar contra los 12.84 kA.',
+    temas: ['Simulink', 'Simscape', 'powergui', 'Paso fijo'], rec: [] },
+  { n: '09', titulo: 'De Simulink a RT-LAB / OPAL-RT', estado: 'pendiente',
+    desc: 'Preparar el modelo para tiempo real (SM_, SS_, SC_) y el camino hacia la prueba HIL del relevador.',
+    temas: ['RT-LAB', 'Tiempo real', 'HIL'], rec: [] }
+];
+const ETQ = { p: ['PÁGINA', ''], m: ['CÓDIGO', 'm'], c: ['CANVA', 'c'], d: ['DRIVE', 'd'] };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const vistos = MODULOS.filter(m => m.estado === 'visto');
+const nCod = MODULOS.flatMap(m => m.rec).filter(r => r.t === 'm' && r.href.endsWith('.m')).length;
+const nPag = MODULOS.flatMap(m => m.rec).filter(r => r.t === 'p').length;
+$('stats').innerHTML = [[vistos.length + ' de ' + MODULOS.length, 'módulos vistos'], [nCod, 'códigos .m'], [nPag, 'páginas de apoyo']]
+  .map(([b, s]) => `<div class="stat"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+
+const ruta = $('ruta');
+ruta.style.setProperty('--avance', ((vistos.length - 0.5) / MODULOS.length * 100) + '%');
+ruta.innerHTML = MODULOS.map(m => m.estado === 'visto'
+  ? `<div class="nodo"><i>${m.n}</i><a href="#m${m.n}">${esc(m.titulo)}</a></div>`
+  : `<div class="nodo falta"><i>${m.n}</i><span>${esc(m.titulo)}</span></div>`).join('');
+
+let filtro = 'Todos';
+const chips = ['Todos', 'Vistos', 'Pendientes'];
+function pintarChips(){
+  $('chips').innerHTML = chips.map(c => `<button class="chip ${c === filtro ? 'on' : ''}" data-c="${c}">${c}</button>`).join(' ');
+  $('chips').querySelectorAll('button').forEach(b => b.onclick = () => { filtro = b.dataset.c; pintarChips(); pintar(); });
+}
+function pintar(){
+  const q = $('q').value.trim().toLowerCase();
+  const lista = MODULOS.filter(m => {
+    if (filtro === 'Vistos' && m.estado !== 'visto') return false;
+    if (filtro === 'Pendientes' && m.estado === 'visto') return false;
+    const texto = [m.titulo, m.desc, ...m.temas, ...m.rec.map(r => r.txt)].join(' ').toLowerCase();
+    return !q || texto.includes(q);
+  });
+  $('vacio').style.display = lista.length ? 'none' : 'block';
+  $('grid').innerHTML = lista.map(m => `
+    <article class="card ${m.estado === 'visto' ? '' : 'pend'}" id="m${m.n}">
+      <div class="num">MÓDULO ${m.n} · ${m.estado === 'visto' ? 'VISTO' : 'PRÓXIMO'}</div>
+      <h3>${esc(m.titulo)}</h3>
+      <p>${esc(m.desc)}</p>
+      <div class="temas">${m.temas.map(t => `<span>${esc(t)}</span>`).join('')}</div>
+      ${m.rec.length ? `<ul class="rec">${m.rec.map(r => {
+        const [lbl, cls] = ETQ[r.t];
+        const ext = /^https?:/.test(r.href);
+        const dl = r.t === 'm' ? ' download' : '';
+        return `<li><b class="${cls}">${lbl}</b><a href="${esc(r.href)}"${ext ? ' target="_blank" rel="noopener"' : ''}${dl}>${esc(r.txt)}</a></li>`;
+      }).join('')}</ul>` : `<ul class="rec"><li><small>Material en preparación.</small></li></ul>`}
+    </article>`).join('');
+}
+$('q').addEventListener('input', pintar);
+pintarChips();
+pintar();
+}
+</script>
+</body>
+</html>

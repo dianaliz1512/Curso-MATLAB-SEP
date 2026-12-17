@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MATLAB para SEP – De MATLAB a COMTRADE</title>
+<meta name="claude:search" content="Página explicativa de un curso de MATLAB para sistemas de potencia: cómo un script calcula una falla con componentes simétricas, genera las formas de onda que ve un relevador y las guarda en formato COMTRADE (.cfg y .dat) para reproducirlas en una maleta de pruebas. Incluye el flujo, el código por secciones, la estructura del archivo y los pasos para la demostración. Estilo de apuntes de clase.">
+<style>
+  /* Mismo estilo que las páginas de retroalimentación anteriores del curso */
+  :root{color-scheme:light;--navy:#021A3A;--blue:#1FA0C8;--blue2:#249FD9;--teal:#43C2C3;--green:#7ED957;--orange:#F7891E;--light:#f2f8fb;}
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  body{font-family:Arial,Helvetica,sans-serif;color:var(--navy);background:#fff;line-height:1.55;overflow-x:clip}
+  .top{height:10px;background:linear-gradient(90deg,var(--blue) 0 35%,var(--teal) 35% 75%,var(--green) 75%)}
+  .wrap{max-width:880px;margin:0 auto;padding:34px 20px 60px}
+  .kicker{color:var(--orange);font-weight:700;letter-spacing:.08em;font-size:13px}
+  h1{font-size:30px;line-height:1.15;margin:6px 0 8px}
+  .rule{width:110px;height:6px;background:var(--orange);margin:12px 0 18px}
+  .lead{font-size:17px;font-weight:700;color:var(--blue2);margin-bottom:10px}
+  code{background:#eef5f9;padding:1px 5px;border-radius:4px;font-family:Consolas,Menlo,monospace;font-size:14px;overflow-wrap:anywhere}
+  pre{background:#0d2340;color:#e8f1f8;padding:14px 16px;border-radius:10px;overflow-x:auto;font-family:Consolas,Menlo,monospace;font-size:14px;line-height:1.45;margin:8px 0}
+  pre code{background:none;padding:0;color:inherit}
+  pre .c{color:#7fc8e0}
+  details{margin-top:8px;border-left:5px solid var(--orange);padding:6px 14px;background:#fff7ef;border-radius:0 10px 10px 0}
+  summary{font-weight:700;cursor:pointer;min-height:28px}
+  .box{border:2px solid var(--blue);border-radius:14px;padding:14px 18px;background:var(--light);margin:16px 0}
+  .box h3{color:var(--blue);font-size:15px;letter-spacing:.04em;margin-bottom:6px}
+  .blk{color:var(--orange);font-weight:700;letter-spacing:.06em;font-size:13px;margin:28px 0 4px}
+  .qa{border:2px solid var(--blue);border-radius:14px;padding:14px 18px;margin:12px 0}
+  .q{font-weight:700;font-size:17px}
+  .n{display:inline-block;background:var(--navy);color:#fff;border-radius:6px;font-size:13px;padding:1px 8px;margin-right:6px}
+  .qa details ul,.qa details ol,.box ul{margin:6px 0 8px 22px}.qa details li,.box li{margin-bottom:4px}.qa details p{margin:6px 0}
+  .fx{background:#fff;border:2px dashed var(--teal);border-radius:10px;padding:10px 14px;margin:8px 0 10px;font-family:"Cambria Math",Cambria,Georgia,serif;font-size:17px}
+  .res{font-weight:700;color:var(--blue2)}
+  .bottom{height:12px;background:var(--orange)}
+  @media print{details{display:block}details>*{display:block}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+  .flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:18px 0 8px}
+  .st{flex:1 1 150px;border:2px solid var(--blue);border-radius:12px;padding:10px 12px;background:var(--light)}
+  .st b{display:block;color:var(--blue2);font-size:13px;letter-spacing:.05em}
+  .st span{font-size:14.5px}
+  .ar{align-self:center;color:var(--orange);font-weight:700;font-size:22px}
+  h2{font-size:21px;margin:30px 0 6px}
+  .sec{border:2px solid var(--blue);border-radius:14px;padding:14px 18px;margin:12px 0}
+  .sec h3{font-size:17px;margin-bottom:4px}
+  .sec p,.sec li{font-size:15.5px}
+  .sec ul,.sec ol{margin:6px 0 6px 22px}
+  .note{border-left:5px solid var(--orange);background:#fff7ef;border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
+  p{margin:6px 0}
+  @media(max-width:600px){.ar{display:none}}
+</style>
+</head>
+<body><div class="top"></div>
+<div class="wrap">
+  <a href="../index.html" style="display:inline-block;margin-bottom:14px;color:#249FD9;font-weight:700;text-decoration:none">← Volver al curso</a>
+  <div class="kicker">CURSO MATLAB PARA SEP · FALLAS Y PRUEBAS DE RELEVADORES</div>
+  <h1>De MATLAB a la maleta de pruebas: exportar una falla a COMTRADE</h1>
+  <div class="rule"></div>
+  <p class="lead">El script <code>exportar_comtrade_falla.m</code> calcula una falla con componentes simétricas, arma las formas de onda que vería un relevador y las guarda en COMTRADE. Con ese archivo, la maleta de pruebas reproduce la falla en un relevador real.</p>
+
+  <div class="flow">
+    <div class="st"><b>1 · CÁLCULO</b><span>Zbus1, Zbus2, Zbus0 y fórmulas de la falla</span></div>
+    <div class="ar">→</div>
+    <div class="st"><b>2 · FORMAS DE ONDA</b><span>Prefalla, falla con CD e interruptor abierto</span></div>
+    <div class="ar">→</div>
+    <div class="st"><b>3 · COMTRADE</b><span>Archivos .cfg y .dat (IEEE C37.111)</span></div>
+    <div class="ar">→</div>
+    <div class="st"><b>4 · MALETA</b><span>Se reproduce en el relevador real</span></div>
+  </div>
+
+  <h2>¿Qué es COMTRADE y por qué importa?</h2>
+  <div class="sec">
+    <p><b>COMTRADE</b> (Common Format for Transient Data Exchange, norma IEEE C37.111) es el formato estándar para guardar formas de onda de un sistema eléctrico. Es el formato en que los relevadores y registradores de fallas guardan sus eventos, y el que leen las maletas de pruebas y los programas de análisis.</p>
+    <p>Se usa de dos maneras:</p>
+    <ul>
+      <li><b>Para analizar:</b> después de un disparo se descarga el registro del relevador y se revisa qué vio.</li>
+      <li><b>Para probar:</b> se toma un evento (real o simulado) y la maleta lo reproduce en otro relevador para ver si opera como debe. Esto último es lo que hacemos con MATLAB.</li>
+    </ul>
+    <p>Es la misma idea de una prueba HIL: un modelo genera las señales y un relevador real las recibe. La diferencia es que el HIL calcula en tiempo real y responde al disparo, y el COMTRADE es una grabación fija que se reproduce.</p>
+  </div>
+
+  <h2>El código, sección por sección</h2>
+
+  <div class="sec">
+    <h3>1. Configuración</h3>
+    <p>Es lo único que se cambia. Todo lo demás se calcula solo.</p>
+<pre><code>cfg.tipo   = 2;          <span class="c">% 1 = 3F | 2 = 1F | 3 = 2F | 4 = 2FT</span>
+cfg.bus    = 2;          <span class="c">% 1 = 23 kV | 2 = 0.48 kV | 3 = terminales M1</span>
+cfg.con    = 1;          <span class="c">% T1: 1 = Δ–Yg | 2 = sin aterrizar | 3 = Yg–Yg</span>
+cfg.XR     = 15;         <span class="c">% X/R de red y T1 (Inf = lámina)</span>
+cfg.ang    = 0;          <span class="c">% ángulo de Va al iniciar la falla</span>
+cfg.RTC    = [800 5];    <span class="c">% TC del relevador</span>
+cfg.RTP    = [480 120];  <span class="c">% TP del relevador</span>
+cfg.tPre   = 0.200;  cfg.tFalla = 0.300;  cfg.tPost = 0.100;
+cfg.fs     = 3840;       <span class="c">% 64 muestras por ciclo</span></code></pre>
+    <p>La X/R va en 15 y no en infinito porque con infinito la componente de CD nunca decae, y eso no es realista para reproducirlo en un relevador.</p>
+  </div>
+
+  <div class="sec">
+    <h3>2. Cálculo de la falla</h3>
+    <p>Es lo mismo que vimos en la sesión de fallas asimétricas:</p>
+    <ol>
+      <li>Se arman las tres redes de secuencia como tablas de ramas y se invierten para tener Zbus1, Zbus2 y Zbus0.</li>
+      <li>Con el Thévenin del bus fallado se aplica la fórmula del tipo de falla. En la monofásica, I0 = I1 = I2 = 1/(Z1 + Z2 + Z0 + 3Rf).</li>
+      <li>Se calcula la corriente que pasa por el secundario de T1, porque el relevador está ahí y no en el punto de falla. Se le suma la corriente de carga (80 % de T1, FP 0.9).</li>
+      <li>Con la matriz de Fortescue se pasa a fases, y con el TC y el TP a valores secundarios.</li>
+    </ol>
+<pre><code>It   = [0; (V1(1)-V1(2))/zT; (V2(1)-V2(2))/zT];   <span class="c">% secuencias por T1</span>
+It(1) = -V0(2)/zT;                                <span class="c">% Δ–Yg: la I0 regresa por el neutro</span>
+IfalF = A*It * kI;                                <span class="c">% fases, en A secundarios</span></code></pre>
+  </div>
+
+  <div class="sec">
+    <h3>3. Formas de onda</h3>
+    <p>Cada fasor se convierte en una senoidal: x(t) = √2·|X|·cos(ωt + θ). La señal tiene tres etapas:</p>
+    <ul>
+      <li><b>Prefalla</b> (200 ms): tensiones nominales y corriente de carga.</li>
+      <li><b>Falla</b> (300 ms): corriente de falla más una componente de CD que decae con τ = (X/R)/ω. Esa CD hace que la corriente no salte de golpe al iniciar la falla.</li>
+      <li><b>Interruptor abierto</b> (100 ms): corriente en cero y tensiones de regreso a su valor nominal, porque el TP está del lado de T1.</li>
+    </ul>
+<pre><code>fal = onda(IfalF(x), t) - (onda(IfalF(x), t0) - onda(IpreF(x), t0)) * exp(-(t - t0)/tau);</code></pre>
+    <p>El <b>ángulo de incidencia</b> decide en qué punto de la onda empieza la falla, y con eso cuánta CD aparece. Sirve para probar el peor caso de asimetría.</p>
+  </div>
+
+  <div class="sec">
+    <h3>4. Escritura del COMTRADE</h3>
+    <p>COMTRADE guarda <b>números enteros</b>, y cada canal trae un factor <code>a</code> para regresar al valor real: valor = a × entero. Por eso el código busca el máximo de cada canal y lo reparte en el rango de −32767 a 32767:</p>
+<pre><code>escala = max(abs(X), [], 1) / 32767;     <span class="c">% factor a de cada canal</span>
+D = round(X ./ escala);                  <span class="c">% enteros que van al .dat</span></code></pre>
+    <p>Luego escribe los dos archivos con <code>fprintf</code>: primero el .cfg, que describe el registro, y después el .dat, que trae las muestras.</p>
+  </div>
+
+  <div class="sec">
+    <h3>5. Comprobación</h3>
+    <p>El programa vuelve a leer el .dat con <code>dlmread</code>, lo multiplica por la escala y lo compara contra las ondas originales. El error sale en 0.0015 %, que es solo el redondeo a enteros. Así se asegura que lo que va a reproducir la maleta es lo que se calculó.</p>
+  </div>
+
+  <h2>Los dos archivos: qué es cada uno y cómo se complementan</h2>
+  <div class="flow">
+    <div class="st"><b>.CFG · EL INSTRUCTIVO</b><span>Dice qué es cada columna, sus unidades, su escala y cada cuánto se tomó una muestra</span></div>
+    <div class="ar">+</div>
+    <div class="st"><b>.DAT · LOS DATOS</b><span>Miles de renglones de números enteros: las muestras de la onda</span></div>
+    <div class="ar">=</div>
+    <div class="st"><b>LA FALLA COMPLETA</b><span>Ondas en amperes y volts que la maleta puede reproducir</span></div>
+  </div>
+  <p>Ninguno sirve solo. El .dat sin el .cfg son números sin significado, y el .cfg sin el .dat es una descripción sin datos. Por eso siempre se copian y se cargan juntos, con el mismo nombre.</p>
+
+  <div class="sec">
+    <h3>El .cfg es el «instructivo» del registro</h3>
+    <p><b>Qué es:</b> un archivo de texto corto, de unos 16 renglones, que describe el registro.</p>
+    <p><b>Qué nos dice:</b></p>
+    <ul>
+      <li>cuántos canales hay y cómo se llaman (IA, IB, IC, IN, VA, VB, VC);</li>
+      <li>de qué fase es cada canal y en qué unidad está (A o V);</li>
+      <li>el factor <b>a</b> para convertir los enteros del .dat en amperes o volts;</li>
+      <li>las relaciones de TC y TP, y si los valores son primarios (P) o secundarios (S);</li>
+      <li>la frecuencia, las muestras por segundo y la hora exacta del inicio de la falla.</li>
+    </ul>
+    <p><b>Para qué nos ayuda:</b> la maleta lee el .cfg para saber qué canal mandar a cada salida, con qué escala y a qué velocidad. Con la hora del disparo puede marcar el instante de la falla y medir el tiempo de operación del relevador.</p>
+<pre><code>EPSOL_CURSO_MATLAB,SIMULADOR_FALLAS,1999   <span class="c">← estación, equipo y versión de la norma</span>
+7,7A,0D   <span class="c">← 7 canales: 7 analógicos, 0 digitales</span>
+1,IA,A,RELEVADOR_T1,A,0.00344867131,0,0,-32767,32767,800,5,S   <span class="c">← canal 1: nombre, fase, unidad, factor a, TC 800/5, S = secundario</span>
+2,IB,B,RELEVADOR_T1,A,0.000188902649,0,0,-32767,32767,800,5,S
+...   <span class="c">← canales 3 a 6 con el mismo formato</span>
+7,VC,C,RELEVADOR_T1,V,0.00302271539,0,0,-32767,32767,277.128,69.282,S   <span class="c">← canal 7: TP 277/69.3 V fase-neutro</span>
+60   <span class="c">← frecuencia del sistema</span>
+1   <span class="c">← número de frecuencias de muestreo</span>
+3840,2304   <span class="c">← muestras por segundo y total de muestras</span>
+10/12/2026,16:22:03.675000   <span class="c">← hora de la primera muestra</span>
+10/12/2026,16:22:03.875000   <span class="c">← hora del disparo (inicio de la falla)</span>
+ASCII   <span class="c">← tipo de archivo de datos</span>
+1   <span class="c">← multiplicador de tiempo</span></code></pre>
+  </div>
+
+  <div class="sec">
+    <h3>El .dat son los datos crudos de la onda</h3>
+    <p><b>Qué es:</b> un archivo grande con una muestra por renglón. En el ejemplo son 2304 renglones, porque son 600 ms × 3840 muestras por segundo.</p>
+    <p><b>Qué trae cada renglón:</b> el número de muestra, el tiempo en microsegundos y un entero por cada canal, en el orden que dice el .cfg.</p>
+<pre><code>1,0,1110,-18629,-2377,0,32767,-16231,-16207
+2,260,1157,-17300,-5570,0,32609,-13398,-18881
+3,521,1193,-15805,-8709,0,32137,-10435,-21372
+...
+<span class="c">nº, tiempo (µs),  IA,    IB,    IC, IN,    VA,     VB,     VC</span></code></pre>
+    <p><b>Para qué nos ayuda:</b> son los puntos de la onda que la maleta va a reproducir uno tras otro, cada 260 µs. Se guardan como enteros porque así ocupan menos espacio y se leen igual en cualquier equipo.</p>
+  </div>
+
+  <div class="sec">
+    <h3>Ejemplo: cómo se juntan para dar un valor real</h3>
+    <p>Tomamos el primer renglón del .dat (t = 0, todavía en prefalla) y le aplicamos el factor <b>a</b> de cada canal que viene en el .cfg:</p>
+    <div class="fx">VA = 32767 × 0.00299019104 = <b>97.98 V</b></div>
+    <p>Es el pico de la tensión: √2 × 69.28 V = 97.98 V. Sale en su máximo porque en t = 0 el ángulo de Va es 0°.</p>
+    <div class="fx">VB = −16231 × 0.00301819445 = <b>−48.99 V</b></div>
+    <p>Es la mitad del pico y negativa, porque VB va 120° atrás: 97.98 × cos(−120°) = −48.99 V.</p>
+    <div class="fx">IA = 1110 × 0.00344867131 = <b>3.83 A</b></div>
+    <p>Es la corriente de carga en ese instante: √2 × 3.007 A × cos(−25.8°) = 3.83 A.</p>
+    <p>Así se ve cómo se complementan: <b>el .dat da el número y el .cfg dice qué significa</b>. Es lo mismo que hace la maleta, solo que con las 2304 muestras de los 7 canales.</p>
+  </div>
+
+  <div class="sec">
+    <h3>Cómo se complementa con lo que ya vimos en el curso</h3>
+    <ul>
+      <li><b>Sesión de cortocircuito (12.84 kA):</b> nos dio la Zbus y la corriente trifásica en estado estable.</li>
+      <li><b>Sesión de fallas asimétricas:</b> con Zbus1, Zbus2, Zbus0 y Fortescue obtuvimos los <b>fasores</b> de cada falla. El simulador los muestra en pantalla.</li>
+      <li><b>Este script:</b> toma esos mismos fasores y los convierte en <b>ondas en el tiempo</b>, con prefalla, componente de CD y apertura del interruptor. Luego los guarda en un formato que entiende cualquier equipo de pruebas.</li>
+    </ul>
+    <p>El simulador sirve para <b>entender y calcular</b> la falla; el COMTRADE sirve para <b>probar</b> con ella un relevador real. Es el mismo camino de una prueba HIL: primero se modela y luego se le aplica al equipo.</p>
+  </div>
+
+  <h2>Resultado del ejemplo: falla 1F en 0.48 kV</h2>
+  <div class="sec">
+<pre><code>Canal      Prefalla    Ángulo        Falla    Ángulo
+IA         3.007 A      -25.8°    76.223 A      -84.2°
+IB         3.007 A     -145.8°     4.335 A     -124.1°
+IC         3.007 A       94.2°     1.108 A       98.3°
+IN         0.000 A        0.0°    78.494 A      -86.3°
+VA        69.282 V        0.0°     0.000 V        0.0°
+VB        69.282 V     -120.0°    70.005 V     -121.1°
+VC        69.282 V      120.0°    70.113 V      121.1°</code></pre>
+    <ul>
+      <li><b>IN = 78.5 A</b> es toda la corriente de falla a tierra (12.56 kA / 160), porque toda la I0 regresa por el neutro de T1.</li>
+      <li><b>IA = 76.2 A</b> es menor porque los motores aportan secuencia positiva y negativa que no pasa por T1.</li>
+      <li><b>VA = 0</b> en la fase fallada; VB y VC suben un poco, a 70 V.</li>
+    </ul>
+  </div>
+
+  <div class="note"><b>Antes de reproducirlo:</b> con TC de 800/5 la falla da 76 A secundarios, y una maleta típica entrega unos 32 A por canal. El programa avisa cuando se pasa. Para la demostración usa <code>cfg.RTC = [2000 5]</code> (unos 30.5 A) o reproduce con escala en el software de la maleta.</div>
+
+  <h2>Cómo hacer la demostración</h2>
+  <div class="sec">
+    <ol>
+      <li>Correr <code>exportar_comtrade_falla</code> y revisar la gráfica y la tabla en la ventana de comandos.</li>
+      <li>Abrir <code>falla_comtrade.cfg</code> en el visor de la maleta (por ejemplo, OMICRON TransView) para ver que las ondas son las mismas.</li>
+      <li>Cargarlo en el módulo de reproducción (por ejemplo, Advanced TransPlay), asignar IA, IB, IC a las salidas de corriente y VA, VB, VC a las de tensión.</li>
+      <li>Reproducir en el relevador y revisar qué funciones arrancan (51, 51N) y en cuánto tiempo dispara.</li>
+      <li>Cambiar un dato (por ejemplo, T1 sin aterrizar o una Rf de 0.02 Ω), generar otro archivo y comparar: el 51N deja de arrancar.</li>
+    </ol>
+  </div>
+
+  <div class="box">
+    <h3>PARA CERRAR</h3>
+    <p>En un solo script se juntan todos los temas del curso: matrices y Zbus, componentes simétricas, gráficas y escritura de archivos. El resultado ya no se queda en la pantalla: es un archivo con el que se prueba un relevador real, que es el mismo camino que sigue una prueba HIL con OPAL-RT.</p>
+  </div>
+</div>
+<div class="bottom"></div>
+</body>
+</html>

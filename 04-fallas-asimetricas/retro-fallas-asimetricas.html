@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MATLAB para SEP – Retroalimentación (fallas asimétricas)</title>
+<meta name="claude:search" content="Página de retroalimentación de una sesión de un curso de MATLAB para sistemas de potencia sobre fallas asimétricas con componentes simétricas: redes de secuencia, Zbus1, Zbus2 y Zbus0, aterrizamiento del transformador y lo que ve un relevador 51/51N. Preguntas con respuesta explicada que se despliega y ejercicios para predecir resultados en el simulador. Estilo de hoja de repaso o cuestionario de clase.">
+<style>
+  /* Mismo estilo que las páginas de retroalimentación anteriores del curso */
+  :root{color-scheme:light;--navy:#021A3A;--blue:#1FA0C8;--blue2:#249FD9;--teal:#43C2C3;--green:#7ED957;--orange:#F7891E;--light:#f2f8fb;}
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  body{font-family:Arial,Helvetica,sans-serif;color:var(--navy);background:#fff;line-height:1.55;overflow-x:clip}
+  .top{height:10px;background:linear-gradient(90deg,var(--blue) 0 35%,var(--teal) 35% 75%,var(--green) 75%)}
+  .wrap{max-width:880px;margin:0 auto;padding:34px 20px 60px}
+  .kicker{color:var(--orange);font-weight:700;letter-spacing:.08em;font-size:13px}
+  h1{font-size:30px;line-height:1.15;margin:6px 0 8px}
+  .rule{width:110px;height:6px;background:var(--orange);margin:12px 0 18px}
+  .lead{font-size:17px;font-weight:700;color:var(--blue2);margin-bottom:10px}
+  code{background:#eef5f9;padding:1px 5px;border-radius:4px;font-family:Consolas,Menlo,monospace;font-size:14px;overflow-wrap:anywhere}
+  pre{background:#0d2340;color:#e8f1f8;padding:14px 16px;border-radius:10px;overflow-x:auto;font-family:Consolas,Menlo,monospace;font-size:14px;line-height:1.45;margin:8px 0}
+  pre code{background:none;padding:0;color:inherit}
+  pre .c{color:#7fc8e0}
+  details{margin-top:8px;border-left:5px solid var(--orange);padding:6px 14px;background:#fff7ef;border-radius:0 10px 10px 0}
+  summary{font-weight:700;cursor:pointer;min-height:28px}
+  .box{border:2px solid var(--blue);border-radius:14px;padding:14px 18px;background:var(--light);margin:16px 0}
+  .box h3{color:var(--blue);font-size:15px;letter-spacing:.04em;margin-bottom:6px}
+  .blk{color:var(--orange);font-weight:700;letter-spacing:.06em;font-size:13px;margin:28px 0 4px}
+  .qa{border:2px solid var(--blue);border-radius:14px;padding:14px 18px;margin:12px 0}
+  .q{font-weight:700;font-size:17px}
+  .n{display:inline-block;background:var(--navy);color:#fff;border-radius:6px;font-size:13px;padding:1px 8px;margin-right:6px}
+  .qa details ul,.qa details ol,.box ul{margin:6px 0 8px 22px}.qa details li,.box li{margin-bottom:4px}.qa details p{margin:6px 0}
+  .fx{background:#fff;border:2px dashed var(--teal);border-radius:10px;padding:10px 14px;margin:8px 0 10px;font-family:"Cambria Math",Cambria,Georgia,serif;font-size:17px}
+  .res{font-weight:700;color:var(--blue2)}
+  .bottom{height:12px;background:var(--orange)}
+  @media print{details{display:block}details>*{display:block}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body><div class="top"></div>
+<div class="wrap">
+  <a href="../index.html" style="display:inline-block;margin-bottom:14px;color:#249FD9;font-weight:700;text-decoration:none">← Volver al curso</a>
+  <div class="kicker">RETROALIMENTACIÓN · FALLAS ASIMÉTRICAS</div>
+  <h1>Preguntas de la sesión</h1>
+  <div class="rule"></div>
+  <p class="lead">Intenta contestar cada pregunta antes de abrir la respuesta y después compara. Todas usan el mismo sistema de los 12.84 kA: red de 1000 MVA en 23 kV, T1 de 500 kVA 23/0.48 kV y dos motores de 100 HP. Supuestos: Z2 = Z1, X0 = X1 en la red y en T1, Z0 del cable = 3·Z1 y motores sin aterrizar.</p>
+  <div class="blk">REDES DE SECUENCIA</div>
+  <div class="qa">
+    <div class="q"><span class="n">1</span>¿Por qué una falla asimétrica necesita tres redes de secuencia y la trifásica solo una?</div>
+    <details><summary>Respuesta explicada</summary><p>La falla trifásica es balanceada: las tres fases tienen la misma corriente desfasada 120°, así que solo existe secuencia positiva. Por eso los 12.84 kA salieron solo con la Zbus1.</p>
+<p>Una falla monofásica o bifásica desbalancea el sistema. Fortescue dice que cualquier conjunto desbalanceado se puede escribir como la suma de tres conjuntos balanceados (positivo, negativo y cero). Cada uno se resuelve en su propia red, y como las redes no se mezclan (salvo en el punto de falla), el problema se vuelve tres circuitos sencillos.</p></details>
+  </div>
+  <div class="qa">
+    <div class="q"><span class="n">2</span>¿Por qué la red negativa no tiene fuente y por qué tomamos Z2 = Z1?</div>
+    <details><summary>Respuesta explicada</summary><p>Los generadores y la red solo producen tensión de secuencia positiva (giran en orden a-b-c). Por eso la fuente de 1 pu solo va en la red positiva; la negativa y la cero son pasivas.</p>
+<p>En equipos estáticos (líneas, cables, transformadores) la impedancia no depende del orden de las fases, así que Z2 = Z1 exactamente. En el motor se toma X2 ≈ X", que es el valor que se usa normalmente. Con eso la Zbus2 sale igual a la Zbus1.</p></details>
+  </div>
+  <div class="qa">
+    <div class="q"><span class="n">3</span>¿Por qué el transformador Δ–Y aterrizado «corta» la secuencia cero? ¿Cómo se ve eso en el código?</div>
+    <details><summary>Respuesta explicada</summary><p>Las corrientes de secuencia cero son iguales y en fase en las tres fases. Del lado Y aterrizado regresan por el neutro. Del lado delta, esas corrientes circulan <b>dentro</b> de la delta y no salen a la línea de 23 kV.</p>
+<p>En el código, la red cero lleva una rama de T1 del bus de 0.48 kV <b>a tierra</b> y no lleva rama entre los dos buses:</p>
+<pre><code>r0 = [1 0 zred; 2 3 3*zcab; 2 4 3*zcab; 2 0 zT];   <span class="c">% no hay rama 1-2</span></code></pre>
+<p>Por eso Z0 en el bus de 0.48 kV es solo la de T1 (j10 pu): la red de 23 kV no participa en la secuencia cero de ese lado.</p></details>
+  </div>
+  <div class="qa">
+    <div class="q"><span class="n">4</span>¿Por qué los motores no aparecen en la red de secuencia cero?</div>
+    <details><summary>Respuesta explicada</summary><p>Porque están conectados en estrella sin aterrizar (o en delta). Sin un camino a tierra, la corriente de secuencia cero no puede entrar ni salir del motor. En la red cero el motor queda «abierto» y por eso no se pone su rama a tierra.</p></details>
+  </div>
+  <div class="blk">FÓRMULAS DE CADA FALLA</div>
+  <div class="qa">
+    <div class="q"><span class="n">5</span>Falla monofásica: ¿cómo se conectan las redes y por qué Ia = 3·I0?</div>
+    <details><summary>Respuesta explicada</summary><p>Las tres redes quedan <b>en serie</b>: I0 = I1 = I2 = 1/(Z1 + Z2 + Z0 + 3Rf).</p>
+<p>Con Fortescue, Ia = I0 + I1 + I2 = 3·I0, mientras que Ib e Ic dan cero, porque las tres componentes se cancelan en esas fases.</p>
+<div class="fx">I0 = 1/(2·9.3657 + 10) = 0.0348 pu &nbsp;&nbsp; Ia = 3 × 0.0348 × 120.28 = 12.56 kA</div></details>
+  </div>
+  <div class="qa">
+    <div class="q"><span class="n">6</span>¿Por qué aquí la monofásica (12.56 kA) es menor que la trifásica (12.84 kA)? ¿Siempre es así?</div>
+    <details><summary>Respuesta explicada</summary><p>No siempre. Depende de cómo se compara Z0 contra Z1:</p>
+<ul><li>Si Z0 &gt; Z1, la monofásica es menor que la trifásica.</li><li>Si Z0 &lt; Z1, la monofásica es <b>mayor</b>.</li></ul>
+<p>En el ejemplo, los motores bajan Z1 a j9.37 pu, pero no entran en la red cero, así que Z0 se queda en j10 pu. Por eso la 1F sale en 97.8 %.</p>
+<p>Si se quitan los motores, Z1 = j10.1 y Z0 = j10: la 1F da <b>11.95 kA</b> y la 3F 11.91 kA. Ahí la monofásica ya es mayor. Esto pasa mucho en las terminales de baja tensión de transformadores Δ–Yg, y por eso las fallas a tierra pueden ser las de mayor corriente.</p></details>
+  </div>
+  <div class="qa">
+    <div class="q"><span class="n">7</span>Falla bifásica: ¿por qué siempre da √3/2 de la trifásica cuando Z1 = Z2?</div>
+    <details><summary>Respuesta explicada</summary><p>La red positiva y la negativa quedan en paralelo opuesto: I1 = −I2 = 1/(Z1 + Z2) = 1/(2·Z1).</p>
+<p>Al pasar a fases, Ib = (a² − a)·I1 = −j√3·I1, entonces:</p>
+<div class="fx">|Ib| = √3 / (2·|Z1|) = (√3/2)·I<sub>3F</sub> = 0.866 × 12.84 = 11.12 kA</div>
+<p>La red cero no participa porque la falla no toca tierra. Por eso la bifásica no depende del aterrizamiento.</p></details>
+  </div>
+  <div class="qa">
+    <div class="q"><span class="n">8</span>Falla bifásica a tierra: ¿cómo se conectan las redes?</div>
+    <details><summary>Respuesta explicada</summary><p>La red negativa y la cero quedan <b>en paralelo</b>, y ese paralelo queda en serie con la positiva:</p>
+<div class="fx">I1 = 1 / (Z1 + Z2·Z0/(Z2 + Z0))</div>
+<p>En el ejemplo da 12.71 kA (99.0 %). Si Z0 es muy grande (sistema sin aterrizar), el paralelo es prácticamente Z2 y la falla se comporta como una bifásica normal.</p></details>
+  </div>
+  <div class="qa">
+    <div class="q"><span class="n">9</span>¿Por qué la resistencia de falla afecta tanto en 0.48 kV?</div>
+    <details><summary>Respuesta explicada</summary><p>Porque en baja tensión la impedancia base es muy chica: Zbase = 0.48²/100 = 0.0023 Ω. Una resistencia de arco de solo 0.02 Ω ya son 8.7 pu, y en la monofásica aparece como 3Rf = 26 pu, casi lo mismo que Z1 + Z2 + Z0.</p>
+<p>Por eso las fallas a tierra con arco en baja tensión pueden quedar por debajo del arranque del 51N.</p></details>
+  </div>
+  <div class="blk">EL CÓDIGO</div>
+  <div class="qa">
+    <div class="q"><span class="n">10</span>¿Para qué sirve el <code>1e-9*eye(4)</code> al invertir la Ybus?</div>
+    <details><summary>Respuesta explicada</summary><p>Es una admitancia muy pequeña de cada nodo a tierra, como la capacitancia del sistema. Si T1 no está aterrizado, en la red cero los nodos de 0.48 kV y de los motores quedan sin camino a tierra: la Ybus0 es singular y no tiene inversa.</p>
+<p>Con esa admitancia mínima la matriz sí se invierte y Z0 sale enorme (≈10⁹ pu). Eso es lo físicamente correcto: la corriente de falla a tierra es prácticamente cero.</p></details>
+  </div>
+  <div class="qa">
+    <div class="q"><span class="n">11</span>¿Cómo se calculan las tensiones de fase durante la falla?</div>
+    <details><summary>Respuesta explicada</summary><p>Primero por secuencia, con la columna k de cada Zbus, y luego con Fortescue:</p>
+<pre><code>V1 = 1 - Z1(:,k)*I012(2);
+V2 =   - Z2(:,k)*I012(3);
+V0 =   - Z0(:,k)*I012(1);
+Vabc = A * [V0(k); V1(k); V2(k)];</code></pre>
+<p>Solo la positiva lleva el 1 porque es la única que tiene fuente. En la 1F en 0.48 kV, Va = 0 y Vb y Vc suben un poco, a 1.01 pu.</p></details>
+  </div>
+  <div class="qa">
+    <div class="q"><span class="n">12</span>¿Cuándo se usa <code>A*I012</code> y cuándo <code>A\Iabc</code>?</div>
+    <details><summary>Respuesta explicada</summary><p><code>A*I012</code> va de secuencias a fases. Es lo que hace el programa, porque las fórmulas de falla dan I0, I1 e I2.</p>
+<p><code>A\Iabc</code> va de fases a secuencias. Es lo que hace un relevador con lo que mide: tiene Ia, Ib e Ic y calcula 3I0 o I2 (por ejemplo, para el 51N o el 46).</p></details>
+  </div>
+  <div class="blk">ATERRIZAMIENTO Y PROTECCIÓN</div>
+  <div class="qa">
+    <div class="q"><span class="n">13</span>Con T1 sin aterrizar, ¿por qué la falla a tierra casi no tiene corriente? ¿Es algo bueno?</div>
+    <details><summary>Respuesta explicada</summary><p>No hay camino de regreso para I0, así que Z0 es prácticamente infinita y la corriente es casi cero. La planta puede seguir operando con una fase a tierra.</p>
+<p>El problema es que las fases sanas suben a √3 (≈1.73 pu) y una segunda falla a tierra en otra fase sería una bifásica franca. Por eso estos sistemas llevan detección de tierra y alarma, y no un 51N.</p></details>
+  </div>
+  <div class="qa">
+    <div class="q"><span class="n">14</span>¿Por qué con Rn = 55.4 Ω la falla a tierra queda en unos 5 A?</div>
+    <details><summary>Respuesta explicada</summary><p>La Rn aparece en la red cero como 3·Rn = 166 Ω = 72 000 pu, y eso domina todo: I ≈ 3/72 000 pu × 120 281 A ≈ <b>5.0 A</b>.</p>
+<p>Es el aterrizamiento por alta resistencia: 277 V / 5 A = 55.4 Ω. Se limita la corriente para no dañar el equipo, pero se mantiene una referencia a tierra para detectar la falla y evitar sobretensiones.</p></details>
+  </div>
+  <div class="qa">
+    <div class="q"><span class="n">15</span>¿Por qué un 51N en el primario de T1 (23 kV) no ve una falla a tierra en 0.48 kV?</div>
+    <details><summary>Respuesta explicada</summary><p>Porque la I0 se queda atrapada en la delta de T1, así que del lado de 23 kV 3I0 = 0. En el simulador completo, con RTC 50/5, el relevador del primario ve corriente en <b>dos fases</b> (unos 14–15 A sec.) y la tercera casi sin cambio.</p>
+<p>Las fallas a tierra del secundario se detectan del lado de 0.48 kV: con un 51N en el secundario o con un 51G en el neutro de T1.</p></details>
+  </div>
+  <div class="qa">
+    <div class="q"><span class="n">16</span>En la 1F en 0.48 kV, el relevador del secundario de T1 ve Ia ≈ 74.7 A y 3I0 = 78.5 A sec. ¿Por qué no son iguales?</div>
+    <details><summary>Respuesta explicada</summary><p>Porque toda la I0 regresa por el neutro de T1, pero no toda la corriente de fase pasa por T1. Los motores aportan secuencia positiva y negativa a la falla, que no pasan por el transformador.</p>
+<p>3I0 = 12.56 kA / (800/5) = 78.5 A sec, que es toda la corriente de falla a tierra. Para la maleta de pruebas esto importa: el 51N recibe más corriente que el 51 de la fase fallada.</p></details>
+  </div>
+  <div class="blk">EJERCICIOS EN EL SIMULADOR · ¿SUBE O BAJA?</div>
+  <div class="box"><h3>INSTRUCCIONES</h3><p>Abre <code>simulador_fallas_sencillo</code>. Antes de cambiar cada dato, di si la corriente de falla va a subir, bajar o quedarse igual, y por qué.</p></div>
+  <div class="qa">
+    <div class="q"><span class="n">A</span>Falla 1F en el bus de 0.48 kV. Cambia T1 de «Δ–Y aterrizado» a «Δ–Y sin aterrizar».</div>
+    <details><summary>Resultado</summary><p><span class="res">Baja casi a cero.</span> Ya no hay camino para la secuencia cero: Z0 ≈ ∞.</p></details>
+  </div>
+  <div class="qa">
+    <div class="q"><span class="n">B</span>Falla 2F en el bus de 0.48 kV. Cambia la conexión de T1.</div>
+    <details><summary>Resultado</summary><p><span class="res">No cambia: 11.12 kA.</span> La bifásica no usa la red cero, así que el aterrizamiento no importa.</p></details>
+  </div>
+  <div class="qa">
+    <div class="q"><span class="n">C</span>Falla 1F en 0.48 kV. Sube Rf de 0 a 0.02 Ω.</div>
+    <details><summary>Resultado</summary><p><span class="res">Baja mucho.</span> En la 1F aparece 3Rf = 26 pu, comparable con Z1 + Z2 + Z0 ≈ 28.7 pu.</p></details>
+  </div>
+  <div class="qa">
+    <div class="q"><span class="n">D</span>Falla 1F en las terminales del motor.</div>
+    <details><summary>Resultado</summary><p><span class="res">Baja a 4.86 kA (71 % de la 3F de ese punto, 6.84 kA).</span> En la red cero el cable vale 3·Z1, así que pesa mucho más que en la trifásica.</p></details>
+  </div>
+  <div class="box">
+    <h3>PARA CERRAR LA SESIÓN</h3>
+    <p>Si contesta bien la 3, 5, 7, 14 y 15, ya tiene lo esencial:</p>
+    <ul>
+      <li>el Δ–Y corta la secuencia cero;</li>
+      <li>en la monofásica las redes van en serie;</li>
+      <li>la bifásica es √3/2 de la trifásica;</li>
+      <li>un 51N en 23 kV no ve fallas a tierra de 0.48 kV;</li>
+      <li>3I0 es toda la corriente de falla a tierra.</li>
+    </ul>
+    <p>Con eso se puede pasar a la protección 51: curvas de tiempo inverso y coordinación con estas corrientes.</p>
+  </div>
+</div>
+<div class="bottom"></div>
+</body>
+</html>

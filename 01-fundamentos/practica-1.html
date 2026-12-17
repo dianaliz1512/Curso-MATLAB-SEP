@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Práctica 1 · Análisis de un sistema eléctrico en MATLAB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/matlab.min.js"></script>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --ink:#1b2333; --muted:#5b6578; --line:#e3e7ef;
+    --accent:#0b6bcb; --accent-soft:#e6f0fb; --code-bg:#0f1729; --code-ink:#e6e9f0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Inter,system-ui,sans-serif}
+  header{background:linear-gradient(135deg,#0b3d75,#0b6bcb);color:#fff;padding:48px 24px 40px}
+  header .wrap{max-width:880px;margin:0 auto}
+  header .tag{display:inline-block;background:rgba(255,255,255,.16);padding:4px 12px;border-radius:999px;font-size:13px;font-weight:600}
+  header h1{margin:14px 0 8px;font-size:clamp(26px,4vw,36px);line-height:1.2}
+  header p{margin:0;opacity:.92;max-width:680px}
+  header .autor{margin-top:18px;font-size:14px;opacity:.85}
+  header a{color:#fff}
+  nav{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:880px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:10px 24px}
+  nav a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:14px;font-weight:500;padding:6px 10px;border-radius:8px}
+  nav a:hover{background:var(--accent-soft);color:var(--accent)}
+  main{max-width:880px;margin:0 auto;padding:32px 24px 70px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;margin-bottom:20px}
+  h2{margin:0 0 10px;font-size:21px;display:flex;align-items:center;gap:12px}
+  h2 .n{flex:none;width:32px;height:32px;border-radius:9px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:15px}
+  p{margin:10px 0}
+  ul{margin:8px 0;padding-left:22px}
+  li{margin:6px 0}
+  code{font-family:"JetBrains Mono",monospace;font-size:.88em;background:#eef1f6;padding:2px 6px;border-radius:5px}
+  pre{position:relative;margin:14px 0;background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:18px;overflow-x:auto;font:14px/1.6 "JetBrains Mono",monospace}
+  pre code{background:none;padding:0;font-size:inherit;color:inherit}
+  .copy{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.1);color:#cfd6e4;border:1px solid rgba(255,255,255,.18);border-radius:8px;font:600 12px Inter,sans-serif;padding:5px 10px;cursor:pointer}
+  .copy:hover{background:rgba(255,255,255,.2)}
+  .hljs-comment{color:#7d8aa5;font-style:italic}
+  .hljs-keyword{color:#ff7ab2;font-weight:600}
+  .hljs-built_in{color:#7ee0ff}
+  .hljs-string{color:#a8e47e}
+  .hljs-number{color:#ffb86b}
+  .hljs-title{color:#7ee0ff}
+  .hljs-section{color:#ffd166;font-weight:600}
+  .formula{background:var(--accent-soft);border-radius:12px;padding:16px 20px;margin:14px 0;text-align:center;font-size:20px;font-family:"Cambria Math",Cambria,Georgia,serif}
+  .formula .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px}
+  .formula .frac span:first-child{border-bottom:1.5px solid currentColor;padding:0 6px}
+  .formula .frac span:last-child{padding:0 6px}
+  .formula sub{font-size:.65em}
+  .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0}
+  .stat{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .stat .k{font-size:13px;color:var(--muted)}
+  .stat .v{font-size:22px;font-weight:700}
+  .stat .v small{font-size:14px;font-weight:500;color:var(--muted)}
+  .nota{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:10px;padding:12px 16px;margin:14px 0;font-size:15px}
+  .output{background:#0b1220;color:#c9f7c9}
+  .bars{display:flex;align-items:flex-end;gap:28px;height:210px;padding:10px 20px 0;border-left:2px solid #c3cad8;border-bottom:2px solid #c3cad8;margin:24px 0 6px}
+  .bar{flex:1;max-width:110px;background:linear-gradient(#3b8ce0,#0b6bcb);border-radius:6px 6px 0 0;position:relative}
+  .bar span{position:absolute;top:-24px;left:0;right:0;text-align:center;font-size:13px;font-weight:600}
+  .barlabels{display:flex;gap:28px;padding:0 20px;font-size:13px;color:var(--muted)}
+  .barlabels div{flex:1;max-width:110px;text-align:center}
+  footer{text-align:center;color:var(--muted);font-size:13px;padding-bottom:40px}
+  @media (max-width:600px){section{padding:20px}.formula{font-size:17px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a href="../index.html">← Volver al curso</a><br><br>
+    <span class="tag">MATLAB · Sistemas eléctricos de potencia</span>
+    <h1>Práctica 1. Análisis de un sistema eléctrico</h1>
+    <p>Cálculo de corrientes nominales de un transformador, potencia de cortocircuito e impedancia equivalente.</p>
+    <div class="autor">EPSOL · Curso MATLAB para Sistemas Eléctricos de Potencia</div>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap">
+    <a href="#codigo">Código</a>
+    <a href="#s1">Inicio</a>
+    <a href="#s2">Datos</a>
+    <a href="#s3">Corrientes nominales</a>
+    <a href="#s4">Potencia de cortocircuito</a>
+    <a href="#s5">Impedancia</a>
+    <a href="#s6">Resultados</a>
+    <a href="#s7">Gráfica</a>
+  </div>
+</nav>
+
+<main>
+
+<section id="codigo">
+  <h2><span class="n">&lt;/&gt;</span>Código de la práctica</h2>
+  <p>El programa toma los datos de un transformador de 30 MVA, 115/13.8 kV, calcula sus corrientes nominales y evalúa tres escenarios de cortocircuito en el lado de 13.8 kV. De cada escenario obtiene la potencia de cortocircuito y la impedancia equivalente, imprime los resultados y los grafica. Descarga: <a href="practica_1_sistema_electrico.m"><code>practica_1_sistema_electrico.m</code></a>.</p>
+  <pre><button class="copy">Copiar</button><code class="language-matlab">%% PRACTICA 1. ANALISIS DE UN SISTEMA ELECTRICO
+% MATLAB - Simulink y SimPowerSystems
+% Ejemplo de calculo de corrientes y potencia de cortocircuito
+
+clc;
+clear;
+close all;
+format short g
+
+%% 1. DATOS DEL SISTEMA
+V1 = 115;           % Tension primaria (kV)
+V2 = 13.8;          % Tension secundaria (kV)
+S = 30;             % Potencia del transformador (MVA)
+Icc = [5 10 20];    % Corrientes de cortocircuito (kA)
+
+%% 2. CALCULO DE CORRIENTES NOMINALES
+In1 = S/(sqrt(3)*V1);   % MVA / kV = kA
+In2 = S/(sqrt(3)*V2);   % MVA / kV = kA
+
+%% 3. CALCULO DE POTENCIA DE CORTOCIRCUITO
+Scc = sqrt(3).*V2.*Icc;     % kV * kA = MVA
+
+%% 4. CALCULO DE IMPEDANCIA EQUIVALENTE
+Zeq = V2./(sqrt(3).*Icc);   % kV / kA = ohm
+
+%% 5. RESULTADOS
+disp('======================================')
+disp('       ANALISIS DEL SISTEMA ELECTRICO')
+disp('======================================')
+
+fprintf('\nTension primaria: %.2f kV\n',V1);
+fprintf('Tension secundaria: %.2f kV\n',V2);
+fprintf('Potencia nominal: %.2f MVA\n',S);
+
+fprintf('\n--- CORRIENTES NOMINALES ---\n')
+fprintf('Corriente primaria: %.4f kA\n',In1);
+fprintf('Corriente secundaria: %.4f kA\n',In2);
+
+fprintf('\n--- CORTOCIRCUITO ---\n')
+for k = 1:length(Icc)
+    fprintf('\nCorriente Icc: %.2f kA\n',Icc(k));
+    fprintf('Potencia Scc: %.2f MVA\n',Scc(k));
+    fprintf('Impedancia Zeq: %.4f ohm\n',Zeq(k));
+end
+
+%% 6. GRAFICA DE POTENCIA DE CORTOCIRCUITO
+figure;
+bar(Icc,Scc);
+title('Potencia de cortocircuito');
+xlabel('Corriente de cortocircuito (kA)');
+ylabel('Potencia (MVA)');
+grid on;
+
+%% 7. FIN DEL PROGRAMA
+disp(' ')
+disp('Calculos finalizados correctamente.')</code></pre>
+</section>
+
+<section id="s1">
+  <h2><span class="n">1</span>Preparación del entorno</h2>
+  <pre><code class="language-matlab">clc;
+clear;
+close all;
+format short g</code></pre>
+  <p>Antes de calcular, dejo limpio el entorno de trabajo para que no se mezclen resultados de corridas anteriores:</p>
+  <ul>
+    <li><code>clc</code> limpia la ventana de comandos.</li>
+    <li><code>clear</code> borra las variables guardadas en el Workspace.</li>
+    <li><code>close all</code> cierra las gráficas que estén abiertas.</li>
+    <li><code>format short g</code> muestra los números de forma compacta, sin notación científica innecesaria.</li>
+  </ul>
+  <p>El script está dividido en secciones con <code>%%</code>, así que cada bloque se puede correr por separado con <b>Run Section</b> (Ctrl + Enter).</p>
+</section>
+
+<section id="s2">
+  <h2><span class="n">2</span>Datos del sistema</h2>
+  <pre><code class="language-matlab">V1 = 115;           % Tension primaria (kV)
+V2 = 13.8;          % Tension secundaria (kV)
+S = 30;             % Potencia del transformador (MVA)
+Icc = [5 10 20];    % Corrientes de cortocircuito (kA)</code></pre>
+  <p>Aquí se definen los parámetros del transformador: tensión primaria de 115 kV, tensión secundaria de 13.8 kV y potencia nominal de 30 MVA. Las tensiones son entre fases.</p>
+  <p><code>Icc</code> es un <b>vector</b> con las tres corrientes de cortocircuito que se van a evaluar: 5, 10 y 20 kA. Los corchetes <code>[ ]</code> crean el vector, y gracias a eso los tres escenarios se calculan en una sola línea en vez de repetir la operación tres veces.</p>
+  <div class="nota">Trabajo en kV, kA y MVA para que las fórmulas queden sin factores de 1000: kV × kA = MVA, MVA ÷ kV = kA y kV ÷ kA = Ω.</div>
+</section>
+
+<section id="s3">
+  <h2><span class="n">3</span>Corrientes nominales</h2>
+  <pre><code class="language-matlab">In1 = S/(sqrt(3)*V1);
+In2 = S/(sqrt(3)*V2);</code></pre>
+  <p>Se calcula la corriente nominal del transformador en cada devanado con la expresión trifásica:</p>
+  <div class="formula">I<sub>n</sub> = <span class="frac"><span>S</span><span>√3 · V</span></span></div>
+  <p><code>sqrt(3)</code> es la raíz cuadrada de 3, y los paréntesis aseguran que la potencia se divida entre todo el producto √3·V. <code>In1</code> corresponde al lado de alta tensión y <code>In2</code> al de baja.</p>
+  <div class="grid3">
+    <div class="stat"><div class="k">In1 · lado 115 kV</div><div class="v">0.1506 <small>kA</small></div></div>
+    <div class="stat"><div class="k">In2 · lado 13.8 kV</div><div class="v">1.2551 <small>kA</small></div></div>
+  </div>
+</section>
+
+<section id="s4">
+  <h2><span class="n">4</span>Potencia de cortocircuito</h2>
+  <pre><code class="language-matlab">Scc = sqrt(3).*V2.*Icc;</code></pre>
+  <div class="formula">S<sub>cc</sub> = √3 · V · I<sub>cc</sub></div>
+  <p>Con esta línea se obtiene la potencia de cortocircuito en el bus de 13.8 kV para cada una de las corrientes de falla.</p>
+  <p>Uso <code>.*</code>, que multiplica <b>elemento por elemento</b>. Como <code>Icc</code> es un vector, el resultado <code>Scc</code> también es un vector, con un valor por cada escenario. El operador <code>*</code> sin punto es la multiplicación matricial.</p>
+  <div class="grid3">
+    <div class="stat"><div class="k">Icc = 5 kA</div><div class="v">119.51 <small>MVA</small></div></div>
+    <div class="stat"><div class="k">Icc = 10 kA</div><div class="v">239.02 <small>MVA</small></div></div>
+    <div class="stat"><div class="k">Icc = 20 kA</div><div class="v">478.04 <small>MVA</small></div></div>
+  </div>
+</section>
+
+<section id="s5">
+  <h2><span class="n">5</span>Impedancia equivalente</h2>
+  <pre><code class="language-matlab">Zeq = V2./(sqrt(3).*Icc);</code></pre>
+  <div class="formula">Z<sub>eq</sub> = <span class="frac"><span>V</span><span>√3 · I<sub>cc</sub></span></span></div>
+  <p>Esta es la impedancia equivalente por fase vista desde el punto de falla, en ohms. Uso <code>./</code> porque el denominador es un vector y la división tiene que hacerse elemento por elemento.</p>
+  <p>Por ejemplo, para 5 kA: Z<sub>eq</sub> = 13.8 / (√3 · 5) = 13.8 / 8.660 = 1.5935 Ω.</p>
+  <div class="grid3">
+    <div class="stat"><div class="k">Icc = 5 kA</div><div class="v">1.5935 <small>Ω</small></div></div>
+    <div class="stat"><div class="k">Icc = 10 kA</div><div class="v">0.7967 <small>Ω</small></div></div>
+    <div class="stat"><div class="k">Icc = 20 kA</div><div class="v">0.3984 <small>Ω</small></div></div>
+  </div>
+  <p>A mayor corriente de cortocircuito, menor impedancia equivalente: el sistema es más robusto en ese punto.</p>
+</section>
+
+<section id="s6">
+  <h2><span class="n">6</span>Presentación de resultados</h2>
+  <pre><code class="language-matlab">fprintf('\nTension primaria: %.2f kV\n',V1);
+...
+for k = 1:length(Icc)
+    fprintf('\nCorriente Icc: %.2f kA\n',Icc(k));
+    fprintf('Potencia Scc: %.2f MVA\n',Scc(k));
+    fprintf('Impedancia Zeq: %.4f ohm\n',Zeq(k));
+end</code></pre>
+  <p><code>disp()</code> imprime texto fijo, como los encabezados. <code>fprintf()</code> imprime texto junto con valores: <code>%.2f</code> marca dónde va el número y con cuántos decimales, <code>\n</code> es un salto de línea y la variable que se muestra va después de la coma.</p>
+  <p>El ciclo <code>for</code> recorre el vector <code>Icc</code> de la posición 1 hasta <code>length(Icc)</code>, que es 3. En cada vuelta, <code>k</code> toma un valor y con <code>Icc(k)</code>, <code>Scc(k)</code> y <code>Zeq(k)</code> se imprime el escenario correspondiente. Los cálculos ya se hicieron antes de forma vectorial; el ciclo solo se encarga de mostrar los resultados de cada caso.</p>
+  <p>Al correr el script, la ventana de comandos muestra:</p>
+  <pre class="output"><code>======================================
+       ANALISIS DEL SISTEMA ELECTRICO
+======================================
+
+Tension primaria: 115.00 kV
+Tension secundaria: 13.80 kV
+Potencia nominal: 30.00 MVA
+
+--- CORRIENTES NOMINALES ---
+Corriente primaria: 0.1506 kA
+Corriente secundaria: 1.2551 kA
+
+--- CORTOCIRCUITO ---
+
+Corriente Icc: 5.00 kA
+Potencia Scc: 119.51 MVA
+Impedancia Zeq: 1.5935 ohm
+
+Corriente Icc: 10.00 kA
+Potencia Scc: 239.02 MVA
+Impedancia Zeq: 0.7967 ohm
+
+Corriente Icc: 20.00 kA
+Potencia Scc: 478.04 MVA
+Impedancia Zeq: 0.3984 ohm
+
+Calculos finalizados correctamente.</code></pre>
+</section>
+
+<section id="s7">
+  <h2><span class="n">7</span>Gráfica y cierre</h2>
+  <pre><code class="language-matlab">figure;
+bar(Icc,Scc);
+title('Potencia de cortocircuito');
+xlabel('Corriente de cortocircuito (kA)');
+ylabel('Potencia (MVA)');
+grid on;</code></pre>
+  <p><code>figure</code> abre una ventana nueva y <code>bar(Icc,Scc)</code> dibuja una barra por escenario, con la corriente en el eje X y la potencia como altura. <code>title</code>, <code>xlabel</code> y <code>ylabel</code> ponen el título y los nombres de los ejes, y <code>grid on</code> activa la cuadrícula.</p>
+  <div class="bars">
+    <div class="bar" style="height:25%"><span>119.51</span></div>
+    <div class="bar" style="height:50%"><span>239.02</span></div>
+    <div class="bar" style="height:100%"><span>478.04</span></div>
+  </div>
+  <div class="barlabels"><div>5 kA</div><div>10 kA</div><div>20 kA</div></div>
+  <p style="font-size:14px;color:var(--muted);text-align:center">Potencia de cortocircuito (MVA) contra corriente de cortocircuito (kA)</p>
+  <p>La relación es lineal: al duplicar la corriente de cortocircuito se duplica la potencia. Al final, <code>disp</code> imprime un mensaje para confirmar que el programa terminó sin errores.</p>
+</section>
+
+</main>
+
+<footer>Práctica 1 · Curso de MATLAB para sistemas eléctricos de potencia · EPSOL</footer>
+
+<script>
+  try { hljs.highlightAll(); } catch(e) {}
+  document.querySelectorAll('.copy').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      const code = btn.parentElement.querySelector('code').innerText;
+      try { await navigator.clipboard.writeText(code); btn.textContent='¡Copiado!'; }
+      catch(e){ btn.textContent='Selecciona y copia'; }
+      setTimeout(()=>btn.textContent='Copiar',1600);
+    });
+  });
+</script>
+</body>
+</html>
