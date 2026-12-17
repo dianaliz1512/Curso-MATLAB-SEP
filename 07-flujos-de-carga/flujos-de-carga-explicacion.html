@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MATLAB para SEP – Flujos de carga</title>
+<meta name="claude:search" content="Página explicativa de un curso de MATLAB para sistemas de potencia sobre flujos de carga: tipos de bus, ecuaciones de potencia, métodos de Gauss-Seidel y Newton-Raphson, código por secciones, resultados de un sistema de 3 buses, comparación de convergencia y ejercicios. Estilo de apuntes de clase.">
+<style>
+  /* Mismo estilo que las páginas de retroalimentación anteriores del curso */
+  :root{color-scheme:light;--navy:#021A3A;--blue:#1FA0C8;--blue2:#249FD9;--teal:#43C2C3;--green:#7ED957;--orange:#F7891E;--light:#f2f8fb;}
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  body{font-family:Arial,Helvetica,sans-serif;color:var(--navy);background:#fff;line-height:1.55;overflow-x:clip}
+  .top{height:10px;background:linear-gradient(90deg,var(--blue) 0 35%,var(--teal) 35% 75%,var(--green) 75%)}
+  .wrap{max-width:880px;margin:0 auto;padding:34px 20px 60px}
+  .kicker{color:var(--orange);font-weight:700;letter-spacing:.08em;font-size:13px}
+  h1{font-size:30px;line-height:1.15;margin:6px 0 8px}
+  .rule{width:110px;height:6px;background:var(--orange);margin:12px 0 18px}
+  .lead{font-size:17px;font-weight:700;color:var(--blue2);margin-bottom:10px}
+  code{background:#eef5f9;padding:1px 5px;border-radius:4px;font-family:Consolas,Menlo,monospace;font-size:14px;overflow-wrap:anywhere}
+  pre{background:#0d2340;color:#e8f1f8;padding:14px 16px;border-radius:10px;overflow-x:auto;font-family:Consolas,Menlo,monospace;font-size:14px;line-height:1.45;margin:8px 0}
+  pre code{background:none;padding:0;color:inherit}
+  pre .c{color:#7fc8e0}
+  details{margin-top:8px;border-left:5px solid var(--orange);padding:6px 14px;background:#fff7ef;border-radius:0 10px 10px 0}
+  summary{font-weight:700;cursor:pointer;min-height:28px}
+  .box{border:2px solid var(--blue);border-radius:14px;padding:14px 18px;background:var(--light);margin:16px 0}
+  .box h3{color:var(--blue);font-size:15px;letter-spacing:.04em;margin-bottom:6px}
+  .blk{color:var(--orange);font-weight:700;letter-spacing:.06em;font-size:13px;margin:28px 0 4px}
+  .qa{border:2px solid var(--blue);border-radius:14px;padding:14px 18px;margin:12px 0}
+  .q{font-weight:700;font-size:17px}
+  .n{display:inline-block;background:var(--navy);color:#fff;border-radius:6px;font-size:13px;padding:1px 8px;margin-right:6px}
+  .qa details ul,.qa details ol,.box ul{margin:6px 0 8px 22px}.qa details li,.box li{margin-bottom:4px}.qa details p{margin:6px 0}
+  .fx{background:#fff;border:2px dashed var(--teal);border-radius:10px;padding:10px 14px;margin:8px 0 10px;font-family:"Cambria Math",Cambria,Georgia,serif;font-size:17px}
+  .res{font-weight:700;color:var(--blue2)}
+  .bottom{height:12px;background:var(--orange)}
+  @media print{details{display:block}details>*{display:block}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+  .flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:18px 0 8px}
+  .st{flex:1 1 150px;border:2px solid var(--blue);border-radius:12px;padding:10px 12px;background:var(--light)}
+  .st b{display:block;color:var(--blue2);font-size:13px;letter-spacing:.05em}
+  .st span{font-size:14.5px}
+  .ar{align-self:center;color:var(--orange);font-weight:700;font-size:22px}
+  h2{font-size:21px;margin:30px 0 6px}
+  .sec{border:2px solid var(--blue);border-radius:14px;padding:14px 18px;margin:12px 0}
+  .sec h3{font-size:17px;margin-bottom:4px}
+  .sec p,.sec li{font-size:15.5px}
+  .sec ul,.sec ol{margin:6px 0 6px 22px}
+  .note{border-left:5px solid var(--orange);background:#fff7ef;border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
+  p{margin:6px 0}
+  @media(max-width:600px){.ar{display:none}}
+  img.fig{width:100%;height:auto;border:1px solid #d9e6ee;border-radius:10px;margin:8px 0}
+  .ok{color:#1d7a3e;font-weight:700}.bad{color:#c62828;font-weight:700}
+</style>
+</head>
+<body><div class="top"></div>
+<div class="wrap">
+  <a href="../index.html" style="display:inline-block;margin-bottom:14px;color:#249FD9;font-weight:700;text-decoration:none">← Volver al curso</a>
+  <div class="kicker">CURSO MATLAB PARA SEP · MÓDULO 07</div>
+  <h1>Flujos de carga: Gauss-Seidel y Newton-Raphson</h1>
+  <div class="rule"></div>
+  <p class="lead">El script <code>flujos_de_carga_gs_nr.m</code> resuelve el mismo sistema de 3 buses con los dos métodos clásicos, compara cuántas iteraciones necesita cada uno y calcula la potencia del compensador, los flujos por línea y las pérdidas.</p>
+
+  <div class="flow">
+    <div class="st"><b>1 · DATOS</b><span>Buses (slack, PV, PQ) y líneas</span></div>
+    <div class="ar">→</div>
+    <div class="st"><b>2 · YBUS</b><span>La misma función de las sesiones anteriores</span></div>
+    <div class="ar">→</div>
+    <div class="st"><b>3 · ITERAR</b><span>Gauss-Seidel y Newton-Raphson</span></div>
+    <div class="ar">→</div>
+    <div class="st"><b>4 · RESULTADOS</b><span>Tensiones, flujos y pérdidas</span></div>
+  </div>
+
+  <h2>¿Qué resuelve un flujo de carga?</h2>
+  <div class="sec">
+    <p>En cortocircuito conocíamos las fuentes y buscábamos la corriente. En un flujo de carga conocemos lo que <b>consumen las cargas</b> y lo que <b>entregan los generadores</b>, y buscamos la <b>tensión (magnitud y ángulo) de cada bus</b>. Con eso salen los flujos por las líneas, las pérdidas y lo que debe aportar el compensador.</p>
+    <p>El problema es que la potencia depende de la tensión de forma no lineal:</p>
+    <div class="fx">S<sub>i</sub> = P<sub>i</sub> + jQ<sub>i</sub> = V<sub>i</sub> · conj( Σ<sub>k</sub> Y<sub>ik</sub> V<sub>k</sub> ) &nbsp;&nbsp;&nbsp;→&nbsp; en MATLAB: <code>S = V.*conj(Y*V)</code></div>
+    <p>Como no se puede despejar V directamente, se resuelve <b>por iteraciones</b>: se supone un valor, se corrige y se repite hasta que lo calculado coincide con lo especificado.</p>
+    <h3>Los tres tipos de bus</h3>
+    <ul>
+      <li><b>Compensador (slack):</b> se conocen |V| y el ángulo (referencia 0°). Cubre lo que falte de P y Q, incluidas las pérdidas. Bus 1: 1.05 ∠ 0°.</li>
+      <li><b>PV (generador):</b> se conocen P y |V|; se calculan Q y el ángulo. Bus 3: 200 MW a 1.04 pu.</li>
+      <li><b>PQ (carga):</b> se conocen P y Q; se calculan |V| y el ángulo. Bus 2: 400 MW y 250 Mvar.</li>
+    </ul>
+  </div>
+
+  <h2>Los dos métodos</h2>
+  <div class="sec">
+    <h3>Gauss-Seidel</h3>
+    <p>Despeja la tensión de cada bus de su propia ecuación y la recalcula una por una, usando siempre los valores más nuevos:</p>
+    <div class="fx">V<sub>i</sub> ← [ (P<sub>i</sub> − jQ<sub>i</sub>) / conj(V<sub>i</sub>) − Σ<sub>k≠i</sub> Y<sub>ik</sub> V<sub>k</sub> ] / Y<sub>ii</sub></div>
+    <ul>
+      <li>En el bus PV primero se calcula la Q que necesita y, después de actualizar, se regresa su magnitud a 1.04 (solo se queda el ángulo).</li>
+      <li>Es sencillo y cada iteración es barata, pero converge lento: el error baja un poco en cada vuelta.</li>
+    </ul>
+    <h3>Newton-Raphson</h3>
+    <p>Linealiza las ecuaciones de potencia alrededor del punto actual y corrige todos los ángulos y magnitudes a la vez:</p>
+    <div class="fx">[ΔP ; ΔQ] = J · [Δθ ; Δ|V|] &nbsp;&nbsp;→&nbsp;&nbsp; <code>dx = J \ F</code></div>
+    <ul>
+      <li><b>ΔP</b> se calcula en los buses PV y PQ, y <b>ΔQ</b> solo en los PQ (en el PV la Q es libre).</li>
+      <li><b>J</b> es el jacobiano: cuánto cambia P y Q si se mueve un poco cada ángulo o cada magnitud.</li>
+      <li>Cada iteración cuesta más (hay que armar J y resolver un sistema), pero converge en muy pocas: el error se va elevando al cuadrado. Es el método que usan PSS®E, ETAP y MATPOWER.</li>
+    </ul>
+  </div>
+
+  <h2>El código, sección por sección</h2>
+  <div class="sec">
+    <h3>1. Datos</h3>
+<pre><code><span class="c">% [número tipo |V| ángulo Pg Qg Pd Qd]   tipo: 1 slack, 2 PV, 3 PQ</span>
+bus = [1  1  1.05  0    0    0    0    0;
+       2  3  1.00  0    0    0  400  250;
+       3  2  1.04  0  200    0    0    0];
+linea = [1 2 0.02 0.04;  1 3 0.01 0.03;  2 3 0.0125 0.025];</code></pre>
+    <p>Las potencias van en MW y Mvar y se pasan a pu dividiendo entre Sbase = 100 MVA. Con <code>find(tipo == 2)</code> y <code>find(tipo == 3)</code> se sacan las listas de buses PV y PQ (índices lógicos de la sesión 2).</p>
+  </div>
+  <div class="sec">
+    <h3>2. Ybus</h3>
+    <p>La misma función <code>armarYbus</code> de cortocircuito y fallas, ahora con R y X de cada línea. Es la prueba de que la Ybus es la base de todo: cortocircuito, fallas y flujos.</p>
+  </div>
+  <div class="sec">
+    <h3>3. Gauss-Seidel</h3>
+<pre><code>for i = 2:n                                   <span class="c">% el slack no se calcula</span>
+    if tipo(i) == 2                           <span class="c">% PV: primero su Q</span>
+        Qesp(i) = -imag(conj(V(i)) * (Y(i,:)*V));
+    end
+    Vi = ((Pesp(i) - 1j*Qesp(i))/conj(V(i)) - (Y(i,:)*V - Y(i,i)*V(i))) / Y(i,i);
+    V(i) = V(i) + alfa*(Vi - V(i));           <span class="c">% alfa: factor de aceleración</span>
+    if tipo(i) == 2, V(i) = abs(V0(i))*exp(1j*angle(V(i))); end
+end</code></pre>
+    <p>Se repite hasta que ninguna tensión cambie más de 10⁻⁶ pu entre una iteración y la siguiente.</p>
+  </div>
+  <div class="sec">
+    <h3>4. Newton-Raphson</h3>
+<pre><code>S  = V .* conj(Y*V);                          <span class="c">% potencia calculada</span>
+F  = [Pesp(pvpq) - real(S(pvpq));  Qesp(pq) - imag(S(pq))];   <span class="c">% desajustes</span>
+dVa = 1j*diag(V)*conj(diag(I) - Y*diag(V));   <span class="c">% dS/dθ</span>
+dVm = diag(V)*conj(Y*diag(V./abs(V))) + conj(diag(I))*diag(V./abs(V));   <span class="c">% dS/d|V|</span>
+J  = [real(dVa(pvpq,pvpq)) real(dVm(pvpq,pq)); imag(dVa(pq,pvpq)) imag(dVm(pq,pq))];
+dx = J \ F;                                    <span class="c">% corrección de ángulos y magnitudes</span></code></pre>
+    <p>El jacobiano se arma con matrices completas en lugar de fórmulas elemento por elemento: es la misma forma que usa MATPOWER por dentro. Para resolver se usa <code>\</code>, no <code>inv</code>, como vimos en la sesión de matrices.</p>
+  </div>
+  <div class="sec">
+    <h3>5 a 7. Resultados, gráfica y validación</h3>
+    <p>Imprime tensiones, potencia de cada bus, flujo y pérdidas por línea, y grafica el error de cada método por iteración. La sección 7 compara contra MATPOWER si está instalado (se descarga gratis y se agrega con <code>addpath</code>).</p>
+  </div>
+
+  <h2>Resultados</h2>
+  <div class="sec">
+<pre><code>Gauss-Seidel convergió en 12 iteraciones
+Newton-Raphson convergió en 3 iteraciones
+
+ Bus   |V| (pu)    Ángulo   P iny (MW) Q iny (Mvar)
+   1     1.0500    0.0000°       218.42       140.85
+   2     0.9717   -2.6965°      -400.00      -250.00
+   3     1.0400   -0.4988°       200.00       146.18
+
+   Línea  S envío (MVA)  S recibo (MVA)  Pérdidas (MVA)
+    1-2   179.4 +118.7j  -171.0 -101.9j    8.39 +16.79j
+    1-3    39.1  +22.1j   -38.9  -21.6j    0.18  +0.55j
+    2-3  -229.0 -148.1j   238.9 +167.7j    9.85 +19.69j
+Pérdidas totales: 18.42 MW y 37.03 Mvar</code></pre>
+    <ul>
+      <li><b>Los dos métodos llegan a lo mismo</b> (diferencia de 3 × 10⁻⁷ pu), pero Newton-Raphson en 3 iteraciones y Gauss-Seidel en 12.</li>
+      <li><b>El compensador</b> entrega 218.42 MW: los 200 MW de la carga que no cubre el generador más 18.42 MW de pérdidas.</li>
+      <li><b>El generador del bus 3</b> tiene que dar 146.18 Mvar para sostener 1.04 pu. En un estudio real se revisa que eso quepa en su curva de capabilidad.</li>
+      <li><b>El bus de carga</b> queda en 0.9717 pu, dentro del rango usual de 0.95 a 1.05.</li>
+    </ul>
+  </div>
+
+  <h2>Convergencia</h2>
+  <img class="fig" src="convergencia.png" alt="Error por iteración de Gauss-Seidel y Newton-Raphson">
+  <div class="sec">
+    <p>En escala logarítmica, Gauss-Seidel baja como una línea recta (el error se divide entre 2.5 y 3 en cada vuelta). Newton-Raphson cae cada vez más rápido: de 10⁻¹ a 10⁻⁴ y luego a 10⁻⁹. Por eso en redes grandes, como la de la Península en PSS®E, se usa Newton-Raphson.</p>
+  </div>
+
+  <h2>Ejercicios: ¿qué pasa si…?</h2>
+  <div class="qa"><div class="q"><span class="n">A</span>En Gauss-Seidel se pone el factor de aceleración <code>alfa = 1.6</code>.</div>
+    <details><summary>Resultado</summary><p>Converge en <span class="bad">17 iteraciones</span>, más que con 1.0. El factor de aceleración no siempre ayuda: si es muy grande se pasa del valor y oscila. Lo usual es probar entre 1.2 y 1.6 y quedarse con el que dé menos iteraciones. Newton-Raphson sigue en 3.</p></details></div>
+  <div class="qa"><div class="q"><span class="n">B</span>La carga del bus 2 sube de 400 a 500 MW.</div>
+    <details><summary>Resultado</summary><p>El bus 2 baja a 0.9621 pu y −4.11°. El compensador sube a 327.09 MW, el generador del bus 3 a 180.65 Mvar y las pérdidas a 27.09 MW: 100 MW más de carga cuestan casi 9 MW más de pérdidas.</p></details></div>
+  <div class="qa"><div class="q"><span class="n">C</span>El generador del bus 3 se ajusta a 1.00 pu en vez de 1.04.</div>
+    <details><summary>Resultado</summary><p>El bus de carga cae a <span class="bad">0.945 pu</span>, por debajo de 0.95. El generador ahora <b>absorbe</b> 47.45 Mvar y el compensador tiene que dar 346.54 Mvar. Las pérdidas suben a 23.27 MW. Conclusión: la tensión se controla con reactivos, y los reactivos conviene producirlos cerca de la carga.</p></details></div>
+  <div class="qa"><div class="q"><span class="n">D</span>¿Por qué en Newton-Raphson no hay ecuación de ΔQ para el bus 3?</div>
+    <details><summary>Resultado</summary><p>Porque en un bus PV la Q no está especificada: el generador da la que haga falta para sostener su tensión. Lo especificado es |V|, así que esa incógnita desaparece. El jacobiano queda de 3 × 3: dos ángulos (buses 2 y 3) y una magnitud (bus 2).</p></details></div>
+
+  <div class="box">
+    <h3>PARA CERRAR</h3>
+    <p>Con la misma Ybus del curso ya se resolvió cortocircuito, fallas y ahora flujos de carga. El flujo de carga da las tensiones y corrientes antes de la falla; esa es la «prefalla» que usamos en COMTRADE. Lo que sigue es llevar este mismo sistema a Simulink para verlo en el tiempo.</p>
+  </div>
+</div>
+<div class="bottom"></div>
+</body>
+</html>

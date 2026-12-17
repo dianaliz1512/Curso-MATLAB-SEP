@@ -12,8 +12,9 @@ Material completo del curso: páginas de retroalimentación y ejercicios, códig
 | `04-fallas-asimetricas` | Fallas asimétricas | Retro, código paso a paso y dos simuladores |
 | `05-comtrade` | De MATLAB a COMTRADE | Explicación, exportador y COMTRADE de ejemplo |
 | `06-proteccion-51` | Protección 51 / 51N | Explicación y código de coordinación |
+| `07-flujos-de-carga` | Flujos de carga | Explicación y código de Gauss-Seidel y Newton-Raphson |
 
-Pendientes: flujos de carga, Simulink/Simscape y RT-LAB/OPAL-RT.
+Pendientes: Simulink/Simscape y RT-LAB/OPAL-RT.
 
 ## Cómo publicarlo con GitHub Pages
 
