@@ -17,6 +17,7 @@
   a{color:var(--navy)}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
@@ -26,8 +27,11 @@
   .hero{position:relative;min-height:clamp(560px,78vh,760px);overflow:hidden;background:#45c4e8;color:#fff}
   .hero svg.scene{position:absolute;inset:0;width:100%;height:100%}
   .nav{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px max(5vw,16px)}
-  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;letter-spacing:.04em}
-  .logo i{width:34px;height:34px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;font-style:normal;font-size:17px}
+  .logo{display:flex;align-items:center;gap:12px;background:#fff;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;border-radius:99px;padding:6px 18px 6px 12px;box-shadow:0 6px 18px rgba(10,60,90,.18)}
+  .nav a.logo{color:var(--ink)}
+  .logo img{height:50px;width:auto;display:block}
+  .logo span{border-left:2px solid #d5e7ee;padding-left:12px}
+  @media(max-width:420px){.logo span{display:none}}
   .nav ul{display:flex;gap:22px;list-style:none;flex-wrap:wrap}
   .nav a{color:#fff;text-decoration:none;font-size:14px;font-weight:600}
   .nav a:hover{text-decoration:underline}
@@ -133,7 +137,7 @@
   </svg>
 
   <nav class="nav">
-    <div class="logo"><i>⚡</i>EPSOL · MATLAB PARA SEP</div>
+    <a class="logo" href="#" aria-label="EPSOL · Curso MATLAB para SEP"><img src="img/logo-epsol.png" alt="EPSOL"><span>Curso MATLAB para SEP</span></a>
     <ul>
       <li><a href="#ruta">Ruta</a></li>
       <li><a href="#modulos">Módulos</a></li>
@@ -222,7 +226,8 @@
   .box ul{margin-left:20px}
   .box li{margin-bottom:6px}
   code{background:#eef7fa;padding:1px 6px;border-radius:6px;font-family:Consolas,Menlo,monospace;font-size:14px;overflow-wrap:anywhere}
-  footer{background:#284a2b;color:#d9e8d0;text-align:center;font-size:14px;padding:26px 16px}
+  footer{background:#fff;color:var(--muted);font-size:14px;padding:26px 16px;display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;justify-content:center;border-top:6px solid #5fbf5a}
+  footer img{height:54px;width:auto}
 </style>
 <section class="band" id="referencias"><div class="in two">
   <div class="box">
@@ -243,7 +248,7 @@
   </div>
 </div></section>
 
-<footer>EPSOL · Curso MATLAB para Sistemas Eléctricos de Potencia · 2026</footer>
+<footer><img src="img/logo-epsol.png" alt="EPSOL"><span>Curso MATLAB para Sistemas Eléctricos de Potencia · 2026</span></footer>
 
 <script>
 {
