@@ -18,7 +18,7 @@
   /* ---------- Escenario: una escena por módulo, tarjetas que se abren ---------- */
   .barra.oscura { position: fixed; left: 0; right: 0; background: linear-gradient(180deg, rgba(2,26,58,.55), rgba(2,26,58,0)); backdrop-filter: none; -webkit-backdrop-filter: none; }
   .barra.oscura.con-borde { background: color-mix(in srgb, var(--marino) 84%, transparent); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); }
-  .escenario { --titulo: "Oswald", "Bricolage Grotesque", system-ui, sans-serif; position: relative; height: 100svh; min-height: 660px; overflow: hidden; color: #fff; background: #021A3A; isolation: isolate; outline: none; }
+  .escenario { --titulo: "Oswald", "Bricolage Grotesque", system-ui, sans-serif; position: relative; height: 100svh; min-height: 660px; overflow: hidden; overflow: clip; color: #fff; background: #021A3A; isolation: isolate; outline: none; }
   .fondos, .fondo { position: absolute; inset: 0; }
   .fondos { z-index: -2; }
   .fondo { overflow: hidden; visibility: hidden; }
@@ -81,7 +81,7 @@
   .avance i { position: absolute; inset: 0; background: #fff; transform-origin: left; transform: scaleX(var(--a, .1)); transition: transform .9s var(--curva); }
   .contador { font: 600 clamp(48px, 5.4vw, 76px)/.8 var(--titulo); display: flex; align-items: baseline; gap: 8px; min-width: 150px; justify-content: flex-end; }
   .contador small { font: 600 13px var(--mono); color: rgba(255,255,255,.6); letter-spacing: .1em; }
-  .contador .digito { display: inline-block; overflow: hidden; height: .82em; }
+  .contador .digito { display: inline-block; overflow: hidden; height: 1em; line-height: 1; padding-top: .04em; }
   .contador .digito span { display: block; animation: rodar .7s var(--salida) both; }
   @keyframes rodar { from { transform: translateY(100%); opacity: 0; } }
 
@@ -432,6 +432,7 @@ function pintarTarjetas(animar) {
       t.setAttribute('aria-label', d.m ? `Módulo ${d.n}: ${d.m.titulo}` : 'Volver al inicio del curso');
       t.innerHTML = `<img alt="" src="${d.escena}" loading="lazy"><span class="rotulo"><small>${d.m ? 'Módulo ' + d.n : 'Curso 2026'}</small><b>${esc(d.m ? d.m.titulo : 'Inicio')}</b></span>`;
       t.addEventListener('click', () => ir(+t.dataset.i, t));
+      t.addEventListener('focus', () => { sec.scrollLeft = 0; });
     }
     t.style.setProperty('--pos', pos); t.dataset.pos = pos;
     return t;
