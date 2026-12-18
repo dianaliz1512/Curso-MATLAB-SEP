@@ -41,7 +41,7 @@
   @keyframes bajar { to { opacity: 0; transform: translateY(-26px); } }
   .texto .ceja { display: flex; align-items: center; gap: 12px; font: 600 13px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: #FFD3A6; }
   .texto .ceja::before { content: ""; width: 34px; height: 2px; background: var(--naranja); }
-  .texto h1, .texto h2 { font: 600 clamp(50px, 8.2vw, 124px)/.9 var(--titulo); letter-spacing: .005em; text-transform: uppercase; margin: 22px 0 24px; text-wrap: balance; text-shadow: 0 4px 40px rgba(0,0,0,.25); }
+  .texto h1, .texto h2 { font: 600 clamp(44px, 6vw, 92px)/.92 var(--titulo); letter-spacing: .005em; text-transform: uppercase; margin: 22px 0 24px; text-wrap: balance; text-shadow: 0 4px 40px rgba(0,0,0,.25); }
   .texto h1 span, .texto h2 span { color: #FFB066; }
   .texto p { font-size: clamp(16px, 1.3vw, 18.5px); color: #DCE6F1; max-width: 33em; }
   .texto .acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 30px; }
@@ -58,10 +58,10 @@
   .cifras div b { display: block; font: 600 32px/1 var(--titulo); }
   .cifras div span { font-size: 13.5px; color: #B9CADC; }
 
-  .tarjetas { grid-column: 2; grid-row: 1 / 3; align-self: end; margin-bottom: 92px; position: relative; width: min(46vw, 700px); height: 330px; }
-  .tarjeta-m { position: absolute; left: 0; bottom: 0; width: 196px; height: 292px; border-radius: 20px; overflow: hidden; padding: 0; border: 0; cursor: pointer; color: #fff; text-align: left;
-    background: #0A2A4E; box-shadow: 0 30px 50px -24px rgba(0,0,0,.7); transform: translateX(calc(var(--pos) * 218px)); transition: transform .8s var(--curva), opacity .5s, box-shadow .3s; }
-  .tarjeta-m[data-pos="0"] { width: 214px; height: 318px; }
+  .tarjetas { grid-column: 2; grid-row: 1 / 3; align-self: end; margin-bottom: 92px; position: relative; width: min(44vw, 640px); height: 300px; }
+  .tarjeta-m { position: absolute; left: 0; bottom: 0; width: 184px; height: 270px; border-radius: 20px; overflow: hidden; padding: 0; border: 0; cursor: pointer; color: #fff; text-align: left;
+    background: #0A2A4E; box-shadow: 0 30px 50px -24px rgba(0,0,0,.7); transform: translateX(calc(var(--pos) * 200px + 16px)); transition: transform .8s var(--curva), opacity .5s, box-shadow .3s; }
+  .tarjeta-m[data-pos="0"] { width: 200px; height: 296px; transform: translateX(0); }
   .tarjeta-m img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; transition: transform .8s var(--salida); }
   .tarjeta-m::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(2,20,44,.9) 0%, rgba(2,20,44,.2) 48%, rgba(2,20,44,0) 70%); }
   .tarjeta-m .rotulo { position: absolute; left: 16px; right: 14px; bottom: 16px; z-index: 1; }
@@ -90,7 +90,7 @@
     .texto { align-self: start; }
     .tarjetas { grid-column: 1; grid-row: 3; width: 100%; height: 196px; margin: 0; }
     .tarjeta-m { width: 128px; height: 180px; border-radius: 16px; transform: translateX(calc(var(--pos) * 140px)); }
-    .tarjeta-m[data-pos="0"] { width: 128px; height: 180px; }
+    .tarjeta-m[data-pos="0"] { width: 128px; height: 180px; transform: translateX(0); }
     .tarjeta-m b { font-size: 15px; } .tarjeta-m small { font-size: 10px; }
     .mando { grid-column: 1; grid-row: 4; }
     .escenario .velo { background: linear-gradient(180deg, rgba(2,20,44,.72) 0%, rgba(2,20,44,.5) 42%, rgba(2,20,44,.2) 62%, rgba(2,20,44,.85) 100%); }
@@ -104,7 +104,7 @@
     .contador { min-width: 0; font-size: 46px; }
     .mando { gap: 12px; } .mando button { width: 46px; height: 46px; }
   }
-  @media (max-height: 760px) and (min-width: 981px) { .texto h1, .texto h2 { font-size: clamp(48px, 6.4vw, 96px); } .cifras { margin-top: 22px; } }
+  @media (max-height: 760px) and (min-width: 981px) { .texto h1, .texto h2 { font-size: clamp(42px, 5vw, 72px); } .cifras { margin-top: 22px; } }
 
   /* ---------- El sistema de ejemplo ---------- */
   .sistema { background: var(--marino); color: #fff; padding: 110px max(4vw, 18px); }
@@ -386,7 +386,7 @@ function htmlTexto(d) {
   let k = 0; const K = () => `style="--k:${k++}"`;
   if (!d.m) return `
     <div class="ceja" ${K()}>EPSOL · Curso 2026</div>
-    <h1 ${K()}>MATLAB para sistemas de <span>potencia</span></h1>
+    <h1 ${K()}>MATLAB para<br>sistemas de<br><span>potencia</span></h1>
     <p ${K()}>Programamos lo que ETAP y PSS®E calculan por dentro: cortocircuito, fallas, protección 51 y flujos de carga. Todo sobre el mismo sistema de ejemplo, para que cada módulo use lo del anterior hasta llegar a la prueba HIL.</p>
     <div class="acciones" ${K()}>
       <a class="redondo" href="01-fundamentos/retro-sesion-1.html" aria-label="Empezar en el módulo 01">${flecha}</a>
