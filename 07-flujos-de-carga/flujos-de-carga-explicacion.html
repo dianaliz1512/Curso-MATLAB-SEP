@@ -172,7 +172,11 @@ pv   = <span class="k">find</span>(tipo == 2);   pq = <span class="k">find</span
 Pesp = (bus(:,5) - bus(:,7)) / Sb;         <span class="c">% potencia neta especificada (pu)</span>
 Qesp = (bus(:,6) - bus(:,8)) / Sb;
 V0   = bus(:,3) .* <span class="k">exp</span>(1j*<span class="k">deg2rad</span>(bus(:,4)));   <span class="c">% arranque</span></code></pre></div>
-        <p class="nota">Las potencias van en MW y Mvar y se pasan a pu dividiendo entre 100 MVA. Con <code>find</code> sacamos qué buses son PV y cuáles PQ, igual que con los índices lógicos de la sesión 2.</p>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Guarda la red en dos tablas: una fila por bus y una fila por línea. Pasa las potencias a pu y separa los buses PV de los PQ.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Es la misma información que se captura en PSS®E o ETAP: tipo de bus, tensión, generación y carga. El compensador fija 1.05∠0° y cubre lo que falte, pérdidas incluidas.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>Con <code>find(tipo == 2)</code> salen los números de los buses PV sin un <code>if</code>, igual que los índices lógicos de la sesión 2. Las potencias se dividen entre 100 MVA en una sola línea porque son columnas.</p></div>
+        </div>
       </div>
 
       <div class="panel-cod" role="tabpanel" id="p2" aria-labelledby="b2" hidden>
@@ -187,7 +191,11 @@ V0   = bus(:,3) .* <span class="k">exp</span>(1j*<span class="k">deg2rad</span>(
         Y(i,j) = Y(i,j) - y;   Y(j,i) = Y(j,i) - y;
     <span class="k">end</span>
 <span class="k">end</span></code></pre></div>
-        <p class="nota">Es la misma función que usamos en cortocircuito y en fallas, ahora con la R y la X de cada línea. La Ybus es la base de todo lo que llevamos del curso.</p>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Arma la Ybus recorriendo la tabla de líneas, con la misma regla del módulo 02.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>La Ybus es la red completa en una matriz. El flujo de carga, el cortocircuito y las fallas asimétricas del curso parten de ella. Aquí las líneas sí tienen R, por eso aparecen pérdidas de potencia activa.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>Es una función: se escribe una vez y se usa en cualquier script. Recibe la tabla y el número de buses, y regresa la matriz. Dentro, <code>i</code> y <code>j</code> son nodos, por eso el contador es <code>r</code>.</p></div>
+        </div>
       </div>
 
       <div class="panel-cod" role="tabpanel" id="p3" aria-labelledby="b3" hidden>
@@ -208,7 +216,11 @@ V0   = bus(:,3) .* <span class="k">exp</span>(1j*<span class="k">deg2rad</span>(
     errGS(end+1) = <span class="k">max</span>(<span class="k">abs</span>(V - Vant));
     <span class="k">if</span> errGS(end) &lt; tol, <span class="k">break</span>; <span class="k">end</span>
 <span class="k">end</span></code></pre></div>
-        <p class="nota">Se repite hasta que ninguna tensión cambie más de 10⁻⁶ pu entre una vuelta y la siguiente.</p>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Despeja la tensión de cada bus con la ecuación de su nodo y usa de inmediato el valor nuevo para el siguiente. Repite hasta que ninguna tensión cambie más de 10⁻⁶ pu.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>En un bus PV se conoce |V| pero no Q, así que primero se calcula su Q y luego se regresa |V| a su valor. Es el método más fácil de explicar, pero en redes grandes necesita muchas vueltas.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p><code>Y(i,:)*V</code> es la suma de toda la fila en una sola operación. <code>errGS(end+1)</code> agrega el error de cada vuelta al vector para graficarlo, y <code>break</code> sale del <code>for</code> al converger.</p></div>
+        </div>
       </div>
 
       <div class="panel-cod" role="tabpanel" id="p4" aria-labelledby="b4" hidden>
@@ -231,11 +243,20 @@ V0   = bus(:,3) .* <span class="k">exp</span>(1j*<span class="k">deg2rad</span>(
     Vm(pq)   = Vm(pq)   + dx(<span class="k">numel</span>(pvpq)+1:end);
     V = Vm .* <span class="k">exp</span>(1j*th);
 <span class="k">end</span></code></pre></div>
-        <p class="nota">El jacobiano se arma con matrices completas, igual que lo hace MATPOWER por dentro. Para resolver usamos <code>\</code> y no <code>inv</code>, como vimos en la sesión de matrices.</p>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Calcula cuánto le falta a cada bus para llegar a su P y su Q, arma el jacobiano y corrige ángulos y magnitudes de todos los buses al mismo tiempo.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Es el método que usan PSS®E y ETAP. Converge en 3 vueltas aquí y en pocas más en una red de miles de buses. Los buses PV no tienen ecuación de Q porque su |V| ya está fija.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>El jacobiano se arma con matrices completas, como lo hace MATPOWER por dentro. <code>J \ F</code> resuelve sin invertir, que es más exacto y más rápido, como vimos en la sesión de matrices.</p></div>
+        </div>
       </div>
 
       <div class="panel-cod" role="tabpanel" id="p5" aria-labelledby="b5" hidden>
         <p>Imprime tensiones, potencia de cada bus, flujo y pérdidas por línea, y grafica el error de cada método por vuelta. La sección 7 compara contra MATPOWER si lo tienes instalado; se descarga gratis y se agrega con <code>addpath</code>. Lo que imprime está justo abajo.</p>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Imprime tensiones, potencia de cada bus, flujo y pérdidas por línea, y grafica el error de cada método por vuelta.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Con el flujo de cada línea se revisa su cargabilidad, y con la Q de los generadores se revisa su curva de capabilidad. La suma de las pérdidas de las líneas debe dar lo mismo que la potencia que sobra en el compensador.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>La potencia de todos los buses sale en una línea con <code>V.*conj(Y*V)</code>. Las líneas van en un <code>for</code>: en cada vuelta se calcula lo que entra por cada extremo, <code>Sij + Sji</code> son sus pérdidas y se van sumando en <code>Ptot</code> y <code>Qtot</code>.</p></div>
+        </div>
       </div>
     </section>
 
