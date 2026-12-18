@@ -3,149 +3,376 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MATLAB para SEP – Flujos de carga</title>
-<meta name="claude:search" content="Página explicativa de un curso de MATLAB para sistemas de potencia sobre flujos de carga: tipos de bus, ecuaciones de potencia, métodos de Gauss-Seidel y Newton-Raphson, código por secciones, resultados de un sistema de 3 buses, comparación de convergencia y ejercicios. Estilo de apuntes de clase.">
+<title>Flujos de carga · Curso MATLAB para SEP</title>
+<meta name="description" content="Módulo 07 del curso de MATLAB para SEP: flujos de carga con Gauss-Seidel y Newton-Raphson en un sistema de 3 buses, con simulador, código por secciones y ejercicios.">
+<meta name="theme-color" content="#F7F5F0">
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/estilo.css">
 <style>
-  /* Mismo estilo que las páginas de retroalimentación anteriores del curso */
-  :root{color-scheme:light;--navy:#021A3A;--blue:#1FA0C8;--blue2:#249FD9;--teal:#43C2C3;--green:#7ED957;--orange:#F7891E;--light:#f2f8fb;}
-  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
-  body{font-family:Arial,Helvetica,sans-serif;color:var(--navy);background:#fff;line-height:1.55;overflow-x:clip}
-  .top{height:10px;background:linear-gradient(90deg,var(--blue) 0 35%,var(--teal) 35% 75%,var(--green) 75%)}
-  .wrap{max-width:880px;margin:0 auto;padding:34px 20px 60px}
-  .kicker{color:var(--orange);font-weight:700;letter-spacing:.08em;font-size:13px}
-  h1{font-size:30px;line-height:1.15;margin:6px 0 8px}
-  .rule{width:110px;height:6px;background:var(--orange);margin:12px 0 18px}
-  .lead{font-size:17px;font-weight:700;color:var(--blue2);margin-bottom:10px}
-  code{background:#eef5f9;padding:1px 5px;border-radius:4px;font-family:Consolas,Menlo,monospace;font-size:14px;overflow-wrap:anywhere}
-  pre{background:#0d2340;color:#e8f1f8;padding:14px 16px;border-radius:10px;overflow-x:auto;font-family:Consolas,Menlo,monospace;font-size:14px;line-height:1.45;margin:8px 0}
-  pre code{background:none;padding:0;color:inherit}
-  pre .c{color:#7fc8e0}
-  details{margin-top:8px;border-left:5px solid var(--orange);padding:6px 14px;background:#fff7ef;border-radius:0 10px 10px 0}
-  summary{font-weight:700;cursor:pointer;min-height:28px}
-  .box{border:2px solid var(--blue);border-radius:14px;padding:14px 18px;background:var(--light);margin:16px 0}
-  .box h3{color:var(--blue);font-size:15px;letter-spacing:.04em;margin-bottom:6px}
-  .blk{color:var(--orange);font-weight:700;letter-spacing:.06em;font-size:13px;margin:28px 0 4px}
-  .qa{border:2px solid var(--blue);border-radius:14px;padding:14px 18px;margin:12px 0}
-  .q{font-weight:700;font-size:17px}
-  .n{display:inline-block;background:var(--navy);color:#fff;border-radius:6px;font-size:13px;padding:1px 8px;margin-right:6px}
-  .qa details ul,.qa details ol,.box ul{margin:6px 0 8px 22px}.qa details li,.box li{margin-bottom:4px}.qa details p{margin:6px 0}
-  .fx{background:#fff;border:2px dashed var(--teal);border-radius:10px;padding:10px 14px;margin:8px 0 10px;font-family:"Cambria Math",Cambria,Georgia,serif;font-size:17px}
-  .res{font-weight:700;color:var(--blue2)}
-  .bottom{height:12px;background:var(--orange)}
-  @media print{details{display:block}details>*{display:block}}
-  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  /* ---------- Encabezado del módulo ---------- */
+  .cabeza-mod { max-width: 1240px; margin: 0 auto; padding: clamp(36px, 7vh, 80px) max(4vw, 16px) 40px; position: relative; isolation: isolate; }
+  .cabeza-mod .numero { position: absolute; right: max(4vw, 16px); top: 10px; font: 800 clamp(120px, 20vw, 260px)/1 var(--display); letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 1.5px #D3DCE5; z-index: -1; user-select: none; }
+  .cabeza-mod h1 { font-size: clamp(40px, 6vw, 76px); font-weight: 800; letter-spacing: -.035em; line-height: 1; margin: 16px 0 22px; max-width: 14em; }
+  .cabeza-mod h1 span { color: var(--cian); }
+  .cabeza-mod .bajada { font-size: clamp(18px, 1.6vw, 21px); color: var(--gris); max-width: 38em; }
+  .fichas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  .ficha { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 99px; background: #fff; box-shadow: var(--sombra); text-decoration: none; font-size: 14.5px; font-weight: 500; transition: transform .25s var(--salida); }
+  .ficha:hover { transform: translateY(-2px); }
+  .ficha small { font: 600 11px var(--mono); letter-spacing: .06em; color: var(--naranja-2); }
 
-  .flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:18px 0 8px}
-  .st{flex:1 1 150px;border:2px solid var(--blue);border-radius:12px;padding:10px 12px;background:var(--light)}
-  .st b{display:block;color:var(--blue2);font-size:13px;letter-spacing:.05em}
-  .st span{font-size:14.5px}
-  .ar{align-self:center;color:var(--orange);font-weight:700;font-size:22px}
-  h2{font-size:21px;margin:30px 0 6px}
-  .sec{border:2px solid var(--blue);border-radius:14px;padding:14px 18px;margin:12px 0}
-  .sec h3{font-size:17px;margin-bottom:4px}
-  .sec p,.sec li{font-size:15.5px}
-  .sec ul,.sec ol{margin:6px 0 6px 22px}
-  .note{border-left:5px solid var(--orange);background:#fff7ef;border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
-  p{margin:6px 0}
-  @media(max-width:600px){.ar{display:none}}
-  img.fig{width:100%;height:auto;border:1px solid #d9e6ee;border-radius:10px;margin:8px 0}
-  .ok{color:#1d7a3e;font-weight:700}.bad{color:#c62828;font-weight:700}
+  /* ---------- Cuerpo con índice lateral ---------- */
+  .cuerpo { max-width: 1240px; margin: 0 auto; padding: 0 max(4vw, 16px) 80px; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 56px; }
+  .indice { position: sticky; top: 84px; align-self: start; font-size: 14px; }
+  .indice b { display: block; font: 600 11.5px var(--mono); letter-spacing: .12em; color: var(--gris); margin-bottom: 12px; }
+  .indice ol { list-style: none; border-left: 2px solid var(--linea); }
+  .indice a { display: block; padding: 6px 0 6px 16px; margin-left: -2px; border-left: 2px solid transparent; text-decoration: none; color: var(--gris); transition: color .2s, border-color .2s; }
+  .indice a:hover { color: var(--tinta); }
+  .indice a.activo { color: var(--tinta); font-weight: 600; border-left-color: var(--naranja); }
+  @media (max-width: 960px) { .cuerpo { grid-template-columns: 1fr; } .indice { display: none; } }
+
+  article > section { padding-top: 26px; margin-bottom: 64px; scroll-margin-top: 80px; }
+  article h2 { font-size: clamp(28px, 3.2vw, 40px); margin: 8px 0 18px; }
+  article h3 { margin: 28px 0 10px; }
+  article p { margin-bottom: 14px; max-width: 42em; }
+  article code { font: 500 .9em var(--mono); background: #E9EEF3; padding: 1px 6px; border-radius: 6px; }
+  .codigo code, .formula code { background: none; padding: 0; }
+
+  .formula { margin: 18px 0 22px; padding: 18px 22px; border-radius: 14px; background: #fff; border-left: 4px solid var(--cian); box-shadow: var(--sombra); font: 500 17px/1.7 var(--mono); overflow-x: auto; max-width: 42em; }
+  .formula small { display: block; font: 13px var(--texto); color: var(--gris); margin-top: 6px; }
+
+  .tipos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0; }
+  .tipo { background: #fff; border-radius: 16px; padding: 18px; box-shadow: var(--sombra); }
+  .tipo .eti { font: 600 12px var(--mono); letter-spacing: .08em; }
+  .tipo h4 { font: 700 19px var(--display); margin: 6px 0 8px; }
+  .tipo p { font-size: 15px; color: var(--gris); margin: 0; }
+  .tipo dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin-top: 10px; font-size: 13.5px; }
+  .tipo dt { font: 600 12px var(--mono); color: var(--gris); }
+  @media (max-width: 760px) { .tipos { grid-template-columns: 1fr; } }
+
+  .metodos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 18px 0; }
+  .metodo { border-radius: 18px; padding: 22px; background: #fff; box-shadow: var(--sombra); }
+  .metodo h3 { margin: 0 0 8px; }
+  .metodo .formula { font-size: 14px; margin: 12px 0; box-shadow: none; background: #F3F6F9; }
+  .metodo .pro, .metodo .contra { font-size: 15px; margin: 8px 0 0; }
+  .metodo .pro b { color: var(--verde); } .metodo .contra b { color: var(--naranja-2); }
+  @media (max-width: 760px) { .metodos { grid-template-columns: 1fr; } }
+
+  /* ---------- Código y salida ---------- */
+  .pestanas { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .pestanas button { font: 600 13.5px var(--texto); padding: 8px 14px; border-radius: 99px; border: 1.5px solid var(--linea); background: #fff; color: var(--tinta); cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+  .pestanas button[aria-selected="true"] { background: var(--marino); border-color: var(--marino); color: #fff; }
+  .panel-cod[hidden] { display: none; }
+  .panel-cod p.nota { margin-top: 14px; color: var(--gris); font-size: 15.5px; }
+  .dos { display: grid; grid-template-columns: 1.1fr .9fr; gap: 20px; align-items: start; }
+  @media (max-width: 1100px) { .dos { grid-template-columns: 1fr; } }
+
+  /* ---------- Simulador ---------- */
+  .simulador { background: var(--marino); color: #fff; border-radius: 26px; padding: clamp(18px, 3vw, 32px); box-shadow: 0 30px 60px -30px rgba(2,26,58,.6); }
+  .simulador h2 { color: #fff; }
+  .simulador p { color: #B9C9DC; }
+  .sim-rejilla { display: grid; grid-template-columns: 1.25fr .75fr; gap: 26px; margin-top: 14px; }
+  @media (max-width: 1100px) { .sim-rejilla { grid-template-columns: 1fr; } }
+  .red { width: 100%; height: auto; overflow: visible; }
+  .red .bus { stroke: var(--cian); stroke-width: 7; stroke-linecap: round; }
+  .red .lin { stroke: rgba(255,255,255,.22); stroke-width: 2; fill: none; }
+  .red .flujo { fill: none; stroke: var(--naranja); stroke-linecap: round; stroke-dasharray: 2 16; animation: corre var(--vel, 1.2s) linear infinite; animation-direction: var(--dir, normal); transition: stroke-width .5s var(--salida); }
+  @keyframes corre { to { stroke-dashoffset: -18; } }
+  .red .gen { fill: none; stroke: #fff; stroke-width: 2; }
+  .red text { font: 500 13px var(--mono); fill: #B9C9DC; }
+  .red text.fuerte { fill: #fff; font-weight: 600; font-size: 14px; }
+  .red text.v { font-size: 15px; fill: #fff; font-weight: 600; transition: fill .3s; }
+  .red text.v.baja { fill: #FF8A65; }
+  .red text.pf { fill: var(--naranja); font-weight: 600; }
+  .red .carga { fill: #fff; }
+  .mandos-sim { display: grid; gap: 16px; align-content: start; }
+  .control label { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; color: #B9C9DC; margin-bottom: 6px; }
+  .control output { font: 600 14px var(--mono); color: #fff; white-space: nowrap; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 99px; background: linear-gradient(90deg, var(--naranja) 0 var(--lleno, 50%), rgba(255,255,255,.16) var(--lleno, 50%)); outline-offset: 6px; cursor: pointer; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 2px 10px rgba(0,0,0,.4); cursor: grab; }
+  input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 2px 10px rgba(0,0,0,.4); cursor: grab; }
+  .lecturas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+  .lectura { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 14px; padding: 12px 14px; transition: border-color .3s, background .3s; }
+  .lectura span { display: block; font-size: 12.5px; color: #9DB3CC; }
+  .lectura b { font: 700 21px/1.25 var(--display); letter-spacing: -.01em; }
+  .lectura b small { font: 500 12px var(--mono); color: #9DB3CC; margin: 0 6px 0 3px; }
+  .lectura.alerta { border-color: #FF8A65; background: rgba(255,138,101,.12); }
+  .sim-pie { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 18px; }
+  .sim-pie .aviso { font-size: 14px; color: #FFB199; min-height: 1.4em; }
+  .boton.chico { min-height: 40px; padding: 0 18px; font-size: 14px; }
+
+  .grafica { background: #fff; border-radius: 18px; padding: 18px 18px 10px; box-shadow: var(--sombra); }
+  .grafica svg { width: 100%; height: auto; display: block; }
+  .grafica text { font: 12px var(--mono); fill: var(--gris); }
+  .grafica .eje { stroke: var(--linea); }
+  .grafica .tol { stroke: var(--tinta); stroke-dasharray: 3 4; }
+  .grafica .gs { fill: none; stroke: var(--cian); stroke-width: 2.4; }
+  .grafica .nr { fill: none; stroke: var(--naranja); stroke-width: 2.8; }
+  .grafica .trazo { stroke-dasharray: 2000; stroke-dashoffset: 2000; animation: dibuja 1.2s var(--salida) forwards; }
+  @keyframes dibuja { to { stroke-dashoffset: 0; } }
+  .leyenda { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; margin: 4px 0 8px; }
+  .leyenda i { display: inline-block; width: 22px; height: 4px; border-radius: 4px; vertical-align: middle; margin-right: 8px; }
+  .control.claro label { color: var(--gris); }
+  .control.claro output { color: var(--tinta); }
+  .control.claro input[type=range] { background: linear-gradient(90deg, var(--cian) 0 var(--lleno, 0%), #DCE3EA var(--lleno, 0%)); }
+
+  .claves { display: grid; gap: 0; }
+  .clave { display: grid; grid-template-columns: 130px 1fr; gap: 16px; align-items: baseline; padding: 14px 0; border-top: 1px solid var(--linea); }
+  .clave:first-child { border-top: 0; padding-top: 0; }
+  .clave b { font: 700 26px var(--display); letter-spacing: -.02em; color: var(--marino); }
+  .clave b small { font: 500 13px var(--mono); color: var(--gris); }
+  .clave p { margin: 0; font-size: 15.5px; }
+
+  /* ---------- Ejercicios ---------- */
+  .ejercicios { display: grid; gap: 14px; }
+  .ejercicio { background: #fff; border-radius: 18px; box-shadow: var(--sombra); overflow: hidden; }
+  .ejercicio summary { list-style: none; display: grid; grid-template-columns: 44px 1fr 28px; gap: 14px; align-items: center; padding: 18px 20px; cursor: pointer; font-weight: 600; font-size: 17px; }
+  .ejercicio summary::-webkit-details-marker { display: none; }
+  .ejercicio .letra { width: 44px; height: 44px; border-radius: 12px; background: var(--marino); color: #fff; display: grid; place-items: center; font: 700 18px var(--display); }
+  .ejercicio .mas { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--linea); display: grid; place-items: center; transition: transform .35s var(--salida); font-weight: 400; }
+  .ejercicio[open] .mas { transform: rotate(45deg); }
+  .ejercicio .resp { padding: 0 20px 20px 78px; }
+  .ejercicio .resp p { color: var(--gris); }
+  .malo { color: #C2410C; font-weight: 600; }
+  @media (max-width: 600px) { .ejercicio .resp { padding-left: 20px; } }
+
+  .cierre { background: linear-gradient(135deg, var(--marino), #0A3358); color: #fff; border-radius: 26px; padding: clamp(24px, 4vw, 40px); }
+  .cierre h2 { color: #fff; }
+  .cierre p { color: #C5D4E6; }
 </style>
 </head>
-<body><div class="top"></div>
-<div class="wrap">
-  <a href="../index.html" style="display:inline-block;margin-bottom:14px;color:#249FD9;font-weight:700;text-decoration:none">← Volver al curso</a>
-  <div class="kicker">CURSO MATLAB PARA SEP · MÓDULO 07</div>
-  <h1>Flujos de carga: Gauss-Seidel y Newton-Raphson</h1>
-  <div class="rule"></div>
-  <p class="lead">El script <code>flujos_de_carga_gs_nr.m</code> resuelve el mismo sistema de 3 buses con los dos métodos clásicos, compara cuántas iteraciones necesita cada uno y calcula la potencia del compensador, los flujos por línea y las pérdidas.</p>
+<body>
+<div class="progreso" aria-hidden="true"></div>
 
-  <div class="flow">
-    <div class="st"><b>1 · DATOS</b><span>Buses (slack, PV, PQ) y líneas</span></div>
-    <div class="ar">→</div>
-    <div class="st"><b>2 · YBUS</b><span>La misma función de las sesiones anteriores</span></div>
-    <div class="ar">→</div>
-    <div class="st"><b>3 · ITERAR</b><span>Gauss-Seidel y Newton-Raphson</span></div>
-    <div class="ar">→</div>
-    <div class="st"><b>4 · RESULTADOS</b><span>Tensiones, flujos y pérdidas</span></div>
+<header class="barra">
+  <a class="marca" href="../"><img src="../img/logo-epsol.png" alt="EPSOL"><span>Curso MATLAB para SEP</span></a>
+  <nav aria-label="Navegación del curso">
+    <a href="../06-proteccion-51/proteccion-51-explicacion.html" class="opc">← 06</a>
+    <a href="../#modulos">Todos los módulos</a>
+  </nav>
+</header>
+
+<div class="cabeza-mod">
+  <div class="numero" aria-hidden="true">07</div>
+  <div class="antetitulo aparece">Módulo 07 · Flujos de carga</div>
+  <h1 class="aparece" style="--retraso:.05s">Gauss-Seidel contra <span>Newton-Raphson</span></h1>
+  <p class="bajada aparece" style="--retraso:.1s">Resolvemos el mismo sistema de 3 buses con los dos métodos clásicos y vemos cuántas vueltas necesita cada uno. De ahí sacamos lo que aporta el compensador, los flujos por línea y las pérdidas. Más abajo hay un simulador para mover la carga y ver qué pasa.</p>
+  <div class="fichas aparece" style="--retraso:.15s">
+    <a class="ficha" href="flujos_de_carga_gs_nr.m" download><small>CÓDIGO</small> flujos_de_carga_gs_nr.m</a>
+    <a class="ficha" href="#simulador"><small>PRUEBA</small> Simulador del sistema</a>
+    <a class="ficha" href="https://drive.google.com/drive/folders/1ftLCVUqu5VuIKbrdKzrWwa5YCV7fkCqW" target="_blank" rel="noopener"><small>DRIVE</small> Carpeta del módulo</a>
   </div>
+</div>
 
-  <h2>¿Qué resuelve un flujo de carga?</h2>
-  <div class="sec">
-    <p>En cortocircuito conocíamos las fuentes y buscábamos la corriente. En un flujo de carga conocemos lo que <b>consumen las cargas</b> y lo que <b>entregan los generadores</b>, y buscamos la <b>tensión (magnitud y ángulo) de cada bus</b>. Con eso salen los flujos por las líneas, las pérdidas y lo que debe aportar el compensador.</p>
-    <p>El problema es que la potencia depende de la tensión de forma no lineal:</p>
-    <div class="fx">S<sub>i</sub> = P<sub>i</sub> + jQ<sub>i</sub> = V<sub>i</sub> · conj( Σ<sub>k</sub> Y<sub>ik</sub> V<sub>k</sub> ) &nbsp;&nbsp;&nbsp;→&nbsp; en MATLAB: <code>S = V.*conj(Y*V)</code></div>
-    <p>Como no se puede despejar V directamente, se resuelve <b>por iteraciones</b>: se supone un valor, se corrige y se repite hasta que lo calculado coincide con lo especificado.</p>
-    <h3>Los tres tipos de bus</h3>
-    <ul>
-      <li><b>Compensador (slack):</b> se conocen |V| y el ángulo (referencia 0°). Cubre lo que falte de P y Q, incluidas las pérdidas. Bus 1: 1.05 ∠ 0°.</li>
-      <li><b>PV (generador):</b> se conocen P y |V|; se calculan Q y el ángulo. Bus 3: 200 MW a 1.04 pu.</li>
-      <li><b>PQ (carga):</b> se conocen P y Q; se calculan |V| y el ángulo. Bus 2: 400 MW y 250 Mvar.</li>
-    </ul>
-  </div>
+<div class="cuerpo">
+  <aside class="indice" aria-label="En esta página">
+    <b>EN ESTA PÁGINA</b>
+    <ol>
+      <li><a href="#que-resuelve">Qué resuelve</a></li>
+      <li><a href="#tipos">Los tres tipos de bus</a></li>
+      <li><a href="#metodos">Los dos métodos</a></li>
+      <li><a href="#simulador">Simulador</a></li>
+      <li><a href="#codigo">El código</a></li>
+      <li><a href="#resultados">Resultados</a></li>
+      <li><a href="#convergencia">Convergencia</a></li>
+      <li><a href="#ejercicios">¿Qué pasa si…?</a></li>
+    </ol>
+  </aside>
 
-  <h2>Los dos métodos</h2>
-  <div class="sec">
-    <h3>Gauss-Seidel</h3>
-    <p>Despeja la tensión de cada bus de su propia ecuación y la recalcula una por una, usando siempre los valores más nuevos:</p>
-    <div class="fx">V<sub>i</sub> ← [ (P<sub>i</sub> − jQ<sub>i</sub>) / conj(V<sub>i</sub>) − Σ<sub>k≠i</sub> Y<sub>ik</sub> V<sub>k</sub> ] / Y<sub>ii</sub></div>
-    <ul>
-      <li>En el bus PV primero se calcula la Q que necesita y, después de actualizar, se regresa su magnitud a 1.04 (solo se queda el ángulo).</li>
-      <li>Es sencillo y cada iteración es barata, pero converge lento: el error baja un poco en cada vuelta.</li>
-    </ul>
-    <h3>Newton-Raphson</h3>
-    <p>Linealiza las ecuaciones de potencia alrededor del punto actual y corrige todos los ángulos y magnitudes a la vez:</p>
-    <div class="fx">[ΔP ; ΔQ] = J · [Δθ ; Δ|V|] &nbsp;&nbsp;→&nbsp;&nbsp; <code>dx = J \ F</code></div>
-    <ul>
-      <li><b>ΔP</b> se calcula en los buses PV y PQ, y <b>ΔQ</b> solo en los PQ (en el PV la Q es libre).</li>
-      <li><b>J</b> es el jacobiano: cuánto cambia P y Q si se mueve un poco cada ángulo o cada magnitud.</li>
-      <li>Cada iteración cuesta más (hay que armar J y resolver un sistema), pero converge en muy pocas: el error se va elevando al cuadrado. Es el método que usan PSS®E, ETAP y MATPOWER.</li>
-    </ul>
-  </div>
+  <article>
+    <section id="que-resuelve" class="aparece">
+      <div class="antetitulo">La idea</div>
+      <h2>¿Qué resuelve un flujo de carga?</h2>
+      <p>En cortocircuito conocíamos las fuentes y buscábamos la corriente. Aquí es al revés: sabemos <b>cuánto consumen las cargas</b> y <b>cuánto entregan los generadores</b>, y lo que buscamos es la <b>tensión de cada bus</b>, en magnitud y ángulo. Con eso ya salen los flujos por las líneas, las pérdidas y lo que tiene que dar el compensador.</p>
+      <p>El detalle es que la potencia depende de la tensión de forma no lineal:</p>
+      <div class="formula">S<sub>i</sub> = V<sub>i</sub> · conj( Σ<sub>k</sub> Y<sub>ik</sub> V<sub>k</sub> )<small>En MATLAB es una sola línea: <code>S = V.*conj(Y*V)</code></small></div>
+      <p>Como no se puede despejar V directo, se resuelve <b>iterando</b>: suponemos un valor, lo corregimos y repetimos hasta que la potencia calculada coincide con la especificada.</p>
+    </section>
 
-  <h2>El código, sección por sección</h2>
-  <div class="sec">
-    <h3>1. Datos</h3>
-<pre><code><span class="c">% [número tipo |V| ángulo Pg Qg Pd Qd]   tipo: 1 slack, 2 PV, 3 PQ</span>
+    <section id="tipos" class="aparece">
+      <div class="antetitulo">Datos del sistema</div>
+      <h2>Los tres tipos de bus</h2>
+      <p>Cada bus tiene cuatro variables: P, Q, |V| y ángulo. De cada uno conocemos dos y calculamos las otras dos. Base de 100 MVA.</p>
+      <div class="tipos">
+        <div class="tipo"><div class="eti" style="color:var(--cian)">BUS 1 · SLACK</div><h4>Compensador</h4><p>Pone la referencia de ángulo y cubre lo que falte de P y Q, pérdidas incluidas.</p><dl><dt>DATO</dt><dd>1.05 ∠ 0°</dd><dt>SALE</dt><dd>P y Q</dd></dl></div>
+        <div class="tipo"><div class="eti" style="color:var(--verde)">BUS 3 · PV</div><h4>Generador</h4><p>Entrega una P fija y sostiene su tensión con la Q que haga falta.</p><dl><dt>DATO</dt><dd>200 MW a 1.04 pu</dd><dt>SALE</dt><dd>Q y ángulo</dd></dl></div>
+        <div class="tipo"><div class="eti" style="color:var(--naranja-2)">BUS 2 · PQ</div><h4>Carga</h4><p>Consume P y Q conocidas. Es el bus donde la tensión puede caer.</p><dl><dt>DATO</dt><dd>400 MW y 250 Mvar</dd><dt>SALE</dt><dd>|V| y ángulo</dd></dl></div>
+      </div>
+      <p>Líneas en pu: 1-2 con 0.02 + j0.04, 1-3 con 0.01 + j0.03 y 2-3 con 0.0125 + j0.025.</p>
+    </section>
+
+    <section id="metodos" class="aparece">
+      <div class="antetitulo">Cómo se itera</div>
+      <h2>Los dos métodos</h2>
+      <div class="metodos">
+        <div class="metodo">
+          <h3>Gauss-Seidel</h3>
+          <p>Despeja la tensión de cada bus de su propia ecuación y la recalcula una por una, usando siempre el valor más nuevo.</p>
+          <div class="formula">V<sub>i</sub> ← [ (P<sub>i</sub> − jQ<sub>i</sub>) / conj(V<sub>i</sub>) − Σ<sub>k≠i</sub> Y<sub>ik</sub>V<sub>k</sub> ] / Y<sub>ii</sub></div>
+          <p class="pro"><b>A favor:</b> es sencillo y cada vuelta es barata.</p>
+          <p class="contra"><b>En contra:</b> converge lento, el error baja poquito en cada vuelta.</p>
+        </div>
+        <div class="metodo">
+          <h3>Newton-Raphson</h3>
+          <p>Linealiza las ecuaciones alrededor del punto actual y corrige todos los ángulos y magnitudes al mismo tiempo.</p>
+          <div class="formula">[ΔP ; ΔQ] = J · [Δθ ; Δ|V|] → <code>dx = J \ F</code></div>
+          <p class="pro"><b>A favor:</b> llega en muy pocas vueltas. Es el que usan PSS®E, ETAP y MATPOWER.</p>
+          <p class="contra"><b>En contra:</b> cada vuelta cuesta más, porque hay que armar el jacobiano.</p>
+        </div>
+      </div>
+      <p>En Gauss-Seidel, al bus PV primero se le calcula la Q que necesita, y después de actualizarlo se le regresa su magnitud de 1.04. En Newton-Raphson, ΔP va en los buses PV y PQ, y ΔQ solo en los PQ.</p>
+    </section>
+
+    <section id="simulador">
+      <div class="simulador aparece">
+        <div class="antetitulo" style="color:var(--naranja)">Pruébalo</div>
+        <h2>Simulador del sistema de 3 buses</h2>
+        <p>Es el mismo cálculo del script, corriendo aquí en la página. Mueve la carga o la tensión del generador y fíjate cómo cambian los flujos, la tensión del bus 2 y las pérdidas.</p>
+        <div class="sim-rejilla">
+          <svg class="red" viewBox="0 0 640 410" role="img" aria-labelledby="tRed">
+            <title id="tRed">Diagrama del sistema de 3 buses con los flujos de potencia calculados</title>
+            <path class="lin" d="M150 96 L300 314"/><path class="flujo" id="f12" d="M150 96 L300 314"/>
+            <path class="lin" d="M196 90 H444"/><path class="flujo" id="f13" d="M196 90 H444"/>
+            <path class="lin" d="M490 96 L340 314"/><path class="flujo" id="f23" d="M490 96 L340 314"/>
+            <circle class="gen" cx="130" cy="38" r="20"/><path class="gen" d="M120 38 q5 -8 10 0 t10 0"/><path class="gen" d="M130 58 V88"/>
+            <circle class="gen" cx="510" cy="38" r="20"/><path class="gen" d="M500 38 q5 -8 10 0 t10 0"/><path class="gen" d="M510 58 V88"/>
+            <path class="bus" d="M70 90 H196"/><path class="bus" d="M444 90 H570"/><path class="bus" d="M256 320 H384"/>
+            <path class="gen" d="M320 322 V362"/><path class="carga" d="M310 360 L320 378 L330 360 Z"/>
+            <text x="20" y="34" class="fuerte">Bus 1</text><text x="20" y="52">slack</text>
+            <text x="572" y="34" class="fuerte">Bus 3</text><text x="572" y="52">PV</text>
+            <text x="133" y="124" text-anchor="middle" class="v" id="v1"></text>
+            <text x="507" y="124" text-anchor="middle" class="v" id="v3"></text>
+            <text x="248" y="306" text-anchor="end" class="fuerte">Bus 2</text><text x="248" y="288" text-anchor="end">carga</text>
+            <text x="396" y="342" class="v" id="v2"></text>
+            <text x="320" y="402" text-anchor="middle" id="carga2"></text>
+            <text x="212" y="212" text-anchor="end" class="pf" id="t12"></text>
+            <text x="320" y="76" text-anchor="middle" class="pf" id="t13"></text>
+            <text x="428" y="212" class="pf" id="t23"></text>
+          </svg>
+          <div class="mandos-sim">
+            <div class="control"><label for="cPd">Carga del bus 2, P <output id="oPd"></output></label><input type="range" id="cPd" min="100" max="600" step="10" value="400"></div>
+            <div class="control"><label for="cQd">Carga del bus 2, Q <output id="oQd"></output></label><input type="range" id="cQd" min="0" max="400" step="10" value="250"></div>
+            <div class="control"><label for="cV3">Tensión del generador 3 <output id="oV3"></output></label><input type="range" id="cV3" min="0.95" max="1.10" step="0.01" value="1.04"></div>
+            <div class="lecturas">
+              <div class="lectura" id="lV2"><span>Tensión del bus 2</span><b id="rV2"></b></div>
+              <div class="lectura"><span>Pérdidas totales</span><b id="rPerd"></b></div>
+              <div class="lectura"><span>Compensador, bus 1</span><b id="rS1"></b></div>
+              <div class="lectura"><span>Generador 3, Q</span><b id="rQ3"></b></div>
+            </div>
+          </div>
+        </div>
+        <div class="sim-pie">
+          <span class="aviso" id="aviso" aria-live="polite"></span>
+          <button type="button" class="boton chico" id="reiniciar">Regresar al caso del script</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="codigo" class="aparece">
+      <div class="antetitulo">flujos_de_carga_gs_nr.m</div>
+      <h2>El código, sección por sección</h2>
+      <div class="pestanas" role="tablist" aria-label="Secciones del código">
+        <button role="tab" aria-selected="true" aria-controls="p1" id="b1">1 · Datos</button>
+        <button role="tab" aria-selected="false" aria-controls="p2" id="b2" tabindex="-1">2 · Ybus</button>
+        <button role="tab" aria-selected="false" aria-controls="p3" id="b3" tabindex="-1">3 · Gauss-Seidel</button>
+        <button role="tab" aria-selected="false" aria-controls="p4" id="b4" tabindex="-1">4 · Newton-Raphson</button>
+        <button role="tab" aria-selected="false" aria-controls="p5" id="b5" tabindex="-1">5 a 7 · Resultados</button>
+      </div>
+
+      <div class="panel-cod" role="tabpanel" id="p1" aria-labelledby="b1">
+        <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 1. DATOS</span></div>
+<pre><code>Sb = 100;                                  <span class="c">% MVA base</span>
+<span class="c">% bus: [número  tipo  |V|   ángulo(°)  Pg(MW)  Qg(Mvar)  Pd(MW)  Qd(Mvar)]</span>
+<span class="c">% tipo: 1 = compensador (slack), 2 = PV (generador), 3 = PQ (carga)</span>
 bus = [1  1  1.05  0    0    0    0    0;
        2  3  1.00  0    0    0  400  250;
        3  2  1.04  0  200    0    0    0];
-linea = [1 2 0.02 0.04;  1 3 0.01 0.03;  2 3 0.0125 0.025];</code></pre>
-    <p>Las potencias van en MW y Mvar y se pasan a pu dividiendo entre Sbase = 100 MVA. Con <code>find(tipo == 2)</code> y <code>find(tipo == 3)</code> se sacan las listas de buses PV y PQ (índices lógicos de la sesión 2).</p>
-  </div>
-  <div class="sec">
-    <h3>2. Ybus</h3>
-    <p>La misma función <code>armarYbus</code> de cortocircuito y fallas, ahora con R y X de cada línea. Es la prueba de que la Ybus es la base de todo: cortocircuito, fallas y flujos.</p>
-  </div>
-  <div class="sec">
-    <h3>3. Gauss-Seidel</h3>
-<pre><code>for i = 2:n                                   <span class="c">% el slack no se calcula</span>
-    if tipo(i) == 2                           <span class="c">% PV: primero su Q</span>
-        Qesp(i) = -imag(conj(V(i)) * (Y(i,:)*V));
-    end
-    Vi = ((Pesp(i) - 1j*Qesp(i))/conj(V(i)) - (Y(i,:)*V - Y(i,i)*V(i))) / Y(i,i);
-    V(i) = V(i) + alfa*(Vi - V(i));           <span class="c">% alfa: factor de aceleración</span>
-    if tipo(i) == 2, V(i) = abs(V0(i))*exp(1j*angle(V(i))); end
-end</code></pre>
-    <p>Se repite hasta que ninguna tensión cambie más de 10⁻⁶ pu entre una iteración y la siguiente.</p>
-  </div>
-  <div class="sec">
-    <h3>4. Newton-Raphson</h3>
-<pre><code>S  = V .* conj(Y*V);                          <span class="c">% potencia calculada</span>
-F  = [Pesp(pvpq) - real(S(pvpq));  Qesp(pq) - imag(S(pq))];   <span class="c">% desajustes</span>
-dVa = 1j*diag(V)*conj(diag(I) - Y*diag(V));   <span class="c">% dS/dθ</span>
-dVm = diag(V)*conj(Y*diag(V./abs(V))) + conj(diag(I))*diag(V./abs(V));   <span class="c">% dS/d|V|</span>
-J  = [real(dVa(pvpq,pvpq)) real(dVm(pvpq,pq)); imag(dVa(pq,pvpq)) imag(dVm(pq,pq))];
-dx = J \ F;                                    <span class="c">% corrección de ángulos y magnitudes</span></code></pre>
-    <p>El jacobiano se arma con matrices completas en lugar de fórmulas elemento por elemento: es la misma forma que usa MATPOWER por dentro. Para resolver se usa <code>\</code>, no <code>inv</code>, como vimos en la sesión de matrices.</p>
-  </div>
-  <div class="sec">
-    <h3>5 a 7. Resultados, gráfica y validación</h3>
-    <p>Imprime tensiones, potencia de cada bus, flujo y pérdidas por línea, y grafica el error de cada método por iteración. La sección 7 compara contra MATPOWER si está instalado (se descarga gratis y se agrega con <code>addpath</code>).</p>
-  </div>
+<span class="c">% líneas: [desde  hacia  R  X]  (pu)</span>
+linea = [1 2 0.02   0.04;
+         1 3 0.01   0.03;
+         2 3 0.0125 0.025];
 
-  <h2>Resultados</h2>
-  <div class="sec">
+tol = 1e-6;  maxIt = 100;
+n    = <span class="k">size</span>(bus, 1);
+tipo = bus(:,2);
+pv   = <span class="k">find</span>(tipo == 2);   pq = <span class="k">find</span>(tipo == 3);   pvpq = [pv; pq];
+Pesp = (bus(:,5) - bus(:,7)) / Sb;         <span class="c">% potencia neta especificada (pu)</span>
+Qesp = (bus(:,6) - bus(:,8)) / Sb;
+V0   = bus(:,3) .* <span class="k">exp</span>(1j*<span class="k">deg2rad</span>(bus(:,4)));   <span class="c">% arranque</span></code></pre></div>
+        <p class="nota">Las potencias van en MW y Mvar y se pasan a pu dividiendo entre 100 MVA. Con <code>find</code> sacamos qué buses son PV y cuáles PQ, igual que con los índices lógicos de la sesión 2.</p>
+      </div>
+
+      <div class="panel-cod" role="tabpanel" id="p2" aria-labelledby="b2" hidden>
+        <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 2. YBUS</span></div>
+<pre><code>Y = armarYbus(linea, n);
+
+<span class="k">function</span> Y = armarYbus(ramas, n)
+    Y = <span class="k">zeros</span>(n);
+    <span class="k">for</span> r = 1:<span class="k">size</span>(ramas, 1)
+        i = ramas(r,1);  j = ramas(r,2);  y = 1/(ramas(r,3) + 1j*ramas(r,4));
+        Y(i,i) = Y(i,i) + y;   Y(j,j) = Y(j,j) + y;
+        Y(i,j) = Y(i,j) - y;   Y(j,i) = Y(j,i) - y;
+    <span class="k">end</span>
+<span class="k">end</span></code></pre></div>
+        <p class="nota">Es la misma función que usamos en cortocircuito y en fallas, ahora con la R y la X de cada línea. La Ybus es la base de todo lo que llevamos del curso.</p>
+      </div>
+
+      <div class="panel-cod" role="tabpanel" id="p3" aria-labelledby="b3" hidden>
+        <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 3. GAUSS-SEIDEL</span></div>
+<pre><code>V = V0;  errGS = [];  alfa = 1.0;          <span class="c">% alfa > 1 acelera</span>
+<span class="k">for</span> it = 1:maxIt
+    Vant = V;
+    <span class="k">for</span> i = 2:n                            <span class="c">% el bus 1 (slack) no se calcula</span>
+        <span class="k">if</span> tipo(i) == 2                    <span class="c">% bus PV: primero se calcula su Q</span>
+            Qesp(i) = -<span class="k">imag</span>(<span class="k">conj</span>(V(i)) * (Y(i,:)*V));
+        <span class="k">end</span>
+        Vi = ((Pesp(i) - 1j*Qesp(i))/<span class="k">conj</span>(V(i)) - (Y(i,:)*V - Y(i,i)*V(i))) / Y(i,i);
+        V(i) = V(i) + alfa*(Vi - V(i));
+        <span class="k">if</span> tipo(i) == 2                    <span class="c">% bus PV: se respeta su |V|</span>
+            V(i) = <span class="k">abs</span>(V0(i)) * <span class="k">exp</span>(1j*<span class="k">angle</span>(V(i)));
+        <span class="k">end</span>
+    <span class="k">end</span>
+    errGS(end+1) = <span class="k">max</span>(<span class="k">abs</span>(V - Vant));
+    <span class="k">if</span> errGS(end) &lt; tol, <span class="k">break</span>; <span class="k">end</span>
+<span class="k">end</span></code></pre></div>
+        <p class="nota">Se repite hasta que ninguna tensión cambie más de 10⁻⁶ pu entre una vuelta y la siguiente.</p>
+      </div>
+
+      <div class="panel-cod" role="tabpanel" id="p4" aria-labelledby="b4" hidden>
+        <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 4. NEWTON-RAPHSON (forma polar)</span></div>
+<pre><code><span class="k">for</span> it = 1:maxIt
+    S  = V .* <span class="k">conj</span>(Y*V);                   <span class="c">% potencia calculada en cada bus</span>
+    dP = Pesp(pvpq) - <span class="k">real</span>(S(pvpq));       <span class="c">% desajustes de P (buses PV y PQ)</span>
+    dQ = Qesp(pq)   - <span class="k">imag</span>(S(pq));         <span class="c">% desajustes de Q (solo PQ)</span>
+    F  = [dP; dQ];
+    errNR(end+1) = <span class="k">max</span>(<span class="k">abs</span>(F));
+    <span class="k">if</span> errNR(end) &lt; tol, <span class="k">break</span>; <span class="k">end</span>
+    I   = Y*V;
+    dVa = 1j*<span class="k">diag</span>(V)*<span class="k">conj</span>(<span class="k">diag</span>(I) - Y*<span class="k">diag</span>(V));
+    dVm = <span class="k">diag</span>(V)*<span class="k">conj</span>(Y*<span class="k">diag</span>(V./<span class="k">abs</span>(V))) + <span class="k">conj</span>(<span class="k">diag</span>(I))*<span class="k">diag</span>(V./<span class="k">abs</span>(V));
+    J = [<span class="k">real</span>(dVa(pvpq,pvpq))  <span class="k">real</span>(dVm(pvpq,pq));
+         <span class="k">imag</span>(dVa(pq,pvpq))    <span class="k">imag</span>(dVm(pq,pq))];
+    dx = J \ F;                            <span class="c">% se resuelve con \ (no con inv)</span>
+    th = <span class="k">angle</span>(V);  Vm = <span class="k">abs</span>(V);
+    th(pvpq) = th(pvpq) + dx(1:<span class="k">numel</span>(pvpq));
+    Vm(pq)   = Vm(pq)   + dx(<span class="k">numel</span>(pvpq)+1:end);
+    V = Vm .* <span class="k">exp</span>(1j*th);
+<span class="k">end</span></code></pre></div>
+        <p class="nota">El jacobiano se arma con matrices completas, igual que lo hace MATPOWER por dentro. Para resolver usamos <code>\</code> y no <code>inv</code>, como vimos en la sesión de matrices.</p>
+      </div>
+
+      <div class="panel-cod" role="tabpanel" id="p5" aria-labelledby="b5" hidden>
+        <p>Imprime tensiones, potencia de cada bus, flujo y pérdidas por línea, y grafica el error de cada método por vuelta. La sección 7 compara contra MATPOWER si lo tienes instalado; se descarga gratis y se agrega con <code>addpath</code>. Lo que imprime está justo abajo.</p>
+      </div>
+    </section>
+
+    <section id="resultados" class="aparece">
+      <div class="antetitulo">Lo que imprime MATLAB</div>
+      <h2>Resultados</h2>
+      <div class="dos">
+        <div class="codigo consola" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Command Window</span></div>
 <pre><code>Gauss-Seidel convergió en 12 iteraciones
 Newton-Raphson convergió en 3 iteraciones
 
@@ -158,36 +385,164 @@ Newton-Raphson convergió en 3 iteraciones
     1-2   179.4 +118.7j  -171.0 -101.9j    8.39 +16.79j
     1-3    39.1  +22.1j   -38.9  -21.6j    0.18  +0.55j
     2-3  -229.0 -148.1j   238.9 +167.7j    9.85 +19.69j
-Pérdidas totales: 18.42 MW y 37.03 Mvar</code></pre>
-    <ul>
-      <li><b>Los dos métodos llegan a lo mismo</b> (diferencia de 3 × 10⁻⁷ pu), pero Newton-Raphson en 3 iteraciones y Gauss-Seidel en 12.</li>
-      <li><b>El compensador</b> entrega 218.42 MW: los 200 MW de la carga que no cubre el generador más 18.42 MW de pérdidas.</li>
-      <li><b>El generador del bus 3</b> tiene que dar 146.18 Mvar para sostener 1.04 pu. En un estudio real se revisa que eso quepa en su curva de capabilidad.</li>
-      <li><b>El bus de carga</b> queda en 0.9717 pu, dentro del rango usual de 0.95 a 1.05.</li>
-    </ul>
-  </div>
+Pérdidas totales: 18.42 MW y 37.03 Mvar</code></pre></div>
+        <div class="claves">
+          <div class="clave"><b>3 <small>vs 12</small></b><p>Los dos métodos llegan a lo mismo, con una diferencia de 3 × 10⁻⁷ pu, pero Newton-Raphson lo hace en 3 vueltas y Gauss-Seidel en 12.</p></div>
+          <div class="clave"><b>218.42 <small>MW</small></b><p>Es lo que entrega el compensador: los 200 MW de carga que no cubre el generador, más 18.42 MW de pérdidas.</p></div>
+          <div class="clave"><b>146.18 <small>Mvar</small></b><p>Es lo que tiene que dar el generador 3 para sostener 1.04 pu. En un estudio real se revisa que quepa en su curva de capabilidad.</p></div>
+          <div class="clave"><b>0.9717 <small>pu</small></b><p>Es la tensión del bus de carga, dentro del rango usual de 0.95 a 1.05.</p></div>
+        </div>
+      </div>
+    </section>
 
-  <h2>Convergencia</h2>
-  <img class="fig" src="convergencia.png" alt="Error por iteración de Gauss-Seidel y Newton-Raphson">
-  <div class="sec">
-    <p>En escala logarítmica, Gauss-Seidel baja como una línea recta (el error se divide entre 2.5 y 3 en cada vuelta). Newton-Raphson cae cada vez más rápido: de 10⁻¹ a 10⁻⁴ y luego a 10⁻⁹. Por eso en redes grandes, como la de la Península en PSS®E, se usa Newton-Raphson.</p>
-  </div>
+    <section id="convergencia" class="aparece">
+      <div class="antetitulo">Error por vuelta</div>
+      <h2>Convergencia</h2>
+      <p>En escala logarítmica, Gauss-Seidel baja casi en línea recta: el error se divide entre 2.5 y 3 en cada vuelta. Newton-Raphson cae cada vez más rápido. Por eso en redes grandes, como la de la Península en PSS®E, se usa Newton-Raphson. Mueve el factor de aceleración de Gauss-Seidel y fíjate qué pasa.</p>
+      <div class="grafica">
+        <div class="leyenda"><span><i style="background:var(--cian)"></i>Gauss-Seidel · <b id="nGS"></b></span><span><i style="background:var(--naranja)"></i>Newton-Raphson · <b id="nNR"></b></span><span><i style="background:var(--tinta);height:2px"></i>Tolerancia 10⁻⁶</span></div>
+        <svg id="graf" viewBox="0 0 640 300" role="img" aria-label="Error por iteración de Gauss-Seidel y Newton-Raphson en escala logarítmica"></svg>
+        <div class="control claro" style="max-width:360px;margin:10px 0 8px"><label for="cAlfa">Factor de aceleración α <output id="oAlfa"></output></label><input type="range" id="cAlfa" min="1" max="1.8" step="0.1" value="1"></div>
+      </div>
+    </section>
 
-  <h2>Ejercicios: ¿qué pasa si…?</h2>
-  <div class="qa"><div class="q"><span class="n">A</span>En Gauss-Seidel se pone el factor de aceleración <code>alfa = 1.6</code>.</div>
-    <details><summary>Resultado</summary><p>Converge en <span class="bad">17 iteraciones</span>, más que con 1.0. El factor de aceleración no siempre ayuda: si es muy grande se pasa del valor y oscila. Lo usual es probar entre 1.2 y 1.6 y quedarse con el que dé menos iteraciones. Newton-Raphson sigue en 3.</p></details></div>
-  <div class="qa"><div class="q"><span class="n">B</span>La carga del bus 2 sube de 400 a 500 MW.</div>
-    <details><summary>Resultado</summary><p>El bus 2 baja a 0.9621 pu y −4.11°. El compensador sube a 327.09 MW, el generador del bus 3 a 180.65 Mvar y las pérdidas a 27.09 MW: 100 MW más de carga cuestan casi 9 MW más de pérdidas.</p></details></div>
-  <div class="qa"><div class="q"><span class="n">C</span>El generador del bus 3 se ajusta a 1.00 pu en vez de 1.04.</div>
-    <details><summary>Resultado</summary><p>El bus de carga cae a <span class="bad">0.945 pu</span>, por debajo de 0.95. El generador ahora <b>absorbe</b> 47.45 Mvar y el compensador tiene que dar 346.54 Mvar. Las pérdidas suben a 23.27 MW. Conclusión: la tensión se controla con reactivos, y los reactivos conviene producirlos cerca de la carga.</p></details></div>
-  <div class="qa"><div class="q"><span class="n">D</span>¿Por qué en Newton-Raphson no hay ecuación de ΔQ para el bus 3?</div>
-    <details><summary>Resultado</summary><p>Porque en un bus PV la Q no está especificada: el generador da la que haga falta para sostener su tensión. Lo especificado es |V|, así que esa incógnita desaparece. El jacobiano queda de 3 × 3: dos ángulos (buses 2 y 3) y una magnitud (bus 2).</p></details></div>
+    <section id="ejercicios" class="aparece">
+      <div class="antetitulo">Para practicar</div>
+      <h2>¿Qué pasa si…?</h2>
+      <p>Primero piénsalo, luego abre la respuesta y pruébalo tú.</p>
+      <div class="ejercicios">
+        <details class="ejercicio"><summary><span class="letra">A</span><span>En Gauss-Seidel se pone el factor de aceleración <code>alfa = 1.6</code>.</span><span class="mas" aria-hidden="true">+</span></summary>
+          <div class="resp"><p>Converge en <span class="malo">17 vueltas</span>, más que con 1.0. El factor de aceleración no siempre ayuda: si es muy grande se pasa del valor y oscila. Lo normal es probar entre 1.2 y 1.6 y quedarse con el que dé menos vueltas. Newton-Raphson sigue en 3.</p>
+          <button type="button" class="boton chico claro" data-caso='{"alfa":1.6}' data-ir="convergencia">Ver en la gráfica</button></div></details>
+        <details class="ejercicio"><summary><span class="letra">B</span><span>La carga del bus 2 sube de 400 a 500 MW.</span><span class="mas" aria-hidden="true">+</span></summary>
+          <div class="resp"><p>El bus 2 baja a 0.9621 pu y −4.11°. El compensador sube a 327.09 MW, el generador 3 a 180.65 Mvar y las pérdidas a 27.09 MW. O sea, 100 MW más de carga cuestan casi 9 MW más de pérdidas.</p>
+          <button type="button" class="boton chico claro" data-caso='{"Pd":500}' data-ir="simulador">Probar en el simulador</button></div></details>
+        <details class="ejercicio"><summary><span class="letra">C</span><span>El generador del bus 3 se ajusta a 1.00 pu en vez de 1.04.</span><span class="mas" aria-hidden="true">+</span></summary>
+          <div class="resp"><p>El bus de carga cae a <span class="malo">0.945 pu</span>, abajo de 0.95. El generador ahora <b>absorbe</b> 47.45 Mvar y el compensador tiene que dar 346.54 Mvar. Las pérdidas suben a 23.27 MW. La tensión se controla con reactivos, y conviene producirlos cerca de la carga.</p>
+          <button type="button" class="boton chico claro" data-caso='{"V3":1.00}' data-ir="simulador">Probar en el simulador</button></div></details>
+        <details class="ejercicio"><summary><span class="letra">D</span><span>¿Por qué en Newton-Raphson no hay ecuación de ΔQ para el bus 3?</span><span class="mas" aria-hidden="true">+</span></summary>
+          <div class="resp"><p>Porque en un bus PV la Q no está especificada: el generador da la que haga falta para sostener su tensión. Lo que sí está fijo es |V|, así que esa incógnita desaparece. El jacobiano queda de 3 × 3: dos ángulos (buses 2 y 3) y una magnitud (bus 2).</p></div></details>
+      </div>
+    </section>
 
-  <div class="box">
-    <h3>PARA CERRAR</h3>
-    <p>Con la misma Ybus del curso ya se resolvió cortocircuito, fallas y ahora flujos de carga. El flujo de carga da las tensiones y corrientes antes de la falla; esa es la «prefalla» que usamos en COMTRADE. Lo que sigue es llevar este mismo sistema a Simulink para verlo en el tiempo.</p>
-  </div>
+    <section class="aparece">
+      <div class="cierre">
+        <div class="antetitulo" style="color:var(--naranja)">Para cerrar</div>
+        <h2>La misma Ybus, tres problemas</h2>
+        <p>Con la misma Ybus ya resolvimos cortocircuito, fallas y ahora flujos de carga. El flujo de carga nos da las tensiones y corrientes antes de la falla, o sea, la prefalla. Lo que sigue es llevar este mismo sistema a Simulink para verlo en el tiempo.</p>
+      </div>
+      <nav class="vecinos" aria-label="Otros módulos">
+        <a href="../06-proteccion-51/proteccion-51-explicacion.html"><small>← Anterior · 06</small><b>Protección 51 / 51N</b></a>
+        <div class="sig"><small>Siguiente · 08</small><b>Simulink, muy pronto</b></div>
+      </nav>
+    </section>
+  </article>
 </div>
-<div class="bottom"></div>
+
+<footer class="pie">
+  <img src="../img/logo-epsol.png" alt="EPSOL">
+  <span>Curso MATLAB para Sistemas Eléctricos de Potencia · 2026</span>
+</footer>
+
+<script src="../assets/flujo.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const base = { ...Flujo.BASE };
+let datos = { ...base }, alfa = 1;
+const f2 = x => x.toFixed(2), f1 = x => x.toFixed(1);
+
+function llenar(input) { const p = (input.value - input.min) / (input.max - input.min) * 100; input.style.setProperty('--lleno', p + '%'); }
+
+// Ancho y velocidad del flujo según los MW; el sentido sigue al signo de P.
+function flujoLinea(id, txt, P) {
+  const el = $(id), mag = Math.abs(P);
+  el.style.strokeWidth = Math.max(2.5, Math.min(14, 2 + mag / 22));
+  el.style.setProperty('--vel', Math.max(.35, 1.6 - mag / 260) + 's');
+  el.style.setProperty('--dir', P >= 0 ? 'normal' : 'reverse');
+  $(txt).textContent = `${f1(mag)} MW`;
+}
+
+function calcular() {
+  const nr = Flujo.newtonRaphson(datos);
+  $('oPd').textContent = `${datos.Pd} MW`; $('oQd').textContent = `${datos.Qd} Mvar`; $('oV3').textContent = `${datos.V3.toFixed(2)} pu`;
+  const aviso = $('aviso');
+  if (nr.noConverge || !nr.V.every(v => isFinite(v.re) && isFinite(v.im))) { aviso.textContent = 'Con estos datos el flujo no converge: la carga es demasiado grande para esta red.'; return; }
+  aviso.textContent = '';
+  const r = Flujo.resultados(nr.V);
+  $('v1').textContent = `${r.Vm[0].toFixed(4)} ∠ ${f2(r.Vg[0])}°`;
+  $('v3').textContent = `${r.Vm[2].toFixed(4)} ∠ ${f2(r.Vg[2])}°`;
+  const v2 = $('v2'); v2.textContent = `${r.Vm[1].toFixed(4)} ∠ ${f2(r.Vg[1])}°`;
+  const fuera = r.Vm[1] < 0.95 || r.Vm[1] > 1.05;
+  v2.classList.toggle('baja', fuera); $('lV2').classList.toggle('alerta', fuera);
+  $('carga2').textContent = `${datos.Pd} MW · ${datos.Qd} Mvar`;
+  const [l12, l13, l23] = r.lineas;
+  flujoLinea('f12', 't12', l12.Sij.re);   // dibujada del bus 1 al 2
+  flujoLinea('f13', 't13', l13.Sij.re);   // dibujada del bus 1 al 3
+  flujoLinea('f23', 't23', l23.Sji.re);   // dibujada del bus 3 al 2
+  $('rV2').innerHTML = `${r.Vm[1].toFixed(4)}<small>pu</small>`;
+  $('rPerd').innerHTML = `${f2(r.perd.re)}<small>MW</small>`;
+  $('rS1').innerHTML = `${f2(r.S[0].re)}<small>MW</small>${f2(r.S[0].im)}<small>Mvar</small>`;
+  $('rQ3').innerHTML = `${f2(r.S[2].im)}<small>Mvar</small>`;
+  graficar();
+}
+
+function graficar() {
+  const gs = Flujo.gaussSeidel(datos, alfa), nr = Flujo.newtonRaphson(datos);
+  $('nGS').textContent = gs.noConverge ? 'no converge en 100 vueltas' : `${gs.it} vueltas`;
+  $('nNR').textContent = nr.noConverge ? 'no converge' : `${nr.it} vueltas`;
+  $('oAlfa').textContent = alfa.toFixed(1);
+  const W = 640, H = 300, iz = 54, de = 16, ar = 14, ab = 34;
+  const nMax = Math.max(gs.err.length, nr.err.length, 4);
+  const yMin = -10, yMax = 1;
+  const X = i => iz + (i - 1) / (nMax - 1) * (W - iz - de);
+  const Y = e => { const l = Math.max(yMin, Math.min(yMax, Math.log10(Math.max(e, 1e-12)))); return ar + (yMax - l) / (yMax - yMin) * (H - ar - ab); };
+  let s = '';
+  for (let p = yMin; p <= yMax; p += 2) s += `<line class="eje" x1="${iz}" x2="${W - de}" y1="${Y(10 ** p)}" y2="${Y(10 ** p)}"/><text x="${iz - 8}" y="${Y(10 ** p) + 4}" text-anchor="end">1e${p}</text>`;
+  const paso = nMax > 40 ? 10 : nMax > 20 ? 5 : nMax > 10 ? 2 : 1;
+  for (let i = 1; i <= nMax; i += paso) s += `<text x="${X(i)}" y="${H - 12}" text-anchor="middle">${i}</text>`;
+  s += `<line class="tol" x1="${iz}" x2="${W - de}" y1="${Y(1e-6)}" y2="${Y(1e-6)}"/>`;
+  const linea = (err, cls, color) => {
+    const d = err.map((e, k) => `${k ? 'L' : 'M'}${X(k + 1).toFixed(1)} ${Y(e).toFixed(1)}`).join(' ');
+    const pts = err.map((e, k) => `<circle cx="${X(k + 1).toFixed(1)}" cy="${Y(e).toFixed(1)}" r="3.5" fill="${color}"/>`).join('');
+    return `<path class="${cls} trazo" d="${d}"/>${pts}`;
+  };
+  s += linea(gs.err, 'gs', 'var(--cian)') + linea(nr.err, 'nr', 'var(--naranja)');
+  $('graf').innerHTML = s;
+}
+
+['cPd', 'cQd', 'cV3'].forEach(id => {
+  const el = $(id), clave = id.slice(1); llenar(el);
+  el.addEventListener('input', () => { datos[clave] = +el.value; llenar(el); calcular(); });
+});
+const cA = $('cAlfa'); llenar(cA);
+cA.addEventListener('input', () => { alfa = +cA.value; llenar(cA); graficar(); });
+
+function ponerCaso(c) {
+  datos = { ...base, ...c }; delete datos.alfa; alfa = c.alfa || 1;
+  $('cPd').value = datos.Pd; $('cQd').value = datos.Qd; $('cV3').value = datos.V3; cA.value = alfa;
+  ['cPd', 'cQd', 'cV3', 'cAlfa'].forEach(id => llenar($(id)));
+  calcular();
+}
+$('reiniciar').addEventListener('click', () => ponerCaso({}));
+document.querySelectorAll('[data-caso]').forEach(b => b.addEventListener('click', () => {
+  ponerCaso(JSON.parse(b.dataset.caso));
+  $(b.dataset.ir).scrollIntoView({ behavior: 'smooth', block: 'start' });
+}));
+
+// Pestañas del código
+const tabs = [...document.querySelectorAll('[role=tab]')];
+function elegir(t) {
+  tabs.forEach(o => { const sel = o === t; o.setAttribute('aria-selected', sel); o.tabIndex = sel ? 0 : -1; $(o.getAttribute('aria-controls')).hidden = !sel; });
+}
+tabs.forEach((t, k) => {
+  t.addEventListener('click', () => elegir(t));
+  t.addEventListener('keydown', e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { const n = tabs[(k + d + tabs.length) % tabs.length]; n.focus(); elegir(n); } });
+});
+
+calcular();
+}
+</script>
+<script src="../assets/sitio.js"></script>
 </body>
 </html>
