@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>De Simulink a RT-LAB / OPAL-RT · Curso MATLAB para SEP</title>
+<meta name="claude:search" content="Página del módulo de RT-LAB y OPAL-RT de un curso de MATLAB para sistemas de potencia. Cómo organizar un modelo de Simulink en subsistemas SM_, SS_ y SC_ con OpComm, presupuesto de tiempo real y overruns, cadena de inyección hacia el relevador y prueba en lazo cerrado (HIL) con tiempos esperados de disparo.">
+<meta name="description" content="Módulo 09 del curso de MATLAB para SEP: el modelo del módulo 08 organizado para RT-LAB, el presupuesto de tiempo real y la prueba HIL del relevador R1, con dos simuladores y código explicado.">
+<meta name="theme-color" content="#F7F5F0">
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/estilo.css">
+<link rel="stylesheet" href="../assets/modulo.css">
+<style>.org{position:relative}.org svg{width:100%;height:auto;display:block}.org .caja{fill:rgba(31,160,200,.06);stroke:var(--cian);stroke-width:2;stroke-dasharray:6 5;rx:16;opacity:0;transition:opacity .6s}.org .caja.sc{fill:rgba(247,137,30,.06);stroke:var(--naranja)}.org .tcaja{font:700 14px var(--mono);fill:var(--cian);opacity:0;transition:opacity .6s}.org .tcaja.sc{fill:var(--naranja)}.org .nb{transition:transform .9s cubic-bezier(.65,0,.35,1)}.org .nb rect{fill:#fff;stroke:#C9D3DD;stroke-width:1.6;rx:9}.org .nb text{font:600 12px var(--texto);fill:var(--tinta)}.org .nb.io rect{stroke:var(--verde)}.org .nuevo{opacity:0;transition:opacity .6s .5s}.org .op rect{fill:var(--marino);stroke:var(--marino)}.org .op text{fill:#fff;font:600 11px var(--mono)}.org .flecha{fill:none;stroke:var(--marino);stroke-width:1.8;opacity:0;transition:opacity .6s .6s}.org.rt .caja,.org.rt .tcaja,.org.rt .nuevo,.org.rt .flecha{opacity:1}@media (prefers-reduced-motion:reduce){.org .nb,.org .caja,.org .nuevo{transition:none}}.reloj svg{width:100%;height:auto;display:block}.reloj text{font:11.5px var(--mono);fill:#9DB3CC}.reloj .div{stroke:rgba(255,255,255,.25)}.reloj .calc{fill:#1FA0C8}.reloj .libre{fill:rgba(255,255,255,.06)}.reloj .over{fill:#FF8A65}.ajustes{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:16px 0}.ajuste{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px 16px;display:grid;gap:12px;align-content:start}.ajuste h4{margin:0;color:#fff;font:600 15px var(--texto)}.lecturas6{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}.lectura.bien{border-color:rgba(94,224,180,.5);background:rgba(94,224,180,.08)}.medidor{display:grid;gap:12px;margin:14px 0 4px}.medidor div{display:grid;grid-template-columns:150px 1fr 120px;align-items:center;gap:12px;font-size:13.5px;color:#B9C9DC}.medidor .pista{height:12px;border-radius:99px;background:rgba(255,255,255,.08);position:relative;overflow:hidden}.medidor .pista i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:#5EE0B4;transition:width .4s,background .3s}.medidor .pista i.mal{background:#FF8A65}.medidor b{font:600 13px var(--mono);color:#fff;text-align:right}.cadena{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:20px}.cadena button{all:unset;cursor:pointer;background:#fff;border:1.5px solid var(--linea);border-radius:14px;padding:12px;display:grid;gap:4px;transition:border-color .2s,transform .2s;position:relative}.cadena button:hover,.cadena button:focus-visible{border-color:var(--cian);transform:translateY(-2px)}.cadena button[aria-pressed=true]{background:var(--marino);border-color:var(--marino)}.cadena button small{font:600 11px var(--mono);color:var(--cian)}.cadena button b{font:700 14px var(--display);color:var(--marino)}.cadena button[aria-pressed=true] b{color:#fff}.cadena button[aria-pressed=true] small{color:#7FD3F0}.cadena-det{margin-top:14px;background:#fff;border-radius:18px;box-shadow:var(--sombra);padding:16px 20px}.cadena-det h4{margin:0 0 6px;font:700 18px var(--display);color:var(--marino)}.cadena-det p{margin:6px 0 0;font-size:15px}@media (max-width:860px){.cadena{grid-template-columns:repeat(3,1fr)}.medidor div{grid-template-columns:110px 1fr 90px}}</style>
+</head>
+<body>
+<div class="progreso" aria-hidden="true"></div>
+<header class="barra">
+  <a class="marca" href="../"><img src="../img/logo-epsol.png" alt="EPSOL"><span>Curso MATLAB para SEP</span></a>
+  <nav aria-label="Navegación del curso">
+    <a href="../08-simulink/simulink-explicacion.html" class="opc">← 08</a>
+    <a href="../#modulos">Todos los módulos</a>
+  </nav>
+</header>
+<div class="cabeza-mod">
+  <div class="numero" aria-hidden="true">09</div>
+  <div class="antetitulo aparece">Módulo 09 · Tiempo real</div>
+  <h1 class="aparece" style="--retraso:.05s">De Simulink a <span>RT-LAB / OPAL-RT</span></h1>
+  <p class="bajada aparece" style="--retraso:.1s">El modelo del módulo 08 ya corre con paso fijo. Para que alimente a un relevador real falta organizarlo como lo pide RT-LAB, comprobar que cada paso se calcule a tiempo y saber qué corriente le llega al relevador.</p>
+  <div class="fichas aparece" style="--retraso:.15s"><a class="ficha" href="preparar_rtlab_hil.m" download><small>CÓDIGO</small> preparar_rtlab_hil.m</a><a class="ficha" href="#presupuesto"><small>PRUEBA</small> Presupuesto de tiempo</a><a class="ficha" href="#lazo"><small>PRUEBA</small> Lazo con el relevador</a></div>
+  
+</div>
+<div class="cuerpo">
+  <aside class="indice" aria-label="En esta página">
+    <b>EN ESTA PÁGINA</b>
+    <ol><li><a href="#idea">Qué cambia en tiempo real</a></li><li><a href="#organizar">SM_, SS_ y SC_</a></li><li><a href="#presupuesto">Presupuesto de tiempo</a></li><li><a href="#cadena">La cadena hasta el relevador</a></li><li><a href="#lazo">Lazo con el relevador</a></li><li><a href="#resultados">Qué dicen los resultados</a></li><li><a href="#codigo">El código</a></li><li><a href="#repaso">Preguntas de repaso</a></li><li><a href="#sube-baja">¿Qué pasa si…?</a></li><li><a href="#comandos">Comandos</a></li></ol>
+  </aside>
+  <article>
+    <section id="idea" class="aparece">
+      <div class="antetitulo">El problema</div>
+      <h2>Mismo modelo, pero ahora con reloj y con un relevador conectado</h2>
+      <p>En Simulink, una simulación de 10 ciclos puede tardar un segundo o un minuto, y no importa. En un simulador de tiempo real, cada paso de 50 µs se tiene que calcular en menos de 50 µs, porque del otro lado hay un relevador real que está viendo la corriente salir por un amplificador. Si el relevador dispara, su contacto entra al simulador y abre el interruptor del modelo. Eso es una prueba en lazo cerrado, o HIL.</p>
+      <div class="tipos" style="grid-template-columns:repeat(3,1fr)">
+        <div class="tipo"><div class="eti" style="color:var(--cian)">ORGANIZAR</div><h4>Subsistemas SM_, SS_ y SC_</h4><p>RT-LAB reparte el modelo entre núcleos según el nombre de cada subsistema. Lo que se calcula va en uno y lo que se ve en pantalla en otro.</p></div>
+        <div class="tipo"><div class="eti" style="color:var(--naranja)">A TIEMPO</div><h4>Presupuesto por paso</h4><p>Si un paso tarda más que Ts hay un overrun, y la corriente que ve el relevador deja de ser la correcta.</p></div>
+        <div class="tipo"><div class="eti" style="color:var(--verde)">HASTA EL RELEVADOR</div><h4>La cadena de inyección</h4><p>Salida analógica, amplificador y TC del modelo: cada uno tiene su límite y la corriente tiene que caber en todos.</p></div>
+      </div>
+      <p style="margin-top:20px">RT-LAB es el programa de OPAL-RT. RSCAD de RTDS y otros simuladores siguen la misma idea: paso fijo, entradas y salidas físicas, y el relevador en el lazo. Lo que cambia son los nombres de los bloques y las reglas para organizar el modelo.</p>
+    </section>
+
+    <section id="organizar" class="aparece">
+      <div class="antetitulo">Organizar el modelo</div>
+      <h2>De un modelo de escritorio a SM_ y SC_</h2>
+      <p>Con el botón se reorganiza el modelo del módulo 08 como lo pide RT-LAB. Lo eléctrico y las entradas y salidas se van al SM_, y lo que se ve en pantalla se va al SC_.</p>
+      <div class="grafica org" id="org">
+        <svg id="gOrg" viewBox="0 0 760 360" role="img" aria-labelledby="tOrg">
+          <title id="tOrg">El modelo del módulo 08 reorganizado en un subsistema SM_ con la red y las entradas y salidas, y un subsistema SC_ con la pantalla, unidos por bloques OpComm</title>
+          <rect class="caja" x="14" y="34" width="480" height="312"/>
+          <text class="tcaja" x="30" y="58">SM_red · cálculo en tiempo real</text>
+          <rect class="caja sc" x="524" y="34" width="222" height="312"/>
+          <text class="tcaja sc" x="540" y="58">SC_consola · en la PC</text>
+          <path class="flecha" d="M494 130 H524"/>
+          <path class="flecha" d="M524 280 H494"/>
+          <g class="nb" data-a="20,20" data-d="40,80"><rect width="110" height="40"/><text x="55" y="25" text-anchor="middle">powergui</text></g>
+          <g class="nb" data-a="20,120" data-d="40,140"><rect width="110" height="40"/><text x="55" y="25" text-anchor="middle">Red 23 kV</text></g>
+          <g class="nb" data-a="170,120" data-d="170,140"><rect width="110" height="40"/><text x="55" y="25" text-anchor="middle">T1</text></g>
+          <g class="nb" data-a="420,80" data-d="310,90"><rect width="110" height="40"/><text x="55" y="25" text-anchor="middle">Motores</text></g>
+          <g class="nb" data-a="420,170" data-d="310,190"><rect width="110" height="40"/><text x="55" y="25" text-anchor="middle">Falla 3F</text></g>
+          <g class="nb" data-a="280,260" data-d="170,220"><rect width="110" height="40"/><text x="55" y="25" text-anchor="middle">V-I Meas.</text></g>
+          <g class="nb" data-a="600,180" data-d="575,180"><rect width="130" height="40"/><text x="65" y="25" text-anchor="middle">Scope</text></g>
+          <g class="nb" data-a="600,260" data-d="575,240"><rect width="130" height="40"/><text x="65" y="25" text-anchor="middle">Mando de la falla</text></g>
+          <g class="nb io nuevo" data-a="40,290" data-d="40,290"><rect width="200" height="40"/><text x="100" y="25" text-anchor="middle">Salida analógica → amplificador</text></g>
+          <g class="nb io nuevo" data-a="260,290" data-d="260,290"><rect width="200" height="40"/><text x="100" y="25" text-anchor="middle">Entrada digital ← disparo</text></g>
+          <g class="nb op nuevo" data-a="420,264" data-d="420,264"><rect width="62" height="32"/><text x="31" y="21" text-anchor="middle">OpComm</text></g>
+          <g class="nb op nuevo" data-a="536,114" data-d="536,114"><rect width="62" height="32"/><text x="31" y="21" text-anchor="middle">OpComm</text></g>
+        </svg>
+        <div class="sim-pie" style="margin-top:8px">
+          <span class="nota-sim" style="color:var(--gris);margin:0" id="notaOrg">Así quedó el modelo en el módulo 08: todos los bloques en el mismo nivel.</span>
+          <button type="button" class="boton chico" id="btnOrg" aria-pressed="false">Organizar para RT-LAB</button>
+        </div>
+      </div>
+      <div class="tipos" style="grid-template-columns:repeat(4,1fr);margin-top:22px">
+        <div class="tipo"><div class="eti" style="color:var(--cian)">SM_ · MAESTRO</div><p>Lleva la red, el powergui y las entradas y salidas. Corre en tiempo real en un núcleo. Siempre hay exactamente uno.</p></div>
+        <div class="tipo"><div class="eti" style="color:var(--cian)">SS_ · ESCLAVO</div><p>Cálculo extra en otro núcleo, para redes grandes. Partir la red entre núcleos necesita líneas de desacople. Para este sistema no hace falta.</p></div>
+        <div class="tipo"><div class="eti" style="color:var(--naranja)">SC_ · CONSOLA</div><p>Scopes y mandos en la PC. No corre en tiempo real: recibe datos cuando puede, y lo que pongas aquí no frena al SM_.</p></div>
+        <div class="tipo"><div class="eti" style="color:var(--marino)">OpComm</div><p>Va en cada entrada de los subsistemas de arriba. Le dice a RT-LAB qué señales cruzan de un subsistema a otro.</p></div>
+      </div>
+      <div class="claves panel" style="margin-top:20px">
+        <div class="clave"><b>1</b><p><b>Arriba solo hay subsistemas.</b> En el nivel superior del modelo no queda ningún bloque suelto: todo va dentro de un SM_, un SS_ o un SC_.</p></div>
+        <div class="clave"><b>2</b><p><b>El powergui va dentro del SM_.</b> Junto con toda la parte eléctrica, que no se puede partir entre subsistemas sin desacople.</p></div>
+        <div class="clave"><b>3</b><p><b>Paso fijo y discreto.</b> Model Settings en Fixed-step discrete, con el mismo Ts del powergui. Los bloques de E/S toman el mismo paso.</p></div>
+      </div>
+      <p style="margin-top:16px">Los bloques de entradas y salidas cambian según el simulador y la versión de RT-LAB. Se toman de la librería de RT-LAB que corresponda a la tarjeta instalada.</p>
+    </section>
+
+    <section id="presupuesto">
+      <div class="simulador aparece">
+        <div class="antetitulo" style="color:var(--naranja)">Pruébalo</div>
+        <h2>Presupuesto de tiempo</h2>
+        <p>Cada barra azul es lo que tarda el núcleo en calcular un paso. Tiene que caber antes de la siguiente línea, que es cuando el reloj pide el siguiente resultado. RT-LAB reporta el tiempo de cálculo cuando el modelo ya está corriendo.</p>
+        <div class="ajustes">
+          <div class="ajuste">
+            <h4>El paso</h4>
+            <div class="control"><label for="ts">Ts del modelo <output id="oTs"></output></label><input type="range" id="ts" min="10" max="200" step="5" value="50"></div>
+          </div>
+          <div class="ajuste">
+            <h4>El núcleo</h4>
+            <div class="control"><label for="tc">Tiempo de cálculo por paso <output id="oTc"></output></label><input type="range" id="tc" min="5" max="150" step="1" value="18"></div>
+          </div>
+        </div>
+        <div class="grafica reloj" style="background:rgba(255,255,255,.04);box-shadow:none">
+          <svg id="gReloj" viewBox="0 0 760 120" role="img" aria-labelledby="tReloj"><title id="tReloj">Seis pasos de tiempo real con el tiempo de cálculo de cada uno</title></svg>
+        </div>
+        <div class="lecturas6">
+          <div class="lectura" id="cUso"><span>Uso del núcleo</span><b id="lUso"></b></div>
+          <div class="lectura"><span>Muestras por ciclo</span><b id="lN"></b></div>
+          <div class="lectura"><span>Armónico más alto</span><b id="lH"></b></div>
+          <div class="lectura" id="cPk"><span>Pico de la falla 3F</span><b id="lPk"></b></div>
+        </div>
+        <div class="sim-pie">
+          <span class="aviso" id="avisoT" aria-live="polite"></span>
+          <button type="button" class="boton chico" id="reiniciarT">Regresar a 50 µs y 18 µs</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="cadena" class="aparece">
+      <div class="antetitulo">La cadena</div>
+      <h2>De la corriente del modelo al contacto de disparo</h2>
+      <p>Toca cada eslabón para ver qué hace y qué se revisa en él.</p>
+      <div class="cadena" id="cad" role="group" aria-label="Eslabones del lazo HIL">
+        <button type="button" data-k="0" aria-pressed="true"><small>1</small><b>Modelo</b></button>
+        <button type="button" data-k="1" aria-pressed="false"><small>2</small><b>TC del modelo</b></button>
+        <button type="button" data-k="2" aria-pressed="false"><small>3</small><b>Salida analógica</b></button>
+        <button type="button" data-k="3" aria-pressed="false"><small>4</small><b>Amplificador</b></button>
+        <button type="button" data-k="4" aria-pressed="false"><small>5</small><b>Relevador R1</b></button>
+        <button type="button" data-k="5" aria-pressed="false"><small>6</small><b>Contacto de disparo</b></button>
+      </div>
+      <div class="cadena-det" id="cadDet" aria-live="polite"></div>
+    </section>
+
+    <section id="lazo">
+      <div class="simulador aparece">
+        <div class="antetitulo" style="color:var(--naranja)">Pruébalo</div>
+        <h2>Lazo con el relevador</h2>
+        <p>Elige qué se le inyecta a R1 y con qué equipo. Las corrientes de falla son las del módulo 06 y los ajustes de R1 son los mismos: TC 800/5, arranque 4.5 A, IEC muy inversa, dial 0.10. El amplificador y la salida analógica son de ejemplo.</p>
+        <div class="ajustes">
+          <div class="ajuste">
+            <h4>Qué se inyecta</h4>
+            <div><span class="mando-titulo">Falla en 0.48 kV</span>
+              <div class="segmento" id="sCaso" role="group" aria-label="Caso a inyectar">
+                <button type="button" data-v="3F" aria-pressed="true">3F</button>
+                <button type="button" data-v="2F" aria-pressed="false">2F</button>
+                <button type="button" data-v="1F" aria-pressed="false">1F</button>
+              </div>
+            </div>
+            <div><span class="mando-titulo">Punto de la curva (sin CD)</span>
+              <div class="segmento" id="sPunto" role="group" aria-label="Múltiplo del arranque">
+                <button type="button" data-v="2" aria-pressed="false">2×</button>
+                <button type="button" data-v="3" aria-pressed="false">3×</button>
+                <button type="button" data-v="4" aria-pressed="false">4×</button>
+                <button type="button" data-v="5" aria-pressed="false">5×</button>
+                <button type="button" data-v="7" aria-pressed="false">7×</button>
+              </div>
+            </div>
+          </div>
+          <div class="ajuste">
+            <h4>El equipo (ejemplo)</h4>
+            <div class="control"><label for="k">Ganancia del amplificador <output id="oK"></output></label><input type="range" id="k" min="2" max="20" step="1" value="10"></div>
+            <div class="control"><label for="imax">Corriente máxima <output id="oImax"></output></label><input type="range" id="imax" min="10" max="100" step="1" value="32"></div>
+            <div><span class="mando-titulo">Salida analógica</span>
+              <div class="segmento" id="sV" role="group" aria-label="Rango de la salida analógica">
+                <button type="button" data-v="5" aria-pressed="false">±5 V</button>
+                <button type="button" data-v="10" aria-pressed="true">±10 V</button>
+                <button type="button" data-v="16" aria-pressed="false">±16 V</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="medidor">
+          <div><span>Corriente rms</span><span class="pista"><i id="mI"></i></span><b id="bI"></b></div>
+          <div><span>Pico en la salida</span><span class="pista"><i id="mV"></i></span><b id="bV"></b></div>
+        </div>
+        <div class="lecturas6">
+          <div class="lectura"><span>Corriente secundaria</span><b id="lIsec"></b></div>
+          <div class="lectura"><span>Pico a inyectar</span><b id="lIpk"></b></div>
+          <div class="lectura" id="cCabe"><span>¿Cabe en el equipo?</span><b id="lCabe"></b></div>
+          <div class="lectura"><span>Disparo esperado</span><b id="lT"></b></div>
+          <div class="lectura"><span>Se acepta de</span><b id="lBanda"></b></div>
+        </div>
+        <div class="sim-pie">
+          <span class="aviso" id="avisoL" aria-live="polite"></span>
+          <button type="button" class="boton chico" id="reiniciarL">Regresar a los datos del script</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultados" class="aparece">
+      <div class="antetitulo">Con los datos del script</div>
+      <h2>El paso alcanza; la falla del bus no cabe en el amplificador</h2>
+      <div class="claves panel">
+        <div class="clave"><b>36<small> %</small></b><p><b>Uso del núcleo.</b> 18 µs de cálculo en un paso de 50 µs. Sobra margen para agregar más red o bajar el paso.</p></div>
+        <div class="clave"><b>74.4<small> A</small></b><p><b>La 3F en el secundario de R1.</b> Son 11 909 A entre 160. Con la CD el pico llega a 210 A, y la salida tendría que dar 21 V. No cabe en un amplificador de 32 A.</p></div>
+        <div class="clave"><b>2× a 7×</b><p><b>Lo que sí se prueba.</b> Los puntos de la curva del módulo 06 van de 9 a 31.5 A y caben todos. Con ellos se comprueba el ajuste de R1 en lazo cerrado.</p></div>
+      </div>
+      <div class="panel" style="overflow-x:auto;margin-top:20px">
+        <table class="tabla-mini">
+          <thead><tr><th>Caso</th><th style="text-align:right">I sec</th><th style="text-align:right">Salida</th><th style="text-align:right">t esperado</th><th style="text-align:right">Banda</th><th>Dispara</th></tr></thead>
+          <tbody>
+            <tr><td>Falla 3F</td><td class="num">74.43 A</td><td class="num">21.05 V pico</td><td class="num">0.0869 s</td><td class="num">0.047 a 0.127 s</td><td>51</td></tr>
+            <tr><td>Falla 2F</td><td class="num">64.46 A</td><td class="num">18.23 V pico</td><td class="num">0.1013 s</td><td class="num">0.061 a 0.141 s</td><td>51</td></tr>
+            <tr><td>Falla 1F</td><td class="num">74.69 A</td><td class="num">21.13 V pico</td><td class="num">0.0768 s</td><td class="num">0.037 a 0.117 s</td><td>51N</td></tr>
+            <tr><td>Punto 2×</td><td class="num">9.00 A</td><td class="num">0.90 V rms</td><td class="num">1.350 s</td><td class="num">1.283 a 1.417 s</td><td>51</td></tr>
+            <tr><td>Punto 7×</td><td class="num">31.50 A</td><td class="num">3.15 V rms</td><td class="num">0.225 s</td><td class="num">0.185 a 0.265 s</td><td>51</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:16px">Los tiempos son los mismos del módulo 06, porque el relevador y sus ajustes son los mismos. Lo que agrega el lazo HIL es pequeño: hasta un paso de 50 µs en lo que el simulador ve el disparo, más el cierre del contacto. Para probar la falla completa del bus se necesita un amplificador más grande o las entradas de bajo nivel del relevador, si las tiene.</p>
+    </section>
+
+    <section id="codigo" class="aparece">
+      <div class="antetitulo">preparar_rtlab_hil.m</div>
+      <h2>El código, sección por sección</h2>
+      <p>El script junta en una sola corrida las cuentas que se hacen antes de conectar el relevador. Los datos del amplificador y de la salida analógica están marcados como ejemplo para cambiarlos por los del equipo.</p>
+      <div class="pestanas" role="tablist" aria-label="Secciones del código">
+        <button role="tab" aria-selected="true" aria-controls="c1" id="tc1">1 · Presupuesto</button>
+        <button role="tab" aria-selected="false" aria-controls="c2" id="tc2" tabindex="-1">2 · Cadena</button>
+        <button role="tab" aria-selected="false" aria-controls="c3" id="tc3" tabindex="-1">3 · Tiempo esperado</button>
+        <button role="tab" aria-selected="false" aria-controls="c4" id="tc4" tabindex="-1">4 · Revisar el modelo</button>
+        <button role="tab" aria-selected="false" aria-controls="c5" id="tc5" tabindex="-1">5 · Lo que imprime</button>
+      </div>
+      <div class="panel-cod" role="tabpanel" id="c1" aria-labelledby="tc1">
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 2. PRESUPUESTO DE TIEMPO</span></div>
+<pre><code>N      = 1/(f*Ts);                  <span class="c">% muestras por ciclo</span>
+h_max  = <span class="n">floor</span>(1/(2*Ts)/f);         <span class="c">% armónico más alto que se puede representar (Nyquist)</span>
+uso    = t_calc/Ts*100;             <span class="c">% uso del núcleo [%]</span>
+<span class="k">if</span> t_calc &gt; Ts
+    <span class="n">fprintf</span>('   -&gt; OVERRUN: el paso no termina a tiempo\n');
+<span class="k">elseif</span> uso &gt; 70
+    <span class="n">fprintf</span>('   -&gt; muy justo, deja poco margen\n');
+<span class="k">else</span>
+    <span class="n">fprintf</span>('   -&gt; con margen\n');
+<span class="k">end</span></code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Calcula cuántas muestras hay por ciclo, hasta qué armónico llega el modelo y qué parte del paso se va en cálculo. Luego dice si hay overrun, si está justo o si hay margen.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Es la primera revisión antes de conectar un relevador. Con overruns la forma de onda que sale ya no es la de la red, y la prueba no vale. El 70 % es un criterio práctico para dejar margen, no una norma.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p><code>if … elseif … else</code> revisa de lo más grave a lo menos grave, y solo entra al primer caso que se cumple. <code>floor</code> redondea hacia abajo, porque un armónico a medias no cuenta.</p></div>
+        </div>
+      </div>
+      <div class="panel-cod" role="tabpanel" id="c2" aria-labelledby="tc2" hidden>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 3. LO QUE LLEGA AL RELEVADOR EN CADA FALLA</span></div>
+<pre><code>Isec  = I_R1 / R1.RTC;              <span class="c">% [A rms secundarios]</span>
+Ipico = kappa * <span class="n">sqrt</span>(2) * Isec;     <span class="c">% peor pico con CD [A]</span>
+Vpico = Ipico / amp.K;              <span class="c">% lo que tiene que dar la salida analógica [V]</span>
+cabe  = Isec &lt;= amp.Imax &amp; Vpico &lt;= ao.Vmax;</code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Pasa la corriente primaria a secundaria con la relación del TC, le pone el peor pico con CD y calcula cuánto voltaje necesita la salida analógica. Al final revisa las dos condiciones.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>El amplificador tiene un límite de corriente y la salida analógica uno de voltaje. Si el pico no cabe, la onda se recorta, el relevador ve menos corriente y dispara más tarde de lo que debería.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>Todo opera sobre el vector de las tres fallas a la vez. <code>&amp;</code> compara elemento por elemento y <code>cabe</code> queda como un vector lógico, uno por falla.</p></div>
+        </div>
+      </div>
+      <div class="panel-cod" role="tabpanel" id="c3" aria-labelledby="tc3" hidden>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 4. TIEMPO ESPERADO DE DISPARO Y BANDA</span></div>
+<pre><code>t_VI = @(M, TMS) TMS * 13.5 ./ (M - 1);
+t_NI = @(M, TMS) TMS * 0.14 ./ (M.^0.02 - 1);
+<span class="k">for</span> k = 1:<span class="n">numel</span>(fallas)
+    t = t_VI(Isec(k)/R1.Is, R1.TMS);
+    <span class="k">if</span> I_R1N(k) &gt; 0
+        t = <span class="n">min</span>(t, t_NI(I_R1N(k)/R1N.RTC/R1N.Is, R1N.TMS));   <span class="c">% dispara la primera función</span>
+    <span class="k">end</span>
+    tol = <span class="n">max</span>(0.05*t, 0.04);
+<span class="k">end</span></code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Calcula el tiempo de la curva IEC de R1 para cada falla. En la falla a tierra también calcula el 51N y se queda con el que llegue primero.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Es la tabla contra la que se compara lo que mide el simulador. Si el disparo cae dentro de la banda, el relevador y sus ajustes responden como se calculó en el módulo 06.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>Las curvas son funciones anónimas, así el script corre igual en Octave. <code>min</code> escoge la primera función que opera, igual que en el módulo 06.</p></div>
+        </div>
+      </div>
+      <div class="panel-cod" role="tabpanel" id="c4" aria-labelledby="tc4" hidden>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 6. REVISIÓN DEL MODELO PARA RT-LAB (necesita Simulink)</span></div>
+<pre><code>arriba  = find_system(modelo, 'SearchDepth', 1, 'Type', 'Block');
+arriba  = arriba(~<span class="n">strcmp</span>(arriba, modelo));
+nombres = cellstr(get_param(arriba, 'Name'));
+nSM = <span class="n">sum</span>(strncmp(nombres, 'SM_', 3));
+nSC = <span class="n">sum</span>(strncmp(nombres, 'SC_', 3));
+otros = nombres(~(strncmp(nombres, 'SM_', 3) | strncmp(nombres, 'SS_', 3) | strncmp(nombres, 'SC_', 3)));
+<span class="n">fprintf</span>('  Solver: %s, paso %s\n', get_param(modelo, 'SolverType'), get_param(modelo, 'FixedStep'));</code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Abre el modelo sin mostrarlo, lista los bloques del nivel de arriba, cuenta cuántos empiezan con SM_ y SC_, y avisa de los que no deberían estar ahí. También imprime el solver y el paso.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Son las reglas de RT-LAB que más se olvidan. Revisarlas desde MATLAB evita compilar el modelo para el simulador y descubrir el error hasta entonces.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p><code>find_system</code> y <code>get_param</code> leen un modelo de Simulink desde código. <code>'SearchDepth', 1</code> se queda en el nivel de arriba. <code>strncmp(…, 3)</code> compara solo los primeros 3 caracteres, y <code>cellstr</code> asegura una lista aunque arriba haya un solo bloque. Esta sección necesita Simulink y el modelo guardado; si no están, el script la salta.</p></div>
+        </div>
+      </div>
+      <div class="panel-cod" role="tabpanel" id="c5" aria-labelledby="tc5" hidden>
+<div class="codigo consola" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Ventana de comandos</span></div>
+<pre><code>PRESUPUESTO DE TIEMPO
+  Ts = 50 us   333.3 muestras por ciclo   hasta el armónico 166
+  Cálculo por paso 18 us = 36 % del paso   -&gt; con margen
+
+CADENA DE INYECCIÓN (TC 800/5, amplificador de 10 A/V, hasta 32 A)
+  Falla   I primaria   I sec    pico con CD   salida     ¿cabe?
+  3F       11909.0 A   74.43 A      210.5 A    21.05 V     NO
+  2F       10313.5 A   64.46 A      182.3 A    18.23 V     NO
+  1F       11950.5 A   74.69 A      211.3 A    21.13 V     NO
+
+TIEMPO ESPERADO DE R1 (banda: el mayor entre 5 % y 40 ms)
+  3F     0.0869 s   se acepta de 0.0469 a 0.1269 s
+  2F     0.1013 s   se acepta de 0.0613 a 0.1413 s
+  1F     0.0768 s   se acepta de 0.0368 a 0.1168 s
+
+PUNTOS DE LA CURVA QUE SÍ CABEN EN EL AMPLIFICADOR
+  Múltiplo   I sec    salida rms   t esperado   banda
+      2×      9.00 A      0.90 V      1.350 s   1.283 a 1.417 s
+      3×     13.50 A      1.35 V      0.675 s   0.635 a 0.715 s
+      4×     18.00 A      1.80 V      0.450 s   0.410 a 0.490 s
+      5×     22.50 A      2.25 V      0.338 s   0.298 a 0.378 s
+      7×     31.50 A      3.15 V      0.225 s   0.185 a 0.265 s
+
+EN EL LAZO HIL el tiempo medido es el del relevador más hasta 50 us de muestreo
+  y 5 ms del contacto (si se mide en la entrada digital del simulador).</code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué dice</b><p>El paso tiene margen, ninguna falla del bus cabe en el amplificador de ejemplo y los cinco puntos de la curva sí caben. La última línea recuerda que el tiempo medido en el lazo incluye el muestreo y el contacto.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Es el plan de prueba: qué se puede inyectar, cuánto debe tardar R1 en cada caso y qué banda se acepta. En la 1F el tiempo es del 51N.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p><code>%-5s</code> alinea el nombre de la falla y <code>%5d×</code> el múltiplo, para que la tabla se lea en columnas sin usar una tabla de MATLAB.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="repaso" class="aparece">
+      <div class="repaso" id="r09">
+        <div class="antetitulo">Retroalimentación</div>
+        <h2>Preguntas de repaso</h2>
+        <p>Intenta contestar antes de abrir cada respuesta. Tu avance se guarda en este navegador.</p>
+        <div class="repaso-cabeza">
+          <div class="filtros" role="group" aria-label="Filtrar por tema">
+            <button type="button" data-tema="todas" aria-pressed="true">Todas</button>
+            <button type="button" data-tema="real" aria-pressed="false">Tiempo real</button>
+            <button type="button" data-tema="rtlab" aria-pressed="false">RT-LAB</button>
+            <button type="button" data-tema="hil" aria-pressed="false">HIL</button>
+            <button type="button" data-tema="codigo" aria-pressed="false">El código</button>
+          </div>
+          <div class="avance"><span class="pista"><i></i></span><b>0 de 12</b><button type="button" class="reiniciar-avance boton claro chico" style="min-height:30px;padding:0 12px;font-size:12px">Reiniciar</button></div>
+        </div>
+        <div class="preguntas">
+          <details class="pregunta" data-tema="real"><summary><span class="num">1</span><span>¿Qué cambia al pasar de Simulink a un simulador de tiempo real?</span><span class="mas">+</span></summary><div class="resp">
+            <p>El modelo es el mismo, pero cada paso tiene un plazo: se calcula antes de que pase su tiempo real. Además el modelo saca señales físicas por sus salidas y lee contactos por sus entradas.</p></div></details>
+          <details class="pregunta" data-tema="real"><summary><span class="num">2</span><span>¿Qué es un overrun y por qué invalida la prueba?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Es un paso que tardó más que Ts. La salida se queda con el valor anterior y la forma de onda ya no es la de la red.</p>
+            <p>El relevador mide una corriente que no corresponde al modelo, y el tiempo de disparo deja de significar algo.</p></div></details>
+          <details class="pregunta" data-tema="real"><summary><span class="num">3</span><span>Si el paso sobra, ¿por qué no usar 1 ms y ahorrar cálculo?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Con 1 ms quedan 17 muestras por ciclo. El pico de la falla sale 2 % abajo, el fasor se desvía y solo se representan armónicos hasta el 8.</p>
+            <p>El relevador muestrea más rápido que eso y vería una onda escalonada.</p></div></details>
+          <details class="pregunta" data-tema="rtlab"><summary><span class="num">4</span><span>¿Por qué hay un solo SM_?</span><span class="mas">+</span></summary><div class="resp">
+            <p>El SM_ es el que marca el paso de toda la simulación y el que lleva el reloj. Los SS_ calculan en otros núcleos siguiendo al SM_, y el SC_ solo muestra.</p></div></details>
+          <details class="pregunta" data-tema="rtlab"><summary><span class="num">5</span><span>¿Qué va en el SC_ y por qué no frena al modelo?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Los scopes, las gráficas y los mandos, como el botón que cierra la falla. Corre en la PC y no en tiempo real: recibe datos cuando puede.</p>
+            <p>Por eso un scope pesado en el SC_ no causa overruns, pero uno dentro del SM_ sí podría.</p></div></details>
+          <details class="pregunta" data-tema="rtlab"><summary><span class="num">6</span><span>¿Para qué sirve el bloque OpComm?</span><span class="mas">+</span></summary><div class="resp">
+            <p>RT-LAB lo pide en cada entrada de los subsistemas del nivel de arriba. Con él sabe qué señales viajan entre subsistemas, que pueden estar en núcleos distintos o en la PC.</p></div></details>
+          <details class="pregunta" data-tema="rtlab"><summary><span class="num">7</span><span>¿Por qué el powergui y toda la red van en el mismo SM_?</span><span class="mas">+</span></summary><div class="resp">
+            <p>El powergui resuelve la red completa como un solo conjunto de ecuaciones. Si la red se partiera entre subsistemas sin líneas de desacople, cada núcleo tendría un pedazo sin el resto.</p></div></details>
+          <details class="pregunta" data-tema="hil"><summary><span class="num">8</span><span>¿En qué se distingue una prueba HIL de una prueba con la maleta?</span><span class="mas">+</span></summary><div class="resp">
+            <p>La maleta inyecta valores fijos y mide el tiempo. En HIL el relevador está dentro de la red simulada: cuando dispara, se abre el interruptor del modelo y la corriente cambia, como en campo.</p>
+            <p>Así se prueba la coordinación completa, el recierre o la protección de varias zonas a la vez.</p></div></details>
+          <details class="pregunta" data-tema="hil"><summary><span class="num">9</span><span>¿Por qué no se puede inyectar la falla completa del bus?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Son 74.4 A secundarios, y con la CD el pico llega a 210 A. El amplificador de ejemplo da 32 A y la salida analógica necesitaría 21 V.</p>
+            <p>Si se inyecta así, la onda se recorta y el relevador dispara tarde. Se prueba con los puntos de la curva o con un equipo de mayor capacidad.</p></div></details>
+          <details class="pregunta" data-tema="hil"><summary><span class="num">10</span><span>¿Por qué en la 1F el tiempo esperado es de 0.0768 s y no de 0.087 s?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque el 51N ve toda la 3I0, 78.5 veces su arranque, y opera antes que el 51 de fase. R1 dispara con la primera función que llegue.</p></div></details>
+          <details class="pregunta" data-tema="codigo"><summary><span class="num">11</span><span>¿Por qué el script usa κ = 2 para el pico?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Es el peor caso: la CD completa. El módulo 08 dio κ = 1.992 en el bus, y por R1 el X/R es todavía mayor. Si el equipo aguanta el pico con κ = 2, aguanta cualquier ángulo de falla.</p></div></details>
+          <details class="pregunta" data-tema="codigo"><summary><span class="num">12</span><span>¿Qué hace strncmp(nombres, 'SM_', 3)?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Compara los primeros 3 caracteres de cada nombre con 'SM_' y regresa un vector lógico. Con <code>sum</code> se cuentan los subsistemas maestros.</p></div></details>
+        </div>
+      </div>
+    </section>
+
+    <section id="sube-baja" class="aparece">
+      <div class="antetitulo">Ejercicios</div>
+      <h2>¿Qué pasa si…?</h2>
+      <p>Antes de abrir la respuesta, piensa qué límite se rompe primero. Después pruébalo en el simulador.</p>
+      <div class="ejercicios">
+        <details class="ejercicio"><summary><span class="letra">A</span><span>Se baja el paso a 25 µs con el mismo tiempo de cálculo</span><span class="mas">+</span></summary><div class="resp"><p><b>Queda muy justo.</b> 18 µs de 25 µs es el 72 % del núcleo. No hay overrun, pero cualquier bloque extra en el SM_ lo puede provocar.</p><button type="button" class="boton chico" data-caso='{"ts":25,"tc":18}' data-ir="presupuesto">Probar en el presupuesto</button></div></details>
+        <details class="ejercicio"><summary><span class="letra">B</span><span>El modelo crece y cada paso tarda 60 µs</span><span class="mas">+</span></summary><div class="resp"><p><b>Hay overrun.</b> El paso de 50 µs no alcanza. Se puede subir el paso a 75 µs o más, o mover parte de la red a un SS_ con líneas de desacople.</p><button type="button" class="boton chico" data-caso='{"ts":50,"tc":60}' data-ir="presupuesto">Probar en el presupuesto</button></div></details>
+        <details class="ejercicio"><summary><span class="letra">C</span><span>Se inyecta el punto 7× con el amplificador de ejemplo</span><span class="mas">+</span></summary><div class="resp"><p><b>Sí cabe.</b> Son 31.5 A, justo debajo de los 32 A del amplificador, y la salida da 4.5 V de pico. R1 debe disparar en 0.225 s, entre 0.185 y 0.265 s.</p><button type="button" class="boton chico" data-caso='{"punto":"7"}' data-ir="lazo">Probar en el lazo</button></div></details>
+        <details class="ejercicio"><summary><span class="letra">D</span><span>¿Qué equipo haría falta para inyectar la 3F completa?</span><span class="mas">+</span></summary><div class="resp"><p><b>Uno de al menos 75 A rms</b> y una ganancia que deje el pico de 210 A dentro del rango de la salida. Con 15 A/V y ±16 V el pico queda en 14 V.</p><button type="button" class="boton chico" data-caso='{"caso":"3F","k":15,"imax":75,"v":"16"}' data-ir="lazo">Probar en el lazo</button></div></details>
+      </div>
+    </section>
+
+    <section id="comandos" class="aparece">
+      <div class="antetitulo">Para tener a la mano</div>
+      <h2>Comandos y términos de este módulo</h2>
+      <div class="glosario">
+        <input class="buscar" type="search" placeholder="Busca un comando o un tema, por ejemplo: overrun" aria-label="Buscar comando">
+        <dl>
+          <div class="g"><dt>SM_ · SS_ · SC_</dt><dd>Prefijos de los subsistemas de RT-LAB. <i>En SEP:</i> el cálculo en tiempo real, núcleos extra y la consola.</dd></div>
+          <div class="g"><dt>OpComm</dt><dd>Bloque de RT-LAB para las entradas de cada subsistema. <i>En SEP:</i> las señales entre la red y la pantalla.</dd></div>
+          <div class="g"><dt>Overrun</dt><dd>Un paso que no terminó a tiempo. <i>En SEP:</i> la prueba deja de ser válida.</dd></div>
+          <div class="g"><dt>HIL</dt><dd>Hardware in the loop, equipo real en el lazo. <i>En SEP:</i> el relevador ve la red simulada y su disparo la cambia.</dd></div>
+          <div class="g"><dt>floor</dt><dd>Redondea hacia abajo. <i>En SEP:</i> el armónico más alto que cabe en el paso.</dd></div>
+          <div class="g"><dt>if … elseif … else</dt><dd>Revisa casos en orden. <i>En SEP:</i> overrun, justo o con margen.</dd></div>
+          <div class="g"><dt>a &amp; b</dt><dd>Y lógico elemento por elemento. <i>En SEP:</i> que quepan la corriente y el voltaje a la vez.</dd></div>
+          <div class="g"><dt>@(M, TMS) …</dt><dd>Función anónima. <i>En SEP:</i> la curva IEC del relevador en una línea.</dd></div>
+          <div class="g"><dt>min(t1, t2)</dt><dd>El menor de dos valores. <i>En SEP:</i> la primera función de R1 que dispara.</dd></div>
+          <div class="g"><dt>load_system</dt><dd>Abre un modelo sin mostrarlo. <i>En SEP:</i> revisar el modelo antes de compilarlo para RT-LAB.</dd></div>
+          <div class="g"><dt>find_system</dt><dd>Busca bloques en un modelo. <i>En SEP:</i> los subsistemas del nivel de arriba.</dd></div>
+          <div class="g"><dt>get_param</dt><dd>Lee un parámetro de un bloque o del modelo. <i>En SEP:</i> el nombre de cada subsistema y el paso del solver.</dd></div>
+          <div class="g"><dt>strncmp(s, 'SM_', 3)</dt><dd>Compara los primeros n caracteres. <i>En SEP:</i> reconocer el prefijo del subsistema.</dd></div>
+        </dl>
+        <p class="vacio" hidden>No encontré ese comando en este módulo.</p>
+      </div>
+
+      <div class="cierre" style="margin-top:56px">
+        <div class="antetitulo" style="color:var(--naranja)">Para cerrar el curso</div>
+        <h2>Lo esencial del módulo</h2>
+        <p>El modelo del módulo 08 pasa a tiempo real cuando se organiza en un SM_ y un SC_, cada paso se calcula con margen y la corriente que sale cabe en la cadena hasta el relevador. Los tiempos esperados son los del módulo 06, y con eso el curso cierra el camino completo: de la red en p.u. al relevador real disparando en lazo cerrado.</p>
+        <div class="esencial"><span>Un SM_, un SC_ y OpComm</span><span>Sin overruns: 36 % del paso</span><span>74.4 A sec no caben en 32 A</span><span>Puntos 2× a 7× sí caben</span><span>R1 en 0.0869 s en la 3F</span></div>
+      </div>
+      <nav class="vecinos" aria-label="Otros módulos">
+        <a href="../08-simulink/simulink-explicacion.html"><small>← Anterior · 08</small><b>Simulink y Simscape</b></a>
+        <a class="sig" href="../#modulos"><small>Inicio →</small><b>Todos los módulos</b></a>
+      </nav>
+    </section>
+
+  </article>
+</div>
+
+<footer class="pie">
+  <img src="../img/logo-epsol.png" alt="EPSOL">
+  <span>Curso MATLAB para Sistemas Eléctricos de Potencia · 2026</span>
+</footer>
+
+<script src="../assets/falla.js"></script>
+<script src="../assets/sitio.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const llenar = r => r.style.setProperty('--lleno', ((r.value - r.min) / (r.max - r.min) * 100) + '%');
+
+// ---------- Organizar el modelo ----------
+const org = $('org');
+const nodos = [...org.querySelectorAll('.nb')];
+function colocar(rt) {
+  nodos.forEach(g => { const [x, y] = g.dataset[rt ? 'd' : 'a'].split(',').map(Number); g.style.transform = `translate(${x}px, ${y}px)`; g.setAttribute('transform', `translate(${x} ${y})`); });
+  org.classList.toggle('rt', rt);
+  $('btnOrg').setAttribute('aria-pressed', rt);
+  $('btnOrg').textContent = rt ? 'Ver el modelo del módulo 08' : 'Organizar para RT-LAB';
+  $('notaOrg').textContent = rt ? 'Lo eléctrico y las E/S en el SM_, la pantalla en el SC_, y un OpComm en cada entrada.' : 'Así quedó el modelo en el módulo 08: todos los bloques en el mismo nivel.';
+}
+$('btnOrg').addEventListener('click', () => colocar(!org.classList.contains('rt')));
+colocar(false);
+
+// ---------- Presupuesto de tiempo ----------
+const BT = { ts: 50, tc: 18 };
+let bt = { ...BT };
+function reloj() {
+  const W = 760, x0 = 20, x1 = 740, pasos = 6, ancho = (x1 - x0) / pasos, y = 34, h = 34;
+  let s = '', atraso = 0, over = 0;
+  for (let k = 0; k < pasos; k++) {
+    const ini = x0 + k * ancho;
+    s += `<rect class="libre" x="${ini + 1}" y="${y}" width="${ancho - 2}" height="${h}" rx="6"/>`;
+    const empieza = Math.max(0, atraso);
+    const dur = bt.tc / bt.ts * ancho;
+    const fin = empieza + dur;
+    const dentro = Math.min(fin, ancho) - empieza;
+    if (dentro > 0) s += `<rect class="calc" x="${ini + empieza + 1}" y="${y + 6}" width="${Math.max(dentro - 2, 1)}" height="${h - 12}" rx="4"/>`;
+    if (fin > ancho) { over++; s += `<rect class="over" x="${ini + Math.max(ancho, empieza)}" y="${y + 6}" width="${Math.min(fin - Math.max(ancho, empieza), x1 - ini - ancho)}" height="${h - 12}" rx="4"/>`; }
+    atraso = Math.max(0, fin - ancho);
+    s += `<line class="div" x1="${ini}" y1="${y - 8}" x2="${ini}" y2="${y + h + 8}"/><text x="${ini + 4}" y="${y - 12}">${k * bt.ts} µs</text>`;
+  }
+  s += `<line class="div" x1="${x1}" y1="${y - 8}" x2="${x1}" y2="${y + h + 8}"/>`;
+  s += `<text x="${x0}" y="${y + h + 28}">Azul: cálculo del paso · gris: tiempo libre${over ? ' · naranja: se pasó del paso' : ''}</text>`;
+  $('gReloj').innerHTML = `<title id="tReloj">Seis pasos de tiempo real con el tiempo de cálculo de cada uno</title>` + s;
+  return over;
+}
+function presupuesto() {
+  $('oTs').textContent = bt.ts + ' µs'; $('oTc').textContent = bt.tc + ' µs';
+  const uso = bt.tc / bt.ts * 100, N = 1e6 / (60 * bt.ts), h = Math.floor(1e6 / (2 * bt.ts) / 60);
+  reloj();
+  $('lUso').innerHTML = `${uso.toFixed(0)}<small>%</small>`;
+  $('lN').innerHTML = `${N.toFixed(1)}`;
+  $('lH').innerHTML = `${h}<small>${(h * 60 / 1000).toFixed(1)} kHz</small>`;
+  const r = window.Falla3F.calcular({ Ts: bt.ts * 1e-6 }), fino = window.Falla3F.picoFino({});
+  const err = (r.pico / fino - 1) * 100;
+  $('lPk').innerHTML = `${r.pico.toFixed(2)}<small>kA, ${Math.abs(err) < 0.05 ? '0.0' : (err > 0 ? '+' : '−') + Math.abs(err).toFixed(1)} %</small>`;
+  $('cPk').classList.toggle('alerta', Math.abs(err) > 1);
+  const c = $('cUso'); c.classList.toggle('alerta', uso > 100); c.classList.toggle('bien', uso <= 70);
+  $('avisoT').textContent = uso > 100 ? `Overrun: cada paso tarda ${bt.tc} µs y el reloj pide uno cada ${bt.ts} µs. La onda que sale ya no es la de la red.`
+    : uso > 70 ? `Sin overrun, pero con ${uso.toFixed(0)} % del núcleo queda poco margen.`
+    : `Con margen: queda ${(bt.ts - bt.tc)} µs libre en cada paso.`;
+}
+[['ts', 'ts'], ['tc', 'tc']].forEach(([id, k]) => $(id).addEventListener('input', e => { bt[k] = +e.target.value; llenar(e.target); presupuesto(); }));
+function ponerT(c) { bt = { ...BT, ...c }; $('ts').value = bt.ts; $('tc').value = bt.tc; llenar($('ts')); llenar($('tc')); presupuesto(); }
+$('reiniciarT').addEventListener('click', () => ponerT({}));
+
+// ---------- La cadena ----------
+const CADENA = [
+  ['Modelo', 'El SM_ calcula la corriente de la falla cada 50 µs, en amperes primarios. Es el mismo modelo del módulo 08, ahora con el reloj del simulador.'],
+  ['TC del modelo', 'Una ganancia de 1/160 pasa la corriente a amperes secundarios, como el TC 800/5 de R1. Si se quiere estudiar la saturación del TC, aquí va un modelo de TC en lugar de la ganancia.'],
+  ['Salida analógica', 'La tarjeta del simulador convierte la corriente en voltaje. Se divide entre la ganancia del amplificador para que cada volt corresponda a los amperes correctos. El pico con CD no debe pasar del rango de la tarjeta.'],
+  ['Amplificador', 'Convierte el voltaje en corriente real hacia el relevador. Tiene un límite de corriente: si la falla lo pasa, la onda se recorta y el relevador ve menos de lo que debería.'],
+  ['Relevador R1', 'Mide la corriente con su propio filtro, como el Fourier de un ciclo del módulo 08, y aplica su curva IEC con los ajustes del módulo 06.'],
+  ['Contacto de disparo', 'Cierra hacia una entrada digital del simulador. El modelo abre su interruptor y la corriente cae. El tiempo medido incluye el cierre del contacto y hasta un paso de muestreo.']
+];
+function cadena(k) {
+  $('cad').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.k === k));
+  $('cadDet').innerHTML = `<div class="antetitulo">Eslabón ${k + 1} de 6</div><h4>${CADENA[k][0]}</h4><p>${CADENA[k][1]}</p>`;
+}
+$('cad').querySelectorAll('button').forEach(b => b.addEventListener('click', () => cadena(+b.dataset.k)));
+cadena(0);
+
+// ---------- Lazo con el relevador ----------
+const FALLAS = { '3F': { I: 11909.0, IN: 0 }, '2F': { I: 10313.5, IN: 0 }, '1F': { I: 11950.5, IN: 12559.2 } };
+const R1 = { RTC: 160, Is: 4.5, TMS: 0.10 }, R1N = { RTC: 160, Is: 1.0, TMS: 0.05 };
+const tVI = (M, tms) => M > 1 ? tms * 13.5 / (M - 1) : Infinity;
+const tNI = (M, tms) => M > 1 ? tms * 0.14 / (M ** 0.02 - 1) : Infinity;
+const BL = { caso: '3F', punto: null, k: 10, imax: 32, v: '10' };
+let bl = { ...BL };
+function lazo() {
+  $('oK').textContent = bl.k + ' A/V'; $('oImax').textContent = bl.imax + ' A';
+  let Isec, pico, t, quien, etiqueta;
+  if (bl.punto) {
+    const M = +bl.punto; Isec = M * R1.Is; pico = Math.SQRT2 * Isec; t = tVI(M, R1.TMS); quien = '51'; etiqueta = `Punto ${M}×`;
+  } else {
+    const F = FALLAS[bl.caso]; Isec = F.I / R1.RTC; pico = 2 * Math.SQRT2 * Isec;
+    t = tVI(Isec / R1.Is, R1.TMS); quien = '51';
+    if (F.IN) { const tn = tNI(F.IN / R1N.RTC / R1N.Is, R1N.TMS); if (tn < t) { t = tn; quien = '51N'; } }
+    etiqueta = `Falla ${bl.caso}`;
+  }
+  const V = pico / bl.k, Vmax = +bl.v;
+  const okI = Isec <= bl.imax, okV = V <= Vmax, ok = okI && okV;
+  const tol = Math.max(0.05 * t, 0.04);
+  const pct = (x, m) => Math.min(100, x / m * 100);
+  $('mI').style.width = pct(Isec, bl.imax) + '%'; $('mI').classList.toggle('mal', !okI); $('bI').textContent = `${Isec.toFixed(1)} / ${bl.imax} A`;
+  $('mV').style.width = pct(V, Vmax) + '%'; $('mV').classList.toggle('mal', !okV); $('bV').textContent = `${V.toFixed(1)} / ${Vmax} V`;
+  $('lIsec').innerHTML = `${Isec.toFixed(2)}<small>A rms</small>`;
+  $('lIpk').innerHTML = `${pico.toFixed(1)}<small>A, ${bl.punto ? 'sin CD' : 'con CD'}</small>`;
+  $('lCabe').textContent = ok ? 'Sí' : 'No';
+  $('cCabe').classList.toggle('alerta', !ok); $('cCabe').classList.toggle('bien', ok);
+  $('lT').innerHTML = `${t < 1 ? t.toFixed(4) : t.toFixed(3)}<small>s, ${quien}</small>`;
+  $('lBanda').innerHTML = `${(t - tol).toFixed(3)}<small>a</small>${(t + tol).toFixed(3)}<small>s</small>`;
+  const falta = [];
+  if (!okI) falta.push(`el amplificador da ${bl.imax} A y se necesitan ${Isec.toFixed(1)} A`);
+  if (!okV) falta.push(`la salida tendría que dar ${V.toFixed(1)} V de pico y su rango es ±${Vmax} V`);
+  $('avisoL').textContent = ok ? `${etiqueta}: cabe. R1 debe disparar con su ${quien} entre ${(t - tol).toFixed(3)} y ${(t + tol).toFixed(3)} s.`
+    : `${etiqueta}: no cabe, porque ${falta.join(' y ')}. La onda se recortaría y R1 dispararía tarde.`;
+}
+function marcar() {
+  $('sCaso').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', !bl.punto && b.dataset.v === bl.caso));
+  $('sPunto').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === bl.punto));
+  $('sV').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === bl.v));
+}
+$('sCaso').addEventListener('cambio', e => { bl.caso = e.detail; bl.punto = null; marcar(); lazo(); });
+$('sPunto').addEventListener('cambio', e => { bl.punto = e.detail; marcar(); lazo(); });
+$('sV').addEventListener('cambio', e => { bl.v = e.detail; lazo(); });
+[['k', 'k'], ['imax', 'imax']].forEach(([id, k]) => $(id).addEventListener('input', e => { bl[k] = +e.target.value; llenar(e.target); lazo(); }));
+function ponerL(c) { bl = { ...BL, ...c }; $('k').value = bl.k; $('imax').value = bl.imax; llenar($('k')); llenar($('imax')); marcar(); lazo(); }
+$('reiniciarL').addEventListener('click', () => ponerL({}));
+
+document.querySelectorAll('[data-caso]').forEach(b => b.addEventListener('click', () => {
+  const c = JSON.parse(b.dataset.caso);
+  if (b.dataset.ir === 'presupuesto') ponerT(c); else ponerL(c);
+  $(b.dataset.ir).scrollIntoView({ behavior: 'smooth', block: 'start' });
+}));
+['ts', 'tc', 'k', 'imax'].forEach(id => llenar($(id)));
+presupuesto(); lazo();
+}
+</script>
+</body>
+</html>

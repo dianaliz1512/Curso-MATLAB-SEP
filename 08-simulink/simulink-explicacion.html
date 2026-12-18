@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulink y Simscape Electrical · Curso MATLAB para SEP</title>
+<meta name="claude:search" content="Página del módulo de Simulink y Simscape Electrical de un curso de MATLAB para sistemas de potencia. Falla trifásica simulada en el tiempo con componente de CD, pico y fasor de un ciclo, diagrama interactivo del modelo con los parámetros de cada bloque, paso fijo del powergui y código explicado.">
+<meta name="description" content="Módulo 08 del curso de MATLAB para SEP: la falla trifásica del módulo 03 simulada en el tiempo, el modelo de Simulink bloque por bloque, paso fijo y un simulador con la corriente de cada fase.">
+<meta name="theme-color" content="#F7F5F0">
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/estilo.css">
+<link rel="stylesheet" href="../assets/modulo.css">
+<style>.onda{position:relative}.onda svg{width:100%;height:auto;display:block;touch-action:none}.onda text{font:11.5px var(--mono);fill:var(--gris)}.onda .rej{stroke:#EEF2F6}.onda .cero{stroke:#C9D3DD}.onda .fa{stroke:#1FA0C8}.onda .fb{stroke:#F7891E}.onda .fc{stroke:#18A08B}.onda .ph{fill:none;stroke-width:1.7;stroke-linejoin:round}.onda .fou{fill:none;stroke:var(--marino);stroke-width:2.6;stroke-dasharray:6 4}.onda .env{stroke:var(--gris);stroke-dasharray:2 4;stroke-width:1.2}.onda .tf{stroke:var(--marino);stroke-dasharray:4 4;stroke-width:1.2;opacity:.55}.onda .pk{fill:var(--marino)}.onda .pkt{font-weight:600;fill:var(--marino)}.onda .cursor{stroke:var(--marino);stroke-width:1;opacity:.45}.punta{position:absolute;pointer-events:none;background:var(--marino);color:#fff;border-radius:12px;padding:10px 12px;font:12.5px/1.5 var(--mono);box-shadow:var(--sombra);opacity:0;transition:opacity .15s;min-width:150px;z-index:2}.punta b{color:#fff}.punta span{display:block}.leyenda-onda{display:flex;flex-wrap:wrap;gap:8px 18px;font:600 12.5px var(--mono);color:var(--gris);margin:10px 0 2px}.leyenda-onda i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}.ajustes{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:16px 0}.ajuste{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px 16px;display:grid;gap:12px;align-content:start}.ajuste h4{margin:0;color:#fff;font:600 15px var(--texto)}.lecturas6{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}.lectura.bien{border-color:rgba(94,224,180,.5);background:rgba(94,224,180,.08)}.diag{display:grid;grid-template-columns:1.35fr .9fr;gap:22px;align-items:start}.diag svg{width:100%;height:auto;display:block}.diag .alambre{fill:none;stroke:#9AA8B7;stroke-width:3;stroke-linecap:round}.diag.falla .alambre.vivo{stroke:var(--naranja);stroke-dasharray:10 8;animation:fluye .7s linear infinite}@keyframes fluye{to{stroke-dashoffset:-18}}@media (prefers-reduced-motion:reduce){.diag.falla .alambre.vivo{animation:none}}.diag .senal{fill:none;stroke:var(--cian);stroke-width:1.6;stroke-dasharray:4 3}.blq{cursor:pointer;outline:none}.blq rect{fill:#fff;stroke:#C9D3DD;stroke-width:1.6;rx:10;transition:stroke .2s,fill .2s}.blq:hover rect,.blq:focus-visible rect{stroke:var(--cian)}.blq[aria-pressed=true] rect{fill:var(--marino);stroke:var(--marino)}.blq text{font:600 12.5px var(--texto);fill:var(--tinta);pointer-events:none}.blq text.s{font:500 11px var(--mono);fill:var(--gris)}.blq[aria-pressed=true] text{fill:#fff}.blq[aria-pressed=true] text.s{fill:#9DB3CC}.bus{stroke:var(--marino);stroke-width:6;stroke-linecap:round}.dlg{background:#fff;border-radius:18px;box-shadow:var(--sombra);padding:18px 20px;min-height:100%}.dlg .ruta{font:500 11.5px var(--mono);color:var(--gris);margin:2px 0 10px}.dlg h4{margin:0;font:700 19px var(--display);color:var(--marino)}.dlg dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:12px 0;font-size:14px}.dlg dt{color:var(--gris)}.dlg dd{margin:0;font:600 13.5px var(--mono);color:var(--tinta)}.dlg p{font-size:14.5px;margin:10px 0 0}@media (max-width:860px){.diag{grid-template-columns:1fr}}</style>
+</head>
+<body>
+<div class="progreso" aria-hidden="true"></div>
+<header class="barra">
+  <a class="marca" href="../"><img src="../img/logo-epsol.png" alt="EPSOL"><span>Curso MATLAB para SEP</span></a>
+  <nav aria-label="Navegación del curso">
+    <a href="../07-flujos-de-carga/flujos-de-carga-explicacion.html" class="opc">← 07</a>
+    <a href="../#modulos">Todos los módulos</a>
+  </nav>
+</header>
+<div class="cabeza-mod">
+  <div class="numero" aria-hidden="true">08</div>
+  <div class="antetitulo aparece">Módulo 08 · Simulación en el tiempo</div>
+  <h1 class="aparece" style="--retraso:.05s">Simulink y <span>Simscape Electrical</span></h1>
+  <p class="bajada aparece" style="--retraso:.1s">Los 12.84 kA del módulo 03 son un fasor. Aquí la misma falla se ve en el tiempo, como la ve el TC: con su componente de CD, su pico y el ciclo que tarda el relevador en medirla.</p>
+  <div class="fichas aparece" style="--retraso:.15s"><a class="ficha" href="falla_3f_en_el_tiempo.m" download><small>CÓDIGO</small> falla_3f_en_el_tiempo.m</a><a class="ficha" href="#simulador"><small>PRUEBA</small> Falla en el tiempo</a><a class="ficha" href="#armar"><small>GUÍA</small> Armar el modelo</a></div>
+  
+</div>
+<div class="cuerpo">
+  <aside class="indice" aria-label="En esta página">
+    <b>EN ESTA PÁGINA</b>
+    <ol><li><a href="#idea">Del fasor al tiempo</a></li><li><a href="#modelo">El modelo, bloque por bloque</a></li><li><a href="#simulador">La falla en el tiempo</a></li><li><a href="#resultados">Qué dicen los resultados</a></li><li><a href="#paso">Paso fijo y powergui</a></li><li><a href="#armar">Armar el modelo</a></li><li><a href="#codigo">El código</a></li><li><a href="#repaso">Preguntas de repaso</a></li><li><a href="#sube-baja">¿Qué pasa si…?</a></li><li><a href="#comandos">Comandos</a></li></ol>
+  </aside>
+  <article>
+    <section id="idea" class="aparece">
+      <div class="antetitulo">El problema</div>
+      <h2>Un fasor no tiene pico, el TC sí lo ve</h2>
+      <p>En el módulo 03 la falla trifásica en el bus de 0.48 kV dio 12.84 kA. Ese número es la magnitud de un fasor: la corriente ya estable, varios ciclos después de la falla. Pero en el instante de la falla la corriente no puede saltar de golpe en una inductancia, y aparece una componente de CD que se va apagando. Con ella el primer pico casi llega al doble.</p>
+      <p>Eso es lo que reciben los TC, lo que tiene que soportar el interruptor y lo que el relevador filtra antes de decidir. Simulink lo calcula paso a paso en el tiempo, y es el mismo modelo que en el módulo 09 se lleva a tiempo real.</p>
+      <div class="tipos" style="grid-template-columns:repeat(3,1fr)">
+        <div class="tipo"><div class="eti" style="color:var(--cian)">FASORES · MÓDULOS 03 A 07</div><h4>Régimen permanente</h4><p>Una frecuencia, números complejos y álgebra. Rápido y suficiente para ajustar relevadores y calcular flujos.</p></div>
+        <div class="tipo"><div class="eti" style="color:var(--naranja)">EMT · ESTE MÓDULO</div><h4>Valores instantáneos</h4><p>Cada inductancia es una ecuación diferencial que se resuelve con paso fijo. Muestra la CD, el pico y cómo arranca la falla.</p></div>
+        <div class="tipo"><div class="eti" style="color:var(--verde)">TIEMPO REAL · MÓDULO 09</div><h4>El mismo modelo, a ritmo de reloj</h4><p>Cada paso se calcula antes de que pase su tiempo real, y la corriente sale por un amplificador hacia el relevador.</p></div>
+      </div>
+      <div class="ruta-pasos" style="--n:4;margin-top:26px">
+        <div><b>Datos</b><span>Los del módulo 03, pasados a ohms y henrys en 0.48 kV</span></div>
+        <div><b>Modelo</b><span>Tres fuentes detrás de su R-L y un bloque de falla</span></div>
+        <div><b>Simulación</b><span>Paso fijo de 50 µs, como el powergui en modo discreto</span></div>
+        <div><b>Lectura</b><span>Fasor de un ciclo y pico, comparados con los 12.84 kA</span></div>
+      </div>
+    </section>
+
+    <section id="modelo" class="aparece">
+      <div class="antetitulo">El modelo</div>
+      <h2>Bloque por bloque</h2>
+      <p>Así queda el sistema del módulo 03 en Simscape Electrical. Toca un bloque para ver qué se escribe en su ventana de parámetros y por qué. Con el botón cierras la falla y ves por dónde llega la corriente.</p>
+      <div class="diag" id="diag">
+        <div class="grafica" style="padding:14px">
+          <svg id="gDiag" viewBox="0 0 760 350" role="group" aria-labelledby="tDiag">
+            <title id="tDiag">Modelo de Simulink: red de 23 kV, transformador T1, bus de 0.48 kV con dos motores, medición, bloque de falla, To Workspace y powergui</title>
+            <path class="alambre vivo" d="M140 150 H190"/>
+            <path class="alambre vivo" d="M300 150 H360"/>
+            <path class="alambre vivo" d="M600 95 H360"/>
+            <path class="alambre vivo" d="M600 205 H360"/>
+            <path class="alambre vivo" d="M360 275 H410"/>
+            <path class="alambre vivo" d="M520 275 H570"/>
+            <path class="senal" d="M465 297 V318"/>
+            <line class="bus" x1="360" y1="70" x2="360" y2="290"/>
+            <text x="368" y="66" style="font:600 12px var(--mono);fill:var(--marino)">Bus 0.48 kV</text>
+            <g class="blq" data-b="powergui" role="button" tabindex="0" aria-pressed="false"><rect x="20" y="20" width="130" height="50"/><text x="85" y="42" text-anchor="middle">powergui</text><text class="s" x="85" y="59" text-anchor="middle">Discreto · 50 µs</text></g>
+            <g class="blq" data-b="red" role="button" tabindex="0" aria-pressed="false"><rect x="20" y="122" width="120" height="56"/><text x="80" y="146" text-anchor="middle">Red 23 kV</text><text class="s" x="80" y="164" text-anchor="middle">1000 MVA</text></g>
+            <g class="blq" data-b="t1" role="button" tabindex="0" aria-pressed="false"><rect x="190" y="122" width="110" height="56"/><text x="245" y="146" text-anchor="middle">T1</text><text class="s" x="245" y="164" text-anchor="middle">500 kVA · 5 %</text></g>
+            <g class="blq" data-b="motor" role="button" tabindex="0" aria-pressed="false"><rect x="600" y="70" width="140" height="50"/><text x="670" y="92" text-anchor="middle">Motor 1</text><text class="s" x="670" y="109" text-anchor="middle">100 HP · X″ 25 %</text></g>
+            <g class="blq" data-b="motor" role="button" tabindex="0" aria-pressed="false"><rect x="600" y="180" width="140" height="50"/><text x="670" y="202" text-anchor="middle">Motor 2</text><text class="s" x="670" y="219" text-anchor="middle">100 HP · X″ 25 %</text></g>
+            <g class="blq" data-b="vi" role="button" tabindex="0" aria-pressed="false"><rect x="410" y="253" width="110" height="44"/><text x="465" y="272" text-anchor="middle">V-I Meas.</text><text class="s" x="465" y="288" text-anchor="middle">Iabc</text></g>
+            <g class="blq" data-b="falla" role="button" tabindex="0" aria-pressed="false"><rect x="570" y="253" width="120" height="44"/><text x="630" y="272" text-anchor="middle">Falla 3F</text><text class="s" x="630" y="288" text-anchor="middle">ABC-G · t = 2/60</text></g>
+            <g class="blq" data-b="tw" role="button" tabindex="0" aria-pressed="false"><rect x="410" y="318" width="110" height="28"/><text x="465" y="337" text-anchor="middle">To Workspace</text></g>
+          </svg>
+          <div class="sim-pie" style="margin-top:8px">
+            <span class="nota-sim" style="color:var(--gris);margin:0">Las líneas gruesas son conexiones físicas de tres fases. La punteada azul es una señal de Simulink.</span>
+            <button type="button" class="boton chico" id="cerrarFalla" aria-pressed="false">Cerrar la falla</button>
+          </div>
+        </div>
+        <div class="dlg" id="dlg" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="simulador">
+      <div class="simulador aparece">
+        <div class="antetitulo" style="color:var(--naranja)">Pruébalo</div>
+        <h2>La falla en el tiempo</h2>
+        <p>El mismo cálculo de <code style="background:rgba(255,255,255,.1);color:#fff">falla_3f_en_el_tiempo.m</code>, hecho en tu navegador. La falla entra a los 2 ciclos y se simulan 8 más. Pasa el cursor o el dedo sobre la gráfica para leer cada fase.</p>
+        <div class="ajustes">
+          <div class="ajuste">
+            <h4>El sistema</h4>
+            <div><span class="mando-titulo">X/R de la red y de T1</span>
+              <div class="segmento" id="sXr" role="group" aria-label="Relación X/R">
+                <button type="button" data-v="inf" aria-pressed="true">∞</button>
+                <button type="button" data-v="15" aria-pressed="false">15</button>
+                <button type="button" data-v="10" aria-pressed="false">10</button>
+                <button type="button" data-v="4" aria-pressed="false">4</button>
+              </div>
+            </div>
+            <div><span class="mando-titulo">Motores conectados</span>
+              <div class="segmento" id="sMot" role="group" aria-label="Motores conectados">
+                <button type="button" data-v="0" aria-pressed="false">0</button>
+                <button type="button" data-v="1" aria-pressed="false">1</button>
+                <button type="button" data-v="2" aria-pressed="true">2</button>
+              </div>
+            </div>
+          </div>
+          <div class="ajuste">
+            <h4>La falla</h4>
+            <div class="control"><label for="alfa">Ángulo de la tensión A al fallar <output id="oAlfa"></output></label><input type="range" id="alfa" min="0" max="180" step="5" value="0"></div>
+            <div><span class="mando-titulo">Ron del bloque Three-Phase Fault</span>
+              <div class="segmento" id="sRon" role="group" aria-label="Resistencia de la falla">
+                <button type="button" data-v="1e-5" aria-pressed="true">0.00001 Ω, franca</button>
+                <button type="button" data-v="1e-3" aria-pressed="false">0.001 Ω, por defecto</button>
+              </div>
+            </div>
+          </div>
+          <div class="ajuste">
+            <h4>El powergui</h4>
+            <div><span class="mando-titulo">Paso Ts</span>
+              <div class="segmento" id="sTs" role="group" aria-label="Paso de integración">
+                <button type="button" data-v="20" aria-pressed="false">20 µs</button>
+                <button type="button" data-v="50" aria-pressed="true">50 µs</button>
+                <button type="button" data-v="100" aria-pressed="false">100 µs</button>
+                <button type="button" data-v="500" aria-pressed="false">500 µs</button>
+                <button type="button" data-v="1000" aria-pressed="false">1 ms</button>
+              </div>
+            </div>
+            <div><span class="mando-titulo">Ver</span>
+              <div class="segmento" id="sVista" role="group" aria-label="Tramo de la gráfica">
+                <button type="button" data-v="toda" aria-pressed="true">Toda la simulación</button>
+                <button type="button" data-v="zoom" aria-pressed="false">Primeros 2 ciclos</button>
+              </div>
+            </div>
+            <label class="interruptor"><span>Lo que mide el relevador</span><input type="checkbox" id="vFou" checked></label>
+          </div>
+        </div>
+        <div class="lecturas6">
+          <div class="lectura"><span>Fasor (como el módulo 03)</span><b id="lIcc"></b></div>
+          <div class="lectura"><span>Simulado, Fourier fase A</span><b id="lIrms"></b></div>
+          <div class="lectura"><span>Pico simulado</span><b id="lPico"></b></div>
+          <div class="lectura"><span>ip de la IEC 60909</span><b id="lIp"></b></div>
+          <div class="lectura"><span>Puntos por ciclo</span><b id="lN"></b></div>
+          <div class="lectura" id="cErr"><span>Pico contra paso de 2 µs</span><b id="lErr"></b></div>
+        </div>
+        <div class="grafica onda" id="onda">
+          <svg id="gOnda" viewBox="0 0 760 400" role="img" aria-labelledby="tOnda"><title id="tOnda">Corriente de las fases A, B y C en la falla, con la magnitud que mide el relevador</title></svg>
+          <div class="punta" id="punta" aria-hidden="true"></div>
+          <div class="leyenda-onda"><span><i style="background:#1FA0C8"></i>Fase A</span><span><i style="background:#F7891E"></i>Fase B</span><span><i style="background:#18A08B"></i>Fase C</span><span><i style="background:var(--marino)"></i>Fourier de un ciclo, fase A (rms)</span><span><i style="background:var(--gris)"></i>±√2 · fasor</span></div>
+        </div>
+        <div class="sim-pie">
+          <span class="aviso" id="aviso" aria-live="polite"></span>
+          <button type="button" class="boton chico" id="reiniciar">Regresar a los datos del script</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultados" class="aparece">
+      <div class="antetitulo">Con los datos del script</div>
+      <h2>El rms coincide, el pico es otra historia</h2>
+      <div class="claves panel">
+        <div class="clave"><b>12.85<small> kA</small></b><p><b>Fourier del último ciclo, fase A.</b> Contra los 12.84 kA del módulo 03 la diferencia es de 0.08 %. El cálculo en p.u. y la simulación dicen lo mismo en régimen permanente.</p></div>
+        <div class="clave"><b>36.18<small> kA</small></b><p><b>El primer pico.</b> Es 2.8 veces el rms. Con X/R = 380 la CD casi no se apaga en el primer medio ciclo, y el pico llega a casi el doble de √2 · 12.84.</p></div>
+        <div class="clave"><b>1 <small>ciclo</small></b><p><b>Lo que tarda en medir el relevador.</b> La curva punteada sube durante un ciclo y luego oscila un poco, porque la CD que queda se cuela en el filtro de Fourier.</p></div>
+      </div>
+      <div class="tipos" style="grid-template-columns:repeat(4,1fr);margin-top:20px">
+        <div class="tipo"><div class="eti" style="color:var(--cian)">LA CD</div><p>Su tamaño depende del instante de la falla. Es máxima en la fase cuya tensión pasa por cero, porque ahí la corriente de régimen estaría en su pico.</p></div>
+        <div class="tipo"><div class="eti" style="color:var(--naranja)">EL X/R</div><p>Fija qué tan rápido se apaga la CD: τ = L/R = X/(ωR). Con X/R = 4 se va en un par de ciclos; con 380 dura casi toda la simulación.</p></div>
+        <div class="tipo"><div class="eti" style="color:var(--verde)">LA IEC 60909</div><p>κ = 1.02 + 0.98·e<sup>−3R/X</sup> da el peor pico sin simular. La simulación llega a ese valor solo en el peor ángulo.</p></div>
+        <div class="tipo"><div class="eti" style="color:var(--tinta)">LOS MOTORES</div><p>Aportan 0.93 kA de los 12.84. En este modelo su fuente no se apaga; en un motor real la aportación cae en pocos ciclos.</p></div>
+      </div>
+    </section>
+
+    <section id="paso" class="aparece">
+      <div class="antetitulo">Paso fijo y powergui</div>
+      <h2>¿Cada cuánto calcular?</h2>
+      <p>El powergui en modo discreto convierte cada R-L en una ecuación de diferencias con la regla trapezoidal, y la resuelve cada Ts segundos. Con paso fijo el resultado no depende del solver, se puede comparar contra un relevador que también muestrea fijo y es lo único que acepta el tiempo real del módulo 09.</p>
+      <div class="panel" style="overflow-x:auto;margin-top:18px">
+        <table class="tabla-mini">
+          <thead><tr><th>Ts</th><th style="text-align:right">Puntos por ciclo</th><th style="text-align:right">Fourier fase A</th><th style="text-align:right">Pico</th><th style="text-align:right">Error del pico</th></tr></thead>
+          <tbody>
+            <tr><td>20 µs</td><td class="num">833</td><td class="num">12.85 kA</td><td class="num">36.18 kA</td><td class="num">0.0 %</td></tr>
+            <tr><td><b>50 µs</b></td><td class="num">333</td><td class="num">12.85 kA</td><td class="num">36.18 kA</td><td class="num">0.0 %</td></tr>
+            <tr><td>100 µs</td><td class="num">167</td><td class="num">12.82 kA</td><td class="num">36.17 kA</td><td class="num">0.0 %</td></tr>
+            <tr><td>200 µs</td><td class="num">83</td><td class="num">12.88 kA</td><td class="num">36.15 kA</td><td class="num">−0.1 %</td></tr>
+            <tr><td>500 µs</td><td class="num">33</td><td class="num">12.92 kA</td><td class="num">36.01 kA</td><td class="num">−0.5 %</td></tr>
+            <tr><td>1 ms</td><td class="num">17</td><td class="num">12.48 kA</td><td class="num">35.46 kA</td><td class="num">−2.0 %</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:16px">El pico casi no cambia hasta 200 µs, pero el Fourier sí se mueve. Con 60 Hz, un ciclo dura 16.67 ms, y ningún paso de la tabla cabe un número entero de veces en él: con 50 µs son 333.3 puntos. La ventana de un ciclo no cierra exacto y el fasor se desvía un poco. Por eso los relevadores muestrean un número entero de veces por ciclo, por ejemplo 16 o 32.</p>
+      <p>Se usa 50 µs porque da 333 puntos por ciclo, sobra para la fundamental y los armónicos bajos, y es un paso típico de los simuladores en tiempo real.</p>
+    </section>
+
+    <section id="armar" class="aparece">
+      <div class="antetitulo">Guía para clase</div>
+      <h2>Armar el modelo en Simulink</h2>
+      <p>Los bloques están en la librería Simscape › Electrical › Specialized Power Systems. Los parámetros salen de la sección 2 del script, y el script compara su resultado con el del modelo al final.</p>
+      <div class="ruta-pasos" style="--n:5;margin-top:20px">
+        <div><b>1 · Fuentes</b><span>Red y motores con Three-Phase Source, en Yg</span></div>
+        <div><b>2 · T1</b><span>Three-Phase Transformer, Two Windings, en pu</span></div>
+        <div><b>3 · Falla</b><span>Three-Phase Fault ABC-G en 2/60 s, con Ron = 1e-5</span></div>
+        <div><b>4 · Medir</b><span>V-I Measurement y To Workspace llamado Iabc</span></div>
+        <div><b>5 · Correr</b><span>powergui discreto de 50 µs, paso fijo, 10/60 s</span></div>
+      </div>
+      <div class="panel" style="overflow-x:auto;margin-top:22px">
+        <table class="tabla-mini">
+          <thead><tr><th>Bloque</th><th>Parámetro</th><th>Valor</th></tr></thead>
+          <tbody>
+            <tr><td>Red</td><td>Voltaje, nivel de corto, X/R</td><td class="num">23e3 V · 1000e6 VA · 1000</td></tr>
+            <tr><td>T1</td><td>Potencia · devanado 1 · devanado 2</td><td class="num">[500e3 60] · [23e3 2.5e-5 0.025] · [480 2.5e-5 0.025]</td></tr>
+            <tr><td>Motor 1 y 2</td><td>Voltaje · R · L</td><td class="num">480 V · 0.0177 Ω · 1.5732e-3 H</td></tr>
+            <tr><td>Falla</td><td>Fases · tiempo · Ron</td><td class="num">A B C + tierra · 2/60 · 1e-5</td></tr>
+            <tr><td>To Workspace</td><td>Nombre · formato</td><td class="num">Iabc · Timeseries</td></tr>
+            <tr><td>powergui</td><td>Tipo · Ts</td><td class="num">Discrete · 50e-6</td></tr>
+            <tr><td>Model Settings</td><td>Solver · paro</td><td class="num">Fixed-step discrete · 10/60</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:16px">T1 se pone Yg/Yg para que la red y los motores queden en fase antes de la falla. Si se usa D1/Yg, como el T1 real, la tensión del bus se desfasa 30° y los motores necesitan ese mismo ángulo para que no circule corriente antes de la falla. Para la magnitud de una falla trifásica la conexión no cambia nada.</p>
+      <p>El script ya está comprobado: corre en MATLAB y en Octave y da los 12.84 kA. El modelo de Simulink se arma en clase con esta tabla. Al correr el script después del modelo, la sección 6 imprime la diferencia entre los dos.</p>
+    </section>
+
+    <section id="codigo" class="aparece">
+      <div class="antetitulo">falla_3f_en_el_tiempo.m</div>
+      <h2>El código, sección por sección</h2>
+      <p>El script hace con unas cuantas líneas lo que el powergui hace por dentro. No necesita Simulink, así que sirve para revisar el modelo o para explicar qué pasa en cada paso.</p>
+      <div class="pestanas" role="tablist" aria-label="Secciones del código">
+        <button role="tab" aria-selected="true" aria-controls="c1" id="tc1">1 · A ohms y henrys</button>
+        <button role="tab" aria-selected="false" aria-controls="c2" id="tc2" tabindex="-1">2 · Paso a paso</button>
+        <button role="tab" aria-selected="false" aria-controls="c3" id="tc3" tabindex="-1">3 · Fasor de un ciclo</button>
+        <button role="tab" aria-selected="false" aria-controls="c4" id="tc4" tabindex="-1">4 · Leer Simulink</button>
+        <button role="tab" aria-selected="false" aria-controls="c5" id="tc5" tabindex="-1">5 · Lo que imprime</button>
+      </div>
+      <div class="panel-cod" role="tabpanel" id="c1" aria-labelledby="tc1">
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 2. DE P.U. A OHMS Y HENRYS (referido a 0.48 kV)</span></div>
+<pre><code>w     = 2*pi*f;
+Zb    = V_bus^2 / 100;                               <span class="c">% base del bus con 100 MVA [ohm]</span>
+Z_red = conImpedancia(Zb * 100/Scc_red, XR_red);     <span class="c">% red vista desde 0.48 kV [ohm]</span>
+Z_tr  = conImpedancia(Zb * (Z_T1/100) * 100/S_T1, XR_T1);
+Z_m   = Z_cab + 1i * (X_mot/100) * V_bus^2/P_mot;    <span class="c">% cable + motor [ohm]</span>
+
+ramas = [Z_red + Z_tr, Z_m, Z_m];                    <span class="c">% las tres fuentes que alimentan la falla</span>
+R = <span class="n">max</span>(<span class="n">real</span>(ramas), 0);  L = <span class="n">imag</span>(ramas)/w;        <span class="c">% lo que se escribe en los bloques</span></code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Pasa las impedancias en p.u. del módulo 03 a ohms reales en 0.48 kV, y separa cada una en R y L.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Los bloques de Simscape piden ohms y henrys, no p.u. Es la misma red: Zb = 0.002304 Ω, la red más T1 da 0.0617 mH y cada motor con su cable 0.0177 Ω y 1.5732 mH.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p><code>conImpedancia</code> es una función anónima (<code>@(Zmag, XR)</code>) que arma el complejo con su ángulo. Con <code>XR = Inf</code>, <code>atan</code> da 90° y queda reactancia pura. <code>max(real(ramas), 0)</code> evita una R de −1e-20 por redondeo.</p></div>
+        </div>
+      </div>
+      <div class="panel-cod" role="tabpanel" id="c2" aria-labelledby="tc2" hidden>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 3. SIMULACIÓN CON PASO FIJO (regla trapezoidal)</span></div>
+<pre><code>a  = 2*L(:)/Ts;  Rk = R(:);             <span class="c">% una fila por rama</span>
+x  = <span class="n">zeros</span>(3, 3);                       <span class="c">% corriente de cada rama (fila) en cada fase (columna) [A]</span>
+v0 = <span class="n">zeros</span>(1, 3);                       <span class="c">% tensión del bus en falla = Ron * corriente total</span>
+<span class="k">for</span> n = nf+2 : <span class="n">numel</span>(t)
+    c  = ((a - Rk).*x + e(n,:) + e(n-1,:) - v0) ./ (a + Rk);
+    v1 = Ron*<span class="n">sum</span>(c, 1) / (1 + Ron*<span class="n">sum</span>(1 ./ (a + Rk)));
+    x  = c - v1 ./ (a + Rk);
+    i(n,:) = <span class="n">sum</span>(x, 1);
+    v0 = v1;
+<span class="k">end</span></code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>En cada paso calcula la corriente nueva de cada rama a partir de la anterior y de la tensión de su fuente. Luego resta la caída en Ron, que es común a las tres ramas, y suma todo para tener la corriente de la falla.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Es la ecuación de cada rama, e = R·i + L·di/dt, integrada con la regla trapezoidal. Así trabaja el powergui discreto y también los simuladores de tiempo real. La corriente arranca en cero en el instante de la falla, y de ahí sale la CD.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p><code>x</code> es de 3 × 3: ramas por fases. <code>(a - Rk).*x</code> usa expansión implícita: la columna <code>a</code> se aplica a cada fase sin repetirla con <code>repmat</code>. <code>sum(c, 1)</code> suma las ramas y deja una fila por fase.</p></div>
+        </div>
+      </div>
+      <div class="panel-cod" role="tabpanel" id="c3" aria-labelledby="tc3" hidden>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 4. LECTURA COMO LA HARÍA UN RELEVADOR</span></div>
+<pre><code>N   = <span class="n">round</span>(1/f/Ts);                    <span class="c">% muestras por ciclo</span>
+ult = <span class="n">numel</span>(t)-N+1 : <span class="n">numel</span>(t);          <span class="c">% el último ciclo</span>
+<span class="k">for</span> p = 1:3
+    X(p) = 2/N * <span class="n">sum</span>(i(ult,p) .* <span class="n">exp</span>(-1i*w*t(ult)'));   <span class="c">% DFT de la fundamental</span>
+<span class="k">end</span>
+Irms = <span class="n">abs</span>(X) / <span class="n">sqrt</span>(2);                <span class="c">% magnitud del fasor [kA rms]</span>
+[pico, fp] = <span class="n">max</span>(<span class="n">max</span>(<span class="n">abs</span>(i)));</code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Toma el último ciclo de cada fase, lo multiplica por un fasor que gira a 60 Hz y lo suma. El resultado es el fasor de la fundamental. También busca el pico y en qué fase cayó.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Es el filtro de Fourier de un ciclo que usan los relevadores numéricos. Quita la CD y los armónicos, y da la magnitud que se compara con el arranque. Se toma el último ciclo porque ahí la CD ya casi no pesa.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p><code>max(max(abs(i)))</code> da el mayor de toda la matriz. Con dos salidas, <code>[pico, fp]</code>, también devuelve la columna, que es la fase. <code>numel(t)-N+1 : numel(t)</code> arma los índices del último ciclo.</p></div>
+        </div>
+      </div>
+      <div class="panel-cod" role="tabpanel" id="c4" aria-labelledby="tc4" hidden>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 6. SI YA CORRISTE EL MODELO DE SIMULINK</span></div>
+<pre><code><span class="k">if</span> exist('out', 'var')
+    <span class="k">try</span>
+        Isl = out.Iabc.Data / 1e3;  tsl = out.Iabc.Time;
+        Nsl = <span class="n">round</span>(1/f/<span class="n">mean</span>(diff(tsl)));
+        u   = <span class="n">numel</span>(tsl)-Nsl+1 : <span class="n">numel</span>(tsl);
+        Xsl = 2/Nsl * <span class="n">sum</span>(Isl(u,1) .* <span class="n">exp</span>(-1i*w*tsl(u)));
+        <span class="n">fprintf</span>('  Simulink (fase A)     %5.2f kA   diferencia %+.2f %%\n', ...
+            <span class="n">abs</span>(Xsl)/<span class="n">sqrt</span>(2), (<span class="n">abs</span>(Xsl)/<span class="n">sqrt</span>(2)/Icc - 1)*100);
+    <span class="k">catch</span>
+        <span class="n">disp</span>('  Hay una variable out, pero sin out.Iabc: revisa el nombre del bloque To Workspace.');
+    <span class="k">end</span>
+<span class="k">end</span></code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Si en el workspace hay una variable <code>out</code>, lee la corriente que guardó Simulink, saca su fasor de un ciclo con el mismo método y la compara contra el cálculo.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Es la validación del modelo. Si un parámetro quedó mal en algún bloque, aquí se nota: la diferencia contra los 12.84 kA deja de ser de décimas de por ciento.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>Simulink guarda todo en <code>out</code>, y el bloque To Workspace en formato Timeseries tiene <code>.Data</code> y <code>.Time</code>. <code>mean(diff(tsl))</code> recupera el paso. El <code>try … catch</code> evita que el script truene si el bloque tiene otro nombre. Por eso arriba se usa <code>clearvars -except out</code> y no <code>clear</code>.</p></div>
+        </div>
+      </div>
+      <div class="panel-cod" role="tabpanel" id="c5" aria-labelledby="tc5" hidden>
+<div class="codigo consola" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Ventana de comandos</span></div>
+<pre><code>PARÁMETROS PARA LOS BLOQUES (referidos a 0.48 kV)
+  Red + T1  R =  0.00000 ohm   L =   0.0617 mH
+  Motor 1   R =  0.01770 ohm   L =   1.5732 mH
+  Motor 2   R =  0.01770 ohm   L =   1.5732 mH
+
+  Zth = 0.00006 + j0.02158 ohm   X/R = 379.8
+  Icc fasorial = 12.84 kA   ip IEC = 36.18 kA (kappa = 1.992)
+
+SIMULACIÓN  Ts = 50 us (333 puntos por ciclo), falla con alfa = 0°
+  Fase      A        B        C
+  Irms     12.85    12.86    12.84 kA   (Fourier del último ciclo)
+  Pico máximo 36.18 kA en la fase A
+
+COMPARACIÓN
+  Módulo 03 (p.u.)      12.84 kA
+  Fasor de este script  12.84 kA   diferencia +0.02 %
+  Simulación (fase A)   12.85 kA   diferencia +0.08 %
+  Pico simulado         36.18 kA   contra ip IEC 36.18 kA</code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué dice</b><p>Primero los valores para los bloques, después el fasor y el pico de la IEC, luego lo simulado y al final la comparación.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>La simulación da 12.85 kA, 0.08 % arriba del fasor, y el pico coincide con el ip de la IEC 60909 porque la falla cae en el peor ángulo para la fase A.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p><code>%+.2f</code> imprime el signo siempre, para leer de un vistazo si la diferencia es arriba o abajo. <code>%-9s</code> alinea los nombres a la izquierda.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="repaso" class="aparece">
+      <div class="repaso" id="r08">
+        <div class="antetitulo">Retroalimentación</div>
+        <h2>Preguntas de repaso</h2>
+        <p>Intenta contestar antes de abrir cada respuesta. Tu avance se guarda en este navegador.</p>
+        <div class="repaso-cabeza">
+          <div class="filtros" role="group" aria-label="Filtrar por tema">
+            <button type="button" data-tema="todas" aria-pressed="true">Todas</button>
+            <button type="button" data-tema="tiempo" aria-pressed="false">En el tiempo</button>
+            <button type="button" data-tema="simulink" aria-pressed="false">Simulink</button>
+            <button type="button" data-tema="paso" aria-pressed="false">Paso fijo</button>
+            <button type="button" data-tema="codigo" aria-pressed="false">El código</button>
+          </div>
+          <div class="avance"><span class="pista"><i></i></span><b>0 de 12</b><button type="button" class="reiniciar-avance boton claro chico" style="min-height:30px;padding:0 12px;font-size:12px">Reiniciar</button></div>
+        </div>
+        <div class="preguntas">
+          <details class="pregunta" data-tema="tiempo"><summary><span class="num">1</span><span>Si ya teníamos los 12.84 kA, ¿para qué simular en el tiempo?</span><span class="mas">+</span></summary><div class="resp">
+            <p>El fasor dice cuánto vale la corriente ya estable. No dice cuánto vale el primer pico, cuánto dura la CD ni cómo la ve el relevador en el primer ciclo.</p>
+            <p>El pico importa para la capacidad de cierre del interruptor y los esfuerzos en barras. La CD importa para la saturación de los TC. Y el modelo en el tiempo es el que se lleva a tiempo real para probar relevadores.</p></div></details>
+          <details class="pregunta" data-tema="tiempo"><summary><span class="num">2</span><span>¿De dónde sale la componente de CD?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Antes de la falla la corriente es cero, y en una inductancia la corriente no puede cambiar de golpe. Justo después de la falla, la corriente de régimen más la CD tienen que sumar cero, así que la CD arranca con el valor contrario a la corriente de régimen en ese instante.</p>
+            <p>Luego se apaga con la constante τ = L/R.</p></div></details>
+          <details class="pregunta" data-tema="tiempo"><summary><span class="num">3</span><span>¿Qué es κ y por qué aquí sale casi 2?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Es el factor de la IEC 60909 que da el pico a partir del rms: ip = κ · √2 · Icc. Con κ = 1.02 + 0.98·e<sup>−3R/X</sup>.</p>
+            <p>Con X/R = 380 la exponencial casi vale 1 y κ = 1.992. Es decir, la CD llega a su pico sin apagarse y el pico es casi el doble de √2 · Icc.</p></div></details>
+          <details class="pregunta" data-tema="tiempo"><summary><span class="num">4</span><span>¿Por qué el pico cambia con el ángulo α y el rms no?</span><span class="mas">+</span></summary><div class="resp">
+            <p>El ángulo decide cuánta CD aparece en cada fase. El rms se mide en el último ciclo, cuando la CD ya pesa poco, y el filtro de Fourier la quita de todos modos.</p>
+            <p>Con X/R = ∞ el pico va de 33.77 kA a 36.18 kA según el ángulo, y el rms se queda en 12.85 kA.</p></div></details>
+          <details class="pregunta" data-tema="simulink"><summary><span class="num">5</span><span>¿Por qué cada motor se modela como una fuente detrás de una reactancia?</span><span class="mas">+</span></summary><div class="resp">
+            <p>En los primeros ciclos de la falla, el flujo del rotor sostiene una tensión interna y el motor alimenta la falla a través de su reactancia subtransitoria. Es el mismo modelo que se usó en p.u. en el módulo 03.</p>
+            <p>La diferencia es que aquí la fuente no se apaga. En un motor real la aportación cae en pocos ciclos.</p></div></details>
+          <details class="pregunta" data-tema="simulink"><summary><span class="num">6</span><span>¿Qué hace el bloque powergui?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Junta todos los bloques eléctricos y arma las ecuaciones de la red. En modo discreto las resuelve con paso fijo Ts. Sin powergui el modelo no corre.</p>
+            <p>También tiene herramientas para ver el flujo de carga inicial y las impedancias, útiles para revisar el modelo.</p></div></details>
+          <details class="pregunta" data-tema="simulink"><summary><span class="num">7</span><span>¿Por qué cambiar el Ron del bloque de falla?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Por defecto el bloque trae 0.001 Ω. Junto a una impedancia de 0.0216 Ω eso cambia poco el rms, 12.83 contra 12.84 kA, pero baja el X/R de 380 a 21.</p>
+            <p>Con ese X/R la CD se apaga más rápido y el pico baja de 36.18 a 33.75 kA. Para una falla franca se usa 1e-5 Ω.</p></div></details>
+          <details class="pregunta" data-tema="paso"><summary><span class="num">8</span><span>¿Por qué paso fijo y no un solver de paso variable?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Con paso fijo cada muestra tiene su lugar en el tiempo, como en un relevador o un registrador. Y en tiempo real el procesador tiene que entregar un resultado cada Ts sin falta, así que el paso variable no se puede usar.</p></div></details>
+          <details class="pregunta" data-tema="paso"><summary><span class="num">9</span><span>¿Por qué con Ts = 1 ms el Fourier da 12.48 kA?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque en un ciclo de 16.67 ms caben 16.67 muestras y la ventana toma 17. La ventana no cierra un ciclo exacto y el fasor sale 2.9 % abajo.</p>
+            <p>Los relevadores evitan esto muestreando un número entero de veces por ciclo.</p></div></details>
+          <details class="pregunta" data-tema="codigo"><summary><span class="num">10</span><span>¿Qué hace la regla trapezoidal en el código?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Cambia la derivada de L·di/dt por el promedio de dos pasos. Con eso cada rama queda como una resistencia equivalente, (2L/Ts + R), con una fuente que depende del paso anterior.</p>
+            <p>Es el método de Dommel, el que usan EMTP, el powergui discreto y los simuladores de tiempo real.</p></div></details>
+          <details class="pregunta" data-tema="codigo"><summary><span class="num">11</span><span>¿Por qué el script usa clearvars -except out y no clear?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque <code>clear</code> borraría <code>out</code>, que es donde Simulink deja su resultado. Así se puede correr el modelo y luego el script para comparar.</p></div></details>
+          <details class="pregunta" data-tema="codigo"><summary><span class="num">12</span><span>¿Cómo saca el script el fasor de un ciclo?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Multiplica las muestras del último ciclo por e<sup>−jωt</sup> y las suma, y luego multiplica por 2/N. Es la DFT en la frecuencia fundamental.</p>
+            <p>La magnitud del resultado es el pico de la senoidal, y al dividir entre √2 queda el rms.</p></div></details>
+        </div>
+      </div>
+    </section>
+
+    <section id="sube-baja" class="aparece">
+      <div class="antetitulo">Ejercicios</div>
+      <h2>¿Qué pasa si…?</h2>
+      <p>Antes de abrir la respuesta, piensa qué cambia: el rms, el pico o los dos. Después pruébalo en la simulación.</p>
+      <div class="ejercicios">
+        <details class="ejercicio"><summary><span class="letra">A</span><span>Se deja el Ron del bloque de falla en 0.001 Ω, el valor por defecto</span><span class="mas">+</span></summary><div class="resp"><p><b>El rms casi no cambia, el pico sí.</b> El fasor queda en 12.83 kA, pero el X/R baja de 380 a 21 y el pico pasa de 36.18 a 33.75 kA, 6.7 % menos. Es un error fácil de cometer al armar el modelo.</p><button type="button" class="boton chico" data-caso='{"ron":"1e-3"}' data-ir="simulador">Probar en la simulación</button></div></details>
+        <details class="ejercicio"><summary><span class="letra">B</span><span>Se sube el paso del powergui a 1 ms</span><span class="mas">+</span></summary><div class="resp"><p><b>Se pierde precisión.</b> Quedan 17 puntos por ciclo. El Fourier da 12.48 kA en lugar de 12.85 y el pico 35.46 kA, 2 % abajo. En la gráfica de los primeros 2 ciclos se ven los quiebres entre muestras.</p><button type="button" class="boton chico" data-caso='{"ts":"1000","vista":"zoom"}' data-ir="simulador">Probar en la simulación</button></div></details>
+        <details class="ejercicio"><summary><span class="letra">C</span><span>Se desconectan los dos motores</span><span class="mas">+</span></summary><div class="resp"><p><b>La falla baja a 11.91 kA.</b> Es 7.3 % menos, y es justo la corriente que ve R1 en el módulo 06, porque la aportación de los motores no pasa por T1.</p><button type="button" class="boton chico" data-caso='{"mot":"0"}' data-ir="simulador">Probar en la simulación</button></div></details>
+        <details class="ejercicio"><summary><span class="letra">D</span><span>Con X/R = 10, ¿en qué ángulo de falla sale el mayor pico?</span><span class="mas">+</span></summary><div class="resp"><p><b>En 0°, 60°, 120° o 180°.</b> Ahí alguna fase falla con su tensión en cero y el pico llega a 31.75 kA. En 90° baja a 29.96 kA. La IEC da 31.89 kA, un poco más que el peor caso simulado.</p><button type="button" class="boton chico" data-caso='{"xr":"10","alfa":90}' data-ir="simulador">Probar con 90°</button></div></details>
+      </div>
+    </section>
+
+    <section id="comandos" class="aparece">
+      <div class="antetitulo">Para tener a la mano</div>
+      <h2>Comandos de MATLAB de este módulo</h2>
+      <div class="glosario">
+        <input class="buscar" type="search" placeholder="Busca un comando o un tema, por ejemplo: pico" aria-label="Buscar comando">
+        <dl>
+          <div class="g"><dt>@(Zmag, XR) …</dt><dd>Función anónima de una línea. <i>En SEP:</i> armar una impedancia desde su magnitud y su X/R.</dd></div>
+          <div class="g"><dt>clearvars -except out</dt><dd>Borra todo menos lo que se indica. <i>En SEP:</i> conservar el resultado de Simulink.</dd></div>
+          <div class="g"><dt>real · imag</dt><dd>Parte real e imaginaria. <i>En SEP:</i> la R y la X de cada rama.</dd></div>
+          <div class="g"><dt>L(:)</dt><dd>Vuelve columna cualquier arreglo. <i>En SEP:</i> una fila por rama en la simulación.</dd></div>
+          <div class="g"><dt>(a - Rk).*x</dt><dd>Expansión implícita entre una columna y una matriz. <i>En SEP:</i> la misma rama para las tres fases.</dd></div>
+          <div class="g"><dt>sum(c, 1)</dt><dd>Suma por columnas. <i>En SEP:</i> la corriente total que llega a la falla.</dd></div>
+          <div class="g"><dt>exp(-1i*w*t)</dt><dd>Fasor que gira a la frecuencia de la red. <i>En SEP:</i> el filtro de Fourier del relevador.</dd></div>
+          <div class="g"><dt>[pico, fp] = max(…)</dt><dd>Valor máximo y su posición. <i>En SEP:</i> el pico y la fase donde cayó.</dd></div>
+          <div class="g"><dt>exist('out', 'var')</dt><dd>Revisa si existe una variable. <i>En SEP:</i> saber si ya se corrió el modelo.</dd></div>
+          <div class="g"><dt>try … catch</dt><dd>Intenta algo sin detener el script si falla. <i>En SEP:</i> leer <code>out.Iabc</code> con aviso si no está.</dd></div>
+          <div class="g"><dt>out.Iabc.Data · .Time</dt><dd>Datos y tiempo de una Timeseries. <i>En SEP:</i> la corriente medida en Simulink.</dd></div>
+          <div class="g"><dt>mean(diff(t))</dt><dd>Promedio de las diferencias. <i>En SEP:</i> recuperar el paso de la simulación.</dd></div>
+          <div class="g"><dt>powergui</dt><dd>Bloque que resuelve la red eléctrica. <i>En SEP:</i> modo discreto con paso fijo de 50 µs.</dd></div>
+        </dl>
+        <p class="vacio" hidden>No encontré ese comando en este módulo.</p>
+      </div>
+
+      <div class="cierre" style="margin-top:56px">
+        <div class="antetitulo" style="color:var(--naranja)">Para cerrar</div>
+        <h2>Lo esencial del módulo</h2>
+        <p>La misma red del módulo 03, en ohms y henrys, resuelta paso a paso con la regla trapezoidal. En régimen permanente da los mismos 12.84 kA, y además muestra lo que un fasor no ve: la CD, el pico de 36 kA y el ciclo que tarda el relevador en medir. Con el paso fijo, este modelo ya está listo para llevarse a tiempo real.</p>
+        <div class="esencial"><span>El rms coincide: 12.85 kA</span><span>El pico depende de α y del X/R</span><span>κ = 1.992, pico de 36.18 kA</span><span>Ron por defecto baja el pico</span><span>Paso fijo de 50 µs</span></div>
+      </div>
+      <nav class="vecinos" aria-label="Otros módulos">
+        <a href="../07-flujos-de-carga/flujos-de-carga-explicacion.html"><small>← Anterior · 07</small><b>Flujos de carga</b></a>
+        <a class="sig" href="../09-rtlab-hil/rtlab-hil-explicacion.html"><small>Siguiente · 09 →</small><b>De Simulink a RT-LAB</b></a>
+      </nav>
+    </section>
+
+  </article>
+</div>
+
+<footer class="pie">
+  <img src="../img/logo-epsol.png" alt="EPSOL">
+  <span>Curso MATLAB para Sistemas Eléctricos de Potencia · 2026</span>
+</footer>
+
+<script src="../assets/falla.js"></script>
+<script src="../assets/sitio.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const FA = window.Falla3F;
+
+// ---------- Diagrama del modelo ----------
+const BLOQUES = {
+  powergui: { nombre: 'powergui', ruta: 'Specialized Power Systems › powergui',
+    p: [['Simulation type', 'Discrete'], ['Sample time Ts', '50e-6 s'], ['Model Settings › Solver', 'Fixed-step, discrete'], ['Stop time', '10/60 s']],
+    t: 'Sin él no corre ningún bloque eléctrico. En modo discreto resuelve toda la red con paso fijo, igual que el ciclo for del script.' },
+  red: { nombre: 'Red de 23 kV', ruta: 'Specialized Power Systems › Sources › Three-Phase Source',
+    p: [['Phase-to-phase voltage', '23e3 V'], ['Phase angle', '0°'], ['Frequency', '60 Hz'], ['Internal connection', 'Yg'], ['Specify impedance using short-circuit level', 'sí'], ['3-phase short-circuit level', '1000e6 VA'], ['Base voltage', '23e3 V'], ['X/R ratio', '1000']],
+    t: 'El nivel de corto de 1000 MVA es el equivalente de Thévenin de la red. El bloque no acepta X/R infinito, y con 1000 queda prácticamente como reactancia pura, como en el script.' },
+  t1: { nombre: 'Transformador T1', ruta: 'Specialized Power Systems › Elements › Three-Phase Transformer (Two Windings)',
+    p: [['Units', 'pu'], ['Nominal power and frequency', '[500e3 60]'], ['Winding 1 connection', 'Yg'], ['Winding 1 [V R L]', '[23e3 2.5e-5 0.025]'], ['Winding 2 connection', 'Yg'], ['Winding 2 [V R L]', '[480 2.5e-5 0.025]'], ['Rm, Lm', '500, 500 pu']],
+    t: 'La impedancia de 5 % se reparte mitad y mitad entre los dos devanados. La R casi cero corresponde al X/R infinito del cálculo, y Rm y Lm grandes hacen que la magnetización no pese.' },
+  motor: { nombre: 'Motor de 100 HP', ruta: 'Specialized Power Systems › Sources › Three-Phase Source',
+    p: [['Phase-to-phase voltage', '480 V'], ['Phase angle', '0° (con T1 en Yg/Yg)'], ['Frequency', '60 Hz'], ['Internal connection', 'Yg'], ['Specify impedance using short-circuit level', 'no'], ['Source resistance', '0.0177 Ω'], ['Source inductance', '1.5732e-3 H']],
+    t: 'En los primeros ciclos de la falla el motor se comporta como una fuente detrás de su reactancia subtransitoria. La R y la L incluyen la X″ de 25 % y el cable de 100 m.' },
+  vi: { nombre: 'Medición V-I', ruta: 'Specialized Power Systems › Sensors and Measurements › Three-Phase V-I Measurement',
+    p: [['Voltage measurement', 'phase-to-ground'], ['Current measurement', 'yes'], ['Use a label', 'no'], ['Measurements in pu', 'no']],
+    t: 'Mide la corriente que entra a la falla en amperes. Es lo que vería un TC ideal puesto en ese punto.' },
+  falla: { nombre: 'Falla trifásica', ruta: 'Specialized Power Systems › Elements › Three-Phase Fault',
+    p: [['Phase A, B, C fault', 'sí, las tres'], ['Fault between ground', 'sí'], ['Transition times', '[2/60]'], ['Transition status', '[1]'], ['Fault resistance Ron', '1e-5 Ω'], ['Ground resistance Rg', '0.01 Ω'], ['Snubbers Rs, Cs', '1e6 Ω, inf']],
+    t: 'Por defecto Ron es 0.001 Ω. Con ese valor el rms casi no cambia, pero el X/R baja de 380 a 21 y el pico cae 6.7 %. Para una falla franca se baja a 1e-5.' },
+  tw: { nombre: 'To Workspace', ruta: 'Simulink › Sinks › To Workspace',
+    p: [['Variable name', 'Iabc'], ['Save format', 'Timeseries'], ['Sample time', '-1']],
+    t: 'Guarda la corriente en out.Iabc. El script la lee en su sección 6 y compara su fasor contra los 12.84 kA.' }
+};
+const diag = $('diag'), dlg = $('dlg');
+function mostrar(clave, g) {
+  const b = BLOQUES[clave];
+  diag.querySelectorAll('.blq').forEach(x => x.setAttribute('aria-pressed', x === g));
+  dlg.innerHTML = `<div class="antetitulo">Parámetros del bloque</div><h4>${b.nombre}</h4><div class="ruta">${b.ruta}</div><dl>${b.p.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl><p>${b.t}</p>`;
+}
+diag.querySelectorAll('.blq[data-b]').forEach(g => {
+  if (!BLOQUES[g.dataset.b]) return;
+  const ir = () => mostrar(g.dataset.b, g);
+  g.addEventListener('click', ir);
+  g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ir(); } });
+});
+mostrar('red', diag.querySelector('.blq[data-b="red"]'));
+$('cerrarFalla').addEventListener('click', e => {
+  const on = !diag.classList.contains('falla');
+  diag.classList.toggle('falla', on);
+  e.currentTarget.setAttribute('aria-pressed', on);
+  e.currentTarget.textContent = on ? 'Abrir la falla' : 'Cerrar la falla';
+});
+
+// ---------- Simulador ----------
+const BASE = { xr: 'inf', mot: '2', alfa: 0, ron: '1e-5', ts: '50', vista: 'toda' };
+let est = { ...BASE }, verFou = true, ultimo = null;
+const llenar = r => r.style.setProperty('--lleno', ((r.value - r.min) / (r.max - r.min) * 100) + '%');
+const G = { x0: 62, x1: 744, y0: 18, y1: 352 };
+const COL = ['#1FA0C8', '#F7891E', '#18A08B'];
+
+function opciones() {
+  return { xr: est.xr === 'inf' ? Infinity : +est.xr, motores: +est.mot, alfa: +est.alfa, ron: +est.ron, Ts: +est.ts * 1e-6 };
+}
+// Fourier de un ciclo, ventana deslizante sobre la fase A [kA rms]
+function fourier(r) {
+  const w = 2 * Math.PI * 60, N = r.N, ia = r.i[0], t = r.t, n = ia.length, out = new Float64Array(n).fill(NaN);
+  let sr = 0, si = 0;
+  for (let k = 0; k < n; k++) {
+    sr += ia[k] * Math.cos(w * t[k]); si -= ia[k] * Math.sin(w * t[k]);
+    if (k >= N) { sr -= ia[k - N] * Math.cos(w * t[k - N]); si += ia[k - N] * Math.sin(w * t[k - N]); }
+    if (k >= N - 1) out[k] = 2 / N * Math.hypot(sr, si) / Math.SQRT2;
+  }
+  return out;
+}
+function escala(v) {
+  const pasos = [5, 10, 20]; for (const p of pasos) if (v / p <= 5) return p; return 20;
+}
+function dibujar(r, fou) {
+  const tms = Array.from(r.t, x => x * 1e3);
+  const t0 = est.vista === 'zoom' ? r.tf * 1e3 - 4 : 0;
+  const t1 = est.vista === 'zoom' ? r.tf * 1e3 + 2000 / 60 : tms[tms.length - 1];
+  const ymax = Math.ceil(Math.max(r.pico, Math.SQRT2 * r.Icc) * 1.12 / 5) * 5;
+  const X = t => G.x0 + (t - t0) / (t1 - t0) * (G.x1 - G.x0);
+  const Y = v => G.y0 + (ymax - v) / (2 * ymax) * (G.y1 - G.y0);
+  let s = '';
+  const paso = escala(ymax);
+  for (let v = -Math.floor(ymax / paso) * paso; v <= ymax; v += paso) s += `<line class="${v === 0 ? 'cero' : 'rej'}" x1="${G.x0}" y1="${Y(v)}" x2="${G.x1}" y2="${Y(v)}"/><text x="${G.x0 - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+  const pt = est.vista === 'zoom' ? 10 : 20;
+  for (let tt = Math.ceil(t0 / pt) * pt; tt <= t1; tt += pt) s += `<line class="rej" x1="${X(tt)}" y1="${G.y0}" x2="${X(tt)}" y2="${G.y1}"/><text x="${X(tt)}" y="${G.y1 + 18}" text-anchor="middle">${tt}</text>`;
+  s += `<text x="${(G.x0 + G.x1) / 2}" y="${G.y1 + 38}" text-anchor="middle">Tiempo (ms)</text><text transform="translate(14 ${(G.y0 + G.y1) / 2}) rotate(-90)" text-anchor="middle">Corriente en la falla (kA)</text>`;
+  const env = Math.SQRT2 * r.Icc;
+  s += `<line class="env" x1="${G.x0}" y1="${Y(env)}" x2="${G.x1}" y2="${Y(env)}"/><line class="env" x1="${G.x0}" y1="${Y(-env)}" x2="${G.x1}" y2="${Y(-env)}"/>`;
+  s += `<line class="tf" x1="${X(r.tf * 1e3)}" y1="${G.y0}" x2="${X(r.tf * 1e3)}" y2="${G.y1}"/><text x="${X(r.tf * 1e3) + 6}" y="${G.y0 + 12}" style="fill:var(--marino)">falla</text>`;
+  const ini = tms.findIndex(x => x >= t0), fin = tms.length;
+  const dec = Math.max(1, Math.floor((fin - ini) / 2400));
+  for (let p = 0; p < 3; p++) {
+    let d = '';
+    for (let k = Math.max(ini - 1, 0); k < fin; k += (k < ini ? 1 : dec)) { if (tms[k] > t1) break; d += (d ? 'L' : 'M') + X(tms[k]).toFixed(1) + ' ' + Y(r.i[p][k]).toFixed(1); }
+    s += `<path class="ph ${['fa', 'fb', 'fc'][p]}" d="${d}"/>`;
+  }
+  if (verFou) {
+    let d = '';
+    for (let k = Math.max(ini, 0); k < fin; k += dec) { if (tms[k] > t1) break; if (!isFinite(fou[k])) continue; d += (d ? 'L' : 'M') + X(tms[k]).toFixed(1) + ' ' + Y(fou[k]).toFixed(1); }
+    s += `<path class="fou" d="${d}"/>`;
+  }
+  // Marca del pico
+  const p = 'ABC'.indexOf(r.fasePico); let kp = 0;
+  for (let k = 0; k < r.i[p].length; k++) if (Math.abs(r.i[p][k]) > Math.abs(r.i[p][kp])) kp = k;
+  if (tms[kp] >= t0 && tms[kp] <= t1) {
+    const yv = r.i[p][kp];
+    s += `<circle class="pk" cx="${X(tms[kp])}" cy="${Y(yv)}" r="4.5"/><text class="pkt" x="${X(tms[kp]) + 8}" y="${Y(yv) + (yv > 0 ? -6 : 16)}">${Math.abs(yv).toFixed(2)} kA</text>`;
+  }
+  s += `<line class="cursor" id="cursor" x1="0" y1="${G.y0}" x2="0" y2="${G.y1}" style="display:none"/>`;
+  $('gOnda').innerHTML = `<title id="tOnda">Corriente de las fases A, B y C en la falla, con la magnitud que mide el relevador</title>` + s;
+  ultimo = { r, fou, tms, t0, t1 };
+}
+const k2 = (x, d = 2) => x.toFixed(d);
+function calcular() {
+  const o = opciones(), r = FA.calcular(o), fino = FA.picoFino(o);
+  const pf = typeof fino === 'number' ? fino : fino.pico;
+  const fou = fourier(r);
+  $('oAlfa').textContent = est.alfa + '°';
+  $('lIcc').innerHTML = `${k2(r.Icc)}<small>kA</small>`;
+  $('lIrms').innerHTML = `${k2(r.irms[0])}<small>kA</small>`;
+  $('lPico').innerHTML = `${k2(r.pico)}<small>kA, fase ${r.fasePico}</small>`;
+  $('lIp').innerHTML = `${k2(r.ip)}<small>κ = ${k2(r.kappa, 3)}</small>`;
+  $('lN').innerHTML = `${r.N}<small>X/R ${r.XR > 999 ? '> 999' : k2(r.XR, 1)}</small>`;
+  const err = (r.pico / pf - 1) * 100;
+  $('lErr').innerHTML = `${Math.abs(err) < 0.05 ? '' : err > 0 ? '+' : '−'}${Math.abs(err).toFixed(1)}<small>%</small>`;
+  $('cErr').classList.toggle('alerta', Math.abs(err) > 1);
+  $('cErr').classList.toggle('bien', Math.abs(err) <= 1);
+  const aviso = [];
+  if (est.ron === '1e-3') aviso.push(`Con Ron de 0.001 Ω el X/R baja a ${k2(r.XR, 1)} y el pico cae a ${k2(r.pico)} kA.`);
+  if (+est.ts >= 500) aviso.push(`Con ${est.ts === '1000' ? '1 ms' : est.ts + ' µs'} quedan ${r.N} puntos por ciclo y el Fourier se desvía a ${k2(r.irms[0])} kA.`);
+  if (est.mot !== '2') aviso.push(`Sin ${est.mot === '0' ? 'los dos motores' : 'un motor'} la falla baja a ${k2(r.Icc)} kA.`);
+  $('aviso').textContent = aviso.join(' ') || `El Fourier da ${k2(r.irms[0])} kA contra ${k2(r.Icc)} kA del fasor, y el pico es ${k2(r.pico / r.irms[0])} veces el rms.`;
+  dibujar(r, fou);
+}
+
+// Lectura con el cursor
+const svg = $('gOnda'), punta = $('punta');
+function leer(ev) {
+  if (!ultimo) return;
+  const b = svg.getBoundingClientRect(); if (!b.width) return;
+  const x = (ev.clientX - b.left) / b.width * 760;
+  if (x < G.x0 || x > G.x1) { punta.style.opacity = 0; return; }
+  const { r, fou, tms, t0, t1 } = ultimo;
+  const tt = t0 + (x - G.x0) / (G.x1 - G.x0) * (t1 - t0);
+  let k = Math.round(tt / (r.Ts * 1e3)); k = Math.max(0, Math.min(tms.length - 1, k));
+  const c = $('cursor'); c.setAttribute('x1', x); c.setAttribute('x2', x); c.style.display = '';
+  punta.innerHTML = `<b>${tms[k].toFixed(2)} ms</b><span style="color:#7FD3F0">A: ${r.i[0][k].toFixed(2)} kA</span><span style="color:#FFB27A">B: ${r.i[1][k].toFixed(2)} kA</span><span style="color:#5EE0B4">C: ${r.i[2][k].toFixed(2)} kA</span>${verFou && isFinite(fou[k]) ? `<span>Relevador: ${fou[k].toFixed(2)} kA rms</span>` : ''}`;
+  const px = ev.clientX - b.left, izq = px > b.width * .62;
+  punta.style.left = (izq ? px - 170 : px + 14) + 'px'; punta.style.top = Math.max(10, ev.clientY - b.top - 40) + 'px'; punta.style.opacity = 1;
+}
+svg.addEventListener('pointermove', leer);
+svg.addEventListener('pointerleave', () => { punta.style.opacity = 0; const c = $('cursor'); if (c) c.style.display = 'none'; });
+
+const SEG = { sXr: 'xr', sMot: 'mot', sRon: 'ron', sTs: 'ts', sVista: 'vista' };
+Object.entries(SEG).forEach(([id, c]) => $(id).addEventListener('cambio', e => { est[c] = e.detail; calcular(); }));
+$('alfa').addEventListener('input', e => { est.alfa = +e.target.value; calcular(); });
+$('vFou').addEventListener('change', e => { verFou = e.target.checked; calcular(); });
+function poner(c) {
+  est = { ...BASE, ...c };
+  Object.entries(SEG).forEach(([id, k]) => $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(est[k]))));
+  $('alfa').value = est.alfa; llenar($('alfa'));
+  calcular();
+}
+$('reiniciar').addEventListener('click', () => poner({}));
+document.querySelectorAll('[data-caso]').forEach(b => b.addEventListener('click', () => {
+  poner(JSON.parse(b.dataset.caso));
+  $(b.dataset.ir).scrollIntoView({ behavior: 'smooth', block: 'start' });
+}));
+llenar($('alfa'));
+calcular();
+}
+</script>
+</body>
+</html>

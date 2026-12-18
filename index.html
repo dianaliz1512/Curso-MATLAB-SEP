@@ -342,12 +342,18 @@ const MODULOS = [
       { t: 'p', txt: 'Explicación con resultados y ejercicios', href: '07-flujos-de-carga/flujos-de-carga-explicacion.html' },
       { t: 'm', txt: 'flujos_de_carga_gs_nr.m', href: '07-flujos-de-carga/flujos_de_carga_gs_nr.m' },
       { t: 'd', txt: 'Carpeta del módulo', href: DRIVE('1ftLCVUqu5VuIKbrdKzrWwa5YCV7fkCqW') } ] },
-  { n: '08', titulo: 'Simulink y Simscape Electrical', estado: 'pendiente', ico: 'eolico',
-    desc: 'Modelar el mismo sistema en Simulink, simular la falla en el tiempo y comparar contra los 12.84 kA.',
-    temas: ['Simulink', 'Simscape', 'powergui', 'Paso fijo'], rec: [] },
-  { n: '09', titulo: 'De Simulink a RT-LAB / OPAL-RT', estado: 'pendiente', ico: 'sub',
-    desc: 'Preparar el modelo para tiempo real (SM_, SS_, SC_) y el camino hacia la prueba HIL del relevador.',
-    temas: ['RT-LAB', 'Tiempo real', 'HIL'], rec: [] }
+  { n: '08', titulo: 'Simulink y Simscape Electrical', estado: 'listo', ico: 'eolico',
+    desc: 'El mismo sistema en Simulink: la falla trifásica en el tiempo, el pico con la componente de CD y el paso fijo, comparados contra los 12.84 kA.',
+    temas: ['Simulink', 'Simscape', 'powergui', 'Paso fijo', 'Pico asimétrico', 'Fourier'],
+    rec: [
+      { t: 'p', txt: 'Explicación con simulador y ejercicios', href: '08-simulink/simulink-explicacion.html' },
+      { t: 'm', txt: 'falla_3f_en_el_tiempo.m', href: '08-simulink/falla_3f_en_el_tiempo.m' } ] },
+  { n: '09', titulo: 'De Simulink a RT-LAB / OPAL-RT', estado: 'listo', ico: 'sub',
+    desc: 'El modelo del módulo 08 organizado para tiempo real (SM_, SS_, SC_), el presupuesto de cada paso y la prueba en lazo cerrado del relevador R1.',
+    temas: ['RT-LAB', 'Tiempo real', 'OpComm', 'Overrun', 'HIL'],
+    rec: [
+      { t: 'p', txt: 'Explicación con simuladores y ejercicios', href: '09-rtlab-hil/rtlab-hil-explicacion.html' },
+      { t: 'm', txt: 'preparar_rtlab_hil.m', href: '09-rtlab-hil/preparar_rtlab_hil.m' } ] }
 ];
 
 const COLORES = { '01': '#021A3A', '02': '#06324F', '03': '#4A2408', '04': '#063E46', '05': '#13285A', '06': '#0B3F37', '07': '#0A3358', '08': '#1D2735', '09': '#1D2735' };
@@ -385,7 +391,7 @@ if (!quieto) {
 const rueda = $('rueda'), arco = $('arco'), letrero = $('letrero'), sec = $('modulos');
 $('letreroTxt').textContent = ('MATLAB · fasores · por unidad · Ybus · Zbus · cortocircuito · fallas · COMTRADE · protección 51 · flujos de carga · Simulink · RT-LAB · HIL · ').repeat(2);
 rueda.innerHTML = MODULOS.map((m, i) => `
-  <button type="button" class="pieza ${m.estado === 'visto' ? '' : 'pendiente'}" style="--i:${i}" data-i="${i}" aria-label="Módulo ${m.n}: ${esc(m.titulo)}">
+  <button type="button" class="pieza ${m.estado === 'pendiente' ? 'pendiente' : ''}" style="--i:${i}" data-i="${i}" aria-label="Módulo ${m.n}: ${esc(m.titulo)}">
     <span class="flota"><span class="medalla"><b>${m.n}</b><svg viewBox="0 0 24 24" aria-hidden="true">${ICONOS[m.n] || ''}</svg></span></span>
     <span class="nombre">${esc(m.titulo)}</span>
   </button>`).join('');
@@ -414,7 +420,7 @@ function ir(i) {
   const caja = $('detalle');
   const pintar = () => {
     caja.innerHTML = `
-      <span class="estado ${m.estado === 'visto' ? '' : 'pend'}">MÓDULO ${m.n} · ${m.estado === 'visto' ? 'VISTO EN CLASE' : 'PRÓXIMAMENTE'}</span>
+      <span class="estado ${m.estado === 'visto' ? '' : 'pend'}">MÓDULO ${m.n} · ${{ visto: 'VISTO EN CLASE', listo: 'MATERIAL LISTO' }[m.estado] || 'PRÓXIMAMENTE'}</span>
       <h3>${esc(m.titulo)}</h3>
       <p>${esc(m.desc)}</p>
       <div class="temas">${m.temas.map(t => `<span>${esc(t)}</span>`).join('')}</div>
@@ -449,7 +455,7 @@ function pintarLista() {
   $('sinRes').style.display = lista.length ? 'none' : 'block';
   $('lista').innerHTML = lista.map(m => `
     <details ${q ? 'open' : ''}>
-      <summary><span class="num">${m.n}</span><span class="tit">${esc(m.titulo)}</span><span class="est ${m.estado === 'visto' ? '' : 'pend'}">${m.estado === 'visto' ? 'VISTO' : 'PRÓXIMO'}</span><span class="mas" aria-hidden="true">+</span></summary>
+      <summary><span class="num">${m.n}</span><span class="tit">${esc(m.titulo)}</span><span class="est ${m.estado === 'visto' ? '' : 'pend'}">${{ visto: 'VISTO', listo: 'LISTO' }[m.estado] || 'PRÓXIMO'}</span><span class="mas" aria-hidden="true">+</span></summary>
       <div class="abierto">
         <p>${esc(m.desc)}</p>
         ${m.rec.length ? `<ul>${m.rec.map(r => `<li><a ${enlace(r)}><small>${TIPO[r.t][0]}</small><span>${esc(r.txt)}</span></a></li>`).join('')}</ul>` : '<p>Material en preparación.</p>'}

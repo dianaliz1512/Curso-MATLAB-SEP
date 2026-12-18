@@ -13,8 +13,8 @@ Material completo del curso: páginas de retroalimentación y ejercicios, códig
 | `05-comtrade` | De MATLAB a COMTRADE | Explicación, exportador y COMTRADE de ejemplo |
 | `06-proteccion-51` | Protección 51 / 51N | Explicación y código de coordinación |
 | `07-flujos-de-carga` | Flujos de carga | Explicación y código de Gauss-Seidel y Newton-Raphson |
-
-Pendientes: Simulink/Simscape y RT-LAB/OPAL-RT.
+| `08-simulink` | Simulink y Simscape Electrical | Explicación con simulador de la falla en el tiempo y su código |
+| `09-rtlab-hil` | De Simulink a RT-LAB / OPAL-RT | Explicación con presupuesto de tiempo, lazo HIL y su código |
 
 ## Cómo publicarlo con GitHub Pages
 
