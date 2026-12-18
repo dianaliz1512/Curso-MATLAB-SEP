@@ -3,281 +3,508 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MATLAB para SEP – Retroalimentación (cortocircuito en p.u.)</title>
-<meta name="claude:search" content="Página de retroalimentación de una sesión de un curso de MATLAB para sistemas de potencia, sobre cálculo de cortocircuito trifásico por el método por unidad. Preguntas con respuesta explicada que se despliega, un ejercicio de predecir si la corriente sube o baja y un cierre con las preguntas clave. Estilo de hoja de repaso o cuestionario de clase.">
-<style>
-  /* Mismo estilo que las páginas de retroalimentación anteriores del curso */
-  :root{color-scheme:light;--navy:#021A3A;--blue:#1FA0C8;--blue2:#249FD9;--teal:#43C2C3;--green:#7ED957;--orange:#F7891E;--light:#f2f8fb;}
-  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
-  body{font-family:Arial,Helvetica,sans-serif;color:var(--navy);background:#fff;line-height:1.55;overflow-x:clip}
-  .top{height:10px;background:linear-gradient(90deg,var(--blue) 0 35%,var(--teal) 35% 75%,var(--green) 75%)}
-  .wrap{max-width:880px;margin:0 auto;padding:34px 20px 60px}
-  .kicker{color:var(--orange);font-weight:700;letter-spacing:.08em;font-size:13px}
-  h1{font-size:30px;line-height:1.15;margin:6px 0 8px}
-  .rule{width:110px;height:6px;background:var(--orange);margin:12px 0 18px}
-  .lead{font-size:17px;font-weight:700;color:var(--blue2);margin-bottom:10px}
-  code{background:#eef5f9;padding:1px 5px;border-radius:4px;font-family:Consolas,Menlo,monospace;font-size:14px;overflow-wrap:anywhere}
-  pre{background:#0d2340;color:#e8f1f8;padding:14px 16px;border-radius:10px;overflow-x:auto;font-family:Consolas,Menlo,monospace;font-size:14px;line-height:1.45;margin:8px 0}
-  pre code{background:none;padding:0;color:inherit}
-  pre .c{color:#7fc8e0}
-  details{margin-top:8px;border-left:5px solid var(--orange);padding:6px 14px;background:#fff7ef;border-radius:0 10px 10px 0}
-  summary{font-weight:700;cursor:pointer;min-height:28px}
-  .box{border:2px solid var(--blue);border-radius:14px;padding:14px 18px;background:var(--light);margin:16px 0}
-  .box h3{color:var(--blue);font-size:15px;letter-spacing:.04em;margin-bottom:6px}
-  .blk{color:var(--orange);font-weight:700;letter-spacing:.06em;font-size:13px;margin:28px 0 4px}
-  .qa{border:2px solid var(--blue);border-radius:14px;padding:14px 18px;margin:12px 0}
-  .q{font-weight:700;font-size:17px}
-  .n{display:inline-block;background:var(--navy);color:#fff;border-radius:6px;font-size:13px;padding:1px 8px;margin-right:6px}
-  .qa details ul,.qa details ol,.box ul{margin:6px 0 8px 22px}.qa details li,.box li{margin-bottom:4px}.qa details p{margin:6px 0}
-  .fx{background:#fff;border:2px dashed var(--teal);border-radius:10px;padding:10px 14px;margin:8px 0 10px;font-family:"Cambria Math",Cambria,Georgia,serif;font-size:17px}
-  .res{font-weight:700;color:var(--blue2)}
-  .bottom{height:12px;background:var(--orange)}
-  @media print{details{display:block}details>*{display:block}}
-  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+<title>Cortocircuito trifásico en p.u. · Curso MATLAB para SEP</title>
+<meta name="claude:search" content="Página del módulo de cortocircuito trifásico por unidad de un curso de MATLAB para sistemas de potencia. Simulador del sistema de 12.84 kA con red, transformador de 500 kVA y dos motores, código básico y con Zbus explicado, y preguntas de repaso.">
+<meta name="description" content="Módulo 03 del curso de MATLAB para SEP: cortocircuito trifásico en por unidad, con simulador del sistema de 12.84 kA, código básico y con Zbus explicado y preguntas de repaso.">
+<meta name="theme-color" content="#F7F5F0">
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/estilo.css">
+<link rel="stylesheet" href="../assets/modulo.css">
+<style>.unifilar text{font:500 12.5px var(--mono);fill:#B9C9DC}.unifilar text.fuerte{fill:#fff;font-weight:600;font-size:13.5px}.unifilar text.v{fill:#fff;font-weight:600}.unifilar .bus{stroke:var(--cian);stroke-width:7;stroke-linecap:round}.unifilar .lin{stroke:rgba(255,255,255,.22);stroke-width:2;fill:none}.unifilar .eq{fill:none;stroke:#fff;stroke-width:2}.unifilar .flujo{fill:none;stroke:var(--naranja);stroke-linecap:round;stroke-dasharray:2 16;animation:corre var(--vel,1s) linear infinite;animation-direction:var(--dir,normal);transition:stroke-width .5s var(--salida),opacity .4s}.unifilar .rayo{fill:var(--naranja);transition:transform .5s var(--salida),opacity .3s}.unifilar .apagado{opacity:.12}.unifilar .bus-click{cursor:pointer}.unifilar .bus-click:hover .bus{stroke:#fff}.validacion{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;background:rgba(94,224,180,.12);color:#5EE0B4;font-size:13.5px;font-weight:600;min-height:32px}.validacion[hidden]{display:none}.sim-top{display:flex;flex-wrap:wrap;gap:18px 26px;align-items:flex-end;justify-content:space-between;margin:6px 0 10px}</style>
 </head>
-<body><div class="top"></div>
-<div class="wrap">
-  <a href="../index.html" style="display:inline-block;margin-bottom:14px;color:#249FD9;font-weight:700;text-decoration:none">← Volver al curso</a>
-  <div class="kicker">RETROALIMENTACIÓN · CORTOCIRCUITO TRIFÁSICO EN P.U.</div>
-  <h1>Preguntas de la sesión</h1>
-  <div class="rule"></div>
-  <p class="lead">Intenta contestar cada pregunta antes de abrir la respuesta y después compara. Todas usan el ejemplo de la sesión: red de 1000 MVA en 23 kV, transformador T1 de 500 kVA 23/0.48 kV y dos motores de 100 HP con 100 m de cable 250 kcmil Cu. La falla trifásica es en el bus de 0.48 kV.</p>
+<body>
+<div class="progreso" aria-hidden="true"></div>
+<header class="barra">
+  <a class="marca" href="../"><img src="../img/logo-epsol.png" alt="EPSOL"><span>Curso MATLAB para SEP</span></a>
+  <nav aria-label="Navegación del curso">
+    <a href="../02-matrices-ybus-zbus/ejercicios-diapos-42-61.html" class="opc">← 02</a>
+    <a href="../#modulos">Todos los módulos</a>
+  </nav>
+</header>
+<div class="cabeza-mod">
+  <div class="numero" aria-hidden="true">03</div>
+  <div class="antetitulo aparece">Módulo 03 · Cortocircuito</div>
+  <h1 class="aparece" style="--retraso:.05s">Cortocircuito trifásico en <span>por unidad</span></h1>
+  <p class="bajada aparece" style="--retraso:.1s">El ejemplo de los 12.84 kA resuelto de tres formas: a mano, con un código que sigue la lámina paso a paso y con la Zbus. Aquí puedes mover la red, el cable y los motores y ver qué tanto cambia la falla.</p>
+  <div class="fichas aparece" style="--retraso:.15s"><a class="ficha" href="cortocircuito_pu_sencillo.m" download><small>CÓDIGO</small> cortocircuito_pu_sencillo.m</a><a class="ficha" href="cortocircuito_pu_avanzado.m" download><small>CÓDIGO</small> cortocircuito_pu_avanzado.m</a><a class="ficha" href="cortocircuito_pu_memoria.m" download><small>CÓDIGO</small> cortocircuito_pu_memoria.m</a><a class="ficha" href="#simulador"><small>PRUEBA</small> Simulador de la falla</a><a class="ficha" href="https://www.canva.com/design/DAHcggcV68c/view" target="_blank" rel="noopener"><small>CANVA</small> Presentación</a><a class="ficha" href="https://drive.google.com/drive/folders/1XMxCJnee7qirajhBe_1MaGtBLen-aL8F" target="_blank" rel="noopener"><small>DRIVE</small> Carpeta del módulo</a></div>
+  
+</div>
+<div class="cuerpo">
+  <aside class="indice" aria-label="En esta página">
+    <b>EN ESTA PÁGINA</b>
+    <ol><li><a href="#sistema">El sistema</a></li><li><a href="#por-unidad">Todo a por unidad</a></li><li><a href="#simulador">Simulador</a></li><li><a href="#basico">Código básico</a></li><li><a href="#zbus">Código con Zbus</a></li><li><a href="#repaso">Preguntas de repaso</a></li><li><a href="#sube-baja">¿Sube o baja?</a></li><li><a href="#comandos">Comandos</a></li></ol>
+  </aside>
+  <article>
+    <section id="sistema" class="aparece">
+      <div class="antetitulo">El ejemplo de la sesión</div>
+      <h2>Un sistema, dos tensiones y una falla en baja</h2>
+      <p>Todo el módulo usa el mismo sistema: una red de <b>1000 MVA en 23 kV</b>, un transformador <b>T1 de 500 kVA, 23/0.48 kV y Z = 5 %</b>, y dos <b>motores de 100 HP</b> conectados con 100 m de cable 250 kcmil de cobre. La falla trifásica es en el bus de 0.48 kV.</p>
+      <p>El camino es el mismo que hacemos a mano. Lo único que cambia es quién hace las cuentas.</p>
+      <div class="ruta-pasos" style="--n:5">
+        <div><b>Datos</b><span>Scc de la red, placa de T1, HP y X" de los motores, calibre y largo del cable</span></div>
+        <div><b>Bases</b><span>100 MVA para todo y una tensión base por zona: 23 kV y 0.48 kV</span></div>
+        <div><b>Impedancias en pu</b><span>Cada equipo con su fórmula, todo en la misma base</span></div>
+        <div><b>Reducción o Zbus</b><span>Serie y paralelo a mano, o una sola inversión de la Ybus</span></div>
+        <div><b>Corriente</b><span>Icc = 1 / Zth, y se pasa a kA con la corriente base de la zona fallada</span></div>
+      </div>
+      <div class="claves panel" style="margin-top:22px">
+        <div class="clave"><b>12.84<small> kA</small></b><p>Falla trifásica en el bus de 0.48 kV. El programa da 12.843 kA; la diferencia con la lámina es solo redondeo.</p></div>
+        <div class="clave"><b>j10<small> pu</small></b><p>La impedancia de T1. Es la que más pesa, y por eso es la que limita la corriente en baja tensión.</p></div>
+        <div class="clave"><b>92.7<small> %</small></b><p>Lo que aporta la red. Cada motor aporta 3.6 %.</p></div>
+      </div>
+    </section>
 
-  <!-- ===================== BLOQUE 1 ===================== -->
-  <div class="blk">MÉTODO POR UNIDAD Y CÁLCULO A MANO</div>
+    <section id="por-unidad" class="aparece">
+      <div class="antetitulo">Paso 3 y 4</div>
+      <h2>Cada equipo trae su dato de una forma distinta</h2>
+      <p>Por eso cada uno tiene su fórmula para pasarlo a por unidad. Con S<sub>base</sub> = 100 MVA:</p>
+      <div class="tipos" style="grid-template-columns:repeat(4,1fr)">
+        <div class="tipo"><div class="eti" style="color:var(--cian)">RED</div><h4>j0.1 pu</h4><p>Z = S<sub>base</sub> / S<sub>cc</sub> = 100 / 1000</p></div>
+        <div class="tipo"><div class="eti" style="color:var(--naranja-2)">T1</div><h4>j10 pu</h4><p>Z = (Z%/100)·(S<sub>base</sub>/S<sub>n</sub>) = 0.05 · 100/0.5. Su 5 % viene en su propia base de 500 kVA.</p></div>
+        <div class="tipo"><div class="eti" style="color:var(--verde)">MOTOR</div><h4>j250 pu</h4><p>100 HP ≈ 100 kVA. Con X" = 25 %: 0.25 · 100/0.1.</p></div>
+        <div class="tipo"><div class="eti" style="color:#8B5CF6">CABLE</div><h4>7.68 + j7.42 pu</h4><p>Tabla 9 de la NOM-001: 0.177 + j0.171 Ω/km. 100 m entre Z<sub>base</sub> = 0.48²/100 = 0.002304 Ω.</p></div>
+      </div>
+      <p>El cable es el único con resistencia importante. Es el que le da parte real a la impedancia equivalente y el que define la X/R en las terminales de los motores.</p>
+      <p>¿Y el alumbrado y T2? No entran. Una carga estática no tiene fuente: cuando cae la tensión, deja de consumir. El motor sí aporta, porque sigue girando por su inercia y durante unos ciclos se comporta como generador.</p>
+    </section>
 
-  <div class="qa">
-    <div class="q"><span class="n">1</span>¿Por qué calculamos el cortocircuito en por unidad y no directamente en ohms?</div>
-    <details><summary>Respuesta explicada</summary>
-      <p>Porque el sistema tiene dos niveles de tensión (23 kV y 0.48 kV). En ohms, cada impedancia tendría que referirse al mismo lado del transformador multiplicándola por la relación de transformación al cuadrado.</p>
-      <p>En por unidad, con una sola potencia base (100 MVA) y una tensión base en cada zona, el transformador «desaparece» como relación de vueltas y queda como una impedancia más en serie. Así todo el diagrama se reduce como un circuito simple de una sola tensión.</p>
-      <p>Otra ventaja es que los valores quedan comparables: se ve de inmediato que el transformador (j10 pu) pesa mucho más que la red (j0.1 pu). Por eso es lo que más limita la corriente.</p>
-    </details>
-  </div>
+    <section id="simulador">
+      <div class="simulador aparece">
+        <div class="antetitulo" style="color:var(--naranja)">Pruébalo</div>
+        <h2>Simulador de la falla trifásica</h2>
+        <p>Es el mismo modelo de <code style="background:rgba(255,255,255,.1);color:#fff">cortocircuito_pu_avanzado.m</code>: arma la Ybus, la invierte y saca la falla con la Zbus. Toca un bus del diagrama para mover la falla.</p>
+        <div class="sim-top">
+          <div><span class="mando-titulo">Corriente de falla</span><div class="cuenta" id="cIcc">12.84<small>kA</small></div></div>
+          <div><span class="mando-titulo">Falla en</span>
+            <div class="segmento" id="sBus" role="group" aria-label="Bus fallado">
+              <button type="button" data-v="1" aria-pressed="false">23 kV</button>
+              <button type="button" data-v="2" aria-pressed="true">0.48 kV</button>
+              <button type="button" data-v="3" aria-pressed="false">Terminales M1</button>
+            </div>
+          </div>
+          <span class="validacion" id="valida" hidden>Igual que la lámina: 12.84 kA</span>
+        </div>
+        <div class="sim-rejilla">
+          <svg class="red unifilar" viewBox="0 0 680 300" role="img" aria-labelledby="tUni">
+            <title id="tUni">Diagrama unifilar con la red, el transformador T1, el bus de 0.48 kV y los dos motores, con las corrientes que llegan a la falla</title>
+            <path class="lin" d="M72 150 H130"/><path class="flujo" id="fRed" d="M72 150 H130"/>
+            <path class="lin" d="M130 150 H188 M238 150 H300"/><path class="flujo" id="fT1" d="M130 150 H188 M238 150 H300"/>
+            <g id="gM1"><path class="lin" d="M300 95 H520"/><path class="flujo" id="fC1" d="M520 95 H300"/><circle class="eq" cx="548" cy="95" r="24"/><text x="548" y="100" text-anchor="middle" class="fuerte">M1</text><text x="410" y="84" text-anchor="middle" id="tL1">100 m</text></g>
+            <g id="gM2"><path class="lin" d="M300 205 H520"/><path class="flujo" id="fC2" d="M520 205 H300"/><circle class="eq" cx="548" cy="205" r="24"/><text x="548" y="210" text-anchor="middle" class="fuerte">M2</text><text x="410" y="194" text-anchor="middle" id="tL2">100 m</text></g>
+            <circle class="eq" cx="46" cy="150" r="24"/><path class="eq" d="M34 150 q6 -10 12 0 t12 0"/>
+            <circle class="eq" cx="203" cy="150" r="17"/><circle class="eq" cx="223" cy="150" r="17"/>
+            <g class="bus-click" data-bus="1" tabindex="0" role="button" aria-label="Falla en el bus de 23 kV"><rect x="112" y="80" width="36" height="140" fill="transparent"/><path class="bus" d="M130 92 V208"/></g>
+            <g class="bus-click" data-bus="2" tabindex="0" role="button" aria-label="Falla en el bus de 0.48 kV"><rect x="282" y="50" width="36" height="200" fill="transparent"/><path class="bus" d="M300 62 V238"/></g>
+            <g class="bus-click" data-bus="3" tabindex="0" role="button" aria-label="Falla en las terminales de M1"><rect x="500" y="70" width="30" height="50" fill="transparent"/><path class="bus" d="M520 80 V110"/></g>
+            <text x="46" y="196" text-anchor="middle" class="fuerte">Red</text><text x="46" y="214" text-anchor="middle" id="tScc">1000 MVA</text>
+            <text x="213" y="196" text-anchor="middle" class="fuerte">T1</text><text x="213" y="214" text-anchor="middle">500 kVA</text>
+            <text x="130" y="236" text-anchor="middle">23 kV</text><text x="130" y="256" text-anchor="middle" class="v" id="vB1"></text>
+            <text x="300" y="266" text-anchor="middle">0.48 kV</text><text x="300" y="286" text-anchor="middle" class="v" id="vB2"></text>
+            <text x="590" y="132" text-anchor="middle" class="v" id="vB3"></text>
+            <path class="rayo" id="rayo" d="M0 -22 L-9 2 H-1 L-6 22 L10 -4 H2 L7 -22 Z"/>
+          </svg>
+          <div class="mandos-sim">
+            <div class="control"><label for="cScc">Potencia de cortocircuito de la red <output id="oScc"></output></label><input type="range" id="cScc" min="100" max="3000" step="50" value="1000"></div>
+            <div class="control"><label for="cL">Largo del cable de los motores <output id="oL"></output></label><input type="range" id="cL" min="10" max="500" step="10" value="100"></div>
+            <div><span class="mando-titulo">Motores conectados</span>
+              <div class="segmento" id="sMot" role="group" aria-label="Motores conectados">
+                <button type="button" data-v="0" aria-pressed="false">Ninguno</button>
+                <button type="button" data-v="1" aria-pressed="false">Solo M1</button>
+                <button type="button" data-v="2" aria-pressed="true">Los dos</button>
+              </div>
+            </div>
+            <div class="lecturas">
+              <div class="lectura"><span>Thévenin en el bus</span><b id="rZ"></b></div>
+              <div class="lectura"><span>Potencia de cortocircuito</span><b id="rS"></b></div>
+              <div class="lectura"><span>Relación X/R y κ</span><b id="rXR"></b></div>
+              <div class="lectura"><span>Pico ip (IEC 60909)</span><b id="rIp"></b></div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:20px"><span class="mando-titulo">Quién aporta a la falla</span>
+          <div class="barras" id="barras"></div>
+        </div>
+        <div class="sim-pie">
+          <span class="aviso" id="aviso" aria-live="polite"></span>
+          <button type="button" class="boton chico" id="reiniciar">Regresar al caso de la lámina</button>
+        </div>
+      </div>
+    </section>
 
-  <div class="qa">
-    <div class="q"><span class="n">2</span>¿Cómo se pasa cada equipo a por unidad con S<sub>base</sub> = 100 MVA?</div>
-    <details><summary>Respuesta explicada</summary>
-      <p>Cada equipo trae su dato en una forma distinta, y por eso cada uno tiene su fórmula:</p>
-      <ul>
-        <li><b>Red:</b> Z = S<sub>base</sub>/S<sub>cc</sub> = 100/1000 = <b>j0.1 pu</b>.</li>
-        <li><b>Transformador:</b> Z = (Z%/100)·(S<sub>base</sub>/S<sub>n</sub>) = 0.05·(100/0.5) = <b>j10 pu</b>. Su impedancia viene en su propia base de 500 kVA y hay que cambiarla a 100 MVA.</li>
-        <li><b>Motor:</b> 100 HP ≈ 100 kVA (regla práctica 1 HP ≈ 1 kVA). Con X" = 25 %: Z = 0.25·(100/0.1) = <b>j250 pu</b>.</li>
-        <li><b>Cable:</b> viene en Ω/km de la Tabla 9 de la NOM-001-SEDE-2012 (0.177 + j0.171 Ω/km). Para 100 m da 0.0177 + j0.0171 Ω. Se divide entre Z<sub>base</sub> = 0.48²/100 = 0.002304 Ω y queda <b>7.6823 + j7.4219 pu</b>.</li>
-      </ul>
-      <p>El cable es el único elemento con resistencia importante. Por eso es el que le da parte real a la impedancia equivalente.</p>
-    </details>
-  </div>
+    <section id="basico" class="aparece">
+      <div class="antetitulo">cortocircuito_pu_sencillo.m</div>
+      <h2>La versión básica: la lámina, renglón por renglón</h2>
+      <p>Este código sigue el mismo orden del cálculo a mano y en cada paso imprime el valor intermedio. Sirve para revisar una lámina: si el programa y la hoja no coinciden, se ve en qué paso se separan. Su límite es que solo resuelve este bus con esta topología.</p>
+      <div class="pestanas" role="tablist" aria-label="Pasos del código básico">
+        <button role="tab" aria-selected="true" aria-controls="b1" id="tb1">1 · Datos</button>
+        <button role="tab" aria-selected="false" aria-controls="b2" id="tb2" tabindex="-1">2 · Bases</button>
+        <button role="tab" aria-selected="false" aria-controls="b3" id="tb3" tabindex="-1">3 · Impedancias</button>
+        <button role="tab" aria-selected="false" aria-controls="b4" id="tb4" tabindex="-1">4 · Reducción</button>
+        <button role="tab" aria-selected="false" aria-controls="b5" id="tb5" tabindex="-1">5 · Corriente</button>
+      </div>
+      <div class="panel-cod" role="tabpanel" id="b1" aria-labelledby="tb1">
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% PASO 1: Datos del sistema</span></div>
+<pre><code>Scc_red = 1000;      <span class="c">% Potencia de cortocircuito trifásica de la red [MVA]</span>
+V_red   = 23;        <span class="c">% Tensión de la red [kV]</span>
+S_T1 = 0.5;          <span class="c">% Transformador T1: 500 kVA = 0.5 MVA</span>
+Z_T1 = 5;            <span class="c">% Impedancia del transformador [%]</span>
+V_bus = 0.48;        <span class="c">% Tensión del bus de falla [kV]</span>
+P_motor = 0.1;       <span class="c">% Motor de 100 HP ≈ 100 kVA = 0.1 MVA (1 HP ≈ 1 kVA)</span>
+X_motor = 25;        <span class="c">% Reactancia del motor [%] (dato del fabricante)</span>
+R_cable = 0.177;     <span class="c">% Resistencia [ohm/km]  (NOM-001-SEDE-2012 Tabla 9)</span>
+X_cable = 0.171;     <span class="c">% Reactancia  [ohm/km]</span>
+L_cable = 100;       <span class="c">% Longitud [m]</span></code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Guarda cada dato del unifilar en una variable con su unidad en el comentario.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Son los mismos datos que pedimos para un estudio: Scc de la compañía, placa del transformador, HP y X" de los motores, y el cable de la Tabla 9.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>Con un nombre por dato, cambiar un valor es tocar una sola línea. El <code>;</code> al final evita que MATLAB imprima cada asignación.</p></div>
+        </div>
+      </div>
+      <div class="panel-cod" role="tabpanel" id="b2" aria-labelledby="tb2" hidden>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% PASO 2: Valores base</span></div>
+<pre><code>S_base = 100;                          <span class="c">% Potencia base [MVA]</span>
+V_base = V_red;                        <span class="c">% Tensión base lado de la red [kV]</span>
+I_base = S_base / (<span class="n">sqrt</span>(3) * V_base);  <span class="c">% Corriente base [kA]</span>
+<span class="n">fprintf</span>('  I_base = %.4f kA\n\n', I_base);</code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Fija 100 MVA como base y calcula la corriente base del lado de 23 kV: 2.5102 kA.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>En por unidad el transformador deja de ser una relación de vueltas y queda como una impedancia más en serie. Con eso todo el diagrama se reduce como un circuito de una sola tensión.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p><code>fprintf</code> con <code>%.4f</code> imprime con cuatro decimales, igual que la lámina, para comparar renglón por renglón.</p></div>
+        </div>
+      </div>
+      <div class="panel-cod" role="tabpanel" id="b3" aria-labelledby="tb3" hidden>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% PASO 3 y 4: Impedancias en por unidad</span></div>
+<pre><code>Zpu_red   = S_base / Scc_red;                       <span class="c">% red</span>
+Zpu_T1    = (Z_T1/100) * S_base / S_T1;             <span class="c">% cambio de base de T1</span>
+Zpu_motor = (X_motor/100) * S_base / P_motor;       <span class="c">% motores (M1 = M2)</span>
+Z_cable_ohm = (R_cable + 1i*X_cable) / 1000 * L_cable;   <span class="c">% [ohm]</span>
+Z_base_bus  = V_bus^2 / S_base;                           <span class="c">% [ohm] (kV^2/MVA)</span>
+Zpu_cable   = Z_cable_ohm / Z_base_bus;</code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Pasa la red, T1, los motores y el cable a por unidad en la base de 100 MVA.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Así se comparan de un vistazo: T1 vale j10 y la red j0.1. Ya se ve quién va a limitar la corriente antes de hacer la reducción.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>El cable se escribe complejo con <code>1i</code>. Usamos <code>1i</code> y no <code>i</code> porque <code>i</code> suele estar ocupada como contador.</p></div>
+        </div>
+      </div>
+      <div class="panel-cod" role="tabpanel" id="b4" aria-labelledby="tb4" hidden>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% PASO 5 y 6: Reducciones</span></div>
+<pre><code>Z1 = 1i*Zpu_red + 1i*Zpu_T1;                  <span class="c">% red + T1 en serie</span>
+Z_rama_motor = Zpu_cable + 1i*Zpu_motor;      <span class="c">% cable + motor en serie</span>
+Z2 = 1 / (1/Z_rama_motor + 1/Z_rama_motor);   <span class="c">% las dos ramas en paralelo</span>
+ZT = 1 / (1/Z1 + 1/Z2);                       <span class="c">% Thévenin en el bus de falla</span>
+<span class="n">fprintf</span>('  Zeq (polar) = %.4f ∠ %.2f°\n\n', <span class="n">abs</span>(ZT), <span class="n">angle</span>(ZT)*180/pi);</code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Reduce el diagrama: serie, paralelo y otra vez paralelo hasta llegar a Z<sub>T</sub> = 0.0203 + j9.3656 pu.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Z<sub>T</sub> es el Thévenin de todo el sistema visto desde la falla. Su ángulo de 89.88° dice que el circuito es casi puramente reactivo.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>MATLAB opera con complejos igual que con reales. <code>abs</code> da la magnitud y <code>angle</code> el ángulo en radianes, por eso se multiplica por 180/π.</p></div>
+        </div>
+      </div>
+      <div class="panel-cod" role="tabpanel" id="b5" aria-labelledby="tb5" hidden>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% PASO 7: Corriente de cortocircuito</span></div>
+<pre><code>Icc_pu = 1 / <span class="n">abs</span>(ZT);                          <span class="c">% V prefalla = 1 pu</span>
+I_base_bus = S_base / (<span class="n">sqrt</span>(3)*V_bus);         <span class="c">% [kA] de la zona de 0.48 kV</span>
+Icc_real = Icc_pu * I_base_bus;                <span class="c">% [kA]</span>
+<span class="n">fprintf</span>('  ==&gt; Icc real = %.2f kA\n', Icc_real);</code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Saca la corriente en pu (0.10677) y la pasa a kA con la corriente base de 0.48 kV: 120.28 kA. Resultado: 12.84 kA.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Es el dato para la capacidad interruptiva de los interruptores del tablero y el esfuerzo de barras. Ojo: con la base de 23 kV saldría 0.27 kA, un valor absurdo para baja tensión.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>Se usa la tensión prefalla de 1 pu, así que la corriente es solo 1/|Z<sub>T</sub>|. Todo el cálculo cabe en tres líneas.</p></div>
+        </div>
+      </div>
+    </section>
 
-  <div class="qa">
-    <div class="q"><span class="n">3</span>¿Por qué las cargas de alumbrado y el T2 no entran en el cálculo y los motores sí?</div>
-    <details><summary>Respuesta explicada</summary>
-      <p>Una carga estática (alumbrado, resistencias, un transformador que solo alimenta carga) no tiene ninguna fuente de energía. Cuando cae la tensión por la falla, simplemente deja de consumir.</p>
-      <p>Un motor de inducción sí aporta. Al ocurrir la falla sigue girando por su inercia y conserva un flujo magnético en el rotor, así que durante unos ciclos se comporta como generador y «empuja» corriente hacia la falla. Por eso se modela con su reactancia subtransitoria X".</p>
-      <p>Su aportación dura poco (unos ciclos) porque el flujo se extingue al no haber tensión que lo sostenga. Aun así cuenta para la capacidad interruptiva y para el esfuerzo de los equipos.</p>
-    </details>
-  </div>
+    <section id="zbus" class="aparece">
+      <div class="antetitulo">cortocircuito_pu_avanzado.m</div>
+      <h2>La versión con Zbus: una inversión, todos los buses</h2>
+      <p>En lugar de reducir el circuito, armamos la Ybus con una tabla de ramas y la invertimos. El elemento Z<sub>kk</sub> de la diagonal es, por definición, el Thévenin visto desde el bus k. Por eso Z<sub>22</sub> sale igual que la reducción a mano, y con la misma matriz sale la falla en cualquier otro bus.</p>
 
-  <div class="qa">
-    <div class="q"><span class="n">4</span>¿Por qué hay dos corrientes base y cuál se usa para la falla en 0.48 kV?</div>
-    <details><summary>Respuesta explicada</summary>
-      <p>La corriente base depende de la tensión base de cada zona: I<sub>base</sub> = S<sub>base</sub>/(√3·V<sub>base</sub>).</p>
-      <ul>
-        <li>Zona de 23 kV: I<sub>base</sub> = 100/(√3·23) = <b>2.5102 kA</b></li>
-        <li>Zona de 0.48 kV: I<sub>base</sub> = 100/(√3·0.48) = <b>120.2813 kA</b></li>
-      </ul>
-      <p>La corriente en pu se multiplica por la I<sub>base</sub> <b>de la zona donde está la falla</b>, que aquí es la de 0.48 kV. Si por error se usa la de 23 kV, sale 0.27 kA, un valor absurdo para un bus de baja tensión con un transformador de 500 kVA. Esa es una buena revisión rápida de sentido común.</p>
-    </details>
-  </div>
+      <div class="bloque">
+        <h3>Ramas, Ybus y Zbus <small>sección 4</small></h3>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 4. RED NODAL: Ybus -> Zbus</span></div>
+<pre><code><span class="c">% Nodos:  1 = Bus 23 kV | 2 = Bus 0.48 kV (falla) | 2+k = terminales motor k</span>
+<span class="c">% Ramas:  [desde  hacia  z]   (hacia = 0 -&gt; tierra / fuente)</span>
+ramas = [1 0 z.red;            <span class="c">% Fuente equivalente de la red</span>
+         1 2 z.T1];            <span class="c">% Transformador T1</span>
+<span class="k">for</span> k = 1:nM
+    nodo  = 2 + k;
+    ramas = [ramas; 2 nodo z.cab(k); nodo 0 z.mot(k)];
+<span class="k">end</span>
+Ybus = armarYbus(ramas, <span class="n">numel</span>(nombresBus));
+Zbus = <span class="n">inv</span>(Ybus);</code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Describe la red como una lista de ramas y deja que el <code>for</code> agregue un cable y un motor por cada motor que haya.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Es como lo hace ETAP por dentro. La red y los motores van del nodo a tierra (son fuentes detrás de su impedancia); T1 y los cables van entre nodos.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>Agregar un tercer motor es agregar una columna a la estructura <code>mot</code>. No se reescribe ninguna reducción.</p></div>
+        </div>
+      </div>
 
-  <div class="qa">
-    <div class="q"><span class="n">5</span>¿Cómo se llega a los 12.84 kA paso a paso?</div>
-    <details><summary>Respuesta explicada</summary>
-      <ol>
-        <li><b>Red + transformador en serie:</b> Z1 = j0.1 + j10 = j10.1 pu.</li>
-        <li><b>Cada rama de motor (cable + motor en serie):</b> 7.6823 + j257.4219 pu.</li>
-        <li><b>Las dos ramas de motor en paralelo</b> (son iguales, así que es la mitad): Z2 = 3.8411 + j128.7109 pu.</li>
-        <li><b>Thévenin en el bus de falla (Z1 ∥ Z2):</b> Z<sub>T</sub> = 0.0203 + j9.3656 pu, o sea 9.3657 ∠ 89.88° pu.</li>
-        <li><b>Corriente:</b> I<sub>cc</sub> = 1/|Z<sub>T</sub>| = 0.10677 pu.</li>
-        <li><b>En amperes:</b> 0.10677 × 120.2813 kA = <span class="res">12.84 kA</span>.</li>
-      </ol>
-      <p>La tensión prefalla es 1.0 pu. El ángulo cercano a 90° indica que el circuito es casi puramente reactivo.</p>
-    </details>
-  </div>
+      <div class="bloque">
+        <h3>Falla en todos los buses <small>sección 5</small></h3>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 5. FALLA EN TODOS LOS BUSES</span></div>
+<pre><code><span class="k">for</span> b = 1:nB
+    Zth    = Zbus(b,b);
+    If_pu  = sis.Vpre / Zth;
+    Ib_kA  = sis.Sbase / (<span class="n">sqrt</span>(3) * kVbus(b));
+    XR     = <span class="n">imag</span>(Zth) / <span class="n">max</span>(<span class="n">real</span>(Zth), eps);
+    kappa  = 1.02 + 0.98 * <span class="n">exp</span>(-3 / XR);        <span class="c">% IEC 60909-0, ec. (55)</span>
+<span class="k">end</span></code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Recorre la diagonal de la Zbus. Para cada bus saca la corriente, su base, la X/R, el factor κ y el pico.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>El pico ip = κ·√2·I"k se compara contra la capacidad de cierre del interruptor y la resistencia mecánica de barras. En 0.48 kV da 36.21 kA.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p><code>max(real(Zth), eps)</code> evita dividir entre cero cuando la impedancia es reactancia pura. <code>eps</code> es el número más chico que MATLAB distingue de cero.</p></div>
+        </div>
+      </div>
 
-  <!-- ===================== BLOQUE 2 ===================== -->
-  <div class="blk">VERSIÓN BÁSICA DEL CÓDIGO</div>
+      <div class="bloque">
+        <h3>Tensiones y aportaciones <small>sección 6</small></h3>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 6. FALLA EN BUS 0.48 kV: APORTACIONES Y TENSIONES</span></div>
+<pre><code>bF    = 2;                                       <span class="c">% Bus fallado</span>
+If    = sis.Vpre / Zbus(bF,bF);                  <span class="c">% Corriente de falla [pu]</span>
+Vfal  = sis.Vpre - Zbus(:,bF) * If;              <span class="c">% Tensiones durante la falla [pu]</span>
+Iap   = (sis.Vpre - Vfal(fuentes)).' ./ zFuente; <span class="c">% Aportación de cada fuente [pu]</span></code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Con una sola columna de la Zbus calcula cuánto se hunde la tensión en cada nodo y cuánto empuja cada fuente.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>El bus de 23 kV se queda en 99.01 %, el fallado en 0 % y los motores en 4.15 %. La red da 11.909 kA y cada motor 0.467 kA. Es lo que necesitamos para ajustar protecciones.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p><code>Zbus(:,bF)</code> toma la columna completa y <code>./</code> divide elemento por elemento: cada caída entre la impedancia de su propia fuente.</p></div>
+        </div>
+      </div>
 
-  <div class="qa">
-    <div class="q"><span class="n">6</span>¿Qué hace la versión básica y cuándo conviene usarla?</div>
-    <details><summary>Respuesta explicada</summary>
-      <p>Sigue exactamente los mismos pasos que el cálculo a mano: datos, valores base, impedancias en pu, reducción serie-paralelo y corriente de falla. En cada paso imprime el valor intermedio.</p>
-      <p>Conviene para dos cosas:</p>
-      <ul>
-        <li><b>Revisar un cálculo a mano renglón por renglón.</b> Si la lámina y el programa no coinciden, se ve en qué paso se separan.</li>
-        <li><b>Aprender.</b> El código se lee como el procedimiento, sin funciones ni matrices.</li>
-      </ul>
-      <p>Su limitación es que solo resuelve un bus y una topología fija. Si cambia el sistema, hay que reescribir las reducciones.</p>
-    </details>
-  </div>
+      <div class="bloque">
+        <h3>Sensibilidad <small>sección 8</small></h3>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 8. ANÁLISIS DE SENSIBILIDAD</span></div>
+<pre><code>Lvec   = 10:10:500;                              <span class="c">% Longitud de alimentador [m]</span>
+SccVec = <span class="n">linspace</span>(100, 3000, 60);                <span class="c">% Potencia de cc de la red [MVA]</span>
+<span class="k">for</span> i = 1:<span class="n">numel</span>(Lvec)
+    zc  = (Rc + 1i*Xc) * Lvec(i)/1000 / Zb_BT;
+    zr  = 1/<span class="n">sum</span>(1 ./ (zc + z.mot));              <span class="c">% motores en paralelo</span>
+    IccL(i)  = <span class="n">abs</span>(sis.Vpre / par(z.red + z.T1, zr)) * IbF;
+<span class="k">end</span></code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Repite el cálculo para 50 largos de cable y 60 valores de Scc, y guarda la corriente de cada caso para graficarla.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Responde la pregunta de siempre: si la compañía no da la Scc exacta, ¿qué tanto me equivoco? Aquí casi nada, porque T1 manda. Es lo mismo que haces con el simulador de arriba.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p><code>10:10:500</code> y <code>linspace</code> arman los vectores de casos. <code>sum(1 ./ ...)</code> hace el paralelo de todos los motores sin importar cuántos sean.</p></div>
+        </div>
+      </div>
+      <p>La tercera versión, <code>cortocircuito_pu_memoria.m</code>, hace el mismo cálculo. Lo que cambia es la salida: una memoria de cálculo con portada, gráficas, validación y conclusiones con el formato de EPSOL, en vez de las tablas estilo ETAP. El formato lo decide quien escribe el programa, según para qué se va a usar.</p>
+    </section>
 
-  <div class="qa">
-    <div class="q"><span class="n">7</span>¿Cómo se escriben en MATLAB una impedancia compleja y un paralelo? ¿Cómo se saca magnitud y ángulo?</div>
-    <details><summary>Respuesta explicada</summary>
-      <pre><code>Zcab = 7.6823 + 1i*7.4219;        <span class="c">% complejo: parte real + 1i*parte imaginaria</span>
+    <section id="repaso" class="aparece">
+      <div class="repaso" id="r03">
+        <div class="antetitulo">Retroalimentación</div>
+        <h2>Preguntas de repaso</h2>
+        <p>Intenta contestar antes de abrir cada respuesta. Tu avance se guarda en este navegador.</p>
+        <div class="repaso-cabeza">
+          <div class="filtros" role="group" aria-label="Filtrar por tema">
+            <button type="button" data-tema="todas" aria-pressed="true">Todas</button>
+            <button type="button" data-tema="pu" aria-pressed="false">Por unidad</button>
+            <button type="button" data-tema="basico" aria-pressed="false">Código básico</button>
+            <button type="button" data-tema="zbus" aria-pressed="false">Zbus</button>
+            <button type="button" data-tema="validacion" aria-pressed="false">Validación</button>
+          </div>
+          <div class="avance"><span class="pista"><i></i></span><b>0 de 16</b><button type="button" class="reiniciar-avance boton claro chico" style="min-height:30px;padding:0 12px;font-size:12px">Reiniciar</button></div>
+        </div>
+        <div class="preguntas">
+          <details class="pregunta" data-tema="pu"><summary><span class="num">1</span><span>¿Por qué calculamos el cortocircuito en por unidad y no directamente en ohms?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque el sistema tiene dos niveles de tensión. En ohms, cada impedancia tendría que referirse al mismo lado del transformador multiplicándola por la relación de transformación al cuadrado.</p>
+            <p>En por unidad, con una sola potencia base y una tensión base en cada zona, el transformador queda como una impedancia más en serie. Además los valores se vuelven comparables: se ve de inmediato que T1 (j10 pu) pesa mucho más que la red (j0.1 pu).</p></div></details>
+          <details class="pregunta" data-tema="pu"><summary><span class="num">2</span><span>¿Cómo se pasa cada equipo a por unidad con S<sub>base</sub> = 100 MVA?</span><span class="mas">+</span></summary><div class="resp">
+            <ul><li>Red: Z = S<sub>base</sub>/S<sub>cc</sub> = 100/1000 = j0.1 pu.</li><li>Transformador: Z = (Z%/100)·(S<sub>base</sub>/S<sub>n</sub>) = 0.05·(100/0.5) = j10 pu. Su impedancia viene en su propia base de 500 kVA.</li><li>Motor: 100 HP ≈ 100 kVA, con X" = 25 %: 0.25·(100/0.1) = j250 pu.</li><li>Cable: 0.0177 + j0.0171 Ω para 100 m, entre Z<sub>base</sub> = 0.002304 Ω, da 7.6823 + j7.4219 pu.</li></ul></div></details>
+          <details class="pregunta" data-tema="pu"><summary><span class="num">3</span><span>¿Por qué el alumbrado y T2 no entran en el cálculo y los motores sí?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Una carga estática no tiene fuente de energía: cuando cae la tensión por la falla, deja de consumir. Un motor de inducción sigue girando por su inercia y conserva flujo en el rotor, así que durante unos ciclos empuja corriente hacia la falla. Se modela con su X".</p>
+            <p>Su aportación dura poco, pero cuenta para la capacidad interruptiva y el esfuerzo de los equipos.</p></div></details>
+          <details class="pregunta" data-tema="pu"><summary><span class="num">4</span><span>¿Por qué hay dos corrientes base y cuál se usa para la falla en 0.48 kV?</span><span class="mas">+</span></summary><div class="resp">
+            <p>I<sub>base</sub> = S<sub>base</sub>/(√3·V<sub>base</sub>) depende de la tensión de cada zona: 2.5102 kA en 23 kV y 120.2813 kA en 0.48 kV.</p>
+            <p>Se usa la de la zona donde está la falla. Con la de 23 kV saldría 0.27 kA, absurdo para un bus de baja con un transformador de 500 kVA. Es una buena revisión rápida de sentido común.</p></div></details>
+          <details class="pregunta" data-tema="pu"><summary><span class="num">5</span><span>¿Cómo se llega a los 12.84 kA paso a paso?</span><span class="mas">+</span></summary><div class="resp">
+            <ol><li>Red + T1 en serie: Z1 = j10.1 pu.</li><li>Cada rama de motor: 7.6823 + j257.4219 pu.</li><li>Las dos ramas en paralelo: Z2 = 3.8411 + j128.7109 pu.</li><li>Thévenin Z1 ∥ Z2: 0.0203 + j9.3656 pu = 9.3657 ∠ 89.88° pu.</li><li>Icc = 1/9.3657 = 0.10677 pu × 120.2813 kA = <b>12.84 kA</b>.</li></ol></div></details>
+          <details class="pregunta" data-tema="basico"><summary><span class="num">6</span><span>¿Qué hace la versión básica y cuándo conviene usarla?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Sigue los mismos pasos que el cálculo a mano e imprime cada valor intermedio. Conviene para revisar una lámina renglón por renglón y para aprender, porque se lee como el procedimiento.</p>
+            <p>Su limitación es que solo resuelve un bus y una topología fija. Si cambia el sistema, hay que reescribir las reducciones.</p></div></details>
+          <details class="pregunta" data-tema="basico"><summary><span class="num">7</span><span>¿Cómo se escriben en MATLAB una impedancia compleja y un paralelo? ¿Cómo se saca magnitud y ángulo?</span><span class="mas">+</span></summary><div class="resp">
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>complejos y paralelo</span></div>
+<pre><code>Zcab = 7.6823 + 1i*7.4219;        <span class="c">% complejo: parte real + 1i*parte imaginaria</span>
 par  = @(a,b) a.*b ./ (a + b);    <span class="c">% función anónima para el paralelo</span>
 ZT   = par(1i*10.1, (Zcab + 1i*250)/2);
-abs(ZT)                           <span class="c">% magnitud  -> 9.3657</span>
-rad2deg(angle(ZT))                <span class="c">% ángulo    -> 89.88°</span></code></pre>
-      <p>Se usa <code>1i</code> en lugar de <code>i</code> porque <code>i</code> se suele ocupar como contador o nodo. <code>1i</code> siempre es la unidad imaginaria.</p>
-      <p><code>angle</code> regresa radianes, así que hay que convertir con <code>rad2deg</code>.</p>
-    </details>
-  </div>
-
-  <!-- ===================== BLOQUE 3 ===================== -->
-  <div class="blk">VERSIÓN AVANZADA: YBUS Y ZBUS</div>
-
-  <div class="qa">
-    <div class="q"><span class="n">8</span>¿Por qué la Zbus = inv(Ybus) da lo mismo que la reducción a mano?</div>
-    <details><summary>Respuesta explicada</summary>
-      <p>El elemento de la diagonal Z<sub>kk</sub> de la Zbus es, por definición, la <b>impedancia de Thévenin vista desde el nodo k</b>, con las fuentes representadas por sus impedancias a tierra. Es exactamente lo que se obtiene reduciendo el circuito a mano hacia ese nodo.</p>
-      <p>En el ejemplo hay 4 nodos: 1 = bus de 23 kV, 2 = bus de 0.48 kV y 3 y 4 = terminales de cada motor. La red y los motores van del nodo a tierra, y el transformador y los cables van entre nodos. Z<sub>22</sub> sale 0.0203 + j9.3656 pu, igual que la reducción a mano.</p>
-      <p>La ventaja es que <b>una sola inversión da la falla en todos los buses</b>: I<sub>k</sub> = V<sub>pre</sub>/Z<sub>kk</sub> para cualquier k. A mano habría que reducir el circuito otra vez para cada bus.</p>
-    </details>
-  </div>
-
-  <div class="qa">
-    <div class="q"><span class="n">9</span>¿Cómo se calculan las tensiones durante la falla y la aportación de cada fuente?</div>
-    <details><summary>Respuesta explicada</summary>
-      <div class="fx">V<sub>i</sub> = V<sub>pre</sub> − Z<sub>ik</sub>·I<sub>f</sub> &nbsp;&nbsp;&nbsp; I<sub>fuente</sub> = (V<sub>pre</sub> − V<sub>nodo</sub>)/z<sub>fuente</sub></div>
-      <p>La columna k de la Zbus dice cuánto baja la tensión de cada nodo cuando se inyecta la corriente de falla en el nodo k. Con la falla en 0.48 kV:</p>
-      <ul>
-        <li>El bus de 23 kV se queda en <b>99.01 %</b>, porque la red es muy fuerte y el transformador absorbe casi toda la caída.</li>
-        <li>El bus fallado queda en <b>0 %</b>, lo cual sirve de comprobación.</li>
-        <li>Las terminales de los motores quedan en <b>4.15 %</b>, que es la caída en su cable.</li>
-      </ul>
-      <p>Aportaciones: la red da 11.909 kA (92.73 %) y cada motor 0.467 kA (3.64 %). La de la red, medida en el lado de 23 kV, es 0.2485 kA: es la misma corriente en pu, solo multiplicada por la otra I<sub>base</sub>.</p>
-    </details>
-  </div>
-
-  <div class="qa">
-    <div class="q"><span class="n">10</span>¿Por qué la falla en el bus de 23 kV da 1000.72 MVA y no exactamente 1000 MVA?</div>
-    <details><summary>Respuesta explicada</summary>
-      <p>Los 1000 MVA son solo la aportación de la red. A esa falla también llegan los motores a través de T1. Su aportación es muy pequeña porque tiene que pasar por el cable, el motor y el transformador (más de j128 pu en serie con j10 pu), pero existe. Esos son los 0.72 MVA extra.</p>
-      <p>En corriente son <b>25.120 kA</b> en 23 kV. La potencia de cortocircuito es simplemente I<sub>cc</sub>(pu)·S<sub>base</sub>.</p>
-    </details>
-  </div>
-
-  <div class="qa">
-    <div class="q"><span class="n">11</span>¿Qué son X/R, κ e i<sub>p</sub>? ¿Por qué κ sale casi 2 en el bus de 0.48 kV?</div>
-    <details><summary>Respuesta explicada</summary>
-      <p>La corriente de falla tiene una componente de CD que se suma al primer pico. Qué tan grande es ese pico depende de la relación X/R. IEC 60909 lo calcula así:</p>
-      <div class="fx">κ = 1.02 + 0.98·e<sup>−3/(X/R)</sup> &nbsp;&nbsp;&nbsp; i<sub>p</sub> = κ·√2·I"<sub>k</sub></div>
-      <p>En el ejemplo, la red y el transformador se tomaron como reactancias puras (X/R infinito). La única resistencia es la del cable de los motores, así que en 0.48 kV sale X/R = 460.9, κ = 1.994 e i<sub>p</sub> = <b>36.21 kA</b>. Es un valor conservador; con las X/R reales de la red y del transformador saldría menor.</p>
-      <p>En las terminales del motor pasa lo contrario: el cable domina, X/R = 2.4, κ = 1.302 e i<sub>p</sub> = 12.61 kA.</p>
-      <p>El pico i<sub>p</sub> es el que se compara contra la capacidad de cierre del interruptor y la resistencia mecánica de barras y tableros.</p>
-    </details>
-  </div>
-
-  <div class="qa">
-    <div class="q"><span class="n">12</span>En la versión avanzada, ¿de dónde sale la impedancia del cable y cómo se cambia?</div>
-    <details><summary>Respuesta explicada</summary>
-      <p>La función <code>tablaNOM9</code> guarda la Tabla 9 de la NOM-001-SEDE-2012 (resistencia y reactancia en Ω/km por calibre, para cobre y aluminio y para conduit de PVC, aluminio o acero). La función <code>buscarCable</code> busca el renglón según los datos de cada motor.</p>
-      <p>Para cambiar el cable no se toca ningún número de impedancia. Solo se modifican los campos del motor:</p>
-      <pre><code>'calibre', {'250', '250'}, ...     <span class="c">% kcmil o AWG</span>
+<span class="n">abs</span>(ZT)                           <span class="c">% magnitud  -&gt; 9.3657</span>
+<span class="n">rad2deg</span>(<span class="n">angle</span>(ZT))                <span class="c">% ángulo    -&gt; 89.88°</span></code></pre></div>
+            <p><code>1i</code> siempre es la unidad imaginaria. <code>angle</code> regresa radianes, por eso se convierte con <code>rad2deg</code>.</p></div></details>
+          <details class="pregunta" data-tema="zbus"><summary><span class="num">8</span><span>¿Por qué la Zbus = inv(Ybus) da lo mismo que la reducción a mano?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Z<sub>kk</sub> es, por definición, la impedancia de Thévenin vista desde el nodo k con las fuentes representadas por sus impedancias a tierra. Es lo mismo que se obtiene reduciendo hacia ese nodo. Z<sub>22</sub> sale 0.0203 + j9.3656 pu.</p>
+            <p>La ventaja es que una sola inversión da la falla en todos los buses. A mano habría que reducir otra vez para cada uno.</p></div></details>
+          <details class="pregunta" data-tema="zbus"><summary><span class="num">9</span><span>¿Cómo se calculan las tensiones durante la falla y la aportación de cada fuente?</span><span class="mas">+</span></summary><div class="resp">
+            <div class="formula">V<sub>i</sub> = V<sub>pre</sub> − Z<sub>ik</sub>·I<sub>f</sub>      I<sub>fuente</sub> = (V<sub>pre</sub> − V<sub>nodo</sub>)/z<sub>fuente</sub></div>
+            <p>Con la falla en 0.48 kV: 23 kV se queda en 99.01 %, el bus fallado en 0 % y las terminales de los motores en 4.15 %. La red da 11.909 kA (92.73 %) y cada motor 0.467 kA (3.64 %). Medida del lado de 23 kV, la aportación de la red es 0.2485 kA.</p></div></details>
+          <details class="pregunta" data-tema="zbus"><summary><span class="num">10</span><span>¿Por qué la falla en el bus de 23 kV da 1000.72 MVA y no 1000 MVA?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Los 1000 MVA son solo la red. A esa falla también llegan los motores a través de T1, aunque muy poco porque pasan por el cable, el motor y el transformador. Esos son los 0.72 MVA extra. En corriente son 25.120 kA en 23 kV.</p></div></details>
+          <details class="pregunta" data-tema="zbus"><summary><span class="num">11</span><span>¿Qué son X/R, κ e ip? ¿Por qué κ sale casi 2 en el bus de 0.48 kV?</span><span class="mas">+</span></summary><div class="resp">
+            <div class="formula">κ = 1.02 + 0.98·e<sup>−3/(X/R)</sup>      ip = κ·√2·I"k</div>
+            <p>La red y T1 se tomaron como reactancias puras, así que la única resistencia es la del cable de los motores. En 0.48 kV sale X/R = 460.9, κ = 1.994 e ip = 36.21 kA. Es conservador; con las X/R reales saldría menor.</p>
+            <p>En las terminales del motor el cable domina: X/R = 2.4, κ = 1.302 e ip = 12.61 kA.</p></div></details>
+          <details class="pregunta" data-tema="zbus"><summary><span class="num">12</span><span>En la versión avanzada, ¿de dónde sale la impedancia del cable y cómo se cambia?</span><span class="mas">+</span></summary><div class="resp">
+            <p><code>tablaNOM9</code> guarda la Tabla 9 de la NOM-001-SEDE-2012 y <code>buscarCable</code> busca el renglón según el motor. Para cambiar el cable no se toca ningún número de impedancia, solo los campos del motor:</p>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>campos del motor</span></div>
+<pre><code>'calibre', {'250', '250'}, ...     <span class="c">% kcmil o AWG</span>
 'L',       {100,   100},  ...      <span class="c">% longitud [m]</span>
 'material',{'Cu', 'Cu'},  ...
-'conduit', {'acero','acero'}</code></pre>
-      <p>El programa calcula solo los ohms, los pasa a pu y vuelve a armar la Ybus.</p>
-    </details>
-  </div>
+'conduit', {'acero','acero'}</code></pre></div></div></details>
+          <details class="pregunta" data-tema="validacion"><summary><span class="num">13</span><span>El programa da 12.843 kA y la lámina 12.84 kA. ¿Hay un error?</span><span class="mas">+</span></summary><div class="resp">
+            <p>No. La diferencia es de +0.02 % y es redondeo: la lámina usa 0.10677 pu y el programa 0.1067726 pu. Si la diferencia fuera de varios por ciento, habría un error de datos o de conexión.</p></div></details>
+          <details class="pregunta" data-tema="validacion"><summary><span class="num">14</span><span>¿Qué pesa más en la corriente de falla: la red o los motores?</span><span class="mas">+</span></summary><div class="resp">
+            <p>La red aporta el 92.7 %. Sin motores baja de 12.84 a 11.91 kA. Y aunque la red sea mucho más fuerte, la corriente casi no cambia, porque lo que limita es T1: con 100 MVA da 11.87 kA, con 500 MVA 12.73 kA y con 3000 MVA 12.92 kA.</p></div></details>
+          <details class="pregunta" data-tema="validacion"><summary><span class="num">15</span><span>¿Por qué alargar el cable de los motores casi no cambia la corriente en el bus?</span><span class="mas">+</span></summary><div class="resp">
+            <p>El cable solo está en el camino de los motores, que aportan el 7 %. Con 10 m sale 12.87 kA y con 500 m 12.73 kA. Donde sí importa es en las terminales del motor: ahí el cable está en el camino de toda la corriente, y esa falla da 6.84 kA.</p></div></details>
+          <details class="pregunta" data-tema="validacion"><summary><span class="num">16</span><span>Si el cálculo es el mismo, ¿por qué hay dos formatos de reporte?</span><span class="mas">+</span></summary><div class="resp">
+            <p>El reporte es solo la salida. El estilo ETAP sirve para comparar contra un estudio hecho en ETAP; la memoria de cálculo sirve para entregar a un cliente. Los dos generan HTML que se imprime a PDF y guardan las gráficas en PNG y los resultados en Excel.</p></div></details>
+        </div>
+      </div>
+    </section>
 
-  <!-- ===================== BLOQUE 4 ===================== -->
-  <div class="blk">VALIDACIÓN Y SENSIBILIDAD</div>
+    <section id="sube-baja" class="aparece">
+      <div class="antetitulo">Ejercicio rápido</div>
+      <h2>¿Sube o baja?</h2>
+      <p>Cambia un solo dato a la vez. Antes de abrir la respuesta, di si la corriente en el bus de 0.48 kV sube o baja y por qué. Después pruébalo en el simulador. Valor base: 12.84 kA.</p>
+      <div class="ejercicios">
+        <details class="ejercicio"><summary><span class="letra">A</span><span>La red baja de 1000 a 500 MVA</span><span class="mas">+</span></summary><div class="resp"><p><b>Baja a 12.73 kA.</b> La red pasa de j0.1 a j0.2 pu. Cambia poco porque T1 (j10) es el que limita.</p><button type="button" class="boton chico" data-caso='{"Scc":500}' data-ir="simulador">Probar en el simulador</button></div></details>
+        <details class="ejercicio"><summary><span class="letra">B</span><span>Se quitan los dos motores</span><span class="mas">+</span></summary><div class="resp"><p><b>Baja a 11.91 kA.</b> Solo queda la red a través de T1: 1/10.1 pu × 120.28 kA.</p><button type="button" class="boton chico" data-caso='{"motores":0}' data-ir="simulador">Probar en el simulador</button></div></details>
+        <details class="ejercicio"><summary><span class="letra">C</span><span>El cable de los motores pasa de 100 a 500 m</span><span class="mas">+</span></summary><div class="resp"><p><b>Baja a 12.73 kA.</b> Solo se reduce la aportación de los motores. En sus terminales la falla sí baja mucho más.</p><button type="button" class="boton chico" data-caso='{"L":500}' data-ir="simulador">Probar en el simulador</button></div></details>
+        <details class="ejercicio"><summary><span class="letra">D</span><span>La red sube a 3000 MVA</span><span class="mas">+</span></summary><div class="resp"><p><b>Sube a 12.92 kA.</b> Triplicar la red solo sube la corriente 0.6 %. El transformador sigue mandando.</p><button type="button" class="boton chico" data-caso='{"Scc":3000}' data-ir="simulador">Probar en el simulador</button></div></details>
+      </div>
+    </section>
 
-  <div class="qa">
-    <div class="q"><span class="n">13</span>El programa da 12.843 kA y la lámina 12.84 kA. ¿Hay un error?</div>
-    <details><summary>Respuesta explicada</summary>
-      <p>No. La diferencia es de <b>+0.02 %</b> y se debe solo al redondeo: la lámina usa 0.10677 pu y el programa trabaja con todos los decimales (0.1067726 pu).</p>
-      <p>Validar contra un cálculo a mano sirve para confirmar que el modelo está bien armado (nodos, bases, impedancias). Si la diferencia fuera de varios por ciento, habría un error de datos o de conexión, no de redondeo.</p>
-    </details>
-  </div>
+    <section id="comandos" class="aparece">
+      <div class="antetitulo">Para tener a la mano</div>
+      <h2>Comandos de MATLAB de este módulo</h2>
+      <div class="glosario">
+        <input class="buscar" type="search" placeholder="Busca un comando o un tema, por ejemplo: paralelo" aria-label="Buscar comando">
+        <dl>
+          <div class="g"><dt>1i</dt><dd>Unidad imaginaria. <i>En SEP:</i> impedancias R + jX.</dd></div>
+          <div class="g"><dt>abs(z) · angle(z)</dt><dd>Magnitud y ángulo (radianes) de un complejo. <i>En SEP:</i> pasar Z<sub>T</sub> a forma polar.</dd></div>
+          <div class="g"><dt>rad2deg(x)</dt><dd>Radianes a grados. <i>En SEP:</i> ángulo de la impedancia o de un fasor.</dd></div>
+          <div class="g"><dt>@(a,b) a.*b./(a+b)</dt><dd>Función anónima de una línea. <i>En SEP:</i> el paralelo de dos impedancias.</dd></div>
+          <div class="g"><dt>inv(Ybus)</dt><dd>Inversa de una matriz. <i>En SEP:</i> la Zbus para cortocircuito.</dd></div>
+          <div class="g"><dt>Zbus(:,k)</dt><dd>Toda la columna k. <i>En SEP:</i> tensiones de todos los nodos con la falla en k.</dd></div>
+          <div class="g"><dt>imag · real</dt><dd>Parte imaginaria y real. <i>En SEP:</i> la relación X/R.</dd></div>
+          <div class="g"><dt>exp(x)</dt><dd>Exponencial. <i>En SEP:</i> el factor κ de IEC 60909.</dd></div>
+          <div class="g"><dt>eps</dt><dd>El número más chico distinto de cero. <i>En SEP:</i> evitar dividir entre R = 0.</dd></div>
+          <div class="g"><dt>struct</dt><dd>Agrupa datos con nombre. <i>En SEP:</i> los datos de cada motor en una sola variable.</dd></div>
+          <div class="g"><dt>linspace · a:paso:b</dt><dd>Vectores de valores. <i>En SEP:</i> los casos del análisis de sensibilidad.</dd></div>
+          <div class="g"><dt>fprintf</dt><dd>Imprime con formato. <i>En SEP:</i> reportes con los decimales de la lámina.</dd></div>
+        </dl>
+        <p class="vacio" hidden>No encontré ese comando en este módulo.</p>
+      </div>
 
-  <div class="qa">
-    <div class="q"><span class="n">14</span>¿Qué pesa más en la corriente de falla: la red o los motores?</div>
-    <details><summary>Respuesta explicada</summary>
-      <p>La red aporta el 92.7 %. Sin motores la corriente baja de 12.84 a <b>11.91 kA</b> (−7.3 %).</p>
-      <p>Y aunque la red sea mucho más fuerte, la corriente casi no cambia, porque lo que realmente limita es el transformador:</p>
-      <ul>
-        <li>100 MVA → 11.87 kA</li>
-        <li>500 MVA → 12.73 kA</li>
-        <li>1000 MVA → 12.84 kA</li>
-        <li>3000 MVA → 12.92 kA</li>
-      </ul>
-      <p>La red va de j1 a j0.033 pu, mientras que el transformador se queda en j10 pu. En la práctica, si la compañía no da el dato exacto de S<sub>cc</sub>, el error en baja tensión es pequeño.</p>
-    </details>
-  </div>
+      <div class="cierre" style="margin-top:56px">
+        <div class="antetitulo" style="color:var(--naranja)">Para cerrar</div>
+        <h2>Lo esencial del módulo</h2>
+        <p>Si contestas bien la 2, 4, 8, 11 y 14, ya tienes lo importante. Con eso se pasa a las fallas asimétricas, que usan la misma Zbus pero para cada red de secuencia.</p>
+        <div class="esencial"><span>Cada equipo a pu</span><span>Base de la zona fallada</span><span>Z<sub>kk</sub> es el Thévenin</span><span>Qué es el pico ip</span><span>En baja, T1 limita</span></div>
+      </div>
+      <nav class="vecinos" aria-label="Otros módulos">
+        <a href="../02-matrices-ybus-zbus/ejercicios-diapos-42-61.html"><small>← Anterior · 02</small><b>Ejercicios de Ybus y Zbus</b></a>
+        <a class="sig" href="../04-fallas-asimetricas/retro-fallas-asimetricas.html"><small>Siguiente · 04 →</small><b>Fallas asimétricas</b></a>
+      </nav>
+    </section>
 
-  <div class="qa">
-    <div class="q"><span class="n">15</span>¿Por qué alargar el cable de los motores casi no cambia la corriente en el bus?</div>
-    <details><summary>Respuesta explicada</summary>
-      <p>El cable solo está en el camino de los motores, que aportan el 7 % de la corriente. Con 10 m sale 12.87 kA y con 500 m sale 12.73 kA. La parte de la red no cambia.</p>
-      <p>Donde sí importa la longitud es <b>en las terminales del motor</b>: ahí el cable está en el camino de toda la corriente, y por eso esa falla da solo 6.84 kA.</p>
-    </details>
-  </div>
-
-  <!-- ===================== BLOQUE 5 ===================== -->
-  <div class="blk">REPORTE</div>
-
-  <div class="qa">
-    <div class="q"><span class="n">16</span>Si el cálculo es el mismo, ¿por qué hay dos formatos de reporte (estilo ETAP y memoria de cálculo)?</div>
-    <details><summary>Respuesta explicada</summary>
-      <p>El reporte es solo la salida. El cálculo (Ybus, Zbus, corrientes) es idéntico, y el formato lo decide quien escribe el programa según para qué se va a usar:</p>
-      <ul>
-        <li><b>Estilo ETAP</b> (<code>cortocircuito_pu_avanzado.m</code>): tablas tipo software comercial. Sirve para comparar renglón por renglón contra un estudio hecho en ETAP.</li>
-        <li><b>Memoria de cálculo</b> (<code>cortocircuito_pu_memoria.m</code>): portada, resultados con gráficas, datos, validación y conclusiones, con el formato de EPSOL. Sirve para entregar a un cliente.</li>
-      </ul>
-      <p>Los dos generan HTML que se imprime a PDF desde el navegador, y además guardan las gráficas en PNG y los resultados en Excel.</p>
-    </details>
-  </div>
-
-  <!-- ===================== EJERCICIO ===================== -->
-  <div class="blk">EJERCICIO RÁPIDO · ¿SUBE O BAJA?</div>
-  <div class="box">
-    <h3>INSTRUCCIONES</h3>
-    <p>En la versión avanzada cambia un solo dato a la vez. <b>Antes de correr el código</b>, di si la corriente en el bus de 0.48 kV va a subir o a bajar y por qué. Después corre el programa y compara. Valor base: 12.84 kA.</p>
-  </div>
-  <div class="qa">
-    <div class="q"><span class="n">A</span>La red baja de 1000 a 500 MVA (<code>red.Scc = 500</code>)</div>
-    <details><summary>Resultado</summary><p><span class="res">Baja a 12.73 kA.</span> La red pasa de j0.1 a j0.2 pu. Cambia poco porque el transformador (j10) es el que limita.</p></details>
-  </div>
-  <div class="qa">
-    <div class="q"><span class="n">B</span>Se quitan los dos motores</div>
-    <details><summary>Resultado</summary><p><span class="res">Baja a 11.91 kA.</span> Solo queda la aportación de la red a través de T1: 1/10.1 pu × 120.28 kA.</p></details>
-  </div>
-  <div class="qa">
-    <div class="q"><span class="n">C</span>El cable de los motores pasa de 100 a 500 m (<code>'L', {500, 500}</code>)</div>
-    <details><summary>Resultado</summary><p><span class="res">Baja a 12.73 kA.</span> Solo se reduce la aportación de los motores. En sus terminales la falla sí baja mucho más.</p></details>
-  </div>
-  <div class="qa">
-    <div class="q"><span class="n">D</span>La red sube a 3000 MVA (<code>red.Scc = 3000</code>)</div>
-    <details><summary>Resultado</summary><p><span class="res">Sube a 12.92 kA.</span> Triplicar la red solo sube la corriente 0.6 %. El transformador sigue mandando.</p></details>
-  </div>
-
-  <div class="box">
-    <h3>PARA CERRAR LA SESIÓN</h3>
-    <p>Si contesta bien la 2, 4, 8, 11 y 14, ya tiene lo esencial:</p>
-    <ul>
-      <li>pasar cada equipo a pu;</li>
-      <li>usar la corriente base de la zona fallada;</li>
-      <li>entender que Z<sub>kk</sub> es el Thévenin;</li>
-      <li>saber qué significa el pico i<sub>p</sub>;</li>
-      <li>reconocer que en baja tensión el transformador es el que limita la falla.</li>
-    </ul>
-    <p>Con eso se puede pasar a las fallas asimétricas, que usan la misma Zbus pero para cada red de secuencia.</p>
-  </div>
+  </article>
 </div>
-<div class="bottom"></div>
+
+<footer class="pie">
+  <img src="../img/logo-epsol.png" alt="EPSOL">
+  <span>Curso MATLAB para Sistemas Eléctricos de Potencia · 2026</span>
+</footer>
+
+<script src="../assets/matriz.js"></script>
+<script src="../assets/sistema.js"></script>
+<script src="../assets/sitio.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const BASE = { Scc: 1000, L: 100, motores: 2, bus: 2 };
+let est = { ...BASE };
+const llenar = r => r.style.setProperty('--lleno', ((r.value - r.min) / (r.max - r.min) * 100) + '%');
+const presionar = (g, v) => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v == v));
+const f = (x, d = 2) => x.toFixed(d);
+
+function animar(el, hasta) {
+  const desde = parseFloat(el.dataset.v || hasta), t0 = performance.now(), dur = 500;
+  el.dataset.v = hasta;
+  const paso = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.innerHTML = `${f(desde + (hasta - desde) * e)}<small>kA</small>`; if (k < 1) requestAnimationFrame(paso); };
+  requestAnimationFrame(paso);
+}
+function flujo(id, I, If) {
+  const el = $(id), m = Cx.abs(I) / Cx.abs(If);
+  el.style.strokeWidth = (1.5 + 13 * Math.min(1, m)).toFixed(1);
+  el.style.opacity = m < 0.004 ? 0.15 : 1;
+  el.style.setProperty('--vel', Math.max(.35, 1.4 - m) + 's');
+  // sentido: proyección de la corriente de la rama sobre la corriente de falla
+  const s = I.re * If.re + I.im * If.im;
+  el.style.setProperty('--dir', s >= 0 ? 'normal' : 'reverse');
+}
+
+function calcular() {
+  if (est.motores === 0 && est.bus === 3) est.bus = 2;
+  presionar($('sBus'), est.bus); presionar($('sMot'), est.motores);
+  $('sBus').querySelector('[data-v="3"]').disabled = est.motores === 0;
+  const m = Sistema.modelo({ Scc: est.Scc, L: est.L, motores: est.motores });
+  const k = est.bus - 1, zona = est.bus === 1 ? 0 : 1, Ib = Sistema.Ib[zona];
+  const z = m.Z1[k][k], If = Cx.div(Cx.C(1), z), Ikk = Cx.abs(If) * Ib;
+  const p = Sistema.pico(m, est.bus);
+  animar($('cIcc'), Ikk);
+  $('oScc').textContent = `${est.Scc} MVA`; $('oL').textContent = `${est.L} m`;
+  $('tScc').textContent = `${est.Scc} MVA`; $('tL1').textContent = $('tL2').textContent = `${est.L} m`;
+  $('rZ').innerHTML = `${f(Cx.abs(z), 4)}<small>pu</small>${f(Cx.ang(z))}<small>°</small>`;
+  $('rS').innerHTML = `${f(Cx.abs(If) * 100)}<small>MVA</small>`;
+  $('rXR').innerHTML = `${p.XR > 1e5 ? '∞' : f(p.XR, 1)}<small>X/R</small>${f(p.kappa, 3)}<small>κ</small>`;
+  $('rIp').innerHTML = `${f(p.ip)}<small>kA</small>`;
+  // Tensiones durante la falla
+  const V = i => Cx.suma(Cx.C(1), Cx.esc(Cx.mul(m.Z1[i][k], If), -1));
+  $('vB1').textContent = `V = ${f(Cx.abs(V(0)) * 100, 1)} %`;
+  $('vB2').textContent = `V = ${f(Cx.abs(V(1)) * 100, 1)} %`;
+  $('vB3').textContent = est.motores ? `V = ${f(Cx.abs(V(2)) * 100, 1)} %` : '';
+  // Corrientes por rama
+  const uno = Cx.C(1), res = Cx.resta, div = Cx.div;
+  flujo('fRed', div(res(uno, V(0)), m.zred), If);
+  flujo('fT1', div(res(V(0), V(1)), m.zT), If);
+  ['1', '2'].forEach((n, j) => {
+    const g = $('gM' + n), hay = est.motores > j;
+    g.classList.toggle('apagado', !hay);
+    if (hay) flujo('fC' + n, div(res(V(2 + j), V(1)), m.zcab), If);   // del motor hacia el bus de 0.48 kV
+  });
+  // Rayo en el bus fallado
+  const pos = { 1: [130, 60], 2: [300, 30], 3: [520, 52] }[est.bus];
+  $('rayo').setAttribute('transform', `translate(${pos[0]} ${pos[1]})`);
+  // Aportaciones
+  const ap = Sistema.aportaciones(m, est.bus), tot = ap.red + ap.mot.reduce((a, b) => a + b, 0);
+  const filas = [['Red', ap.red, 'var(--cian)'], ...ap.mot.map((x, j) => [`Motor M${j + 1}`, x, 'var(--naranja)'])];
+  $('barras').innerHTML = filas.map(([n, x, c]) => `<div class="fila"><span>${n}</span><span class="pista"><i style="--p:${(x / tot * 100).toFixed(1)}%;--b:${c}"></i></span><span>${f(x * Ib, 3)} kA</span></div>`).join('');
+  const lamina = est.Scc === 1000 && est.L === 100 && est.motores === 2 && est.bus === 2;
+  $('valida').hidden = !lamina;
+  $('aviso').textContent = est.bus === 1 ? 'Ojo: en 23 kV la corriente base es 2.51 kA, por eso los kA se ven más chicos que en 0.48 kV aunque la falla sea más fuerte.' : '';
+}
+
+[['cScc', 'Scc'], ['cL', 'L']].forEach(([id, c]) => $(id).addEventListener('input', e => { est[c] = +e.target.value; calcular(); }));
+$('sBus').addEventListener('cambio', e => { est.bus = +e.detail; calcular(); });
+$('sMot').addEventListener('cambio', e => { est.motores = +e.detail; calcular(); });
+document.querySelectorAll('.bus-click').forEach(g => {
+  const ir = () => { const b = +g.dataset.bus; if (b === 3 && !est.motores) return; est.bus = b; calcular(); };
+  g.addEventListener('click', ir);
+  g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ir(); } });
+});
+function poner(c) {
+  est = { ...BASE, ...c };
+  $('cScc').value = est.Scc; $('cL').value = est.L; llenar($('cScc')); llenar($('cL'));
+  calcular();
+}
+$('reiniciar').addEventListener('click', () => poner({}));
+document.querySelectorAll('[data-caso]').forEach(b => b.addEventListener('click', () => {
+  poner(JSON.parse(b.dataset.caso));
+  $(b.dataset.ir).scrollIntoView({ behavior: 'smooth', block: 'start' });
+}));
+calcular();
+}
+</script>
 </body>
 </html>

@@ -45,4 +45,73 @@
     }), { rootMargin: '-40% 0px -55% 0px' });
     mapa.forEach((_, sec) => sec && io.observe(sec));
   }
+  // Pestañas: cada grupo role=tablist maneja sus propios paneles
+  document.querySelectorAll('[role=tablist]').forEach(lista => {
+    const tabs = [...lista.querySelectorAll('[role=tab]')];
+    const elegir = t => tabs.forEach(o => {
+      const sel = o === t;
+      o.setAttribute('aria-selected', sel); o.tabIndex = sel ? 0 : -1;
+      const p = document.getElementById(o.getAttribute('aria-controls')); if (p) p.hidden = !sel;
+    });
+    tabs.forEach((t, k) => {
+      t.addEventListener('click', () => elegir(t));
+      t.addEventListener('keydown', e => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (d) { const n = tabs[(k + d + tabs.length) % tabs.length]; n.focus(); elegir(n); }
+      });
+    });
+  });
+
+  // Controles deslizables: relleno hasta el valor
+  const llenar = r => r.style.setProperty('--lleno', ((r.value - r.min) / (r.max - r.min) * 100) + '%');
+  document.querySelectorAll('input[type=range]').forEach(r => { llenar(r); r.addEventListener('input', () => llenar(r)); });
+  window.llenarRango = llenar;
+
+  // Grupos de botones de opción (.segmento): uno presionado a la vez
+  document.querySelectorAll('.segmento').forEach(g => g.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || !g.contains(b)) return;
+    g.querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', o === b));
+    g.dispatchEvent(new CustomEvent('cambio', { detail: b.dataset.v }));
+  }));
+
+  // Glosario con buscador
+  document.querySelectorAll('.glosario').forEach(g => {
+    const caja = g.querySelector('.buscar'), items = [...g.querySelectorAll('.g')], vacio = g.querySelector('.vacio');
+    const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    caja?.addEventListener('input', () => {
+      const q = norm(caja.value.trim()); let n = 0;
+      items.forEach(i => { const ok = !q || norm(i.textContent).includes(q); i.hidden = !ok; n += ok; });
+      if (vacio) vacio.hidden = n > 0;
+    });
+  });
+
+  // Preguntas de repaso: filtros por tema y avance guardado en el navegador
+  document.querySelectorAll('.repaso').forEach(r => {
+    const preg = [...r.querySelectorAll('.pregunta')];
+    const clave = 'repaso:' + location.pathname + ':' + (r.id || '');
+    let vistas = new Set();
+    try { vistas = new Set(JSON.parse(localStorage.getItem(clave) || '[]')); } catch {}
+    const marca = r.querySelector('.avance');
+    const pintar = () => {
+      preg.forEach((p, k) => p.classList.toggle('vista', vistas.has(k)));
+      if (marca) {
+        marca.querySelector('b').textContent = `${vistas.size} de ${preg.length}`;
+        marca.querySelector('.pista').style.setProperty('--p', (vistas.size / preg.length * 100) + '%');
+      }
+    };
+    preg.forEach((p, k) => p.addEventListener('toggle', () => {
+      if (p.open) { vistas.add(k); try { localStorage.setItem(clave, JSON.stringify([...vistas])); } catch {} pintar(); }
+    }));
+    r.querySelector('.reiniciar-avance')?.addEventListener('click', () => {
+      vistas.clear(); try { localStorage.removeItem(clave); } catch {} preg.forEach(p => p.open = false); pintar();
+    });
+    const filtros = r.querySelector('.filtros');
+    filtros?.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      filtros.querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', o === b));
+      const t = b.dataset.tema;
+      preg.forEach(p => p.hidden = t !== 'todas' && p.dataset.tema !== t);
+    });
+    pintar();
+  });
 })();

@@ -3,172 +3,535 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MATLAB para SEP – Retroalimentación (fallas asimétricas)</title>
-<meta name="claude:search" content="Página de retroalimentación de una sesión de un curso de MATLAB para sistemas de potencia sobre fallas asimétricas con componentes simétricas: redes de secuencia, Zbus1, Zbus2 y Zbus0, aterrizamiento del transformador y lo que ve un relevador 51/51N. Preguntas con respuesta explicada que se despliega y ejercicios para predecir resultados en el simulador. Estilo de hoja de repaso o cuestionario de clase.">
-<style>
-  /* Mismo estilo que las páginas de retroalimentación anteriores del curso */
-  :root{color-scheme:light;--navy:#021A3A;--blue:#1FA0C8;--blue2:#249FD9;--teal:#43C2C3;--green:#7ED957;--orange:#F7891E;--light:#f2f8fb;}
-  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
-  body{font-family:Arial,Helvetica,sans-serif;color:var(--navy);background:#fff;line-height:1.55;overflow-x:clip}
-  .top{height:10px;background:linear-gradient(90deg,var(--blue) 0 35%,var(--teal) 35% 75%,var(--green) 75%)}
-  .wrap{max-width:880px;margin:0 auto;padding:34px 20px 60px}
-  .kicker{color:var(--orange);font-weight:700;letter-spacing:.08em;font-size:13px}
-  h1{font-size:30px;line-height:1.15;margin:6px 0 8px}
-  .rule{width:110px;height:6px;background:var(--orange);margin:12px 0 18px}
-  .lead{font-size:17px;font-weight:700;color:var(--blue2);margin-bottom:10px}
-  code{background:#eef5f9;padding:1px 5px;border-radius:4px;font-family:Consolas,Menlo,monospace;font-size:14px;overflow-wrap:anywhere}
-  pre{background:#0d2340;color:#e8f1f8;padding:14px 16px;border-radius:10px;overflow-x:auto;font-family:Consolas,Menlo,monospace;font-size:14px;line-height:1.45;margin:8px 0}
-  pre code{background:none;padding:0;color:inherit}
-  pre .c{color:#7fc8e0}
-  details{margin-top:8px;border-left:5px solid var(--orange);padding:6px 14px;background:#fff7ef;border-radius:0 10px 10px 0}
-  summary{font-weight:700;cursor:pointer;min-height:28px}
-  .box{border:2px solid var(--blue);border-radius:14px;padding:14px 18px;background:var(--light);margin:16px 0}
-  .box h3{color:var(--blue);font-size:15px;letter-spacing:.04em;margin-bottom:6px}
-  .blk{color:var(--orange);font-weight:700;letter-spacing:.06em;font-size:13px;margin:28px 0 4px}
-  .qa{border:2px solid var(--blue);border-radius:14px;padding:14px 18px;margin:12px 0}
-  .q{font-weight:700;font-size:17px}
-  .n{display:inline-block;background:var(--navy);color:#fff;border-radius:6px;font-size:13px;padding:1px 8px;margin-right:6px}
-  .qa details ul,.qa details ol,.box ul{margin:6px 0 8px 22px}.qa details li,.box li{margin-bottom:4px}.qa details p{margin:6px 0}
-  .fx{background:#fff;border:2px dashed var(--teal);border-radius:10px;padding:10px 14px;margin:8px 0 10px;font-family:"Cambria Math",Cambria,Georgia,serif;font-size:17px}
-  .res{font-weight:700;color:var(--blue2)}
-  .bottom{height:12px;background:var(--orange)}
-  @media print{details{display:block}details>*{display:block}}
-  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+<title>Fallas asimétricas · Curso MATLAB para SEP</title>
+<meta name="claude:search" content="Página del módulo de fallas asimétricas de un curso de MATLAB para sistemas de potencia. Simulador de fallas 1F, 2F y 2FT con redes de secuencia, conexión del transformador, resistencia de falla y lo que ven los relevadores, código explicado y preguntas de repaso.">
+<meta name="description" content="Módulo 04 del curso de MATLAB para SEP: fallas asimétricas con componentes simétricas, simulador de redes de secuencia y relevadores, código explicado y preguntas de repaso.">
+<meta name="theme-color" content="#F7F5F0">
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/estilo.css">
+<link rel="stylesheet" href="../assets/modulo.css">
+<style>.redes text{font:500 12px var(--mono);fill:#B9C9DC}.redes text.fuerte{fill:#fff;font-weight:600;font-size:13px}.redes .caja{fill:rgba(255,255,255,.05);stroke:rgba(255,255,255,.28);stroke-width:1.5;transition:opacity .4s}.redes .red-g{transition:opacity .4s}.redes .red-g.fuera{opacity:.22}.redes .term{fill:var(--cian)}.redes .cable{fill:none;stroke:var(--naranja);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:6 8;animation:corre .9s linear infinite}.redes .cable.quieto{stroke:rgba(255,255,255,.35);animation:none;stroke-dasharray:4 6}.fasores text{font:600 12px var(--mono)}.fasores .circ{fill:none;stroke:rgba(255,255,255,.14)}.fasores .eje{stroke:rgba(255,255,255,.1)}.fasores line.f{stroke-width:3;stroke-linecap:round;transition:all .5s var(--salida)}.sim-top{display:flex;flex-wrap:wrap;gap:18px 26px;align-items:flex-end;justify-content:space-between;margin:6px 0 10px}.mandos-04{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px 22px;margin:8px 0 18px}.dos-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}@media (max-width:800px){.dos-col{grid-template-columns:1fr}}.rel{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px 16px}.rel h4{color:#fff;font:600 15px var(--texto);margin:0 0 6px}.rel p{font-size:13.5px;margin:8px 0 0}.leyenda-f{display:flex;gap:14px;font:600 12px var(--mono);color:#B9C9DC;margin-top:4px}.leyenda-f i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}</style>
 </head>
-<body><div class="top"></div>
-<div class="wrap">
-  <a href="../index.html" style="display:inline-block;margin-bottom:14px;color:#249FD9;font-weight:700;text-decoration:none">← Volver al curso</a>
-  <div class="kicker">RETROALIMENTACIÓN · FALLAS ASIMÉTRICAS</div>
-  <h1>Preguntas de la sesión</h1>
-  <div class="rule"></div>
-  <p class="lead">Intenta contestar cada pregunta antes de abrir la respuesta y después compara. Todas usan el mismo sistema de los 12.84 kA: red de 1000 MVA en 23 kV, T1 de 500 kVA 23/0.48 kV y dos motores de 100 HP. Supuestos: Z2 = Z1, X0 = X1 en la red y en T1, Z0 del cable = 3·Z1 y motores sin aterrizar.</p>
-  <div class="blk">REDES DE SECUENCIA</div>
-  <div class="qa">
-    <div class="q"><span class="n">1</span>¿Por qué una falla asimétrica necesita tres redes de secuencia y la trifásica solo una?</div>
-    <details><summary>Respuesta explicada</summary><p>La falla trifásica es balanceada: las tres fases tienen la misma corriente desfasada 120°, así que solo existe secuencia positiva. Por eso los 12.84 kA salieron solo con la Zbus1.</p>
-<p>Una falla monofásica o bifásica desbalancea el sistema. Fortescue dice que cualquier conjunto desbalanceado se puede escribir como la suma de tres conjuntos balanceados (positivo, negativo y cero). Cada uno se resuelve en su propia red, y como las redes no se mezclan (salvo en el punto de falla), el problema se vuelve tres circuitos sencillos.</p></details>
-  </div>
-  <div class="qa">
-    <div class="q"><span class="n">2</span>¿Por qué la red negativa no tiene fuente y por qué tomamos Z2 = Z1?</div>
-    <details><summary>Respuesta explicada</summary><p>Los generadores y la red solo producen tensión de secuencia positiva (giran en orden a-b-c). Por eso la fuente de 1 pu solo va en la red positiva; la negativa y la cero son pasivas.</p>
-<p>En equipos estáticos (líneas, cables, transformadores) la impedancia no depende del orden de las fases, así que Z2 = Z1 exactamente. En el motor se toma X2 ≈ X", que es el valor que se usa normalmente. Con eso la Zbus2 sale igual a la Zbus1.</p></details>
-  </div>
-  <div class="qa">
-    <div class="q"><span class="n">3</span>¿Por qué el transformador Δ–Y aterrizado «corta» la secuencia cero? ¿Cómo se ve eso en el código?</div>
-    <details><summary>Respuesta explicada</summary><p>Las corrientes de secuencia cero son iguales y en fase en las tres fases. Del lado Y aterrizado regresan por el neutro. Del lado delta, esas corrientes circulan <b>dentro</b> de la delta y no salen a la línea de 23 kV.</p>
-<p>En el código, la red cero lleva una rama de T1 del bus de 0.48 kV <b>a tierra</b> y no lleva rama entre los dos buses:</p>
-<pre><code>r0 = [1 0 zred; 2 3 3*zcab; 2 4 3*zcab; 2 0 zT];   <span class="c">% no hay rama 1-2</span></code></pre>
-<p>Por eso Z0 en el bus de 0.48 kV es solo la de T1 (j10 pu): la red de 23 kV no participa en la secuencia cero de ese lado.</p></details>
-  </div>
-  <div class="qa">
-    <div class="q"><span class="n">4</span>¿Por qué los motores no aparecen en la red de secuencia cero?</div>
-    <details><summary>Respuesta explicada</summary><p>Porque están conectados en estrella sin aterrizar (o en delta). Sin un camino a tierra, la corriente de secuencia cero no puede entrar ni salir del motor. En la red cero el motor queda «abierto» y por eso no se pone su rama a tierra.</p></details>
-  </div>
-  <div class="blk">FÓRMULAS DE CADA FALLA</div>
-  <div class="qa">
-    <div class="q"><span class="n">5</span>Falla monofásica: ¿cómo se conectan las redes y por qué Ia = 3·I0?</div>
-    <details><summary>Respuesta explicada</summary><p>Las tres redes quedan <b>en serie</b>: I0 = I1 = I2 = 1/(Z1 + Z2 + Z0 + 3Rf).</p>
-<p>Con Fortescue, Ia = I0 + I1 + I2 = 3·I0, mientras que Ib e Ic dan cero, porque las tres componentes se cancelan en esas fases.</p>
-<div class="fx">I0 = 1/(2·9.3657 + 10) = 0.0348 pu &nbsp;&nbsp; Ia = 3 × 0.0348 × 120.28 = 12.56 kA</div></details>
-  </div>
-  <div class="qa">
-    <div class="q"><span class="n">6</span>¿Por qué aquí la monofásica (12.56 kA) es menor que la trifásica (12.84 kA)? ¿Siempre es así?</div>
-    <details><summary>Respuesta explicada</summary><p>No siempre. Depende de cómo se compara Z0 contra Z1:</p>
-<ul><li>Si Z0 &gt; Z1, la monofásica es menor que la trifásica.</li><li>Si Z0 &lt; Z1, la monofásica es <b>mayor</b>.</li></ul>
-<p>En el ejemplo, los motores bajan Z1 a j9.37 pu, pero no entran en la red cero, así que Z0 se queda en j10 pu. Por eso la 1F sale en 97.8 %.</p>
-<p>Si se quitan los motores, Z1 = j10.1 y Z0 = j10: la 1F da <b>11.95 kA</b> y la 3F 11.91 kA. Ahí la monofásica ya es mayor. Esto pasa mucho en las terminales de baja tensión de transformadores Δ–Yg, y por eso las fallas a tierra pueden ser las de mayor corriente.</p></details>
-  </div>
-  <div class="qa">
-    <div class="q"><span class="n">7</span>Falla bifásica: ¿por qué siempre da √3/2 de la trifásica cuando Z1 = Z2?</div>
-    <details><summary>Respuesta explicada</summary><p>La red positiva y la negativa quedan en paralelo opuesto: I1 = −I2 = 1/(Z1 + Z2) = 1/(2·Z1).</p>
-<p>Al pasar a fases, Ib = (a² − a)·I1 = −j√3·I1, entonces:</p>
-<div class="fx">|Ib| = √3 / (2·|Z1|) = (√3/2)·I<sub>3F</sub> = 0.866 × 12.84 = 11.12 kA</div>
-<p>La red cero no participa porque la falla no toca tierra. Por eso la bifásica no depende del aterrizamiento.</p></details>
-  </div>
-  <div class="qa">
-    <div class="q"><span class="n">8</span>Falla bifásica a tierra: ¿cómo se conectan las redes?</div>
-    <details><summary>Respuesta explicada</summary><p>La red negativa y la cero quedan <b>en paralelo</b>, y ese paralelo queda en serie con la positiva:</p>
-<div class="fx">I1 = 1 / (Z1 + Z2·Z0/(Z2 + Z0))</div>
-<p>En el ejemplo da 12.71 kA (99.0 %). Si Z0 es muy grande (sistema sin aterrizar), el paralelo es prácticamente Z2 y la falla se comporta como una bifásica normal.</p></details>
-  </div>
-  <div class="qa">
-    <div class="q"><span class="n">9</span>¿Por qué la resistencia de falla afecta tanto en 0.48 kV?</div>
-    <details><summary>Respuesta explicada</summary><p>Porque en baja tensión la impedancia base es muy chica: Zbase = 0.48²/100 = 0.0023 Ω. Una resistencia de arco de solo 0.02 Ω ya son 8.7 pu, y en la monofásica aparece como 3Rf = 26 pu, casi lo mismo que Z1 + Z2 + Z0.</p>
-<p>Por eso las fallas a tierra con arco en baja tensión pueden quedar por debajo del arranque del 51N.</p></details>
-  </div>
-  <div class="blk">EL CÓDIGO</div>
-  <div class="qa">
-    <div class="q"><span class="n">10</span>¿Para qué sirve el <code>1e-9*eye(4)</code> al invertir la Ybus?</div>
-    <details><summary>Respuesta explicada</summary><p>Es una admitancia muy pequeña de cada nodo a tierra, como la capacitancia del sistema. Si T1 no está aterrizado, en la red cero los nodos de 0.48 kV y de los motores quedan sin camino a tierra: la Ybus0 es singular y no tiene inversa.</p>
-<p>Con esa admitancia mínima la matriz sí se invierte y Z0 sale enorme (≈10⁹ pu). Eso es lo físicamente correcto: la corriente de falla a tierra es prácticamente cero.</p></details>
-  </div>
-  <div class="qa">
-    <div class="q"><span class="n">11</span>¿Cómo se calculan las tensiones de fase durante la falla?</div>
-    <details><summary>Respuesta explicada</summary><p>Primero por secuencia, con la columna k de cada Zbus, y luego con Fortescue:</p>
+<body>
+<div class="progreso" aria-hidden="true"></div>
+<header class="barra">
+  <a class="marca" href="../"><img src="../img/logo-epsol.png" alt="EPSOL"><span>Curso MATLAB para SEP</span></a>
+  <nav aria-label="Navegación del curso">
+    <a href="../03-cortocircuito-pu/retro-cortocircuito.html" class="opc">← 03</a>
+    <a href="../#modulos">Todos los módulos</a>
+  </nav>
+</header>
+<div class="cabeza-mod">
+  <div class="numero" aria-hidden="true">04</div>
+  <div class="antetitulo aparece">Módulo 04 · Fallas asimétricas</div>
+  <h1 class="aparece" style="--retraso:.05s">Fallas asimétricas con <span>componentes simétricas</span></h1>
+  <p class="bajada aparece" style="--retraso:.1s">El mismo sistema de los 12.84 kA, ahora con fallas a tierra y entre fases. Tres redes de secuencia, una Zbus para cada una y la conexión del transformador decidiendo qué corriente existe y cuál no.</p>
+  <div class="fichas aparece" style="--retraso:.15s"><a class="ficha" href="fallas_asimetricas_paso_a_paso.m" download><small>CÓDIGO</small> fallas_asimetricas_paso_a_paso.m</a><a class="ficha" href="simulador_fallas_sencillo.m" download><small>CÓDIGO</small> simulador_fallas_sencillo.m</a><a class="ficha" href="simulador_fallas_asimetricas.m" download><small>CÓDIGO</small> simulador_fallas_asimetricas.m</a><a class="ficha" href="#simulador"><small>PRUEBA</small> Simulador de fallas</a><a class="ficha" href="https://drive.google.com/drive/folders/1ARKHxbC7-eaZLyKk0qob9O3OHFTqDtgb" target="_blank" rel="noopener"><small>DRIVE</small> Carpeta del módulo</a></div>
+  
+</div>
+<div class="cuerpo">
+  <aside class="indice" aria-label="En esta página">
+    <b>EN ESTA PÁGINA</b>
+    <ol><li><a href="#idea">La idea</a></li><li><a href="#simulador">Simulador</a></li><li><a href="#codigo">El código</a></li><li><a href="#tabla">Resumen de fallas</a></li><li><a href="#repaso">Preguntas de repaso</a></li><li><a href="#sube-baja">¿Sube o baja?</a></li><li><a href="#comandos">Comandos</a></li></ol>
+  </aside>
+  <article>
+    <section id="idea" class="aparece">
+      <div class="antetitulo">La idea</div>
+      <h2>Una falla desbalanceada se resuelve como tres balanceadas</h2>
+      <p>La trifásica fue fácil porque las tres fases llevan la misma corriente. En una falla a tierra o entre dos fases eso ya no pasa. Fortescue nos deja escribir ese desbalance como la suma de tres sistemas balanceados, y cada uno se resuelve en su propia red.</p>
+      <div class="tipos" style="grid-template-columns:repeat(3,1fr)">
+        <div class="tipo"><div class="eti" style="color:var(--cian)">POSITIVA · 1</div><h4>La de siempre</h4><p>Es la red de la falla trifásica, con la fuente de 1 pu. En el bus de 0.48 kV: Z1 = j9.37 pu.</p></div>
+        <div class="tipo"><div class="eti" style="color:var(--verde)">NEGATIVA · 2</div><h4>Igual, sin fuente</h4><p>Nadie genera en secuencia negativa. En equipos estáticos Z2 = Z1, y en el motor se toma X2 ≈ X".</p></div>
+        <div class="tipo"><div class="eti" style="color:var(--naranja)">CERO · 0</div><h4>Depende de la tierra</h4><p>Solo hay I0 si hay camino a tierra. El Δ–Y de T1 la deja pasar de un lado y la corta del otro. Z0 = j10 pu.</p></div>
+      </div>
+      <div class="ruta-pasos" style="--n:5;margin-top:26px">
+        <div><b>Tres tablas de ramas</b><span>Una por secuencia, con lo que cada equipo hace en esa red</span></div>
+        <div><b>Tres Zbus</b><span>La misma función armarYbus y una inversión por red</span></div>
+        <div><b>Thévenin en k</b><span>Z1(k,k), Z2(k,k) y Z0(k,k) en el bus fallado</span></div>
+        <div><b>Conectar las redes</b><span>En serie, en paralelo u opuestas, según el tipo de falla</span></div>
+        <div><b>Regresar a fases</b><span>Iabc = A·I012 con la matriz de Fortescue</span></div>
+      </div>
+    </section>
+
+    <section id="simulador">
+      <div class="simulador aparece">
+        <div class="antetitulo" style="color:var(--naranja)">Pruébalo</div>
+        <h2>Simulador de fallas asimétricas</h2>
+        <p>Es el modelo de <code style="background:rgba(255,255,255,.1);color:#fff">fallas_asimetricas_paso_a_paso.m</code> con las tres Zbus. Escoge la falla y mira cómo se conectan las redes, cómo quedan los fasores y qué miden los relevadores de T1.</p>
+        <div class="sim-top">
+          <div><span class="mando-titulo" id="tCuenta">Corriente en la fase fallada</span><div class="cuenta" id="cIf">12.56<small>kA</small></div><div class="nota-sim" id="nRel" style="margin-top:4px"></div></div>
+          <span class="validacion" id="valida" hidden></span>
+        </div>
+        <div class="mandos-04">
+          <div><span class="mando-titulo">Tipo de falla</span>
+            <div class="segmento" id="sTipo" role="group" aria-label="Tipo de falla">
+              <button type="button" data-v="3F" aria-pressed="false">3F</button>
+              <button type="button" data-v="1F" aria-pressed="true">1F a-T</button>
+              <button type="button" data-v="2F" aria-pressed="false">2F b-c</button>
+              <button type="button" data-v="2FT" aria-pressed="false">2FT b-c-T</button>
+            </div>
+          </div>
+          <div><span class="mando-titulo">Falla en</span>
+            <div class="segmento" id="sBus" role="group" aria-label="Bus fallado">
+              <button type="button" data-v="1" aria-pressed="false">23 kV</button>
+              <button type="button" data-v="2" aria-pressed="true">0.48 kV</button>
+              <button type="button" data-v="3" aria-pressed="false">Terminales M1</button>
+            </div>
+          </div>
+          <div><span class="mando-titulo">Neutro de T1 (lado de 0.48 kV)</span>
+            <div class="segmento" id="sCon" role="group" aria-label="Conexión del neutro de T1">
+              <button type="button" data-v="dyg" aria-pressed="true">Sólido</button>
+              <button type="button" data-v="rn" aria-pressed="false">Rn 55.4 Ω</button>
+              <button type="button" data-v="none" aria-pressed="false">Sin aterrizar</button>
+            </div>
+          </div>
+          <div class="control"><label for="cRf">Resistencia de falla <output id="oRf"></output></label><input type="range" id="cRf" min="0" max="50" step="1" value="0"></div>
+          <label class="interruptor"><span>Motores conectados</span><input type="checkbox" id="cMot" checked></label>
+        </div>
+        <div class="sim-rejilla">
+          <div>
+            <span class="mando-titulo">Cómo se conectan las redes</span>
+            <svg class="red redes" id="redes" viewBox="0 0 640 262" role="img" aria-labelledby="tRedes"><title id="tRedes">Redes de secuencia positiva, negativa y cero, conectadas según el tipo de falla</title></svg>
+          </div>
+          <div>
+            <span class="mando-titulo">Fasores en el punto de falla</span>
+            <svg class="fasores" id="fasores" viewBox="0 0 400 210" role="img" aria-labelledby="tFas"><title id="tFas">Fasores de corriente y de tensión de las fases a, b y c en el punto de falla</title></svg>
+            <div class="leyenda-f"><span><i style="background:#F7891E"></i>a</span><span><i style="background:#1FA0C8"></i>b</span><span><i style="background:#5EE0B4"></i>c</span></div>
+            <div class="lecturas" style="margin-top:14px">
+              <div class="lectura"><span>Z1 · Z0 en el bus</span><b id="rZ"></b></div>
+              <div class="lectura"><span>I1 · I2 · I0</span><b id="rI012"></b></div>
+              <div class="lectura"><span>|Va| · |Vb| · |Vc|</span><b id="rV"></b></div>
+              <div class="lectura" id="lRel"><span>Contra la trifásica</span><b id="r3F"></b></div>
+            </div>
+          </div>
+        </div>
+        <div class="dos-col">
+          <div class="rel">
+            <h4>Relevador en el secundario de T1 · 0.48 kV · RTC 800/5</h4>
+            <table class="tabla-mini"><thead><tr><th>Ia</th><th>Ib</th><th>Ic</th><th>3I0</th></tr></thead><tbody><tr id="tSec"></tr></tbody></table>
+            <p>Amperes secundarios. Por aquí pasa lo que aporta la red, no lo de los motores.</p>
+          </div>
+          <div class="rel">
+            <h4>Relevador en el primario de T1 · 23 kV · RTC 50/5</h4>
+            <table class="tabla-mini"><thead><tr><th>Ia</th><th>Ib</th><th>Ic</th><th>3I0</th></tr></thead><tbody><tr id="tPri"></tr></tbody></table>
+            <p id="pPri">La delta atrapa la I0: del lado de 23 kV no hay 3I0.</p>
+          </div>
+        </div>
+        <div class="sim-pie">
+          <span class="aviso" id="aviso" aria-live="polite"></span>
+          <button type="button" class="boton chico" id="reiniciar">Regresar a la 1F de la sesión</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="codigo" class="aparece">
+      <div class="antetitulo">fallas_asimetricas_paso_a_paso.m</div>
+      <h2>El código, sección por sección</h2>
+      <p>Este archivo es corto a propósito: cabe en una pantalla y se puede correr en vivo en la sesión. Cada sección es una idea de la teoría, y casi cada línea es una fórmula que ya conocíamos.</p>
+      <div class="pestanas" role="tablist" aria-label="Secciones del código">
+        <button role="tab" aria-selected="true" aria-controls="c1" id="tc1">1 · Datos</button>
+        <button role="tab" aria-selected="false" aria-controls="c2" id="tc2" tabindex="-1">2 · Redes</button>
+        <button role="tab" aria-selected="false" aria-controls="c3" id="tc3" tabindex="-1">3 · Tres Zbus</button>
+        <button role="tab" aria-selected="false" aria-controls="c4" id="tc4" tabindex="-1">4 · Fortescue</button>
+        <button role="tab" aria-selected="false" aria-controls="c5" id="tc5" tabindex="-1">5 · Monofásica</button>
+        <button role="tab" aria-selected="false" aria-controls="c6" id="tc6" tabindex="-1">6 · Bifásicas</button>
+        <button role="tab" aria-selected="false" aria-controls="c7" id="tc7" tabindex="-1">7 · armarYbus</button>
+      </div>
+      <div class="panel-cod" role="tabpanel" id="c1" aria-labelledby="tc1">
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 1. Datos en pu (Sbase = 100 MVA)</span></div>
+<pre><code>Ib   = 100 / (<span class="n">sqrt</span>(3)*0.48);      <span class="c">% Corriente base en 0.48 kV [kA]</span>
+zred = 0.1i;                      <span class="c">% Red 1000 MVA</span>
+zT   = 10i;                       <span class="c">% T1 500 kVA, 5 %</span>
+zmot = 250i;                      <span class="c">% Motor 100 HP, X" = 25 %</span>
+zcab = 7.6823 + 7.4219i;          <span class="c">% Cable 250 kcmil, 100 m</span></code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Carga las cuatro impedancias ya en por unidad, las mismas que salieron en el módulo 03.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Así se ve que la red de secuencia positiva es exactamente la de la falla trifásica. Lo nuevo de este módulo es cómo se arman la negativa y la cero.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p><code>0.1i</code> es un número imaginario escrito directo, sin multiplicar por <code>1i</code>. Es más corto y se lee como en la lámina: j0.1.</p></div>
+        </div>
+      </div>
+      <div class="panel-cod" role="tabpanel" id="c2" aria-labelledby="tc2" hidden>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 2. Redes de secuencia: cada renglón es [desde hacia z]</span></div>
+<pre><code><span class="c">% Nodos: 1 = Bus 23 kV | 2 = Bus 0.48 kV | 3 y 4 = terminales de M1 y M2</span>
+ramas1 = [1 0 zred;  1 2 zT;  2 3 zcab;  2 4 zcab;  3 0 zmot;  4 0 zmot];
+ramas2 = ramas1;                  <span class="c">% Negativa = positiva (sin fuente)</span>
+ramas0 = [1 0 zred;               <span class="c">% Red con X0 = X1</span>
+          2 0 zT;                 <span class="c">% Δ–Yg: T1 conecta el bus de 0.48 kV a tierra</span>
+          2 3 3*zcab;             <span class="c">%       y el bus de 23 kV queda separado</span>
+          2 4 3*zcab];            <span class="c">% Motores sin aterrizar: no van a tierra</span></code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Describe cada red como una tabla: un renglón por rama, con el nodo de origen, el de destino y la impedancia. El 0 es tierra.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Aquí vive toda la teoría de aterrizamiento. En la red cero, T1 va del bus de 0.48 kV a tierra y no hay rama 1-2: así se dibuja un Δ–Y aterrizado. Los motores no tienen rama a tierra porque su neutro está flotando.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>Una matriz con <code>;</code> entre renglones guarda la topología como datos. Para cambiar la conexión de T1 se edita un renglón y el resto del programa no se toca.</p></div>
+        </div>
+      </div>
+      <div class="panel-cod" role="tabpanel" id="c3" aria-labelledby="tc3" hidden>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 3. Zbus de cada secuencia</span></div>
+<pre><code>Z1 = <span class="n">inv</span>(armarYbus(ramas1, 4));
+Z2 = <span class="n">inv</span>(armarYbus(ramas2, 4));
+Z0 = <span class="n">inv</span>(armarYbus(ramas0, 4));
+
+k  = 2;                           <span class="c">% Bus fallado: 0.48 kV</span>
+z1 = Z1(k,k);   z2 = Z2(k,k);   z0 = Z0(k,k);</code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Arma las tres Ybus con la misma función, las invierte y toma el elemento de la diagonal del bus fallado en cada una.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Z(k,k) es el Thévenin de esa red visto desde la falla. En el bus de 0.48 kV: Z1 = Z2 = 0.0203 + j9.3657 pu y Z0 = j10 pu. Con esos tres números ya se resuelve cualquier tipo de falla.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>Escribir una función una vez y llamarla tres veces evita copiar el mismo <code>for</code>. <code>Z1(k,k)</code> lee un elemento con índices de renglón y columna, empezando en 1.</p></div>
+        </div>
+      </div>
+      <div class="panel-cod" role="tabpanel" id="c4" aria-labelledby="tc4" hidden>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 4 y 5. Matriz de Fortescue y falla trifásica</span></div>
+<pre><code>a = <span class="n">exp</span>(1i*2*pi/3);
+A = [1 1 1; 1 a^2 a; 1 a a^2];
+
+I3F = <span class="n">abs</span>(1/z1) * Ib;
+<span class="n">fprintf</span>('Falla 3F:   I = %.2f kA\n', I3F);</code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Define el operador a = 1∠120° y la matriz A que pasa de secuencias a fases. Después repite la trifásica como referencia: 12.84 kA.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>A es el puente de ida y vuelta. A·I012 da las corrientes de fase que ve el equipo, y A\Iabc hace lo que hace un relevador: con lo que mide saca 3I0 o I2.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p><code>exp(1i*θ)</code> construye un fasor unitario con el ángulo en radianes. <code>a^2</code> es potencia de un escalar, sin punto, porque <code>a</code> no es vector.</p></div>
+        </div>
+      </div>
+      <div class="panel-cod" role="tabpanel" id="c5" aria-labelledby="tc5" hidden>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 6. Falla monofásica a-T: las tres redes en serie</span></div>
+<pre><code>I0   = 1 / (z1 + z2 + z0);        <span class="c">% I0 = I1 = I2</span>
+Iabc = A * [I0; I0; I0] * Ib;     <span class="c">% kA</span>
+
+V012 = [-z0*I0; 1 - z1*I0; -z2*I0];
+Vabc = A * V012;</code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Suma las tres impedancias porque las redes quedan en serie, saca I0 = 0.0348 pu y la pasa a fases. Luego calcula las tensiones en el bus durante la falla.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Ia = 3·I0 = 12.56 kA y las fases b y c quedan en cero. Va cae a cero y Vb y Vc suben a 1.01 pu. Esa corriente 3I0 es la que ve el 51N del secundario de T1.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p><code>[I0; I0; I0]</code> es un vector columna, por eso se puede multiplicar por A de 3×3. Con comas sería renglón y MATLAB marcaría error de dimensiones.</p></div>
+        </div>
+      </div>
+      <div class="panel-cod" role="tabpanel" id="c6" aria-labelledby="tc6" hidden>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 7 y 8. Bifásica y bifásica a tierra</span></div>
+<pre><code><span class="c">% 2F b-c: positiva y negativa en paralelo opuesto</span>
+I1    = 1 / (z1 + z2);
+Iabc2 = A * [0; I1; -I1] * Ib;
+
+<span class="c">% 2FT b-c-T: negativa ∥ cero, en serie con la positiva</span>
+I1    = 1 / (z1 + z2*z0/(z2 + z0));
+I012  = [-I1*z2/(z2 + z0); I1; -I1*z0/(z2 + z0)];
+Iabc3 = A * I012 * Ib;</code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Resuelve las dos fallas entre fases. En la 2F no hay I0. En la 2FT, I1 se reparte entre la red negativa y la cero como un divisor de corriente.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>La 2F da 11.12 kA, que es √3/2 de la trifásica, y no le importa el aterrizamiento. La 2FT da 12.71 kA. Si Z0 se va a infinito, la 2FT se vuelve una 2F.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>El divisor <code>z2*z0/(z2 + z0)</code> es la fórmula del paralelo escrita a mano. Se reusa la variable <code>I1</code> porque cada sección es un cálculo independiente.</p></div>
+        </div>
+      </div>
+      <div class="panel-cod" role="tabpanel" id="c7" aria-labelledby="tc7" hidden>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>function Y = armarYbus(ramas, n)</span></div>
+<pre><code><span class="k">function</span> Y = armarYbus(ramas, n)
+    Y = <span class="n">zeros</span>(n);
+    <span class="k">for</span> r = 1:<span class="n">size</span>(ramas, 1)
+        i = <span class="n">real</span>(ramas(r,1));  j = <span class="n">real</span>(ramas(r,2));  y = 1/ramas(r,3);
+        <span class="k">if</span> j == 0
+            Y(i,i) = Y(i,i) + y;
+        <span class="k">else</span>
+            Y(i,i) = Y(i,i) + y;   Y(j,j) = Y(j,j) + y;
+            Y(i,j) = Y(i,j) - y;   Y(j,i) = Y(j,i) - y;
+        <span class="k">end</span>
+    <span class="k">end</span>
+<span class="k">end</span></code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Recorre la tabla de ramas y aplica la regla de inspección: suma la admitancia en la diagonal de cada extremo y la resta fuera de la diagonal.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Es la misma Ybus del módulo 02. Una rama a tierra solo toca la diagonal, como la red o el neutro de T1 en la secuencia cero.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>La tabla es compleja porque lleva las impedancias, así que los nodos también se guardan como complejos. <code>real()</code> los regresa a números enteros para usarlos como índices.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tabla" class="aparece">
+      <div class="antetitulo">Para tener a la mano</div>
+      <h2>Las cuatro fallas en el bus de 0.48 kV</h2>
+      <p>T1 Δ–Y con el neutro sólido a tierra, motores conectados y sin resistencia de falla. Toca un renglón para verlo en el simulador.</p>
+      <div class="panel" style="overflow-x:auto">
+        <table class="tabla-mini" id="tResumen">
+          <thead><tr><th>Falla</th><th>Cómo se conectan las redes</th><th style="text-align:right">Corriente</th><th style="text-align:right">vs 3F</th></tr></thead>
+          <tbody>
+            <tr data-caso='{"tipo":"3F"}' data-ir="simulador" tabindex="0" style="cursor:pointer"><td><b>3F</b></td><td>Solo la positiva</td><td class="num">12.84 kA</td><td class="num">100 %</td></tr>
+            <tr data-caso='{"tipo":"1F"}' data-ir="simulador" tabindex="0" style="cursor:pointer"><td><b>1F a-T</b></td><td>Las tres en serie: I0 = I1 = I2</td><td class="num">12.56 kA</td><td class="num">97.8 %</td></tr>
+            <tr data-caso='{"tipo":"2F"}' data-ir="simulador" tabindex="0" style="cursor:pointer"><td><b>2F b-c</b></td><td>Positiva y negativa opuestas</td><td class="num">11.12 kA</td><td class="num">86.6 %</td></tr>
+            <tr data-caso='{"tipo":"2FT"}' data-ir="simulador" tabindex="0" style="cursor:pointer"><td><b>2FT b-c-T</b></td><td>Negativa ∥ cero, en serie con la positiva</td><td class="num">12.71 kA</td><td class="num">99.0 %</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="repaso" class="aparece">
+      <div class="repaso" id="r04">
+        <div class="antetitulo">Retroalimentación</div>
+        <h2>Preguntas de repaso</h2>
+        <p>Intenta contestar antes de abrir cada respuesta. Todas usan el mismo sistema: Z2 = Z1, X0 = X1 en la red y en T1, Z0 del cable = 3·Z1 y motores sin aterrizar. Tu avance se guarda en este navegador.</p>
+        <div class="repaso-cabeza">
+          <div class="filtros" role="group" aria-label="Filtrar por tema">
+            <button type="button" data-tema="todas" aria-pressed="true">Todas</button>
+            <button type="button" data-tema="redes" aria-pressed="false">Redes de secuencia</button>
+            <button type="button" data-tema="formulas" aria-pressed="false">Fórmulas</button>
+            <button type="button" data-tema="codigo" aria-pressed="false">El código</button>
+            <button type="button" data-tema="tierra" aria-pressed="false">Aterrizamiento y protección</button>
+          </div>
+          <div class="avance"><span class="pista"><i></i></span><b>0 de 16</b><button type="button" class="reiniciar-avance boton claro chico" style="min-height:30px;padding:0 12px;font-size:12px">Reiniciar</button></div>
+        </div>
+        <div class="preguntas">
+          <details class="pregunta" data-tema="redes"><summary><span class="num">1</span><span>¿Por qué una falla asimétrica necesita tres redes de secuencia y la trifásica solo una?</span><span class="mas">+</span></summary><div class="resp">
+            <p>La trifásica es balanceada: las tres fases llevan la misma corriente desfasada 120°, así que solo hay secuencia positiva. Por eso los 12.84 kA salieron solo con la Zbus1.</p>
+            <p>Una falla monofásica o bifásica desbalancea el sistema. Fortescue dice que ese desbalance se puede escribir como la suma de tres sistemas balanceados. Cada uno se resuelve en su red, y como las redes solo se tocan en el punto de falla, el problema se vuelve tres circuitos sencillos.</p></div></details>
+          <details class="pregunta" data-tema="redes"><summary><span class="num">2</span><span>¿Por qué la red negativa no tiene fuente y por qué tomamos Z2 = Z1?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Los generadores y la red solo producen tensión de secuencia positiva, porque giran en orden a-b-c. Por eso la fuente de 1 pu solo va en la red positiva; la negativa y la cero son pasivas.</p>
+            <p>En equipos estáticos (líneas, cables, transformadores) la impedancia no depende del orden de las fases, así que Z2 = Z1. En el motor se toma X2 ≈ X". Con eso la Zbus2 sale igual a la Zbus1.</p></div></details>
+          <details class="pregunta" data-tema="redes"><summary><span class="num">3</span><span>¿Por qué el transformador Δ–Y aterrizado «corta» la secuencia cero? ¿Cómo se ve en el código?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Las corrientes de secuencia cero son iguales y en fase en las tres fases. Del lado Y aterrizado regresan por el neutro. Del lado delta circulan dentro de la delta y no salen a la línea de 23 kV.</p>
+            <p>En el código, la red cero lleva T1 del bus de 0.48 kV a tierra y no lleva rama entre los dos buses:</p>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>red de secuencia cero</span></div>
+<pre><code>r0 = [1 0 zred; 2 3 3*zcab; 2 4 3*zcab; 2 0 zT];   <span class="c">% no hay rama 1-2</span></code></pre></div>
+            <p>Por eso Z0 en el bus de 0.48 kV es solo la de T1, j10 pu.</p></div></details>
+          <details class="pregunta" data-tema="redes"><summary><span class="num">4</span><span>¿Por qué los motores no aparecen en la red de secuencia cero?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque están en estrella sin aterrizar, o en delta. Sin un camino a tierra, la corriente de secuencia cero no puede entrar ni salir del motor. En la red cero el motor queda abierto, y por eso no lleva rama a tierra.</p></div></details>
+          <details class="pregunta" data-tema="formulas"><summary><span class="num">5</span><span>Falla monofásica: ¿cómo se conectan las redes y por qué Ia = 3·I0?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Las tres redes quedan en serie: I0 = I1 = I2 = 1/(Z1 + Z2 + Z0 + 3Rf).</p>
+            <p>Con Fortescue, Ia = I0 + I1 + I2 = 3·I0, y en las fases b y c las tres componentes se cancelan.</p>
+            <div class="formula">I0 = 1/(2·9.3657 + 10) = 0.0348 pu &nbsp;·&nbsp; Ia = 3 × 0.0348 × 120.28 = 12.56 kA</div></div></details>
+          <details class="pregunta" data-tema="formulas"><summary><span class="num">6</span><span>¿Por qué aquí la monofásica (12.56 kA) es menor que la trifásica (12.84 kA)? ¿Siempre es así?</span><span class="mas">+</span></summary><div class="resp">
+            <p>No siempre. Depende de Z0 contra Z1: si Z0 &gt; Z1, la monofásica es menor; si Z0 &lt; Z1, es mayor.</p>
+            <p>Aquí los motores bajan Z1 a j9.37 pu pero no entran en la red cero, así que Z0 se queda en j10 pu y la 1F sale en 97.8 %. Sin motores, Z1 = j10.1 y Z0 = j10: la 1F da 11.95 kA y la 3F 11.91 kA. Esto pasa mucho en el secundario de transformadores Δ–Yg, y por eso la falla a tierra puede ser la de mayor corriente.</p>
+            <button type="button" class="boton chico" data-caso='{"tipo":"1F","motores":0}' data-ir="simulador">Verlo sin motores</button></div></details>
+          <details class="pregunta" data-tema="formulas"><summary><span class="num">7</span><span>Falla bifásica: ¿por qué da √3/2 de la trifásica cuando Z1 = Z2?</span><span class="mas">+</span></summary><div class="resp">
+            <p>La positiva y la negativa quedan en paralelo opuesto: I1 = −I2 = 1/(2·Z1). Al pasar a fases, Ib = (a² − a)·I1 = −j√3·I1, así que:</p>
+            <div class="formula">|Ib| = √3/(2·|Z1|) = 0.866 × 12.84 = 11.12 kA</div>
+            <p>La red cero no participa porque la falla no toca tierra. Por eso la bifásica no depende del aterrizamiento.</p></div></details>
+          <details class="pregunta" data-tema="formulas"><summary><span class="num">8</span><span>Falla bifásica a tierra: ¿cómo se conectan las redes?</span><span class="mas">+</span></summary><div class="resp">
+            <p>La negativa y la cero quedan en paralelo, y ese paralelo en serie con la positiva: I1 = 1/(Z1 + Z2·Z0/(Z2 + Z0)). En el ejemplo da 12.71 kA. Si Z0 es muy grande, el paralelo es casi Z2 y la falla se comporta como una bifásica.</p></div></details>
+          <details class="pregunta" data-tema="formulas"><summary><span class="num">9</span><span>¿Por qué la resistencia de falla pesa tanto en 0.48 kV?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque en baja tensión la impedancia base es muy chica: Z<sub>base</sub> = 0.48²/100 = 0.0023 Ω. Un arco de solo 0.02 Ω ya son 8.7 pu, y en la monofásica aparece como 3Rf = 26 pu, casi lo mismo que Z1 + Z2 + Z0.</p>
+            <p>Por eso una falla a tierra con arco en baja tensión puede quedar por debajo del arranque del 51N.</p>
+            <button type="button" class="boton chico" data-caso='{"tipo":"1F","Rf":20}' data-ir="simulador">Probar con 20 mΩ</button></div></details>
+          <details class="pregunta" data-tema="codigo"><summary><span class="num">10</span><span>¿Para qué sirve sumar 1e-9 en la diagonal antes de invertir la Ybus0?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Es una admitancia muy chica de cada nodo a tierra, como la capacitancia del sistema. Si T1 no está aterrizado, en la red cero el bus de 0.48 kV y los motores quedan sin camino a tierra: la Ybus0 es singular y no tiene inversa.</p>
+            <p>Con esa admitancia mínima la matriz se invierte y Z0 sale enorme, del orden de 10⁹ pu. Eso es lo correcto físicamente: la corriente de falla a tierra es prácticamente cero.</p>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Ybus0 con admitancia mínima a tierra</span></div>
+<pre><code>Z0 = <span class="n">inv</span>(armarYbus(ramas0, 4) + 1e-9*<span class="n">eye</span>(4));</code></pre></div></div></details>
+          <details class="pregunta" data-tema="codigo"><summary><span class="num">11</span><span>¿Cómo se calculan las tensiones de fase durante la falla?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Primero por secuencia, con la columna k de cada Zbus, y luego con Fortescue:</p>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>tensiones durante la falla</span></div>
 <pre><code>V1 = 1 - Z1(:,k)*I012(2);
 V2 =   - Z2(:,k)*I012(3);
 V0 =   - Z0(:,k)*I012(1);
-Vabc = A * [V0(k); V1(k); V2(k)];</code></pre>
-<p>Solo la positiva lleva el 1 porque es la única que tiene fuente. En la 1F en 0.48 kV, Va = 0 y Vb y Vc suben un poco, a 1.01 pu.</p></details>
-  </div>
-  <div class="qa">
-    <div class="q"><span class="n">12</span>¿Cuándo se usa <code>A*I012</code> y cuándo <code>A\Iabc</code>?</div>
-    <details><summary>Respuesta explicada</summary><p><code>A*I012</code> va de secuencias a fases. Es lo que hace el programa, porque las fórmulas de falla dan I0, I1 e I2.</p>
-<p><code>A\Iabc</code> va de fases a secuencias. Es lo que hace un relevador con lo que mide: tiene Ia, Ib e Ic y calcula 3I0 o I2 (por ejemplo, para el 51N o el 46).</p></details>
-  </div>
-  <div class="blk">ATERRIZAMIENTO Y PROTECCIÓN</div>
-  <div class="qa">
-    <div class="q"><span class="n">13</span>Con T1 sin aterrizar, ¿por qué la falla a tierra casi no tiene corriente? ¿Es algo bueno?</div>
-    <details><summary>Respuesta explicada</summary><p>No hay camino de regreso para I0, así que Z0 es prácticamente infinita y la corriente es casi cero. La planta puede seguir operando con una fase a tierra.</p>
-<p>El problema es que las fases sanas suben a √3 (≈1.73 pu) y una segunda falla a tierra en otra fase sería una bifásica franca. Por eso estos sistemas llevan detección de tierra y alarma, y no un 51N.</p></details>
-  </div>
-  <div class="qa">
-    <div class="q"><span class="n">14</span>¿Por qué con Rn = 55.4 Ω la falla a tierra queda en unos 5 A?</div>
-    <details><summary>Respuesta explicada</summary><p>La Rn aparece en la red cero como 3·Rn = 166 Ω = 72 000 pu, y eso domina todo: I ≈ 3/72 000 pu × 120 281 A ≈ <b>5.0 A</b>.</p>
-<p>Es el aterrizamiento por alta resistencia: 277 V / 5 A = 55.4 Ω. Se limita la corriente para no dañar el equipo, pero se mantiene una referencia a tierra para detectar la falla y evitar sobretensiones.</p></details>
-  </div>
-  <div class="qa">
-    <div class="q"><span class="n">15</span>¿Por qué un 51N en el primario de T1 (23 kV) no ve una falla a tierra en 0.48 kV?</div>
-    <details><summary>Respuesta explicada</summary><p>Porque la I0 se queda atrapada en la delta de T1, así que del lado de 23 kV 3I0 = 0. En el simulador completo, con RTC 50/5, el relevador del primario ve corriente en <b>dos fases</b> (unos 14–15 A sec.) y la tercera casi sin cambio.</p>
-<p>Las fallas a tierra del secundario se detectan del lado de 0.48 kV: con un 51N en el secundario o con un 51G en el neutro de T1.</p></details>
-  </div>
-  <div class="qa">
-    <div class="q"><span class="n">16</span>En la 1F en 0.48 kV, el relevador del secundario de T1 ve Ia ≈ 74.7 A y 3I0 = 78.5 A sec. ¿Por qué no son iguales?</div>
-    <details><summary>Respuesta explicada</summary><p>Porque toda la I0 regresa por el neutro de T1, pero no toda la corriente de fase pasa por T1. Los motores aportan secuencia positiva y negativa a la falla, que no pasan por el transformador.</p>
-<p>3I0 = 12.56 kA / (800/5) = 78.5 A sec, que es toda la corriente de falla a tierra. Para la maleta de pruebas esto importa: el 51N recibe más corriente que el 51 de la fase fallada.</p></details>
-  </div>
-  <div class="blk">EJERCICIOS EN EL SIMULADOR · ¿SUBE O BAJA?</div>
-  <div class="box"><h3>INSTRUCCIONES</h3><p>Abre <code>simulador_fallas_sencillo</code>. Antes de cambiar cada dato, di si la corriente de falla va a subir, bajar o quedarse igual, y por qué.</p></div>
-  <div class="qa">
-    <div class="q"><span class="n">A</span>Falla 1F en el bus de 0.48 kV. Cambia T1 de «Δ–Y aterrizado» a «Δ–Y sin aterrizar».</div>
-    <details><summary>Resultado</summary><p><span class="res">Baja casi a cero.</span> Ya no hay camino para la secuencia cero: Z0 ≈ ∞.</p></details>
-  </div>
-  <div class="qa">
-    <div class="q"><span class="n">B</span>Falla 2F en el bus de 0.48 kV. Cambia la conexión de T1.</div>
-    <details><summary>Resultado</summary><p><span class="res">No cambia: 11.12 kA.</span> La bifásica no usa la red cero, así que el aterrizamiento no importa.</p></details>
-  </div>
-  <div class="qa">
-    <div class="q"><span class="n">C</span>Falla 1F en 0.48 kV. Sube Rf de 0 a 0.02 Ω.</div>
-    <details><summary>Resultado</summary><p><span class="res">Baja mucho.</span> En la 1F aparece 3Rf = 26 pu, comparable con Z1 + Z2 + Z0 ≈ 28.7 pu.</p></details>
-  </div>
-  <div class="qa">
-    <div class="q"><span class="n">D</span>Falla 1F en las terminales del motor.</div>
-    <details><summary>Resultado</summary><p><span class="res">Baja a 4.86 kA (71 % de la 3F de ese punto, 6.84 kA).</span> En la red cero el cable vale 3·Z1, así que pesa mucho más que en la trifásica.</p></details>
-  </div>
-  <div class="box">
-    <h3>PARA CERRAR LA SESIÓN</h3>
-    <p>Si contesta bien la 3, 5, 7, 14 y 15, ya tiene lo esencial:</p>
-    <ul>
-      <li>el Δ–Y corta la secuencia cero;</li>
-      <li>en la monofásica las redes van en serie;</li>
-      <li>la bifásica es √3/2 de la trifásica;</li>
-      <li>un 51N en 23 kV no ve fallas a tierra de 0.48 kV;</li>
-      <li>3I0 es toda la corriente de falla a tierra.</li>
-    </ul>
-    <p>Con eso se puede pasar a la protección 51: curvas de tiempo inverso y coordinación con estas corrientes.</p>
-  </div>
+Vabc = A * [V0(k); V1(k); V2(k)];</code></pre></div>
+            <p>Solo la positiva lleva el 1 porque es la única con fuente. Con <code>(:,k)</code> salen las tensiones de todos los nodos a la vez, no solo la del bus fallado.</p></div></details>
+          <details class="pregunta" data-tema="codigo"><summary><span class="num">12</span><span>¿Cuándo se usa A*I012 y cuándo A\Iabc?</span><span class="mas">+</span></summary><div class="resp">
+            <p><code>A*I012</code> va de secuencias a fases. Es lo que hace el programa, porque las fórmulas de falla dan I0, I1 e I2.</p>
+            <p><code>A\Iabc</code> va de fases a secuencias. Es lo que hace un relevador con lo que mide: tiene Ia, Ib e Ic y calcula 3I0 para el 51N o I2 para el 46.</p></div></details>
+          <details class="pregunta" data-tema="tierra"><summary><span class="num">13</span><span>Con T1 sin aterrizar, ¿por qué la falla a tierra casi no tiene corriente? ¿Es algo bueno?</span><span class="mas">+</span></summary><div class="resp">
+            <p>No hay camino de regreso para I0, así que Z0 es prácticamente infinita y la corriente es casi cero. La planta puede seguir operando con una fase a tierra.</p>
+            <p>El problema es que las fases sanas suben a √3 ≈ 1.73 pu, y una segunda falla a tierra en otra fase ya sería una bifásica franca. Por eso estos sistemas llevan detección de tierra y alarma, no un 51N.</p>
+            <button type="button" class="boton chico" data-caso='{"tipo":"1F","con":"none"}' data-ir="simulador">Verlo en el simulador</button></div></details>
+          <details class="pregunta" data-tema="tierra"><summary><span class="num">14</span><span>¿Por qué con Rn = 55.4 Ω la falla a tierra queda en unos 5 A?</span><span class="mas">+</span></summary><div class="resp">
+            <p>La Rn aparece en la red cero como 3·Rn = 166 Ω, unos 72 000 pu, y eso domina todo: I ≈ 3/72 000 pu × 120 281 A ≈ 5.0 A.</p>
+            <p>Es aterrizamiento por alta resistencia: 277 V / 5 A = 55.4 Ω. Se limita la corriente para no dañar el equipo, pero queda una referencia a tierra para detectar la falla y evitar sobretensiones.</p>
+            <button type="button" class="boton chico" data-caso='{"tipo":"1F","con":"rn"}' data-ir="simulador">Verlo en el simulador</button></div></details>
+          <details class="pregunta" data-tema="tierra"><summary><span class="num">15</span><span>¿Por qué un 51N en el primario de T1 (23 kV) no ve una falla a tierra en 0.48 kV?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque la I0 se queda atrapada en la delta de T1, y del lado de 23 kV 3I0 = 0. Con RTC 50/5, el relevador del primario ve unos 14 A secundarios en dos fases y casi nada en la tercera.</p>
+            <p>Las fallas a tierra del secundario se detectan del lado de 0.48 kV, con un 51N en el secundario o con un 51G en el neutro de T1.</p></div></details>
+          <details class="pregunta" data-tema="tierra"><summary><span class="num">16</span><span>En la 1F en 0.48 kV, el relevador del secundario ve Ia = 74.7 A y 3I0 = 78.5 A secundarios. ¿Por qué no son iguales?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Toda la I0 regresa por el neutro de T1, pero no toda la corriente de fase pasa por T1: los motores aportan secuencia positiva y negativa que no cruzan el transformador.</p>
+            <p>3I0 = 12.56 kA / (800/5) = 78.5 A, que es toda la corriente de falla a tierra. Para la maleta de pruebas esto importa: el 51N recibe más corriente que el 51 de la fase fallada.</p></div></details>
+        </div>
+      </div>
+    </section>
+
+    <section id="sube-baja" class="aparece">
+      <div class="antetitulo">Ejercicio rápido</div>
+      <h2>¿Sube o baja?</h2>
+      <p>Antes de abrir cada respuesta, di si la corriente de falla sube, baja o se queda igual, y por qué. Después compruébalo en el simulador.</p>
+      <div class="ejercicios">
+        <details class="ejercicio"><summary><span class="letra">A</span><span>Falla 1F en 0.48 kV. T1 pasa de «aterrizado» a «sin aterrizar»</span><span class="mas">+</span></summary><div class="resp"><p><b>Baja casi a cero.</b> Ya no hay camino para la secuencia cero y Z0 se va a infinito. Las fases sanas suben a 1.73 pu.</p><button type="button" class="boton chico" data-caso='{"tipo":"1F","con":"none"}' data-ir="simulador">Probar en el simulador</button></div></details>
+        <details class="ejercicio"><summary><span class="letra">B</span><span>Falla 2F en 0.48 kV. Cambia la conexión de T1</span><span class="mas">+</span></summary><div class="resp"><p><b>No cambia: 11.12 kA.</b> La bifásica no usa la red cero, así que el aterrizamiento no importa.</p><button type="button" class="boton chico" data-caso='{"tipo":"2F","con":"none"}' data-ir="simulador">Probar en el simulador</button></div></details>
+        <details class="ejercicio"><summary><span class="letra">C</span><span>Falla 1F en 0.48 kV. Rf sube de 0 a 20 mΩ</span><span class="mas">+</span></summary><div class="resp"><p><b>Baja a 9.30 kA.</b> En la 1F aparece 3Rf = 26 pu, comparable con Z1 + Z2 + Z0 ≈ 28.7 pu.</p><button type="button" class="boton chico" data-caso='{"tipo":"1F","Rf":20}' data-ir="simulador">Probar en el simulador</button></div></details>
+        <details class="ejercicio"><summary><span class="letra">D</span><span>Falla 1F en las terminales del motor</span><span class="mas">+</span></summary><div class="resp"><p><b>Baja a 4.86 kA,</b> el 71 % de la trifásica de ese punto (6.84 kA). En la red cero el cable vale 3·Z1, así que pesa mucho más que en la trifásica.</p><button type="button" class="boton chico" data-caso='{"tipo":"1F","bus":3}' data-ir="simulador">Probar en el simulador</button></div></details>
+      </div>
+    </section>
+
+    <section id="comandos" class="aparece">
+      <div class="antetitulo">Para tener a la mano</div>
+      <h2>Comandos de MATLAB de este módulo</h2>
+      <div class="glosario">
+        <input class="buscar" type="search" placeholder="Busca un comando o un tema, por ejemplo: Fortescue" aria-label="Buscar comando">
+        <dl>
+          <div class="g"><dt>exp(1i*2*pi/3)</dt><dd>Fasor unitario a 120°. <i>En SEP:</i> el operador a de Fortescue.</dd></div>
+          <div class="g"><dt>A * I012</dt><dd>Producto de matriz por vector. <i>En SEP:</i> de secuencias a fases.</dd></div>
+          <div class="g"><dt>A \ Iabc</dt><dd>Resuelve el sistema sin invertir A. <i>En SEP:</i> de fases a secuencias, como el relevador.</dd></div>
+          <div class="g"><dt>[x; y; z]</dt><dd>Vector columna. <i>En SEP:</i> I012 o Vabc para multiplicar por A.</dd></div>
+          <div class="g"><dt>inv(Y)</dt><dd>Inversa de una matriz. <i>En SEP:</i> la Zbus de cada secuencia.</dd></div>
+          <div class="g"><dt>eye(n)</dt><dd>Matriz identidad. <i>En SEP:</i> la admitancia mínima a tierra con 1e-9*eye(n).</dd></div>
+          <div class="g"><dt>Z(:,k)</dt><dd>Toda la columna k. <i>En SEP:</i> tensiones de todos los nodos durante la falla en k.</dd></div>
+          <div class="g"><dt>real(x)</dt><dd>Parte real. <i>En SEP:</i> recuperar el número de nodo guardado en una tabla compleja.</dd></div>
+          <div class="g"><dt>function … end</dt><dd>Función local al final del script. <i>En SEP:</i> armar la Ybus de cualquier red con la misma regla.</dd></div>
+          <div class="g"><dt>size(M, 1)</dt><dd>Número de renglones. <i>En SEP:</i> cuántas ramas tiene la tabla.</dd></div>
+          <div class="g"><dt>abs(x)</dt><dd>Magnitud de cada elemento. <i>En SEP:</i> |Ia|, |Ib|, |Ic| para el reporte.</dd></div>
+        </dl>
+        <p class="vacio" hidden>No encontré ese comando en este módulo.</p>
+      </div>
+
+      <div class="cierre" style="margin-top:56px">
+        <div class="antetitulo" style="color:var(--naranja)">Para cerrar</div>
+        <h2>Lo esencial del módulo</h2>
+        <p>Si contestas bien la 3, 5, 7, 14 y 15, ya tienes lo importante. Con estas corrientes se pasa a la protección 51: curvas de tiempo inverso y coordinación.</p>
+        <div class="esencial"><span>El Δ–Y corta la I0</span><span>1F: redes en serie</span><span>2F = √3/2 de la 3F</span><span>Un 51N en 23 kV no ve la falla</span><span>3I0 es toda la corriente a tierra</span></div>
+      </div>
+      <nav class="vecinos" aria-label="Otros módulos">
+        <a href="../03-cortocircuito-pu/retro-cortocircuito.html"><small>← Anterior · 03</small><b>Cortocircuito trifásico</b></a>
+        <a class="sig" href="../05-comtrade/comtrade-explicacion.html"><small>Siguiente · 05 →</small><b>De MATLAB a COMTRADE</b></a>
+      </nav>
+    </section>
+
+  </article>
 </div>
-<div class="bottom"></div>
+
+<footer class="pie">
+  <img src="../img/logo-epsol.png" alt="EPSOL">
+  <span>Curso MATLAB para Sistemas Eléctricos de Potencia · 2026</span>
+</footer>
+
+<script src="../assets/matriz.js"></script>
+<script src="../assets/sistema.js"></script>
+<script src="../assets/sitio.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const { C, suma, resta, mul, div, esc, abs, ang, aFases, polar } = Cx;
+const BASE = { tipo: '1F', bus: 2, con: 'dyg', Rf: 0, motores: 2 };
+let est = { ...BASE };
+const llenar = r => r.style.setProperty('--lleno', ((r.value - r.min) / (r.max - r.min) * 100) + '%');
+const presionar = (g, v) => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v == v));
+const f = (x, d = 2) => x.toFixed(d);
+const NS = 'http://www.w3.org/2000/svg';
+const COL = ['#F7891E', '#1FA0C8', '#5EE0B4'];
+
+function amperes(kA) { return kA >= 0.1 ? [f(kA), 'kA'] : [f(kA * 1000, kA * 1000 >= 10 ? 1 : 2), 'A']; }
+function animar(el, kA) {
+  const desde = parseFloat(el.dataset.v ?? kA), t0 = performance.now(), dur = 500;
+  el.dataset.v = kA;
+  const paso = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3), [n, u] = amperes(desde + (kA - desde) * e); el.innerHTML = `${n}<small>${u}</small>`; if (k < 1) requestAnimationFrame(paso); };
+  requestAnimationFrame(paso);
+}
+
+// Corrientes que pasan por T1 en cada secuencia, vistas en los dos lados
+function relevadores(m, r) {
+  const Vs = i => r.V(i);
+  const I1 = div(resta(Vs(0)[1], Vs(1)[1]), m.zT), I2 = div(resta(Vs(0)[2], Vs(1)[2]), m.zT);
+  const z0T = m.d.con === 'dyg' ? m.zT : m.d.con === 'rn' ? suma(m.zT, C(3 * m.d.Rn / Sistema.Zb[1])) : null;
+  const I0 = z0T ? div(esc(Vs(1)[0], -1), z0T) : C(0);
+  const sec = aFases([I0, I1, I2]).map(x => abs(x) * Sistema.Ib[1] * 1000 / 160);
+  const pri = aFases([C(0), mul(I1, polar(1, 30)), mul(I2, polar(1, -30))]).map(x => abs(x) * Sistema.Ib[0] * 1000 / 10);
+  return { sec, n3I0: abs(esc(I0, 3)) * Sistema.Ib[1] * 1000 / 160, pri };
+}
+
+// Redes de secuencia y su conexión
+const X = [40, 250, 460], W = 140, Y0 = 70, Y1 = 180;
+function redes(tipo, m, r) {
+  const cx = X.map(x => x + W / 2);
+  const zs = [r.Z1, r.Z2, r.Z0], is = [r.I012[1], r.I012[2], r.I012[0]];
+  const nom = ['Positiva', 'Negativa', 'Cero'];
+  const usa = { '3F': [1, 0, 0], '1F': [1, 1, 1], '2F': [1, 1, 0], '2FT': [1, 1, 1] }[tipo];
+  const zt = z => abs(z) > 1e5 ? '∞' : `${f(abs(z), 2)}∠${f(ang(z), 0)}°`;
+  let s = '';
+  for (let j = 0; j < 3; j++) {
+    s += `<g class="red-g${usa[j] ? '' : ' fuera'}"><rect class="caja" x="${X[j]}" y="${Y0}" width="${W}" height="${Y1 - Y0}" rx="14"/>`
+      + `<text class="fuerte" x="${cx[j]}" y="${Y0 + 28}" text-anchor="middle">${nom[j]}</text>`
+      + `<text x="${cx[j]}" y="${Y0 + 52}" text-anchor="middle">Z = ${zt(zs[j])}</text>`
+      + `<text x="${cx[j]}" y="${Y0 + 74}" text-anchor="middle">I = ${f(abs(is[j]), 4)} pu</text>`
+      + (j === 0 ? `<text x="${cx[j]}" y="${Y0 + 96}" text-anchor="middle" style="fill:var(--naranja)">fuente 1∠0°</text>` : '')
+      + `<circle class="term" cx="${cx[j]}" cy="${Y0}" r="4"/><circle class="term" cx="${cx[j]}" cy="${Y1}" r="4"/>`
+      + `<text x="${X[j] + 8}" y="${Y0 - 6}">F${['1', '2', '0'][j]}</text><text x="${X[j] + 8}" y="${Y1 + 16}">N${['1', '2', '0'][j]}</text></g>`;
+  }
+  const hayI = abs(r.I012[1]) > 1e-6;
+  const cab = d => `<path class="cable${hayI ? '' : ' quieto'}" d="${d}"/>`;
+  const rf = est.Rf > 0;
+  if (tipo === '3F') s += cab(`M${cx[0]} ${Y0} V40 H205 V210 H${cx[0]} V${Y1}`) + (rf ? `<text x="212" y="128">Rf</text>` : '');
+  if (tipo === '2F') s += cab(`M${cx[0]} ${Y0} V40 H${cx[1]} V${Y0}`) + cab(`M${cx[0]} ${Y1} V212 H${cx[1]} V${Y1}`) + (rf ? `<text x="${(cx[0] + cx[1]) / 2}" y="34" text-anchor="middle">Rf</text>` : '');
+  if (tipo === '2FT') s += cab(`M${cx[0]} ${Y0} V40 H${cx[2]} V${Y0}`) + cab(`M${cx[1]} 40 V${Y0}`) + cab(`M${cx[0]} ${Y1} V212 H${cx[2]} V${Y1}`) + cab(`M${cx[1]} 212 V${Y1}`) + (rf ? `<text x="${cx[2] + 8}" y="58">3Rf</text>` : '');
+  if (tipo === '1F') s += cab(`M${cx[0]} ${Y1} V212 H215 V36 H${cx[1]} V${Y0}`) + cab(`M${cx[1]} ${Y1} V212 H425 V36 H${cx[2]} V${Y0}`) + cab(`M${cx[2]} ${Y1} V238 H18 V22 H${cx[0]} V${Y0}`) + `<text x="320" y="254" text-anchor="middle">${rf ? '3Rf · ' : ''}las tres redes en serie</text>`;
+  $('redes').innerHTML = `<title id="tRedes">Redes de secuencia conectadas para la falla ${tipo}</title>` + s;
+}
+
+// Fasores: corrientes (normalizadas a la mayor) y tensiones (1 pu = radio)
+function fasores(Iabc, Vabc) {
+  const R = 78, c1 = [100, 105], c2 = [300, 105];
+  const Imax = Math.max(...Iabc.map(abs), 1e-12);
+  let s = '';
+  for (const [c, t] of [[c1, 'Corrientes'], [c2, 'Tensiones']]) {
+    s += `<circle class="circ" cx="${c[0]}" cy="${c[1]}" r="${R}"/><line class="eje" x1="${c[0] - R - 6}" y1="${c[1]}" x2="${c[0] + R + 6}" y2="${c[1]}"/><line class="eje" x1="${c[0]}" y1="${c[1] - R - 6}" x2="${c[0]}" y2="${c[1] + R + 6}"/><text x="${c[0]}" y="205" text-anchor="middle" style="fill:#9DB3CC">${t}</text>`;
+  }
+  const flecha = (c, z, k, col, eti) => {
+    const x = c[0] + z.re * k, y = c[1] - z.im * k;
+    return `<line class="f" x1="${c[0]}" y1="${c[1]}" x2="${f(x, 1)}" y2="${f(y, 1)}" stroke="${col}"/><circle cx="${f(x, 1)}" cy="${f(y, 1)}" r="4" fill="${col}"/>` + (Math.hypot(x - c[0], y - c[1]) > 14 ? `<text x="${f(x + (x - c[0]) * .14, 1)}" y="${f(y + (y - c[1]) * .14 + 4, 1)}" text-anchor="middle" fill="${col}">${eti}</text>` : '');
+  };
+  Iabc.forEach((z, j) => s += flecha(c1, z, R / Imax * .92, COL[j], 'abc'[j]));
+  const kV = R / Math.max(1.75, ...Vabc.map(abs)) * .98;
+  Vabc.forEach((z, j) => s += flecha(c2, z, kV, COL[j], 'abc'[j]));
+  $('fasores').innerHTML = `<title id="tFas">Fasores de corriente y tensión en el punto de falla</title>` + s;
+}
+
+function calcular() {
+  if (!est.motores && est.bus === 3) est.bus = 2;
+  presionar($('sTipo'), est.tipo); presionar($('sBus'), est.bus); presionar($('sCon'), est.con);
+  $('sBus').querySelector('[data-v="3"]').disabled = !est.motores;
+  $('cMot').checked = !!est.motores;
+  $('oRf').textContent = `${est.Rf} mΩ`;
+  const m = Sistema.modelo({ motores: est.motores, con: est.con });
+  const r = Sistema.falla(m, est.tipo, est.bus, est.Rf / 1000);
+  const r3 = Sistema.falla(m, '3F', est.bus, 0);
+  animar($('cIf'), r.If);
+  $('tCuenta').textContent = est.tipo === '1F' ? 'Corriente en la fase a' : est.tipo === '3F' ? 'Corriente por fase' : 'Corriente en la fase más cargada';
+  $('nRel').textContent = (est.tipo === '1F' || est.tipo === '2FT') ? `A tierra (3I0): ${amperes(r.I3I0).join(' ')}` : '';
+  const z = x => abs(x) > 1e5 ? '∞' : f(abs(x), 2);
+  $('rZ').innerHTML = `${z(r.Z1)}<small>Z1</small>${z(r.Z0)}<small>Z0 pu</small>`;
+  $('rI012').innerHTML = `${f(abs(r.I012[1]), 3)}<small>·</small>${f(abs(r.I012[2]), 3)}<small>·</small>${f(abs(r.I012[0]), 3)}<small>pu</small>`;
+  $('rV').innerHTML = r.Vabc.map(v => f(abs(v), 2)).join('<small>·</small>') + '<small>pu</small>';
+  const pct = r.If / r3.If * 100;
+  $('r3F').innerHTML = `${f(pct, 1)}<small>%</small>${f(r3.If)}<small>kA 3F</small>`;
+  $('lRel').classList.toggle('alerta', pct > 100.05);
+  redes(est.tipo, m, r);
+  fasores(r.Iabc, r.Vabc);
+  const rel = relevadores(m, r), A = x => x < 0.05 ? '0' : f(x, 1);
+  $('tSec').innerHTML = [...rel.sec, rel.n3I0].map(x => `<td class="num">${A(x)} A</td>`).join('');
+  $('tPri').innerHTML = [...rel.pri, 0].map(x => `<td class="num">${A(x)} A</td>`).join('');
+  $('pPri').textContent = est.bus === 1 ? 'La falla está del lado de 23 kV: este relevador solo ve lo que regresan los motores a través de T1.' : 'La delta atrapa la I0: del lado de 23 kV no hay 3I0.';
+  const lamina = { '1F': 12.56, '3F': 12.84, '2F': 11.12, '2FT': 12.71 }[est.tipo];
+  const deSesion = est.bus === 2 && est.con === 'dyg' && est.Rf === 0 && est.motores === 2;
+  $('valida').hidden = !deSesion;
+  $('valida').textContent = `Igual que en la sesión: ${f(lamina)} kA`;
+  let av = '';
+  if (est.con !== 'dyg' && (est.tipo === '1F' || est.tipo === '2FT') && est.bus !== 1) av = `Las fases sanas suben a ${f(Math.max(...r.Vabc.map(abs)), 2)} pu: sin camino a tierra no hay I0, pero sí sobretensión.`;
+  else if (pct > 100.05) av = 'Aquí la falla a tierra supera a la trifásica, porque Z0 quedó por debajo de Z1.';
+  else if (est.tipo === '2F' && est.con !== 'dyg') av = 'La bifásica no cambia con el neutro de T1: no usa la red cero.';
+  $('aviso').textContent = av;
+}
+
+$('sTipo').addEventListener('cambio', e => { est.tipo = e.detail; calcular(); });
+$('sBus').addEventListener('cambio', e => { est.bus = +e.detail; calcular(); });
+$('sCon').addEventListener('cambio', e => { est.con = e.detail; calcular(); });
+$('cRf').addEventListener('input', e => { est.Rf = +e.target.value; calcular(); });
+$('cMot').addEventListener('change', e => { est.motores = e.target.checked ? 2 : 0; calcular(); });
+function poner(c) {
+  est = { ...BASE, ...c };
+  $('cRf').value = est.Rf; llenar($('cRf'));
+  calcular();
+}
+$('reiniciar').addEventListener('click', () => poner({}));
+document.querySelectorAll('[data-caso]').forEach(b => {
+  const ir = () => { poner(JSON.parse(b.dataset.caso)); $(b.dataset.ir).scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  b.addEventListener('click', ir);
+  if (b.tagName === 'TR') b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ir(); } });
+});
+calcular();
+}
+</script>
 </body>
 </html>
