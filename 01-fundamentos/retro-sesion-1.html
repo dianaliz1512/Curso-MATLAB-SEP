@@ -2,539 +2,304 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Retroalimentación · Curso MATLAB para Sistemas de Potencia</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Por qué MATLAB en potencia: retroalimentación de la sesión 1 · Curso MATLAB para SEP</title>
+<meta name="claude:search" content="Retroalimentación de la primera sesión de un curso de MATLAB para sistemas eléctricos de potencia: limitaciones de MATLAB, relación con Simulink, RT-LAB y pruebas HIL, paso de integración, operadores con punto, fasores y toolboxes.">
+<meta name="description" content="Módulo 01 del curso de MATLAB para SEP: la ruta de MATLAB a una prueba HIL, una calculadora del paso de integración, un fasor en vivo y las preguntas de la sesión 1 con respuesta explicada.">
+<meta name="theme-color" content="#F7F5F0">
+<link rel="icon" type="image/png" href="../img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --bg:#f3f8fb; --card:#ffffff; --ink:#36485c; --muted:#5f7184; --line:#d6e3ec;
-    --accent:#1a9cc4; --accent-soft:#e2f4fa; --orange:#f5821f; --orange-soft:#fff0e2;
-    --blue:#4c7ea3; --blue-soft:#e6eff6; --steel:#7eaac8;
-    --ok:#14a085; --ok-soft:#e0f5f0; --code:#1d2b3a;
-  }
-  @media (prefers-color-scheme:dark){
-    :root{ --bg:#111a22; --card:#18242f; --ink:#e4edf3; --muted:#9fb2c2; --line:#2a3a48;
-      --accent:#3cbde3; --accent-soft:#16303c; --orange:#ff9a42; --orange-soft:#33251a;
-      --blue:#8db8d8; --blue-soft:#1b2c3a; --steel:#5d88a8;
-      --ok:#3fcfaa; --ok-soft:#163029; --code:#0c141b; }
-  }
-  header{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:30px 26px 120px}
-  header::before{content:"";position:absolute;top:22px;right:0;width:26%;height:62px;background:var(--steel);box-shadow:0 10px 18px rgba(30,60,90,.18)}
-  header .deco{position:absolute;left:0;right:0;bottom:0;height:110px;pointer-events:none}
-  header .bar{width:90px;height:6px;background:var(--orange);border-radius:2px;margin:14px 0 12px}
-  header h1 .hl{color:var(--accent)}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;line-height:1.55}
-  .wrap{max-width:860px;margin:0 auto;padding:28px 18px 64px}
-  .volver{display:inline-block;margin-bottom:12px;color:var(--accent);font-weight:600;text-decoration:none}
-  header .kicker{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--orange);font-weight:700;position:relative}
-  header h1{font-size:1.9rem;line-height:1.15;margin:.35rem 0 0;max-width:70%;position:relative;font-weight:700}
-  header p{color:var(--muted);margin:0;max-width:64ch;position:relative}
-  .route{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:22px 0 6px}
-  .route h2{font-size:1.05rem;margin:0 0 4px;color:var(--ink)}
-  .route{border-top:4px solid var(--accent)}
-  .route .hint{font-size:.86rem;color:var(--muted);margin:0 0 14px}
-  .steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-  .step{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 11px;font:inherit;font-size:.86rem;font-weight:600;cursor:pointer;display:flex;gap:7px;align-items:center}
-  .step i{font-style:normal;width:20px;height:20px;border-radius:6px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:.74rem}
-  .step.sel{border-color:var(--orange);background:var(--orange-soft)}
-  .step.sel i{background:var(--orange);color:#fff}
-  .arrow{color:var(--muted);font-size:.9rem}
-  .step-detail{margin-top:14px;padding:14px;border-radius:10px;background:var(--blue-soft);font-size:.94rem}
-  .step-detail h4{margin:0 0 6px;color:var(--blue);font-size:.98rem}
-  .step-detail ul{margin:6px 0 0;padding-left:18px}
-  .step-detail .why{margin-top:10px;font-size:.88rem;border-top:1px solid color-mix(in srgb,var(--blue) 25%,transparent);padding-top:8px}
-  .stats{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 14px}
-  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:120px}
-  .stat b{display:block;font-size:1.35rem;color:var(--accent)}
-  .stat{border-bottom:3px solid var(--steel)}
-  .stat span{font-size:.8rem;color:var(--muted)}
-  .progress{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:22px}
-  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
-  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
-  .toolbar input[type=search]{flex:1;min-width:180px;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
-  .chip{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;border-radius:99px;font:inherit;font-size:.86rem;cursor:pointer;margin:2px 0}
-  .chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-  .mode{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:.86rem;color:var(--muted);cursor:pointer;user-select:none}
-  .mode input{accent-color:var(--accent);width:16px;height:16px}
-  .session-title{font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;color:var(--orange);margin:30px 0 12px;font-weight:700;display:flex;align-items:center;gap:10px}
-  .session-title::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,var(--orange),transparent)}
-  .q{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
-  .q.done{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
-  .q-head{display:flex;gap:12px;align-items:flex-start;padding:16px 18px;cursor:pointer}
-  .num{flex:none;width:30px;height:30px;border-radius:8px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:.9rem}
-  .q.done .num{background:var(--ok-soft);color:var(--ok)}
-  .q-head h3{margin:0;font-size:1.05rem;line-height:1.35}
-  .meta{font-size:.78rem;color:var(--muted);margin-top:4px}
-  .tag{display:inline-block;background:var(--blue-soft);color:var(--blue);border-radius:6px;padding:1px 7px;margin-right:4px;font-size:.74rem}
-  .caret{margin-left:auto;flex:none;color:var(--muted);transition:transform .2s;font-size:1.1rem}
-  .q.open .caret{transform:rotate(90deg)}
-  .q-body{display:none;padding:0 18px 18px 60px}
-  .q.open .q-body{display:block}
-  .short{background:var(--accent-soft);border-left:3px solid var(--accent);padding:10px 14px;border-radius:0 8px 8px 0;margin:2px 0 14px}
-  .reveal{display:none}
-  body.study .reveal{display:inline-block}
-  body.study .q:not(.shown) .answer{display:none}
-  .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 12px;font:inherit;font-size:.88rem;cursor:pointer}
-  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-  .points{list-style:none;padding:0;margin:0}
-  .points li{border-top:1px solid var(--line);padding:0}
-  .points li:first-child{border-top:none}
-  .pt-head{display:flex;gap:10px;align-items:center;padding:10px 0;cursor:pointer}
-  .pt-head b{font-weight:600}
-  .pt-head .plus{margin-left:auto;color:var(--muted);font-family:"JetBrains Mono",monospace}
-  .pt-body{display:none;color:var(--muted);padding:0 0 12px;font-size:.94rem}
-  .points li.open .pt-body{display:block}
-  .points li.open .plus{color:var(--accent)}
-  pre{background:var(--code);color:#e6e6e6;padding:12px 14px;border-radius:8px;overflow-x:auto;font-family:"JetBrains Mono",monospace;font-size:.82rem;line-height:1.5;margin:10px 0 0}
-  pre .c{color:#7f8b99}
-  .sub{font-size:.82rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:20px 0 8px;font-weight:600}
-  .picker{display:flex;flex-direction:column;gap:6px}
-  .picker button{text-align:left}
-  .picker button.sel{border-color:var(--orange);background:var(--orange-soft)}
-  .verdict{margin-top:10px;padding:12px 14px;border-radius:9px;background:var(--blue-soft);color:var(--ink);display:none;font-size:.94rem}
-  .verdict.show{display:block}
-  .verdict strong{color:var(--blue)}
-  .takeaway{margin-top:16px;padding:12px 14px;border-left:4px solid var(--orange);background:var(--orange-soft);border-radius:0 9px 9px 0;font-size:.94rem}
-  .foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}
-  .done-lbl{display:flex;gap:8px;align-items:center;font-size:.88rem;cursor:pointer}
-  .done-lbl input{accent-color:var(--ok);width:16px;height:16px}
-  .empty{color:var(--muted);text-align:center;padding:30px 0;display:none}
-  footer{margin-top:40px;font-size:.8rem;color:var(--muted);text-align:center}
-  @media (max-width:560px){ .q-body{padding-left:18px} header{padding:24px 18px 100px} header h1{font-size:1.5rem;max-width:100%} header::before{width:22%;height:40px;top:14px} .mode{margin-left:0} .arrow{display:none} }
-</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/estilo.css">
+<link rel="stylesheet" href="../assets/modulo.css">
+<style>.ruta-btns.segmento{background:none;padding:0;border:0;box-shadow:none}.ruta-btns{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 18px}.ruta-btns button{display:flex;align-items:center;gap:8px;font:600 14px var(--texto);padding:9px 14px 9px 9px;border-radius:99px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;cursor:pointer;transition:background .25s,border-color .25s,transform .25s var(--salida)}.ruta-btns button i{font:700 12px var(--mono);font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12)}.ruta-btns button[aria-pressed=true]{background:var(--cian);border-color:var(--cian);color:var(--marino)}.ruta-btns button[aria-pressed=true] i{background:var(--marino);color:#fff}.ruta-btns button:hover{transform:translateY(-2px)}.ruta-pan{animation:entra .45s var(--salida)}.ruta-pan b{font:700 22px var(--display);color:#fff}.ruta-pan p{color:#CFE0F2;margin:6px 0 10px}.ruta-pan ul{margin:0 0 14px;padding-left:20px;color:#B9C9DC}.ruta-pan li{margin:5px 0}.porque-ruta{padding:14px 16px;border-radius:14px;background:rgba(247,137,30,.12);color:#FFD8B0;font-size:14.5px}.porque-ruta span{display:block;font:700 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--naranja);margin-bottom:4px}@keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.muestras svg{width:100%;height:auto;display:block}.muestras .onda{fill:none;stroke:rgba(255,255,255,.35);stroke-width:2}.muestras circle{fill:var(--naranja)}.muestras .esc{fill:none;stroke:var(--cian);stroke-width:2}.resp .corta{font-size:16.5px;color:var(--tinta)}.resp .puntos{padding-left:20px}.resp .puntos li{margin:10px 0}.resp .llevate{padding:12px 16px;border-radius:12px;background:rgba(24,160,139,.1);color:#0E6B5D}.elige{margin:16px 0;padding:16px;border-radius:16px;background:var(--papel)}.elige-ops{display:flex;flex-direction:column;gap:6px;margin:10px 0}.elige-ops button{text-align:left;font:15px var(--texto);padding:10px 14px;border-radius:12px;border:1px solid var(--linea);background:#fff;cursor:pointer;transition:border-color .2s,background .2s}.elige-ops button[aria-pressed=true]{border-color:var(--cian);background:rgba(31,160,200,.08)}.elige-ver{font-size:15px;color:var(--gris);min-height:1.5em}.elige-ver b{color:var(--tinta)}.linea-cod{font:500 15px var(--mono);color:#fff;background:rgba(255,255,255,.06);padding:12px 14px;border-radius:12px;overflow-x:auto;white-space:nowrap}.linea-cod .n{color:#5EE0B4}</style>
 </head>
 <body>
-<div class="wrap">
-  <a class="volver" href="../index.html">← Volver al curso</a>
-  <header>
-    <div class="kicker">Retroalimentación de sesiones</div>
-    <h1><span class="hl">MATLAB</span> para Sistemas Eléctricos de Potencia y pruebas HIL</h1>
-    <div class="bar"></div>
-    <p>El objetivo del curso es dominar MATLAB y Simulink desde cero como base para modelar sistemas de potencia y llevarlos a tiempo real con RT-LAB y simuladores OPAL-RT, hasta realizar pruebas Hardware-in-the-Loop (HIL) con equipos de protección.</p>
-    <svg class="deco" viewBox="0 0 800 110" preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="gC" x1="0" x2="1"><stop offset="0" stop-color="#7fd6ef"/><stop offset="1" stop-color="#1a9cc4"/></linearGradient>
-        <linearGradient id="gT" x1="0" x2="1"><stop offset="0" stop-color="#5fd0a8"/><stop offset="1" stop-color="#0f8f9c"/></linearGradient>
-        <linearGradient id="gO" x1="0" x2="1"><stop offset="0" stop-color="#ffc07a"/><stop offset="1" stop-color="#f5821f"/></linearGradient>
-      </defs>
-      <polygon points="0,40 120,70 120,110 0,110" fill="#bfe9f7" opacity=".9"/>
-      <polygon points="90,20 210,60 210,110 90,110" fill="url(#gC)" opacity=".75"/>
-      <polygon points="470,50 590,10 590,110 470,110" fill="url(#gT)" opacity=".8"/>
-      <polygon points="560,0 640,0 640,110 560,110" fill="url(#gO)" opacity=".85"/>
-      <polygon points="620,60 800,10 800,110 620,110" fill="url(#gC)" opacity=".7"/>
-      <path d="M0,100 C200,70 330,110 470,85 C600,62 700,95 800,80 L800,110 L0,110 Z" fill="#1a9cc4" opacity=".55"/>
-      <path d="M0,108 C220,88 360,112 520,96 C640,84 720,104 800,96" stroke="#fff" stroke-width="3" fill="none" opacity=".9"/>
-      <path d="M260,95 C300,40 330,30 360,60 C380,80 400,92 440,96 Z" fill="url(#gO)" opacity=".9"/>
-    </svg>
-  </header>
-
-  <section class="route">
-    <h2>Ruta de aprendizaje: de MATLAB a la prueba HIL</h2>
-    <p class="hint">Toca cada etapa para ver qué es y por qué se necesita.</p>
-    <div class="steps" id="steps"></div>
-    <div class="step-detail" id="stepDetail"></div>
-  </section>
-
-  <div class="stats">
-    <div class="stat"><b id="sTotal">0</b><span>Preguntas</span></div>
-    <div class="stat"><b id="sDone">0</b><span>Repasadas</span></div>
-    <div class="stat"><b id="sSess">0</b><span>Sesiones</span></div>
-  </div>
-  <div class="progress"><i id="bar"></i></div>
-
-  <div class="toolbar">
-    <input id="search" type="search" placeholder="Buscar pregunta o tema…">
-    <div id="chips"></div>
-    <label class="mode"><input type="checkbox" id="study"> Modo repaso</label>
-  </div>
-
-  <div id="list"></div>
-  <div class="empty" id="empty">No hay preguntas que coincidan con la búsqueda.</div>
-
-  <footer>EPSOL · Curso MATLAB para Sistemas de Potencia · 2026</footer>
+<div class="progreso" aria-hidden="true"></div>
+<header class="barra">
+  <a class="marca" href="../"><img src="../img/logo-epsol.png" alt="EPSOL"><span>Curso MATLAB para SEP</span></a>
+  <nav aria-label="Navegación del curso">
+    <a href="../index.html" class="opc">← Inicio</a>
+    <a href="../#modulos">Todos los módulos</a>
+  </nav>
+</header>
+<div class="cabeza-mod">
+  <div class="numero" aria-hidden="true">01</div>
+  <div class="antetitulo aparece">Módulo 01 · Retroalimentación · sesión 1</div>
+  <h1 class="aparece" style="--retraso:.05s">Por qué MATLAB: <span>de la matriz a la prueba con el relevador</span></h1>
+  <p class="bajada aparece" style="--retraso:.1s">Antes de escribir la primera línea conviene saber para qué sirve cada herramienta. Aquí está la ruta completa de MATLAB a una prueba HIL y las preguntas que salieron en la primera sesión.</p>
+  <div class="fichas aparece" style="--retraso:.15s"><a class="ficha" href="#ruta"><small>PRUEBA</small> La ruta hacia HIL</a><a class="ficha" href="#paso"><small>PRUEBA</small> Calculadora del paso Ts</a><a class="ficha" href="practica-1.html"><small>SIGUE</small> Práctica 1</a><a class="ficha" href="https://drive.google.com/drive/folders/197eRkSr0VzytR0MZ6mO_SgdAS7tksiAh" target="_blank" rel="noopener"><small>DRIVE</small> Carpeta del módulo</a></div>
+  <nav class="sub-nav aparece" style="--retraso:.2s" aria-label="Páginas del módulo"><a href="retro-sesion-1.html" aria-current="page">Retroalimentación</a><a href="practica-1.html">Práctica 1</a></nav>
 </div>
+<div class="cuerpo">
+  <aside class="indice" aria-label="En esta página">
+    <b>EN ESTA PÁGINA</b>
+    <ol><li><a href="#ruta">La ruta hacia HIL</a></li><li><a href="#paso">El paso de integración</a></li><li><a href="#fasor">Un fasor en MATLAB</a></li><li><a href="#repaso">Preguntas</a></li><li><a href="#cierre">Lo esencial</a></li></ol>
+  </aside>
+  <article>
+    <section id="ruta" class="aparece">
+      <div class="antetitulo">El camino completo</div>
+      <h2>De MATLAB a la prueba HIL, en seis pasos</h2>
+      <p>Cada paso se apoya en el anterior. Por eso el curso empieza en MATLAB aunque la meta sea probar relevadores con un simulador de tiempo real.</p>
+      <div class="simulador">
+        <div class="ruta-btns segmento" id="rutaBtns" role="group" aria-label="Paso de la ruta"><button type="button" data-v="0" aria-pressed="true"><i>1</i>MATLAB</button><button type="button" data-v="1" aria-pressed="false"><i>2</i>Simulink</button><button type="button" data-v="2" aria-pressed="false"><i>3</i>Simscape Electrical</button><button type="button" data-v="3" aria-pressed="false"><i>4</i>RT-LAB</button><button type="button" data-v="4" aria-pressed="false"><i>5</i>Simulador OPAL-RT</button><button type="button" data-v="5" aria-pressed="false"><i>6</i>Prueba HIL</button></div>
+        <div id="rutaPan"><div class="ruta-pan" data-i="0"><b>MATLAB</b><p>Lenguaje de cálculo matricial.</p><ul><li>Definir parámetros del sistema: tensiones, impedancias, bases en por unidad.</li><li>Programar y validar los métodos: Ybus, flujos de carga, cortocircuito.</li><li>Procesar y graficar los resultados de las simulaciones y de las pruebas.</li></ul><div class="porque-ruta"><span>Por qué importa</span>Todos los modelos de Simulink toman sus parámetros de variables y scripts de MATLAB. Sin esta base no se puede configurar ni analizar una prueba.</div></div><div class="ruta-pan" data-i="1" hidden><b>Simulink</b><p>Entorno gráfico de modelado dinámico por bloques.</p><ul><li>Modelar sistemas que evolucionan en el tiempo.</li><li>Configurar solucionador de paso fijo y tiempos de muestreo.</li><li>Organizar el modelo en subsistemas.</li></ul><div class="porque-ruta"><span>Por qué importa</span>RT-LAB trabaja directamente sobre modelos de Simulink: es el lenguaje en el que se escribe la prueba.</div></div><div class="ruta-pan" data-i="2" hidden><b>Simscape Electrical</b><p>Librería de componentes eléctricos para Simulink (incluye Specialized Power Systems).</p><ul><li>Fuentes, líneas, transformadores, máquinas, interruptores y cargas.</li><li>Mediciones de tensión y corriente, fallas programables.</li><li>Modo discreto mediante el bloque powergui.</li></ul><div class="porque-ruta"><span>Por qué importa</span>Permite construir la red eléctrica que alimentará al relevador, validada primero fuera de línea.</div></div><div class="ruta-pan" data-i="3" hidden><b>RT-LAB</b><p>Software de OPAL-RT que convierte el modelo de Simulink en una simulación de tiempo real.</p><ul><li>Separar el modelo en subsistemas SM_ (maestro), SS_ (esclavos) y SC_ (consola).</li><li>Generar código C a partir del modelo y compilarlo para el simulador.</li><li>Cargar, ejecutar, monitorear y modificar parámetros en línea.</li></ul><div class="porque-ruta"><span>Por qué importa</span>Es el puente entre el modelo de Simulink y el hardware. Por eso RT-LAB muestra el ícono de MATLAB y requiere una versión compatible instalada.</div></div><div class="ruta-pan" data-i="4" hidden><b>Simulador OPAL-RT</b><p>Computadora de tiempo real con sistema operativo Linux de tiempo real, núcleos dedicados, FPGA y tarjetas de E/S.</p><ul><li>Ejecuta el modelo con paso fijo (decenas de microsegundos) sin retrasos.</li><li>Entrega señales analógicas y digitales y protocolos como IEC 61850.</li><li>Lee la respuesta del equipo bajo prueba.</li></ul><div class="porque-ruta"><span>Por qué importa</span>Garantiza el determinismo que una PC con Windows no puede ofrecer.</div></div><div class="ruta-pan" data-i="5" hidden><b>Prueba HIL</b><p>El equipo real se conecta en lazo cerrado con la red simulada.</p><ul><li>Simulador → amplificadores de V e I → relevador bajo prueba.</li><li>Contactos de disparo → entradas digitales → el interruptor simulado abre.</li><li>Se evalúan tiempos de operación, selectividad y lógica de protección.</li></ul><div class="porque-ruta"><span>Por qué importa</span>Permite probar esquemas de protección ante fallas realistas sin riesgo para la red real.</div></div></div>
+      </div>
+    </section>
 
-<script>
-const ROUTE = [
-  { t: "MATLAB", d: "Lenguaje de cálculo matricial.",
-    items: ["Definir parámetros del sistema: tensiones, impedancias, bases en por unidad.", "Programar y validar los métodos: Ybus, flujos de carga, cortocircuito.", "Procesar y graficar los resultados de las simulaciones y de las pruebas."],
-    why: "Todos los modelos de Simulink toman sus parámetros de variables y scripts de MATLAB. Sin esta base no se puede configurar ni analizar una prueba." },
-  { t: "Simulink", d: "Entorno gráfico de modelado dinámico por bloques.",
-    items: ["Modelar sistemas que evolucionan en el tiempo.", "Configurar solucionador de paso fijo y tiempos de muestreo.", "Organizar el modelo en subsistemas."],
-    why: "RT-LAB trabaja directamente sobre modelos de Simulink: es el lenguaje en el que se escribe la prueba." },
-  { t: "Simscape Electrical", d: "Librería de componentes eléctricos para Simulink (incluye Specialized Power Systems).",
-    items: ["Fuentes, líneas, transformadores, máquinas, interruptores y cargas.", "Mediciones de tensión y corriente, fallas programables.", "Modo discreto mediante el bloque powergui."],
-    why: "Permite construir la red eléctrica que alimentará al relevador, validada primero fuera de línea." },
-  { t: "RT-LAB", d: "Software de OPAL-RT que convierte el modelo de Simulink en una simulación de tiempo real.",
-    items: ["Separar el modelo en subsistemas SM_ (maestro), SS_ (esclavos) y SC_ (consola).", "Generar código C a partir del modelo y compilarlo para el simulador.", "Cargar, ejecutar, monitorear y modificar parámetros en línea."],
-    why: "Es el puente entre el modelo de Simulink y el hardware. Por eso RT-LAB muestra el ícono de MATLAB y requiere una versión compatible instalada." },
-  { t: "Simulador OPAL-RT", d: "Computadora de tiempo real con sistema operativo Linux de tiempo real, núcleos dedicados, FPGA y tarjetas de E/S.",
-    items: ["Ejecuta el modelo con paso fijo (decenas de microsegundos) sin retrasos.", "Entrega señales analógicas y digitales y protocolos como IEC 61850.", "Lee la respuesta del equipo bajo prueba."],
-    why: "Garantiza el determinismo que una PC con Windows no puede ofrecer." },
-  { t: "Prueba HIL", d: "El equipo real se conecta en lazo cerrado con la red simulada.",
-    items: ["Simulador → amplificadores de V e I → relevador bajo prueba.", "Contactos de disparo → entradas digitales → el interruptor simulado abre.", "Se evalúan tiempos de operación, selectividad y lógica de protección."],
-    why: "Permite probar esquemas de protección ante fallas realistas sin riesgo para la red real." }
-];
+    <section id="paso" class="aparece">
+      <div class="antetitulo">Pregunta 6, en vivo</div>
+      <h2>¿Qué tan chico debe ser el paso de integración?</h2>
+      <p>En tiempo real el simulador calcula una muestra cada Ts. Mueve el paso y mira cuántas muestras le tocan a cada ciclo y qué armónicos alcanza a ver.</p>
+      <div class="simulador">
+        <div class="mandos-sim">
+          <div class="control"><label for="tsR">Paso Ts <output id="tsO"></output></label><input type="range" id="tsR" min="0" max="7" step="1" value="3"></div>
+          <div class="control"><label>Frecuencia</label><div class="segmento" id="tsF" role="group" aria-label="Frecuencia"><button type="button" data-v="60" aria-pressed="true">60 Hz</button><button type="button" data-v="50" aria-pressed="false">50 Hz</button></div></div>
+        </div>
+        <div class="muestras"><svg id="tsSvg" viewBox="0 0 640 170" role="img" aria-label="Un ciclo muestreado con el paso elegido"></svg></div>
+        <div class="lecturas">
+          <div class="lectura"><span>Muestras por ciclo</span><b id="tsM"></b></div>
+          <div class="lectura"><span>Frecuencia de muestreo</span><b id="tsFs"></b></div>
+          <div class="lectura"><span>Armónico más alto que se ve</span><b id="tsH"></b></div>
+        </div>
+        <div class="linea-cod" id="tsCod"></div>
+        <div class="sim-pie"><span class="aviso" id="tsAviso" aria-live="polite"></span></div>
+      </div>
+    </section>
 
-const QUESTIONS = [
-  {
-    id: "limitaciones",
-    session: 1,
-    sessionLabel: "Sesión 1 · Martes 17 de noviembre",
-    tags: ["Fundamentos", "Herramientas"],
-    question: "¿Cuáles son las limitaciones de MATLAB?",
-    short: "MATLAB es excelente para programar y entender los métodos de análisis, pero tiene un costo de licencia alto, es más lento que el código compilado en ciclos grandes, consume mucha memoria con matrices densas, no opera en tiempo real por sí solo y no sustituye al software especializado de potencia (ETAP, PSS®E, DIgSILENT).",
-    points: [
-      { t: "Costo de licencia", d: "Es software comercial. Cada toolbox (Simscape Electrical, Simulink Coder, Control System, etc.) se licencia por separado. El curso aprovecha la licencia institucional de la BUAP; fuera de ella, el costo para uso individual o empresarial es considerable." },
-      { t: "Velocidad de ejecución", d: "Es un lenguaje interpretado con compilación JIT. Los ciclos for extensos son más lentos que en C/C++ o Fortran; la práctica recomendada es vectorizar las operaciones.",
-        code: `<span class="c">% Lento: ciclo elemento por elemento</span>
-for k = 1:n
-    S(k) = V(k) * conj(I(k));
-end
+    <section id="fasor" class="aparece">
+      <div class="antetitulo">Pregunta 10, en vivo</div>
+      <h2>Un fasor en MATLAB es un número complejo</h2>
+      <p>Mueve la magnitud y el ángulo. Abajo está la línea de MATLAB que lo crea y lo que regresan <code>real</code>, <code>imag</code>, <code>abs</code> y <code>angle</code>.</p>
+      <div class="simulador">
+        <div class="mandos-sim">
+          <div class="control"><label for="fM">Magnitud <output id="fMo"></output></label><input type="range" id="fM" min="0.80" max="1.10" step="0.01" value="1.02"></div>
+          <div class="control"><label for="fA">Ángulo <output id="fAo"></output></label><input type="range" id="fA" min="-180" max="180" step="1" value="-5"></div>
+        </div>
+        <div class="sim-rejilla">
+          <div class="muestras"><svg id="fSvg" viewBox="0 0 260 260" role="img" aria-label="Fasor en el plano complejo"></svg></div>
+          <div>
+            <div class="linea-cod" id="fCod"></div>
+            <div class="lecturas" style="margin-top:12px">
+              <div class="lectura"><span>real(V)</span><b id="fRe"></b></div>
+              <div class="lectura"><span>imag(V)</span><b id="fIm"></b></div>
+              <div class="lectura"><span>abs(V)</span><b id="fAb"></b></div>
+              <div class="lectura"><span>angle(V)</span><b id="fAn"></b></div>
+            </div>
+            <p class="nota-sim" style="margin-top:12px"><code style="background:rgba(255,255,255,.1);color:#fff">angle</code> regresa radianes. Para grados se usa <code style="background:rgba(255,255,255,.1);color:#fff">rad2deg(angle(V))</code>, que da <b id="fGr" style="color:#fff"></b>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="repaso" class="aparece">
+      <div class="repaso" id="r01">
+        <div class="antetitulo">Retroalimentación</div>
+        <h2>Las preguntas de la sesión 1</h2>
+        <p>Intenta contestar antes de abrir cada respuesta. Dos de ellas traen un ejercicio para elegir la herramienta o clasificar la prueba. Tu avance se guarda en este navegador.</p>
+        <div class="repaso-cabeza">
+          <div class="filtros" role="group" aria-label="Filtrar por tema">
+            <button type="button" data-tema="todas" aria-pressed="true">Todas</button>
+            <button type="button" data-tema="s1" aria-pressed="false">Sesión 1</button>
+            <button type="button" data-tema="hil" aria-pressed="false">MATLAB y HIL</button>
+            <button type="button" data-tema="base" aria-pressed="false">Fundamentos</button>
+          </div>
+          <div class="avance"><span class="pista"><i></i></span><b>0 de 11</b><button type="button" class="reiniciar-avance boton claro chico" style="min-height:30px;padding:0 12px;font-size:12px">Reiniciar</button></div>
+        </div>
+        <div class="preguntas">
+          <details class="pregunta" data-tema="s1" id="limitaciones"><summary><span class="num">1</span><span>¿Cuáles son las limitaciones de MATLAB?</span><span class="mas">+</span></summary><div class="resp">
+            <p class="corta">MATLAB es excelente para programar y entender los métodos de análisis, pero tiene un costo de licencia alto, es más lento que el código compilado en ciclos grandes, consume mucha memoria con matrices densas, no opera en tiempo real por sí solo y no sustituye al software especializado de potencia (ETAP, PSS®E, DIgSILENT).</p>
+            <ul class="puntos"><li><b>Costo de licencia.</b> Es software comercial. Cada toolbox (Simscape Electrical, Simulink Coder, Control System, etc.) se licencia por separado. El curso aprovecha la licencia institucional de la BUAP; fuera de ella, el costo para uso individual o empresarial es considerable.</li><li><b>Velocidad de ejecución.</b> Es un lenguaje interpretado con compilación JIT. Los ciclos for extensos son más lentos que en C/C++ o Fortran; la práctica recomendada es vectorizar las operaciones.
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Ejemplo</span></div>
+<pre><code><span class="c">% Lento: ciclo elemento por elemento</span>
+<span class="k">for</span> k = 1:n
+    S(k) = V(k) * <span class="n">conj</span>(I(k));
+<span class="k">end</span>
 
 <span class="c">% Rápido: operación vectorizada</span>
-S = V .* conj(I);` },
-      { t: "Uso de memoria", d: "Trabaja en RAM y usa matrices densas por defecto. En redes de miles de nodos la Ybus es mayoritariamente ceros; debe almacenarse como matriz dispersa (sparse) para no saturar la memoria." },
-      { t: "Tiempo real", d: "MATLAB/Simulink en una PC no garantiza tiempo real determinista. Para pruebas HIL se requiere hardware dedicado (OPAL-RT, Speedgoat, dSPACE, RTDS). Ver la sección de pruebas HIL." },
-      { t: "No es software especializado de potencia", d: "No incluye bibliotecas de equipos, curvas de relevadores ni estudios normalizados listos (cortocircuito IEC 60909 / ANSI C37, coordinación de protecciones, arc flash IEEE 1584). Todo debe modelarse o programarse por el usuario." },
-      { t: "Distribución de programas", d: "Para compartir una aplicación se necesita MATLAB Compiler (licencia aparte) o que el usuario final cuente con MATLAB o el MATLAB Runtime." },
-      { t: "Lenguaje y ecosistema", d: "Es menos versátil que Python como lenguaje de propósito general y tiene menos librerías gratuitas. Las alternativas libres (GNU Octave, Python con pandapower) no son totalmente compatibles y no sustituyen a Simulink ni su integración con RT-LAB." }
-    ],
-    picker: {
-      title: "Ejercicio: ¿qué herramienta conviene?",
-      prompt: "Selecciona una tarea:",
-      options: [
-        { o: "Programar flujo de carga Newton-Raphson para entender el método", tool: "MATLAB", why: "Permite construir la Ybus, el jacobiano y las iteraciones paso a paso, con control total del algoritmo." },
-        { o: "Estudio formal de cortocircuito para entregar a un cliente", tool: "ETAP / PSS®E / DIgSILENT", why: "Aplican la norma (IEC 60909 o ANSI C37) con bibliotecas de equipos validadas y generan reportes trazables." },
-        { o: "Modelar la red que alimentará a un relevador en una prueba HIL", tool: "Simulink + Simscape Electrical → RT-LAB", why: "El modelo se construye en Simulink y RT-LAB lo lleva al simulador OPAL-RT." },
-        { o: "Procesar registros COMTRADE de una prueba o de campo", tool: "MATLAB", why: "Su manejo de matrices, filtrado y graficación es ideal para análisis de señales." },
-        { o: "Prueba de un relevador real en lazo cerrado", tool: "Simulador de tiempo real (OPAL-RT / RTDS)", why: "Se requiere ejecución determinista con interfaces físicas hacia el equipo bajo prueba." },
-        { o: "Red de miles de nodos para planeación", tool: "PSS®E", why: "Está optimizado para sistemas de gran escala y formatos de datos de los operadores de red." }
-      ]
-    },
-    takeaway: "MATLAB es la herramienta para comprender, programar y modelar; el software especializado es para estudios normalizados; y el simulador de tiempo real es para probar equipos. En la ruta hacia HIL, MATLAB/Simulink es el punto de partida."
-  },
-  {
-    id: "hil-matlab",
-    session: 1,
-    sessionLabel: "Sesión 1 · Martes 17 de noviembre",
-    tags: ["HIL / OPAL-RT", "Herramientas"],
-    question: "¿Se pueden hacer pruebas HIL con MATLAB? ¿Por qué RT-LAB de OPAL-RT tiene un ícono de MATLAB?",
-    short: "Sí, pero MATLAB/Simulink no ejecuta la prueba por sí solo. Simulink se usa como entorno de modelado; el modelo se compila a código C y se ejecuta en un simulador de tiempo real dedicado (OPAL-RT, Speedgoat, dSPACE) que tiene las tarjetas de entrada/salida conectadas al equipo bajo prueba. RT-LAB muestra el ícono de MATLAB porque abre y usa Simulink para construir el modelo.",
-    points: [
-      { t: "Por qué una PC con MATLAB no basta", d: "Windows no es un sistema operativo de tiempo real: no garantiza que cada paso de integración termine dentro de su tiempo (por ejemplo 50 µs). En HIL un paso tardío equivale a una señal errónea hacia el relevador. Además, una PC no tiene salidas analógicas de tensión y corriente ni entradas digitales para leer los disparos." },
-      { t: "Papel de Simulink en RT-LAB", d: "En RT-LAB el modelo eléctrico se dibuja en Simulink (con Simscape Electrical / Specialized Power Systems y las librerías ARTEMiS y RT-EVENTS de OPAL-RT). Por eso RT-LAB requiere una versión de MATLAB compatible instalada en la PC anfitriona." },
-      { t: "Estructura del modelo en RT-LAB", d: "El modelo se divide en subsistemas con prefijos obligatorios: SM_ (maestro, cálculo principal), SS_ (esclavos, cálculo repartido en otros núcleos) y SC_ (consola, interfaz del usuario que corre en la PC para ver señales y cambiar parámetros)." },
-      { t: "Flujo de trabajo", d: "1) Modelar en Simulink y validar fuera de línea. 2) Separar en SM_, SS_ y SC_ y agregar bloques de E/S. 3) RT-LAB genera y compila código C. 4) El código se carga al simulador OPAL-RT, que corre un Linux de tiempo real. 5) El simulador entrega señales por sus tarjetas de E/S o por protocolos (IEC 61850 GOOSE/SV, DNP3) y lee la respuesta del equipo." },
-      { t: "Cadena física de una prueba HIL de protección", d: "Simulador → salidas analógicas de bajo nivel → amplificadores de tensión y corriente → relevador bajo prueba → contactos de disparo → entradas digitales del simulador → el modelo abre el interruptor simulado." },
-      { t: "Otras plataformas", d: "Simulink Real-Time con Speedgoat y dSPACE también parten de modelos de Simulink. En cambio, RTDS usa su propio entorno RSCAD y HYPERSIM de OPAL-RT no depende de Simulink." }
-    ],
-    takeaway: "MATLAB/Simulink es el lugar donde se construye el modelo; el simulador de tiempo real es quien lo ejecuta de forma determinista y se conecta físicamente al equipo."
-  },
-  {
-    id: "por-que-matlab-potencia",
-    session: "hil",
-    sessionLabel: "Por qué MATLAB: sistemas de potencia y pruebas HIL",
-    tags: ["Sistemas de potencia", "Fundamentos"],
-    question: "¿Por qué es importante MATLAB en sistemas eléctricos de potencia?",
-    short: "Porque el análisis de sistemas de potencia es, en esencia, álgebra de matrices complejas, y MATLAB está construido sobre matrices. Además es el estándar en investigación y docencia, permite prototipar métodos rápidamente y, a través de Simulink, es la puerta de entrada a la simulación dinámica y a las plataformas de tiempo real.",
-    points: [
-      { t: "La red eléctrica es una matriz", d: "La Ybus, la Zbus, el jacobiano del flujo de carga y la matriz de componentes simétricas son matrices complejas. En MATLAB se escriben casi igual que en el libro.",
-        code: `I = Ybus * V;              <span class="c">% ecuación nodal</span>
-V = Ybus \\ I;              <span class="c">% tensiones nodales</span>
-If = Vpre / (Zbus(k,k) + Zf);   <span class="c">% falla trifásica en el nodo k</span>` },
-      { t: "Prototipar y validar métodos", d: "Permite programar un método (flujo de carga, falla, estimación de estado) y comparar contra resultados de ETAP o PSS®E. Entender el método evita usar el software comercial como caja negra." },
-      { t: "Análisis de señales y protecciones", d: "Procesamiento de oscilografías y registros COMTRADE, cálculo de fasores con DFT, análisis de armónicos y evaluación de algoritmos de protección (distancia, diferencial)." },
-      { t: "Simulación dinámica con Simulink", d: "Transitorios electromagnéticos, máquinas, convertidores, renovables y esquemas de control y protección, con componentes físicos de Simscape Electrical." },
-      { t: "Puerta de entrada al tiempo real", d: "RT-LAB (OPAL-RT), Speedgoat y dSPACE ejecutan modelos de Simulink en tiempo real. Quien domina MATLAB/Simulink puede llevar sus modelos a pruebas HIL." },
-      { t: "Estándar académico y de investigación", d: "La mayoría de los artículos, libros y ejemplos de sistemas de potencia (incluyendo MATPOWER y los demos de OPAL-RT) usan MATLAB/Simulink." }
-    ],
-    takeaway: "MATLAB conecta la teoría de sistemas de potencia con la simulación y, a través de Simulink y RT-LAB, con las pruebas en tiempo real."
-  },
-  {
-    id: "por-que-desde-cero",
-    session: "hil",
-    sessionLabel: "Por qué MATLAB: sistemas de potencia y pruebas HIL",
-    tags: ["HIL / OPAL-RT", "Fundamentos"],
-    question: "Si el objetivo son las pruebas HIL con OPAL-RT, ¿por qué aprender MATLAB desde cero?",
-    short: "Porque en RT-LAB todo el trabajo previo y posterior a la prueba ocurre en MATLAB/Simulink: el modelo se construye en Simulink, sus parámetros vienen de scripts de MATLAB y los resultados se analizan en MATLAB. Sin esa base, RT-LAB se vuelve una caja negra difícil de depurar.",
-    points: [
-      { t: "Antes de la prueba: construir el modelo", d: "La red, las fuentes, las líneas, las fallas y las mediciones se modelan en Simulink. Un error de modelado (unidades, por unidad, ángulos) se traslada directamente a las señales que recibe el relevador." },
-      { t: "Parámetros desde scripts", d: "Los modelos profesionales no tienen valores escritos en los bloques: toman variables de un script de inicialización. Esto permite cambiar escenarios sin modificar el modelo.",
-        code: `<span class="c">% init_prueba.m — se ejecuta antes de compilar</span>
+S = V .* <span class="n">conj</span>(I);</code></pre></div>
+</li><li><b>Uso de memoria.</b> Trabaja en RAM y usa matrices densas por defecto. En redes de miles de nodos la Ybus es mayoritariamente ceros; debe almacenarse como matriz dispersa (sparse) para no saturar la memoria.</li><li><b>Tiempo real.</b> MATLAB/Simulink en una PC no garantiza tiempo real determinista. Para pruebas HIL se requiere hardware dedicado (OPAL-RT, Speedgoat, dSPACE, RTDS). Ver la sección de pruebas HIL.</li><li><b>No es software especializado de potencia.</b> No incluye bibliotecas de equipos, curvas de relevadores ni estudios normalizados listos (cortocircuito IEC 60909 / ANSI C37, coordinación de protecciones, arc flash IEEE 1584). Todo debe modelarse o programarse por el usuario.</li><li><b>Distribución de programas.</b> Para compartir una aplicación se necesita MATLAB Compiler (licencia aparte) o que el usuario final cuente con MATLAB o el MATLAB Runtime.</li><li><b>Lenguaje y ecosistema.</b> Es menos versátil que Python como lenguaje de propósito general y tiene menos librerías gratuitas. Las alternativas libres (GNU Octave, Python con pandapower) no son totalmente compatibles y no sustituyen a Simulink ni su integración con RT-LAB.</li></ul>
+            <div class="elige"><span class="mando-titulo">Ejercicio · ¿qué herramienta conviene?</span><div class="elige-ops" role="group"><button type="button" data-v="0" data-tool="MATLAB" data-why="Permite construir la Ybus, el jacobiano y las iteraciones paso a paso, con control total del algoritmo." aria-pressed="false">Programar flujo de carga Newton-Raphson para entender el método</button><button type="button" data-v="1" data-tool="ETAP / PSS®E / DIgSILENT" data-why="Aplican la norma (IEC 60909 o ANSI C37) con bibliotecas de equipos validadas y generan reportes trazables." aria-pressed="false">Estudio formal de cortocircuito para entregar a un cliente</button><button type="button" data-v="2" data-tool="Simulink + Simscape Electrical → RT-LAB" data-why="El modelo se construye en Simulink y RT-LAB lo lleva al simulador OPAL-RT." aria-pressed="false">Modelar la red que alimentará a un relevador en una prueba HIL</button><button type="button" data-v="3" data-tool="MATLAB" data-why="Su manejo de matrices, filtrado y graficación es ideal para análisis de señales." aria-pressed="false">Procesar registros COMTRADE de una prueba o de campo</button><button type="button" data-v="4" data-tool="Simulador de tiempo real (OPAL-RT / RTDS)" data-why="Se requiere ejecución determinista con interfaces físicas hacia el equipo bajo prueba." aria-pressed="false">Prueba de un relevador real en lazo cerrado</button><button type="button" data-v="5" data-tool="PSS®E" data-why="Está optimizado para sistemas de gran escala y formatos de datos de los operadores de red." aria-pressed="false">Red de miles de nodos para planeación</button></div><div class="elige-ver" aria-live="polite">Elige una tarea para ver la respuesta.</div></div>
+            <p class="llevate"><b>Para llevarse:</b> MATLAB es la herramienta para comprender, programar y modelar; el software especializado es para estudios normalizados; y el simulador de tiempo real es para probar equipos. En la ruta hacia HIL, MATLAB/Simulink es el punto de partida.</p></div></details>
+          <details class="pregunta" data-tema="s1" id="hil-matlab"><summary><span class="num">2</span><span>¿Se pueden hacer pruebas HIL con MATLAB? ¿Por qué RT-LAB de OPAL-RT tiene un ícono de MATLAB?</span><span class="mas">+</span></summary><div class="resp">
+            <p class="corta">Sí, pero MATLAB/Simulink no ejecuta la prueba por sí solo. Simulink se usa como entorno de modelado; el modelo se compila a código C y se ejecuta en un simulador de tiempo real dedicado (OPAL-RT, Speedgoat, dSPACE) que tiene las tarjetas de entrada/salida conectadas al equipo bajo prueba. RT-LAB muestra el ícono de MATLAB porque abre y usa Simulink para construir el modelo.</p>
+            <ul class="puntos"><li><b>Por qué una PC con MATLAB no basta.</b> Windows no es un sistema operativo de tiempo real: no garantiza que cada paso de integración termine dentro de su tiempo (por ejemplo 50 µs). En HIL un paso tardío equivale a una señal errónea hacia el relevador. Además, una PC no tiene salidas analógicas de tensión y corriente ni entradas digitales para leer los disparos.</li><li><b>Papel de Simulink en RT-LAB.</b> En RT-LAB el modelo eléctrico se dibuja en Simulink (con Simscape Electrical / Specialized Power Systems y las librerías ARTEMiS y RT-EVENTS de OPAL-RT). Por eso RT-LAB requiere una versión de MATLAB compatible instalada en la PC anfitriona.</li><li><b>Estructura del modelo en RT-LAB.</b> El modelo se divide en subsistemas con prefijos obligatorios: SM_ (maestro, cálculo principal), SS_ (esclavos, cálculo repartido en otros núcleos) y SC_ (consola, interfaz del usuario que corre en la PC para ver señales y cambiar parámetros).</li><li><b>Flujo de trabajo.</b> 1) Modelar en Simulink y validar fuera de línea. 2) Separar en SM_, SS_ y SC_ y agregar bloques de E/S. 3) RT-LAB genera y compila código C. 4) El código se carga al simulador OPAL-RT, que corre un Linux de tiempo real. 5) El simulador entrega señales por sus tarjetas de E/S o por protocolos (IEC 61850 GOOSE/SV, DNP3) y lee la respuesta del equipo.</li><li><b>Cadena física de una prueba HIL de protección.</b> Simulador → salidas analógicas de bajo nivel → amplificadores de tensión y corriente → relevador bajo prueba → contactos de disparo → entradas digitales del simulador → el modelo abre el interruptor simulado.</li><li><b>Otras plataformas.</b> Simulink Real-Time con Speedgoat y dSPACE también parten de modelos de Simulink. En cambio, RTDS usa su propio entorno RSCAD y HYPERSIM de OPAL-RT no depende de Simulink.</li></ul>
+            
+            <p class="llevate"><b>Para llevarse:</b> MATLAB/Simulink es el lugar donde se construye el modelo; el simulador de tiempo real es quien lo ejecuta de forma determinista y se conecta físicamente al equipo.</p></div></details>
+          <details class="pregunta" data-tema="hil" id="por-que-matlab-potencia"><summary><span class="num">3</span><span>¿Por qué es importante MATLAB en sistemas eléctricos de potencia?</span><span class="mas">+</span></summary><div class="resp">
+            <p class="corta">Porque el análisis de sistemas de potencia es, en esencia, álgebra de matrices complejas, y MATLAB está construido sobre matrices. Además es el estándar en investigación y docencia, permite prototipar métodos rápidamente y, a través de Simulink, es la puerta de entrada a la simulación dinámica y a las plataformas de tiempo real.</p>
+            <ul class="puntos"><li><b>La red eléctrica es una matriz.</b> La Ybus, la Zbus, el jacobiano del flujo de carga y la matriz de componentes simétricas son matrices complejas. En MATLAB se escriben casi igual que en el libro.
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Ejemplo</span></div>
+<pre><code>I = Ybus * V;              <span class="c">% ecuación nodal</span>
+V = Ybus \ I;              <span class="c">% tensiones nodales</span>
+If = Vpre / (Zbus(k,k) + Zf);   <span class="c">% falla trifásica en el nodo k</span></code></pre></div>
+</li><li><b>Prototipar y validar métodos.</b> Permite programar un método (flujo de carga, falla, estimación de estado) y comparar contra resultados de ETAP o PSS®E. Entender el método evita usar el software comercial como caja negra.</li><li><b>Análisis de señales y protecciones.</b> Procesamiento de oscilografías y registros COMTRADE, cálculo de fasores con DFT, análisis de armónicos y evaluación de algoritmos de protección (distancia, diferencial).</li><li><b>Simulación dinámica con Simulink.</b> Transitorios electromagnéticos, máquinas, convertidores, renovables y esquemas de control y protección, con componentes físicos de Simscape Electrical.</li><li><b>Puerta de entrada al tiempo real.</b> RT-LAB (OPAL-RT), Speedgoat y dSPACE ejecutan modelos de Simulink en tiempo real. Quien domina MATLAB/Simulink puede llevar sus modelos a pruebas HIL.</li><li><b>Estándar académico y de investigación.</b> La mayoría de los artículos, libros y ejemplos de sistemas de potencia (incluyendo MATPOWER y los demos de OPAL-RT) usan MATLAB/Simulink.</li></ul>
+            
+            <p class="llevate"><b>Para llevarse:</b> MATLAB conecta la teoría de sistemas de potencia con la simulación y, a través de Simulink y RT-LAB, con las pruebas en tiempo real.</p></div></details>
+          <details class="pregunta" data-tema="hil" id="por-que-desde-cero"><summary><span class="num">4</span><span>Si el objetivo son las pruebas HIL con OPAL-RT, ¿por qué aprender MATLAB desde cero?</span><span class="mas">+</span></summary><div class="resp">
+            <p class="corta">Porque en RT-LAB todo el trabajo previo y posterior a la prueba ocurre en MATLAB/Simulink: el modelo se construye en Simulink, sus parámetros vienen de scripts de MATLAB y los resultados se analizan en MATLAB. Sin esa base, RT-LAB se vuelve una caja negra difícil de depurar.</p>
+            <ul class="puntos"><li><b>Antes de la prueba: construir el modelo.</b> La red, las fuentes, las líneas, las fallas y las mediciones se modelan en Simulink. Un error de modelado (unidades, por unidad, ángulos) se traslada directamente a las señales que recibe el relevador.</li><li><b>Parámetros desde scripts.</b> Los modelos profesionales no tienen valores escritos en los bloques: toman variables de un script de inicialización. Esto permite cambiar escenarios sin modificar el modelo.
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Ejemplo</span></div>
+<pre><code><span class="c">% init_prueba.m — se ejecuta antes de compilar</span>
 Ts   = 50e-6;           <span class="c">% paso de integración</span>
 Vn   = 115e3;  f = 60;
 Zl1  = 0.08 + 1j*0.40;  <span class="c">% ohm/km sec. positiva</span>
 Lkm  = 80;              <span class="c">% longitud de la línea</span>
 Rf   = 5;               <span class="c">% resistencia de falla</span>
-tf   = 0.20;            <span class="c">% instante de falla</span>` },
-      { t: "Validación fuera de línea", d: "Antes de pasar a tiempo real, el modelo se simula en Simulink y los resultados se comparan con cálculos en MATLAB (corriente de falla esperada, flujos). Si el modelo no es correcto fuera de línea, tampoco lo será en OPAL-RT." },
-      { t: "Después de la prueba: analizar resultados", d: "Los datos registrados (tensiones, corrientes, disparos) se exportan y se procesan en MATLAB: tiempos de operación, fasores, gráficas e informes." },
-      { t: "Automatización de pruebas", d: "Las campañas de prueba (barrer ubicación de falla, resistencia, tipo de falla) se automatizan con scripts que cambian parámetros, ejecutan la simulación y guardan resultados." },
-      { t: "Depuración", d: "Errores de compilación, overruns o señales incorrectas en RT-LAB se diagnostican entendiendo el modelo de Simulink y su configuración: tiempos de muestreo, solucionador, tipos de datos." }
-    ],
-    takeaway: "MATLAB no es un paso aparte de las pruebas HIL: es el entorno donde se prepara, se valida y se analiza cada prueba que corre en OPAL-RT."
-  },
-  {
-    id: "que-necesito-rtlab",
-    session: "hil",
-    sessionLabel: "Por qué MATLAB: sistemas de potencia y pruebas HIL",
-    tags: ["HIL / OPAL-RT", "Simulink"],
-    question: "¿Qué conocimientos de MATLAB/Simulink se necesitan para trabajar con RT-LAB?",
-    short: "Manejo de variables, matrices y scripts en MATLAB; en Simulink, solucionador de paso fijo, tiempos de muestreo, subsistemas y buses; y en Simscape Electrical, modelado de redes en modo discreto. Sobre esa base se aprenden las reglas propias de RT-LAB.",
-    points: [
-      { t: "MATLAB", d: "Variables y matrices, números complejos, scripts y funciones, estructuras, gráficas, lectura y escritura de archivos (.mat, .csv). Es lo que se usa para parametrizar y post-procesar." },
-      { t: "Simulink: configuración", d: "Solucionador de paso fijo (Fixed-step, discreto), tiempo de muestreo coherente en todo el modelo, y simulación sin bloques continuos que el simulador no pueda ejecutar en tiempo real." },
-      { t: "Simulink: organización", d: "Subsistemas, puertos de entrada y salida, buses, bloques Goto/From, máscaras y uso de variables del Workspace en los parámetros de los bloques." },
-      { t: "Simscape Electrical", d: "Fuentes trifásicas, líneas (PI y parámetros distribuidos), transformadores, interruptores, bloques de falla, mediciones y el bloque powergui en modo discreto con el mismo Ts del modelo." },
-      { t: "Reglas propias de RT-LAB", d: "Separación en SM_, SS_ y SC_; bloques OpComm en las entradas de cada subsistema de cálculo para recibir señales; bloques de E/S de OPAL-RT; y librería ARTEMiS para mejorar la precisión y repartir el cálculo entre núcleos." },
-      { t: "Hábitos clave", d: "Validar siempre fuera de línea antes de compilar, trabajar en por unidad o con escalas claras, y documentar el script de inicialización." }
-    ],
-    takeaway: "El curso de MATLAB cubre la base; Simulink y Simscape Electrical son el siguiente escalón; las reglas de RT-LAB se montan encima."
-  },
-  {
-    id: "paso-integracion",
-    session: "hil",
-    sessionLabel: "Por qué MATLAB: sistemas de potencia y pruebas HIL",
-    tags: ["HIL / OPAL-RT", "Simulink"],
-    question: "¿Qué es el paso de integración y por qué es crítico en tiempo real?",
-    short: "Es el intervalo fijo Ts con el que el simulador calcula el estado del sistema (por ejemplo 50 µs). En tiempo real, cada paso debe calcularse antes de que transcurra Ts en el reloj real; si no, ocurre un overrun y la prueba deja de ser válida. Elegir Ts es un balance entre precisión y capacidad de cómputo.",
-    points: [
-      { t: "Paso variable frente a paso fijo", d: "Fuera de línea Simulink puede usar paso variable: reduce el paso en los transitorios y lo agranda cuando no pasa nada. En tiempo real el paso debe ser fijo, porque el simulador avanza al ritmo del reloj real." },
-      { t: "Qué tan pequeño debe ser", d: "Debe ser mucho menor que el fenómeno más rápido que se quiere representar. Con Ts = 50 µs se obtienen unas 333 muestras por ciclo de 60 Hz, adecuado para protecciones. La electrónica de potencia con conmutación rápida requiere pasos menores, que se resuelven en FPGA.",
-        code: `f  = 60;  Ts = 50e-6;
-muestras_por_ciclo = 1/(f*Ts)     <span class="c">% ≈ 333</span>` },
-      { t: "Overrun", d: "Ocurre cuando el cálculo de un paso tarda más que Ts. RT-LAB lo reporta en su monitoreo. Se corrige aumentando Ts, simplificando el modelo o repartiendo el cálculo entre más núcleos (subsistemas SS_)." },
-      { t: "Discretización", d: "El modelo continuo se convierte en ecuaciones discretas. En Simscape Electrical se hace con el bloque powergui en modo discreto. Un Ts grande puede causar errores numéricos o inestabilidad en el modelo." },
-      { t: "Cómo se reparte el cálculo", d: "Las líneas de parámetros distribuidos tienen un retardo de propagación natural, que permite separar la red en partes que se calculan en paralelo en distintos núcleos sin perder exactitud. ARTEMiS ofrece herramientas específicas para esto." }
-    ],
-    takeaway: "Paso fijo, suficientemente pequeño para el fenómeno de interés y suficientemente grande para que el cálculo termine a tiempo."
-  },
-  {
-    id: "offline-rt-hil",
-    session: "hil",
-    sessionLabel: "Por qué MATLAB: sistemas de potencia y pruebas HIL",
-    tags: ["HIL / OPAL-RT"],
-    question: "¿Qué diferencia hay entre simulación fuera de línea, simulación en tiempo real y prueba HIL?",
-    short: "Fuera de línea, la simulación corre tan rápido o tan lento como lo permita la computadora. En tiempo real, cada segundo simulado dura exactamente un segundo del reloj. En HIL, además de correr en tiempo real, la simulación intercambia señales con un equipo físico en lazo cerrado.",
-    points: [
-      { t: "Fuera de línea (offline)", d: "Simulink en una PC. Sirve para diseñar y validar el modelo. No importa si un segundo de simulación tarda 10 segundos o 0.1 segundos." },
-      { t: "Tiempo real", d: "El modelo corre sincronizado con el reloj en un simulador dedicado. Permite interactuar con la simulación mientras ocurre, pero sin equipo físico conectado." },
-      { t: "Model / Software-in-the-Loop (MIL / SIL)", d: "El algoritmo de control o protección se prueba como modelo o como código dentro de la simulación, antes de tener el equipo físico." },
-      { t: "Control Hardware-in-the-Loop (CHIL)", d: "El equipo real (relevador, controlador) recibe señales de bajo nivel o por comunicaciones, y sus salidas regresan al modelo. Es el caso típico de pruebas de protección." },
-      { t: "Power Hardware-in-the-Loop (PHIL)", d: "Se intercambia potencia real con el equipo mediante amplificadores de potencia, por ejemplo con un inversor o una carga. Requiere cuidar la estabilidad del lazo." }
-    ],
-    picker: {
-      title: "Ejercicio: clasifica el escenario",
-      prompt: "Selecciona un escenario:",
-      options: [
-        { o: "Simular en Simulink una falla en una línea de 115 kV para revisar las corrientes", tool: "Fuera de línea", why: "No hay restricción de tiempo ni equipo conectado; es la etapa de validación del modelo." },
-        { o: "Correr el modelo en OPAL-RT y cambiar la resistencia de falla desde la consola mientras corre", tool: "Tiempo real", why: "El modelo corre sincronizado con el reloj, pero no hay equipo físico en el lazo." },
-        { o: "Un relevador SEL recibe corrientes de los amplificadores y su disparo abre el interruptor simulado", tool: "CHIL", why: "El equipo real intercambia señales con el simulador en lazo cerrado." },
-        { o: "El relevador recibe Sampled Values IEC 61850 desde el simulador y responde con GOOSE", tool: "CHIL por comunicaciones", why: "El lazo se cierra mediante mensajes de red en lugar de señales analógicas." },
-        { o: "Un inversor fotovoltaico real se conecta a la red simulada mediante un amplificador de potencia", tool: "PHIL", why: "Hay intercambio real de potencia entre el simulador y el equipo." }
-      ]
-    },
-    takeaway: "Primero fuera de línea para validar, luego tiempo real para verificar que corre sin overruns y al final HIL con el equipo conectado."
-  },
-  {
-    id: "matlab-vs-simulink",
-    session: "base",
-    sessionLabel: "Fundamentos de MATLAB aplicados a potencia",
-    tags: ["Simulink", "Fundamentos"],
-    question: "¿Qué diferencia hay entre MATLAB y Simulink?",
-    short: "MATLAB es un lenguaje basado en matrices donde se escriben instrucciones en scripts y funciones. Simulink es un entorno gráfico donde el sistema se modela con bloques y se simula en el tiempo. Comparten el mismo espacio de trabajo y se usan juntos; Simulink es lo que RT-LAB lleva a tiempo real.",
-    points: [
-      { t: "MATLAB: cálculo por instrucciones", d: "Construir la Ybus, resolver flujos de carga, calcular fallas, procesar datos y graficar." },
-      { t: "Simulink: modelado dinámico por bloques", d: "Transitorios, control, máquinas, convertidores y protecciones. Con Simscape Electrical los bloques representan componentes físicos." },
-      { t: "Cómo se complementan", d: "Un script define parámetros, ejecuta el modelo y procesa resultados.",
-        code: `run('init_prueba.m')               <span class="c">% parámetros</span>
+tf   = 0.20;            <span class="c">% instante de falla</span></code></pre></div>
+</li><li><b>Validación fuera de línea.</b> Antes de pasar a tiempo real, el modelo se simula en Simulink y los resultados se comparan con cálculos en MATLAB (corriente de falla esperada, flujos). Si el modelo no es correcto fuera de línea, tampoco lo será en OPAL-RT.</li><li><b>Después de la prueba: analizar resultados.</b> Los datos registrados (tensiones, corrientes, disparos) se exportan y se procesan en MATLAB: tiempos de operación, fasores, gráficas e informes.</li><li><b>Automatización de pruebas.</b> Las campañas de prueba (barrer ubicación de falla, resistencia, tipo de falla) se automatizan con scripts que cambian parámetros, ejecutan la simulación y guardan resultados.</li><li><b>Depuración.</b> Errores de compilación, overruns o señales incorrectas en RT-LAB se diagnostican entendiendo el modelo de Simulink y su configuración: tiempos de muestreo, solucionador, tipos de datos.</li></ul>
+            
+            <p class="llevate"><b>Para llevarse:</b> MATLAB no es un paso aparte de las pruebas HIL: es el entorno donde se prepara, se valida y se analiza cada prueba que corre en OPAL-RT.</p></div></details>
+          <details class="pregunta" data-tema="hil" id="que-necesito-rtlab"><summary><span class="num">5</span><span>¿Qué conocimientos de MATLAB/Simulink se necesitan para trabajar con RT-LAB?</span><span class="mas">+</span></summary><div class="resp">
+            <p class="corta">Manejo de variables, matrices y scripts en MATLAB; en Simulink, solucionador de paso fijo, tiempos de muestreo, subsistemas y buses; y en Simscape Electrical, modelado de redes en modo discreto. Sobre esa base se aprenden las reglas propias de RT-LAB.</p>
+            <ul class="puntos"><li><b>MATLAB.</b> Variables y matrices, números complejos, scripts y funciones, estructuras, gráficas, lectura y escritura de archivos (.mat, .csv). Es lo que se usa para parametrizar y post-procesar.</li><li><b>Simulink: configuración.</b> Solucionador de paso fijo (Fixed-step, discreto), tiempo de muestreo coherente en todo el modelo, y simulación sin bloques continuos que el simulador no pueda ejecutar en tiempo real.</li><li><b>Simulink: organización.</b> Subsistemas, puertos de entrada y salida, buses, bloques Goto/From, máscaras y uso de variables del Workspace en los parámetros de los bloques.</li><li><b>Simscape Electrical.</b> Fuentes trifásicas, líneas (PI y parámetros distribuidos), transformadores, interruptores, bloques de falla, mediciones y el bloque powergui en modo discreto con el mismo Ts del modelo.</li><li><b>Reglas propias de RT-LAB.</b> Separación en SM_, SS_ y SC_; bloques OpComm en las entradas de cada subsistema de cálculo para recibir señales; bloques de E/S de OPAL-RT; y librería ARTEMiS para mejorar la precisión y repartir el cálculo entre núcleos.</li><li><b>Hábitos clave.</b> Validar siempre fuera de línea antes de compilar, trabajar en por unidad o con escalas claras, y documentar el script de inicialización.</li></ul>
+            
+            <p class="llevate"><b>Para llevarse:</b> El curso de MATLAB cubre la base; Simulink y Simscape Electrical son el siguiente escalón; las reglas de RT-LAB se montan encima.</p></div></details>
+          <details class="pregunta" data-tema="hil" id="paso-integracion"><summary><span class="num">6</span><span>¿Qué es el paso de integración y por qué es crítico en tiempo real?</span><span class="mas">+</span></summary><div class="resp">
+            <p class="corta">Es el intervalo fijo Ts con el que el simulador calcula el estado del sistema (por ejemplo 50 µs). En tiempo real, cada paso debe calcularse antes de que transcurra Ts en el reloj real; si no, ocurre un overrun y la prueba deja de ser válida. Elegir Ts es un balance entre precisión y capacidad de cómputo.</p>
+            <ul class="puntos"><li><b>Paso variable frente a paso fijo.</b> Fuera de línea Simulink puede usar paso variable: reduce el paso en los transitorios y lo agranda cuando no pasa nada. En tiempo real el paso debe ser fijo, porque el simulador avanza al ritmo del reloj real.</li><li><b>Qué tan pequeño debe ser.</b> Debe ser mucho menor que el fenómeno más rápido que se quiere representar. Con Ts = 50 µs se obtienen unas 333 muestras por ciclo de 60 Hz, adecuado para protecciones. La electrónica de potencia con conmutación rápida requiere pasos menores, que se resuelven en FPGA.
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Ejemplo</span></div>
+<pre><code>f  = 60;  Ts = 50e-6;
+muestras_por_ciclo = 1/(f*Ts)     <span class="c">% ≈ 333</span></code></pre></div>
+</li><li><b>Overrun.</b> Ocurre cuando el cálculo de un paso tarda más que Ts. RT-LAB lo reporta en su monitoreo. Se corrige aumentando Ts, simplificando el modelo o repartiendo el cálculo entre más núcleos (subsistemas SS_).</li><li><b>Discretización.</b> El modelo continuo se convierte en ecuaciones discretas. En Simscape Electrical se hace con el bloque powergui en modo discreto. Un Ts grande puede causar errores numéricos o inestabilidad en el modelo.</li><li><b>Cómo se reparte el cálculo.</b> Las líneas de parámetros distribuidos tienen un retardo de propagación natural, que permite separar la red en partes que se calculan en paralelo en distintos núcleos sin perder exactitud. ARTEMiS ofrece herramientas específicas para esto.</li></ul>
+            
+            <p class="llevate"><b>Para llevarse:</b> Paso fijo, suficientemente pequeño para el fenómeno de interés y suficientemente grande para que el cálculo termine a tiempo.</p></div></details>
+          <details class="pregunta" data-tema="hil" id="offline-rt-hil"><summary><span class="num">7</span><span>¿Qué diferencia hay entre simulación fuera de línea, simulación en tiempo real y prueba HIL?</span><span class="mas">+</span></summary><div class="resp">
+            <p class="corta">Fuera de línea, la simulación corre tan rápido o tan lento como lo permita la computadora. En tiempo real, cada segundo simulado dura exactamente un segundo del reloj. En HIL, además de correr en tiempo real, la simulación intercambia señales con un equipo físico en lazo cerrado.</p>
+            <ul class="puntos"><li><b>Fuera de línea (offline).</b> Simulink en una PC. Sirve para diseñar y validar el modelo. No importa si un segundo de simulación tarda 10 segundos o 0.1 segundos.</li><li><b>Tiempo real.</b> El modelo corre sincronizado con el reloj en un simulador dedicado. Permite interactuar con la simulación mientras ocurre, pero sin equipo físico conectado.</li><li><b>Model / Software-in-the-Loop (MIL / SIL).</b> El algoritmo de control o protección se prueba como modelo o como código dentro de la simulación, antes de tener el equipo físico.</li><li><b>Control Hardware-in-the-Loop (CHIL).</b> El equipo real (relevador, controlador) recibe señales de bajo nivel o por comunicaciones, y sus salidas regresan al modelo. Es el caso típico de pruebas de protección.</li><li><b>Power Hardware-in-the-Loop (PHIL).</b> Se intercambia potencia real con el equipo mediante amplificadores de potencia, por ejemplo con un inversor o una carga. Requiere cuidar la estabilidad del lazo.</li></ul>
+            <div class="elige"><span class="mando-titulo">Ejercicio · clasifica el escenario</span><div class="elige-ops" role="group"><button type="button" data-v="0" data-tool="Fuera de línea" data-why="No hay restricción de tiempo ni equipo conectado; es la etapa de validación del modelo." aria-pressed="false">Simular en Simulink una falla en una línea de 115 kV para revisar las corrientes</button><button type="button" data-v="1" data-tool="Tiempo real" data-why="El modelo corre sincronizado con el reloj, pero no hay equipo físico en el lazo." aria-pressed="false">Correr el modelo en OPAL-RT y cambiar la resistencia de falla desde la consola mientras corre</button><button type="button" data-v="2" data-tool="CHIL" data-why="El equipo real intercambia señales con el simulador en lazo cerrado." aria-pressed="false">Un relevador SEL recibe corrientes de los amplificadores y su disparo abre el interruptor simulado</button><button type="button" data-v="3" data-tool="CHIL por comunicaciones" data-why="El lazo se cierra mediante mensajes de red en lugar de señales analógicas." aria-pressed="false">El relevador recibe Sampled Values IEC 61850 desde el simulador y responde con GOOSE</button><button type="button" data-v="4" data-tool="PHIL" data-why="Hay intercambio real de potencia entre el simulador y el equipo." aria-pressed="false">Un inversor fotovoltaico real se conecta a la red simulada mediante un amplificador de potencia</button></div><div class="elige-ver" aria-live="polite">Elige una tarea para ver la respuesta.</div></div>
+            <p class="llevate"><b>Para llevarse:</b> Primero fuera de línea para validar, luego tiempo real para verificar que corre sin overruns y al final HIL con el equipo conectado.</p></div></details>
+          <details class="pregunta" data-tema="base" id="matlab-vs-simulink"><summary><span class="num">8</span><span>¿Qué diferencia hay entre MATLAB y Simulink?</span><span class="mas">+</span></summary><div class="resp">
+            <p class="corta">MATLAB es un lenguaje basado en matrices donde se escriben instrucciones en scripts y funciones. Simulink es un entorno gráfico donde el sistema se modela con bloques y se simula en el tiempo. Comparten el mismo espacio de trabajo y se usan juntos; Simulink es lo que RT-LAB lleva a tiempo real.</p>
+            <ul class="puntos"><li><b>MATLAB: cálculo por instrucciones.</b> Construir la Ybus, resolver flujos de carga, calcular fallas, procesar datos y graficar.</li><li><b>Simulink: modelado dinámico por bloques.</b> Transitorios, control, máquinas, convertidores y protecciones. Con Simscape Electrical los bloques representan componentes físicos.</li><li><b>Cómo se complementan.</b> Un script define parámetros, ejecuta el modelo y procesa resultados.
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Ejemplo</span></div>
+<pre><code>run('init_prueba.m')               <span class="c">% parámetros</span>
 out = sim('modelo_falla');         <span class="c">% simulación fuera de línea</span>
-plot(out.tout, out.Ia)             <span class="c">% resultados</span>` },
-      { t: "Relación con HIL", d: "RT-LAB, Speedgoat y dSPACE parten de modelos de Simulink, no de scripts de MATLAB. Por eso el curso avanza de MATLAB hacia Simulink." }
-    ],
-    takeaway: "MATLAB para calcular, parametrizar y analizar; Simulink para modelar lo que se ejecutará en tiempo real."
-  },
-  {
-    id: "operadores-punto",
-    session: "base",
-    sessionLabel: "Fundamentos de MATLAB aplicados a potencia",
-    tags: ["Sistemas de potencia", "Fundamentos"],
-    question: "¿Por qué * y .* dan resultados diferentes? ¿Y qué pasa con el apóstrofo en números complejos?",
-    short: "El operador * realiza multiplicación matricial, mientras que .* multiplica elemento por elemento. Con números complejos, el apóstrofo ' calcula la transpuesta conjugada; para transponer sin conjugar se usa .' — un error frecuente en sistemas de potencia, donde casi todo es complejo.",
-    points: [
-      { t: "Multiplicación matricial (*)", d: "Sigue el álgebra lineal. Ejemplo: corrientes nodales I = Ybus * V." },
-      { t: "Elemento a elemento (.*  ./  .^)", d: "Opera nodo por nodo.",
-        code: `I = Ybus * V;          <span class="c">% matricial</span>
-S = V .* conj(I);      <span class="c">% potencia compleja por nodo</span>
-P = real(S);  Q = imag(S);` },
-      { t: "' frente a .'", d: "Usar ' para convertir un vector de tensiones en columna cambia el signo de los ángulos sin avisar.",
-        code: `V = [1.0, 0.98*exp(-1j*0.05)];
+<span class="n">plot</span>(out.tout, out.Ia)             <span class="c">% resultados</span></code></pre></div>
+</li><li><b>Relación con HIL.</b> RT-LAB, Speedgoat y dSPACE parten de modelos de Simulink, no de scripts de MATLAB. Por eso el curso avanza de MATLAB hacia Simulink.</li></ul>
+            
+            <p class="llevate"><b>Para llevarse:</b> MATLAB para calcular, parametrizar y analizar; Simulink para modelar lo que se ejecutará en tiempo real.</p></div></details>
+          <details class="pregunta" data-tema="base" id="operadores-punto"><summary><span class="num">9</span><span>¿Por qué * y .* dan resultados diferentes? ¿Y qué pasa con el apóstrofo en números complejos?</span><span class="mas">+</span></summary><div class="resp">
+            <p class="corta">El operador * realiza multiplicación matricial, mientras que .* multiplica elemento por elemento. Con números complejos, el apóstrofo ' calcula la transpuesta conjugada; para transponer sin conjugar se usa .' — un error frecuente en sistemas de potencia, donde casi todo es complejo.</p>
+            <ul class="puntos"><li><b>Multiplicación matricial (*).</b> Sigue el álgebra lineal. Ejemplo: corrientes nodales I = Ybus * V.</li><li><b>Elemento a elemento (.*  ./  .^).</b> Opera nodo por nodo.
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Ejemplo</span></div>
+<pre><code>I = Ybus * V;          <span class="c">% matricial</span>
+S = V .* <span class="n">conj</span>(I);      <span class="c">% potencia compleja por nodo</span>
+P = <span class="n">real</span>(S);  Q = <span class="n">imag</span>(S);</code></pre></div>
+</li><li><b>' frente a .'.</b> Usar ' para convertir un vector de tensiones en columna cambia el signo de los ángulos sin avisar.
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Ejemplo</span></div>
+<pre><code>V = [1.0, 0.98*<span class="n">exp</span>(-1j*0.05)];
 V'     <span class="c">% columna CONJUGADA</span>
-V.'    <span class="c">% columna sin conjugar</span>` }
-    ],
-    takeaway: "Nodo por nodo lleva punto; álgebra de matrices va sin punto; con complejos, transponer con .'"
-  },
-  {
-    id: "complejos-fasores",
-    session: "base",
-    sessionLabel: "Fundamentos de MATLAB aplicados a potencia",
-    tags: ["Sistemas de potencia", "Fundamentos"],
-    question: "¿Cómo se trabajan fasores y componentes simétricas en MATLAB?",
-    short: "MATLAB maneja números complejos de forma nativa. Un fasor se escribe como M*exp(1j*θ); abs da la magnitud y angle el ángulo en radianes. Con el operador a = 1∠120° se construyen las componentes simétricas.",
-    points: [
-      { t: "Crear y leer fasores", d: "Usar 1j como unidad imaginaria evita conflictos si i o j se usan como contadores.",
-        code: `V   = 1.02 * exp(1j*deg2rad(-5));   <span class="c">% 1.02 ∠ -5° p.u.</span>
-mag = abs(V);
-ang = rad2deg(angle(V));` },
-      { t: "Componentes simétricas", d: "Base del análisis de fallas asimétricas y de muchas funciones de protección.",
-        code: `a = exp(1j*2*pi/3);
+V.'    <span class="c">% columna sin conjugar</span></code></pre></div>
+</li></ul>
+            
+            <p class="llevate"><b>Para llevarse:</b> Nodo por nodo lleva punto; álgebra de matrices va sin punto; con complejos, transponer con .'</p></div></details>
+          <details class="pregunta" data-tema="base" id="complejos-fasores"><summary><span class="num">10</span><span>¿Cómo se trabajan fasores y componentes simétricas en MATLAB?</span><span class="mas">+</span></summary><div class="resp">
+            <p class="corta">MATLAB maneja números complejos de forma nativa. Un fasor se escribe como M*exp(1j*θ); abs da la magnitud y angle el ángulo en radianes. Con el operador a = 1∠120° se construyen las componentes simétricas.</p>
+            <ul class="puntos"><li><b>Crear y leer fasores.</b> Usar 1j como unidad imaginaria evita conflictos si i o j se usan como contadores.
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Ejemplo</span></div>
+<pre><code>V   = 1.02 * <span class="n">exp</span>(1j*<span class="n">deg2rad</span>(-5));   <span class="c">% 1.02 ∠ -5° p.u.</span>
+mag = <span class="n">abs</span>(V);
+ang = <span class="n">rad2deg</span>(<span class="n">angle</span>(V));</code></pre></div>
+</li><li><b>Componentes simétricas.</b> Base del análisis de fallas asimétricas y de muchas funciones de protección.
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Ejemplo</span></div>
+<pre><code>a = <span class="n">exp</span>(1j*2*pi/3);
 A = [1 1 1; 1 a^2 a; 1 a a^2];
-I012 = A \\ Iabc;     <span class="c">% secuencias 0, 1 y 2</span>` },
-      { t: "Relación con las pruebas HIL", d: "Las señales que entrega el simulador son ondas instantáneas; para evaluar la prueba se extraen fasores (por ejemplo con DFT de un ciclo) y se comparan con los ajustes del relevador." }
-    ],
-    takeaway: "Fasor: M*exp(1j*deg2rad(θ)). Magnitud: abs. Ángulo en grados: rad2deg(angle(·))."
-  },
-  {
-    id: "toolboxes",
-    session: "base",
-    sessionLabel: "Fundamentos de MATLAB aplicados a potencia",
-    tags: ["Herramientas", "HIL / OPAL-RT"],
-    question: "¿Qué toolboxes se necesitan para sistemas de potencia y para trabajar con RT-LAB?",
-    short: "Para el análisis estático basta MATLAB base. Para simulación dinámica se requieren Simulink y Simscape Electrical, y para llevar modelos a tiempo real con RT-LAB se usa además Simulink Coder. Conviene verificar qué versiones de MATLAB son compatibles con la versión de RT-LAB instalada.",
-    points: [
-      { t: "MATLAB base", d: "Ybus, flujos de carga, cortocircuito con Zbus, procesamiento y gráficas." },
-      { t: "Simulink + Simscape Electrical", d: "Modelado de redes, máquinas, transformadores, líneas, electrónica de potencia y fallas. Incluye Specialized Power Systems (antes SimPowerSystems)." },
-      { t: "Simulink Coder", d: "Genera código C a partir de modelos de Simulink; es parte de la cadena con la que RT-LAB compila el modelo para el simulador." },
-      { t: "Signal Processing Toolbox", d: "Filtrado, FFT, armónicos y análisis de registros de las pruebas." },
-      { t: "Control System Toolbox", d: "Reguladores, gobernadores y control de convertidores." },
-      { t: "MATPOWER (gratuito)", d: "Paquete libre para flujos y OPF con casos IEEE; útil para validar los programas propios." }
-    ],
-    takeaway: "MATLAB base para aprender; Simulink + Simscape Electrical para modelar; Simulink Coder + RT-LAB para tiempo real."
-  }
-];
-
-const store = {
-  get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } },
-  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
-};
-let done = new Set(store.get("retroMatlabDone") || []);
-let activeTag = "Todas";
-const $ = s => document.querySelector(s);
-const list = $("#list");
-
-function renderRoute(sel){
-  $("#steps").innerHTML = ROUTE.map((s,i)=>
-    `${i?'<span class="arrow">→</span>':''}<button class="step ${i===sel?'sel':''}" data-i="${i}"><i>${i+1}</i>${s.t}</button>`).join("");
-  const s = ROUTE[sel];
-  $("#stepDetail").innerHTML = `<h4>${sel+1}. ${s.t}</h4><div>${s.d}</div><ul>${s.items.map(x=>`<li>${x}</li>`).join("")}</ul><div class="why"><b>Por qué importa:</b> ${s.why}</div>`;
-  $("#steps").querySelectorAll(".step").forEach(b => b.onclick = () => renderRoute(+b.dataset.i));
-}
-
-function render(){
-  const term = $("#search").value.trim().toLowerCase();
-  list.innerHTML = "";
-  const filtered = QUESTIONS.filter(q => {
-    const tagOk = activeTag === "Todas" || q.tags.includes(activeTag);
-    const hay = (q.question + " " + q.short + " " + q.points.map(p=>p.t+" "+p.d).join(" ")).toLowerCase();
-    return tagOk && (!term || hay.includes(term));
-  });
-  $("#empty").style.display = filtered.length ? "none" : "block";
-
-  let lastSession = null;
-  filtered.forEach(q => {
-    if(q.session !== lastSession){
-      const h = document.createElement("div");
-      h.className = "session-title"; h.textContent = q.sessionLabel;
-      list.appendChild(h); lastSession = q.session;
-    }
-    const idx = QUESTIONS.indexOf(q) + 1;
-    const el = document.createElement("article");
-    el.className = "q" + (done.has(q.id) ? " done" : "");
-    el.id = q.id;
-    el.innerHTML = `
-      <div class="q-head">
-        <div class="num">${idx}</div>
-        <div>
-          <h3>${q.question}</h3>
-          <div class="meta">${q.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>
+I012 = A \ Iabc;     <span class="c">% secuencias 0, 1 y 2</span></code></pre></div>
+</li><li><b>Relación con las pruebas HIL.</b> Las señales que entrega el simulador son ondas instantáneas; para evaluar la prueba se extraen fasores (por ejemplo con DFT de un ciclo) y se comparan con los ajustes del relevador.</li></ul>
+            
+            <p class="llevate"><b>Para llevarse:</b> Fasor: M*exp(1j*deg2rad(θ)). Magnitud: abs. Ángulo en grados: rad2deg(angle(·)).</p></div></details>
+          <details class="pregunta" data-tema="base" id="toolboxes"><summary><span class="num">11</span><span>¿Qué toolboxes se necesitan para sistemas de potencia y para trabajar con RT-LAB?</span><span class="mas">+</span></summary><div class="resp">
+            <p class="corta">Para el análisis estático basta MATLAB base. Para simulación dinámica se requieren Simulink y Simscape Electrical, y para llevar modelos a tiempo real con RT-LAB se usa además Simulink Coder. Conviene verificar qué versiones de MATLAB son compatibles con la versión de RT-LAB instalada.</p>
+            <ul class="puntos"><li><b>MATLAB base.</b> Ybus, flujos de carga, cortocircuito con Zbus, procesamiento y gráficas.</li><li><b>Simulink + Simscape Electrical.</b> Modelado de redes, máquinas, transformadores, líneas, electrónica de potencia y fallas. Incluye Specialized Power Systems (antes SimPowerSystems).</li><li><b>Simulink Coder.</b> Genera código C a partir de modelos de Simulink; es parte de la cadena con la que RT-LAB compila el modelo para el simulador.</li><li><b>Signal Processing Toolbox.</b> Filtrado, FFT, armónicos y análisis de registros de las pruebas.</li><li><b>Control System Toolbox.</b> Reguladores, gobernadores y control de convertidores.</li><li><b>MATPOWER (gratuito).</b> Paquete libre para flujos y OPF con casos IEEE; útil para validar los programas propios.</li></ul>
+            
+            <p class="llevate"><b>Para llevarse:</b> MATLAB base para aprender; Simulink + Simscape Electrical para modelar; Simulink Coder + RT-LAB para tiempo real.</p></div></details>
         </div>
-        <div class="caret">›</div>
       </div>
-      <div class="q-body">
-        <button class="btn primary reveal">Mostrar respuesta</button>
-        <div class="answer">
-          <div class="short">${q.short}</div>
-          <div class="sub">Explicación por punto</div>
-          <ul class="points">
-            ${q.points.map(p=>`
-              <li>
-                <div class="pt-head"><b>${p.t}</b><span class="plus">+</span></div>
-                <div class="pt-body">${p.d}${p.code?`<pre>${p.code}</pre>`:""}</div>
-              </li>`).join("")}
-          </ul>
-          ${q.picker ? `
-            <div class="sub">${q.picker.title || "Ejercicio"}</div>
-            <div style="font-size:.92rem;color:var(--muted);margin-bottom:8px">${q.picker.prompt}</div>
-            <div class="picker">${q.picker.options.map((o,i)=>`<button class="btn" data-i="${i}">${o.o}</button>`).join("")}</div>
-            <div class="verdict"></div>` : ""}
-          ${q.takeaway ? `<div class="takeaway"><b>Conclusión:</b> ${q.takeaway}</div>` : ""}
-        </div>
-        <div class="foot">
-          <label class="done-lbl"><input type="checkbox" ${done.has(q.id)?"checked":""}> Marcar como repasada</label>
-        </div>
-      </div>`;
+    </section>
 
-    el.querySelector(".q-head").onclick = () => el.classList.toggle("open");
-    el.querySelector(".reveal").onclick = e => { el.classList.add("shown"); e.target.style.display="none"; };
-    el.querySelectorAll(".pt-head").forEach(h => h.onclick = () => h.parentElement.classList.toggle("open"));
-    if(q.picker){
-      const v = el.querySelector(".verdict");
-      el.querySelectorAll(".picker button").forEach(b => b.onclick = () => {
-        el.querySelectorAll(".picker button").forEach(x=>x.classList.remove("sel"));
-        b.classList.add("sel");
-        const o = q.picker.options[+b.dataset.i];
-        v.innerHTML = `<strong>${o.tool}</strong> — ${o.why}`;
-        v.classList.add("show");
-      });
-    }
-    el.querySelector(".done-lbl input").onchange = e => {
-      e.target.checked ? done.add(q.id) : done.delete(q.id);
-      store.set("retroMatlabDone", [...done]);
-      el.classList.toggle("done", e.target.checked);
-      updateStats();
-    };
-    list.appendChild(el);
+    <section id="cierre" class="aparece">
+      <div class="cierre">
+        <div class="antetitulo" style="color:var(--naranja)">Para cerrar</div>
+        <h2>Lo esencial de la sesión</h2>
+        <p>MATLAB es para entender, programar y modelar. El software especializado es para los estudios formales. El simulador de tiempo real es para probar equipos. En la práctica 1 se usa todo esto por primera vez con un transformador de 30 MVA.</p>
+        <div class="esencial"><span>La red es una matriz</span><span>MATLAB calcula, Simulink modela</span><span>Paso fijo en tiempo real</span><span>.* nodo por nodo</span><span>Fasor = M·exp(jθ)</span></div>
+      </div>
+      <nav class="vecinos" aria-label="Otras páginas">
+        <a href="../index.html"><small>← Inicio</small><b>Portada del curso</b></a>
+        <a class="sig" href="practica-1.html"><small>Siguiente · 01 →</small><b>Práctica 1: corriente nominal y cortocircuito</b></a>
+      </nav>
+    </section>
+
+  </article>
+</div>
+
+<footer class="pie">
+  <img src="../img/logo-epsol.png" alt="EPSOL">
+  <span>Curso MATLAB para Sistemas Eléctricos de Potencia · 2026</span>
+</footer>
+
+<script src="../assets/sitio.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const llenar = r => r.style.setProperty('--lleno', ((r.value - r.min) / (r.max - r.min) * 100) + '%');
+
+/* Ruta */
+$('rutaBtns').addEventListener('cambio', e => {
+  document.querySelectorAll('.ruta-pan').forEach(p => { p.hidden = p.dataset.i !== String(e.detail); });
+});
+
+/* Paso de integración */
+const TS = [10, 20, 25, 50, 100, 200, 500, 1000];
+let f = 60;
+function paso() {
+  const ts = TS[+$('tsR').value], fs = 1e6 / ts, m = fs / f, h = Math.floor(fs / 2 / f);
+  $('tsO').textContent = ts >= 1000 ? `${ts / 1000} ms` : `${ts} µs`;
+  $('tsM').textContent = Number.isInteger(m) ? m.toLocaleString('es-MX') : `≈ ${Math.round(m).toLocaleString('es-MX')}`;
+  $('tsFs').textContent = `${(fs / 1000).toLocaleString('es-MX')} kHz`;
+  $('tsH').textContent = `el ${h}`;
+  $('tsCod').innerHTML = `f = ${f};  Ts = ${ts}e-6;  muestras_por_ciclo = 1/(f*Ts)   <span class="n">% ${Number.isInteger(m) ? m : m.toFixed(1)}</span>`;
+  const W = 600, x0 = 20, y0 = 85, A = 62, T = 1 / f;
+  let onda = '', esc = '', pts = '';
+  for (let k = 0; k <= 200; k++) { const t = k / 200 * T; onda += `${k ? 'L' : 'M'}${(x0 + k / 200 * W).toFixed(1)} ${(y0 - A * Math.sin(2 * Math.PI * f * t)).toFixed(1)}`; }
+  const n = Math.floor(m), muchos = n > 120;
+  for (let k = 0; k <= n; k++) {
+    const t = k * ts * 1e-6, x = x0 + t / T * W, y = y0 - A * Math.sin(2 * Math.PI * f * t), xs = x0 + Math.min((k + 1) * ts * 1e-6 / T, 1) * W;
+    esc += `${k ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}L${xs.toFixed(1)} ${y.toFixed(1)}`;
+    if (!muchos) pts += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${n > 60 ? 2 : 3.5}"/>`;
+  }
+  $('tsSvg').innerHTML = `<path class="onda" d="${onda}"/><path class="esc" d="${esc}"/>${pts}`;
+  $('tsAviso').textContent = ts <= 50 ? (ts === 50 && f === 60 ? 'Es el valor de la pregunta 6: unas 333 muestras por ciclo, suficiente para protecciones.' : 'Más fino que 50 µs: sirve para transitorios rápidos, pero exige más al procesador.') : ts <= 200 ? 'Todavía se ve la onda, pero los transitorios rápidos se pierden.' : 'Muy pocas muestras: la onda ya no se parece a la real. Así no se prueba un relevador.';
+}
+$('tsR').addEventListener('input', () => { llenar($('tsR')); paso(); });
+$('tsF').addEventListener('cambio', e => { f = +e.detail; paso(); });
+
+/* Fasor */
+function fasor() {
+  const M = +$('fM').value, g = +$('fA').value, r = g * Math.PI / 180, re = M * Math.cos(r), im = M * Math.sin(r);
+  $('fMo').textContent = `${M.toFixed(2)} pu`; $('fAo').textContent = `${g}°`;
+  $('fCod').innerHTML = `V = ${M.toFixed(2)} * exp(1j*deg2rad(${g}));   <span class="n">% ${M.toFixed(2)} ∠ ${g}° pu</span>`;
+  const n4 = v => (Math.abs(v) < 5e-5 ? 0 : v).toFixed(4).replace('-', '−');
+  $('fRe').textContent = n4(re); $('fIm').textContent = n4(im); $('fAb').textContent = M.toFixed(4); $('fAn').textContent = `${n4(r)} rad`; $('fGr').textContent = `${g}`;
+  const c = 130, R = 100, x = c + R * re / 1.1, y = c - R * im / 1.1;
+  $('fSvg').innerHTML = `<circle cx="${c}" cy="${c}" r="${R}" fill="none" stroke="rgba(255,255,255,.14)"/><line x1="15" x2="245" y1="${c}" y2="${c}" stroke="rgba(255,255,255,.14)"/><line y1="15" y2="245" x1="${c}" x2="${c}" stroke="rgba(255,255,255,.14)"/><line x1="${c}" y1="${c}" x2="${x.toFixed(1)}" y2="${c}" stroke="#1FA0C8" stroke-width="2" stroke-dasharray="4 4"/><line x1="${x.toFixed(1)}" y1="${c}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#5EE0B4" stroke-width="2" stroke-dasharray="4 4"/><line x1="${c}" y1="${c}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#F7891E" stroke-width="3.5" stroke-linecap="round"/><text x="238" y="${c - 8}" fill="#B9C9DC" font-size="12" text-anchor="end" font-family="JetBrains Mono">real</text><text x="${c + 6}" y="26" fill="#B9C9DC" font-size="12" font-family="JetBrains Mono">imag</text>`;
+}
+['fM', 'fA'].forEach(id => $(id).addEventListener('input', () => { llenar($(id)); fasor(); }));
+
+/* Ejercicios para elegir */
+document.querySelectorAll('.elige').forEach(el => {
+  el.querySelector('.elige-ops').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    el.querySelectorAll('.elige-ops button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    el.querySelector('.elige-ver').innerHTML = `<b>${b.dataset.tool}.</b> ${b.dataset.why}`;
   });
-  updateStats();
+});
+
+['tsR', 'fM', 'fA'].forEach(id => llenar($(id)));
+paso(); fasor();
 }
-
-function updateStats(){
-  const total = QUESTIONS.length;
-  const d = QUESTIONS.filter(q=>done.has(q.id)).length;
-  $("#sTotal").textContent = total;
-  $("#sDone").textContent = d;
-  $("#sSess").textContent = new Set(QUESTIONS.filter(q=>typeof q.session==="number").map(q=>q.session)).size;
-  $("#bar").style.width = total ? (d/total*100)+"%" : "0";
-}
-
-function buildChips(){
-  const tags = ["Todas", ...new Set(QUESTIONS.flatMap(q=>q.tags))];
-  $("#chips").innerHTML = tags.map(t=>`<button class="chip ${t===activeTag?"on":""}">${t}</button>`).join(" ");
-  $("#chips").querySelectorAll(".chip").forEach(c => c.onclick = () => { activeTag = c.textContent; buildChips(); render(); });
-}
-
-$("#search").oninput = render;
-$("#study").onchange = e => {
-  document.body.classList.toggle("study", e.target.checked);
-  document.querySelectorAll(".q").forEach(q=>{ q.classList.remove("shown"); const r=q.querySelector(".reveal"); if(r) r.style.display=""; });
-};
-
-renderRoute(0);
-buildChips();
-render();
 </script>
 </body>
 </html>

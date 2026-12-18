@@ -3,169 +3,251 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MATLAB para SEP – Retroalimentación (diapos 42 a 61)</title>
-<style>
-  :root{--navy:#021A3A;--blue:#1FA0C8;--blue2:#249FD9;--teal:#43C2C3;--green:#7ED957;--orange:#F7891E;--light:#f2f8fb;}
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:Arial,Helvetica,sans-serif;color:var(--navy);line-height:1.55}
-  .top{height:10px;background:linear-gradient(90deg,var(--blue) 0 35%,var(--teal) 35% 75%,var(--green) 75%)}
-  .wrap{max-width:880px;margin:0 auto;padding:34px 24px 60px}
-  .kicker{color:var(--orange);font-weight:700;letter-spacing:.08em;font-size:13px}
-  h1{font-size:30px;line-height:1.15;margin:6px 0 8px}
-  .rule{width:110px;height:6px;background:var(--orange);margin:12px 0 18px}
-  .lead{font-size:17px;font-weight:700;color:var(--blue2);margin-bottom:10px}
-  code{background:#eef5f9;padding:1px 5px;border-radius:4px;font-family:Consolas,Menlo,monospace;font-size:14px}
-  details{margin-top:8px;border-left:5px solid var(--orange);padding:6px 14px;background:#fff7ef;border-radius:0 10px 10px 0}
-  summary{font-weight:700;cursor:pointer}
-  .box{border:2px solid var(--blue);border-radius:14px;padding:14px 18px;background:var(--light);margin:16px 0}
-  .box h3{color:var(--blue);font-size:15px;letter-spacing:.04em;margin-bottom:6px}
-  .bottom{height:12px;background:var(--orange)}
-  @media print{details{display:block}details>*{display:block}}
-  .blk{color:var(--orange);font-weight:700;letter-spacing:.06em;font-size:13px;margin:26px 0 4px}
-  .qa{border:2px solid var(--blue);border-radius:14px;padding:14px 18px;margin:12px 0}
-  .q{font-weight:700;font-size:17px}
-  .n{display:inline-block;background:var(--navy);color:#fff;border-radius:6px;font-size:13px;padding:1px 8px;margin-right:6px}
-  .volver{display:inline-block;margin-bottom:14px;color:var(--blue2);font-weight:700;text-decoration:none}
-</style>
-<style>.qa details ul,.qa details ol{margin:6px 0 8px 22px}.qa details li{margin-bottom:4px}.qa details p{margin:6px 0}</style></head>
-<body><div class="top"></div>
-<div class="wrap">
-  <a class="volver" href="../index.html">← Volver al curso</a>
-  <div class="kicker">RETROALIMENTACIÓN · DIAPOS 42 A 61</div>
-  <h1>Preguntas de la sesión</h1>
-  <div class="rule"></div>
-  <p class="lead">Intenta contestar cada pregunta antes de abrir la respuesta y después compara. Cada respuesta explica qué es, por qué funciona así y para qué sirve en sistemas de potencia.</p>
-  <div class="blk">COMPONENTES SIMÉTRICAS (42–44)</div>
-  <div class="qa">
-    <div class="q"><span class="n">1</span>¿Para qué sirve la matriz de Fortescue en sistemas de potencia?</div>
-    <details><summary>Respuesta explicada</summary><p>Sirve para pasar de las tensiones o corrientes de fase (a, b, c) a sus componentes de secuencia (0, 1 y 2), y al revés.</p>
-<ul><li><b>Secuencia positiva (1):</b> es el sistema normal, tres fasores iguales desfasados 120° que giran en el orden a-b-c.</li>
-<li><b>Secuencia negativa (2):</b> tres fasores iguales que giran al revés (a-c-b). Aparece cuando hay desbalance.</li>
-<li><b>Secuencia cero (0):</b> tres fasores iguales y en fase. Solo existe si hay camino a tierra.</li></ul>
-<p>¿Por qué importa? Una falla monofásica o bifásica desbalancea el sistema, y calcularla directo en fases es muy complicado. En secuencias, cada red (positiva, negativa y cero) se resuelve por separado y luego se juntan. Así lo hacen ETAP o PSS®E por dentro, y es la base del capítulo de cortocircuito.</p></details>
-  </div>
-  <div class="qa">
-    <div class="q"><span class="n">2</span>Si medimos Va, Vb y Vc en campo, ¿qué escribimos en MATLAB para sacar V0, V1 y V2?</div>
-    <details><summary>Respuesta explicada</summary><p><code>V012 = A\Vabc</code></p>
-<p>La relación es <b>Vabc = A·V012</b>: si conocemos las secuencias, multiplicamos por A y obtenemos las fases. En campo pasa lo contrario: el relevador o el analizador mide las fases y nosotros queremos las secuencias, así que hay que «despejar» V012. En MATLAB ese despeje se hace con la barra invertida.</p>
-<p>Antes hay que tener armados <code>a = exp(1j*2*pi/3)</code> (un fasor de magnitud 1 a 120°) y <code>A = [1 1 1; 1 a^2 a; 1 a a^2]</code>, y las tres fases en un vector <b>columna</b>.</p>
-<p>Comprobación: <code>A*V012</code> debe regresar exactamente <code>Vabc</code>.</p></details>
-  </div>
-  <div class="qa">
-    <div class="q"><span class="n">3</span>En un sistema perfectamente balanceado, ¿cuánto valen V0 y V2? ¿Y cómo se mide el desbalance?</div>
-    <details><summary>Respuesta explicada</summary><p>V0 y V2 valen <b>cero</b>; solo existe V1, que es igual a la tensión de fase.</p>
-<p>Si V0 o V2 aparecen, el sistema está desbalanceado, y mientras más grandes, más desbalance. Por eso se usan como medida:</p>
-<p><b>desbalance (%) = |V2| / |V1| × 100</b></p>
-<p>Ejemplo del ejercicio 1: con la fase b en 0.9 p.u. sale |V1| = 0.967 y |V2| = 0.033, o sea 3.45 %. Este valor se compara contra el límite de la norma de calidad de energía. El desbalance importa porque la secuencia negativa calienta motores y generadores.</p></details>
-  </div>
-  <div class="blk">VECTORES, MATRICES E ÍNDICES (45–49)</div>
-  <div class="qa">
-    <div class="q"><span class="n">4</span>¿Qué diferencia hay entre <code>[1 2 3]</code> y <code>[1; 2; 3]</code>? ¿Cuál usamos para las tensiones de los nodos?</div>
-    <details><summary>Respuesta explicada</summary><p>Dentro de los corchetes, el <b>espacio</b> (o coma) pone el siguiente número a la derecha, y el <b>punto y coma</b> baja a la siguiente fila.</p>
-<ul><li><code>[1 2 3]</code> es un vector <b>fila</b> (1×3).</li>
-<li><code>[1; 2; 3]</code> es un vector <b>columna</b> (3×1).</li></ul>
-<p>Las tensiones de los nodos siempre van en <b>columna</b>, porque la ecuación de la red es I = Ybus·V: una matriz de n×n solo se puede multiplicar por un vector de n×1. Si V estuviera en fila, MATLAB marcaría error de dimensiones.</p>
-<p>Si un vector quedó en fila, se convierte con el apóstrofo: <code>v'</code>.</p></details>
-  </div>
-  <div class="qa">
-    <div class="q"><span class="n">5</span>¿Cómo creamos la Ybus vacía de un sistema de 50 nodos y cómo ponemos todas las tensiones en 1 p.u.?</div>
-    <details><summary>Respuesta explicada</summary><ul><li><code>Y = zeros(50)</code> crea una matriz de 50×50 llena de ceros. Así empieza siempre la Ybus: vacía, y después el script la llena línea por línea.</li>
-<li><code>V = ones(50,1)</code> crea una columna de 50 unos, es decir, todas las tensiones en 1 p.u.</li></ul>
-<p>A lo segundo se le llama <b>perfil plano</b>, y es el punto de partida de un flujo de carga: el método Newton-Raphson empieza suponiendo que todos los buses están en 1 p.u. y 0°, y en cada iteración corrige esos valores.</p>
-<p>Sin estos atajos tendríamos que escribir 2,500 ceros o 50 unos a mano.</p></details>
-  </div>
-  <div class="qa">
-    <div class="q"><span class="n">6</span>¿Qué regresan <code>Y(2,:)</code>, <code>Y(:,3)</code> y <code>V(end)</code>?</div>
-    <details><summary>Respuesta explicada</summary><p>Los paréntesis después de una variable sirven para leer una parte de ella: primero va la fila y luego la columna.</p>
-<ul><li><code>Y(2,:)</code> → <b>toda la fila 2</b>. Los dos puntos solos significan «todas las columnas». En la Ybus es todo lo que se conecta al nodo 2.</li>
-<li><code>Y(:,3)</code> → <b>toda la columna 3</b>, es decir, todas las filas de la columna 3.</li>
-<li><code>V(end)</code> → <b>el último elemento</b> de V. Sirve para llegar al último nodo sin saber cuántos hay.</li></ul>
-<p>Ojo: en MATLAB se empieza a contar en 1, no en 0. El primer nodo es <code>V(1)</code>.</p></details>
-  </div>
-  <div class="qa">
-    <div class="q"><span class="n">7</span>¿Cómo encontramos en una línea los buses con tensión menor a 0.95 p.u.?</div>
-    <details><summary>Respuesta explicada</summary><p>Con un <b>índice lógico</b>:</p>
-<ul><li><code>V &lt; 0.95</code> regresa un vector del mismo tamaño que V con 1 donde se cumple y 0 donde no.</li>
-<li><code>V(V &lt; 0.95)</code> usa ese vector como filtro y regresa solo los valores que cumplen.</li>
-<li>Si además tenemos <code>bus = 1:n</code>, entonces <code>bus(V &lt; 0.95)</code> regresa los números de bus.</li>
-<li><code>sum(V &lt; 0.95)</code> cuenta cuántos son, porque suma los unos.</li></ul>
-<p>¿Para qué? Después de un flujo de carga hay que revisar qué buses quedaron fuera de rango. En una red de cientos de buses, esto lo hace en una línea en lugar de revisarlos uno por uno.</p></details>
-  </div>
-  <div class="qa">
-    <div class="q"><span class="n">8</span>¿Por qué <code>isequal(Y, Y')</code> da 0 aunque la Ybus sea simétrica?</div>
-    <details><summary>Respuesta explicada</summary><p>Porque el apóstrofo solo, <code>Y'</code>, hace dos cosas a la vez: <b>transpone y conjuga</b>. Con números complejos, conjugar cambia el signo de la parte imaginaria, así que −15j se vuelve +15j y la matriz ya no es igual a la original.</p>
-<p>Para solo transponer, sin conjugar, se usa <b>punto apóstrofo</b>: <code>Y.'</code>. Por eso la comprobación correcta es <code>isequal(Y, Y.')</code>, que da 1.</p>
-<p>Con números reales no hay diferencia entre <code>'</code> y <code>.'</code>. El cuidado es solo con complejos, que en potencia es casi siempre.</p></details>
-  </div>
-  <div class="blk">OPERACIONES Y SISTEMAS (50–54)</div>
-  <div class="qa">
-    <div class="q"><span class="n">9</span>¿Cuándo usamos <code>.*</code> y cuándo <code>*</code>? Da un ejemplo de potencia.</div>
-    <details><summary>Respuesta explicada</summary><ul><li><code>.*</code> (con punto) multiplica <b>elemento por elemento</b>: el primero con el primero, el segundo con el segundo… Es «nodo por nodo».</li>
-<li><code>*</code> (sin punto) es el <b>producto de matrices</b> del álgebra lineal: fila por columna, multiplicando y sumando.</li></ul>
-<p>En la fórmula de potencia inyectada se usan los dos:</p>
-<p><code>S = V.*conj(Ybus*V)</code></p>
-<ol><li><code>Ybus*V</code> es matriz por vector: da las corrientes inyectadas I de cada nodo.</li>
-<li><code>V.*conj(I)</code> multiplica la tensión de cada nodo por su propia corriente conjugada: da la S de cada nodo.</li></ol>
-<p>La regla para recordar: con punto (<code>.*</code>, <code>./</code>, <code>.^</code>) es elemento por elemento; sin punto es álgebra de matrices.</p></details>
-  </div>
-  <div class="qa">
-    <div class="q"><span class="n">10</span>Si MATLAB no marca error, ¿ya podemos confiar en el resultado? ¿Cómo lo revisamos?</div>
-    <details><summary>Respuesta explicada</summary><p><b>No.</b> MATLAB solo marca error cuando las dimensiones no permiten la operación. Con dos matrices cuadradas del mismo tamaño, <code>*</code> y <code>.*</code> corren las dos sin error, pero dan resultados distintos.</p>
-<p>Ejemplo: si se nos olvida el paréntesis y escribimos <code>V.*conj(Ybus).*V</code>, sale una matriz de 3×3 que no significa nada físico, y MATLAB no avisa.</p>
-<p>Dos formas de revisarlo:</p>
-<ol><li><b>Con <code>size()</code>:</b> la potencia debe ser un vector de n×1, un valor por nodo. Si sale n×n, algo está mal.</li>
-<li><b>Con un caso conocido:</b> probar el script con un ejemplo pequeño que ya sepamos resolver a mano o en ETAP y comparar.</li></ol></details>
-  </div>
-  <div class="qa">
-    <div class="q"><span class="n">11</span>¿Por qué resolvemos con <code>A\b</code> y no con <code>inv(A)*b</code>?</div>
-    <details><summary>Respuesta explicada</summary><p>Las dos dan el mismo resultado, pero:</p>
-<ul><li><code>A\b</code> resuelve por eliminación (como Gauss, por dentro con factorización LU) <b>sin calcular la inversa</b>.</li>
-<li><code>inv(A)*b</code> primero calcula toda la inversa y luego multiplica: es más trabajo, más lento y acumula más error de redondeo.</li></ul>
-<p>En potencia pesa todavía más: la Ybus de una red real es casi toda ceros, porque cada nodo se conecta con pocos, pero su inversa sale llena y ocupa mucha más memoria. En Newton-Raphson se resuelve un sistema en cada iteración (<code>dx = J\df</code>), así que la diferencia se nota.</p>
-<p><b>Regla:</b> para resolver un sistema, <code>A\b</code>. Solo se usa <code>inv</code> cuando necesitamos la matriz completa, como la Zbus para cortocircuito.</p></details>
-  </div>
-  <div class="blk">YBUS, ZBUS Y FALLA (55–61)</div>
-  <div class="qa">
-    <div class="q"><span class="n">12</span>¿Cuál es la regla para armar la Ybus por inspección?</div>
-    <details><summary>Respuesta explicada</summary><p>Primero se pasa cada línea de impedancia a admitancia: <b>y = 1/z</b>. Después:</p>
-<ul><li><b>Diagonal (Yii):</b> la suma de las admitancias de todas las líneas que llegan al nodo i. Ejemplo: si al nodo 1 llegan las líneas 1-2 y 1-3, entonces Y11 = y12 + y13.</li>
-<li><b>Fuera de la diagonal (Yij):</b> menos la admitancia de la línea entre i y j: Y12 = −y12.</li>
-<li><b>Si no hay línea</b> entre dos nodos, ese lugar es cero.</li></ul>
-<p>Resultado: una matriz simétrica (Yij = Yji, mientras no haya transformadores desfasadores) y casi toda ceros en redes grandes. Es la matriz con la que empiezan los flujos, el cortocircuito y la estabilidad.</p></details>
-  </div>
-  <div class="qa">
-    <div class="q"><span class="n">13</span>¿Qué hace el <code>for</code> en el script de la Ybus y por qué usamos <code>k</code> y no <code>i</code> como contador?</div>
-    <details><summary>Respuesta explicada</summary><p>El <code>for</code> repite las instrucciones una vez por cada línea de la tabla <code>[desde hasta R X]</code>. En cada vuelta:</p>
-<ol><li>Saca los dos nodos de la fila k: <code>i = linea(k,1)</code> y <code>j = linea(k,2)</code>.</li>
-<li>Calcula la admitancia: <code>y = 1/(R + 1j*X)</code>.</li>
-<li>La suma en la diagonal de los dos nodos: <code>Y(i,i)</code> y <code>Y(j,j)</code>.</li>
-<li>La resta fuera de la diagonal: <code>Y(i,j)</code> y <code>Y(j,i)</code>.</li></ol>
-<p>Es la misma regla que hacemos a mano, pero automática: funciona igual con 3 o con 300 líneas.</p>
-<p>Usamos <code>k</code> como contador porque <code>i</code> y <code>j</code> ya los ocupamos para los nodos, y además en MATLAB <code>i</code> y <code>j</code> son la unidad imaginaria. Si los usamos como contador, dejan de valer √−1. Por eso también escribimos <code>1j</code>.</p></details>
-  </div>
-  <div class="qa">
-    <div class="q"><span class="n">14</span>En el modelo π, ¿dónde se suma la B/2 y por qué?</div>
-    <details><summary>Respuesta explicada</summary><p>Solo en la <b>diagonal</b> de los dos extremos de la línea: <code>Y(i,i) + 1j*B/2</code> y <code>Y(j,j) + 1j*B/2</code>.</p>
-<p>El modelo π representa la línea con su impedancia serie (z = R + jX) entre los dos nodos y con la capacitancia total partida a la mitad en cada extremo. Esas dos ramas de B/2 van <b>del nodo a tierra</b>, no unen dos nodos, por eso no aparecen fuera de la diagonal.</p>
-<p>¿Por qué importa? En líneas largas la capacitancia genera reactivos. Si se omite, el flujo da tensiones y reactivos equivocados; por ejemplo, no se vería la sobretensión de una línea larga en vacío (efecto Ferranti).</p></details>
-  </div>
-  <div class="qa">
-    <div class="q"><span class="n">15</span>¿Por qué sin generadores la Ybus no tiene inversa?</div>
-    <details><summary>Respuesta explicada</summary><p>Si la red solo tiene líneas, en cada fila la diagonal es la suma de las admitancias y los elementos de fuera son esas mismas admitancias con signo menos, así que <b>cada fila suma cero</b>. Una matriz así es <b>singular</b>: no tiene inversa, y MATLAB da una advertencia y resultados sin sentido.</p>
-<p>Físicamente, la red está «flotando»: no hay ninguna conexión a tierra que fije las tensiones.</p>
-<p>Al sumar la reactancia subtransitoria de los generadores a tierra, <code>1/(jX'')</code> en la diagonal de su nodo, las filas dejan de sumar cero y la matriz ya se puede invertir para obtener la Zbus.</p></details>
-  </div>
-  <div class="qa">
-    <div class="q"><span class="n">16</span>Con la Zbus, ¿cómo calculamos la corriente de falla trifásica en el nodo k y la tensión de otro nodo?</div>
-    <details><summary>Respuesta explicada</summary><ol><li><b>Corriente de falla:</b> <code>If = Vf / Z(k,k)</code>. Vf es la tensión antes de la falla (normalmente 1 p.u.) y Z(k,k) es la impedancia de Thévenin de toda la red vista desde el nodo fallado. Es simplemente la ley de Ohm.</li>
-<li><b>Tensión en otro nodo i:</b> <code>Vi = Vf − Z(i,k)*If</code>, con Z(i,k) de la misma columna k.</li>
-<li><b>Todas las tensiones de una vez:</b> <code>V = Vf − Z(:,k)*If</code>.</li></ol>
-<p>Idea clave: con una sola columna de la Zbus sale todo el cortocircuito: la corriente de falla y cómo se hunde la tensión en cada nodo. Con eso se ajustan protecciones y se revisa la capacidad interruptiva de los interruptores.</p>
-<p>Comprobación: en el nodo fallado la tensión debe dar cero (falla franca).</p></details>
-  </div>
-  <div class="box"><h3>LO ESENCIAL DE LA SESIÓN</h3>
-  <p>Si contestaste bien la 1, 9, 11, 12 y 16, ya tienes lo más importante: para qué sirve Fortescue, la diferencia entre <code>*</code> y <code>.*</code>, por qué <code>A\b</code>, la regla de la Ybus y la falla con Zbus. Lo demás lo puedes reforzar con los 5 ejercicios.</p></div>
+<title>Matrices, Ybus y Zbus: retroalimentación · Curso MATLAB para SEP</title>
+<meta name="claude:search" content="Retroalimentación del módulo de matrices de un curso de MATLAB para sistemas de potencia: componentes simétricas, vectores e índices, operaciones con y sin punto, Ybus, modelo π y falla con Zbus. Con dos herramientas interactivas para practicar índices y dimensiones.">
+<meta name="description" content="Módulo 02 del curso de MATLAB para SEP: 16 preguntas de la sesión con respuesta explicada, un tablero para practicar índices y un revisor de dimensiones con y sin punto.">
+<meta name="theme-color" content="#F7F5F0">
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/estilo.css">
+<link rel="stylesheet" href="../assets/modulo.css">
+<style>.mapa-sep{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.mapa-sep .paso{background:#fff;border-radius:18px;padding:18px;box-shadow:var(--sombra);position:relative}.mapa-sep .paso b{display:block;font:700 15px var(--display);margin:6px 0 4px}.mapa-sep .paso p{margin:0;font-size:14px;color:var(--gris)}.mapa-sep .paso code{font-size:12.5px}.mapa-sep .paso .n{font:700 12px var(--mono);color:var(--naranja)}.idx-rej{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:center}.idx-rej .matriz{color:#fff;--n:3;font-size:15px}.idx-rej .matriz span{min-width:64px;text-align:center}.idx-rej .vec{display:inline-grid;grid-auto-flow:column;gap:6px;margin-top:14px;font:500 14px var(--mono);color:#fff}.idx-rej .vec span{padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.08);transition:background .35s,color .35s}.idx-rej .vec span.toca{background:var(--naranja);color:var(--marino)}.expr-lista{display:flex;flex-wrap:wrap;gap:8px}.expr-lista button{font:500 14px var(--mono);padding:9px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;cursor:pointer;transition:background .25s,border-color .25s}.expr-lista button[aria-pressed=true]{background:var(--cian);border-color:var(--cian);color:var(--marino)}.veredicto{margin-top:16px;padding:16px 18px;border-radius:16px;background:rgba(255,255,255,.06);border-left:4px solid var(--cian)}.veredicto.mal{border-color:#FF7A6B}.veredicto.ojo{border-color:var(--naranja)}.veredicto b{display:block;color:#fff;font:700 16px var(--display);margin-bottom:4px}.veredicto p{margin:0;color:#B9C9DC;font-size:14.5px}.veredicto .dim{font:600 13px var(--mono);color:var(--naranja);margin-top:8px;display:block}.punto-res{margin-top:14px;overflow-x:auto}.punto-res .matriz{color:#fff}@media (max-width:860px){.mapa-sep{grid-template-columns:1fr 1fr}.idx-rej{grid-template-columns:1fr}}</style>
+</head>
+<body>
+<div class="progreso" aria-hidden="true"></div>
+<header class="barra">
+  <a class="marca" href="../"><img src="../img/logo-epsol.png" alt="EPSOL"><span>Curso MATLAB para SEP</span></a>
+  <nav aria-label="Navegación del curso">
+    <a href="../01-fundamentos/practica-1.html" class="opc">← 01</a>
+    <a href="../#modulos">Todos los módulos</a>
+  </nav>
+</header>
+<div class="cabeza-mod">
+  <div class="numero" aria-hidden="true">02</div>
+  <div class="antetitulo aparece">Módulo 02 · Retroalimentación · diapos 42 a 61</div>
+  <h1 class="aparece" style="--retraso:.05s">Matrices en MATLAB: <span>de Fortescue a la Zbus</span></h1>
+  <p class="bajada aparece" style="--retraso:.1s">Todo lo que hace un programa de cortocircuito o de flujos empieza con una matriz. Aquí están las 16 preguntas de la sesión y dos tableros para practicar lo que más se equivoca: los índices y el punto.</p>
+  <div class="fichas aparece" style="--retraso:.15s"><a class="ficha" href="#indices"><small>PRUEBA</small> Señala con índices</a><a class="ficha" href="#punto"><small>PRUEBA</small> ¿Con punto o sin punto?</a><a class="ficha" href="ejercicios-diapos-42-61.html"><small>SIGUE</small> Los 5 ejercicios</a><a class="ficha" href="https://drive.google.com/drive/folders/1tIa47eihxgTNMFV4Q6AOG8-BzEMUPkmb" target="_blank" rel="noopener"><small>DRIVE</small> Carpeta del módulo</a></div>
+  <nav class="sub-nav aparece" style="--retraso:.2s" aria-label="Páginas del módulo"><a href="retro-diapos-42-61.html" aria-current="page">Retroalimentación</a><a href="ejercicios-diapos-42-61.html">Ejercicios</a></nav>
 </div>
-<div class="bottom"></div>
+<div class="cuerpo">
+  <aside class="indice" aria-label="En esta página">
+    <b>EN ESTA PÁGINA</b>
+    <ol><li><a href="#mapa">Para qué sirve</a></li><li><a href="#indices">Índices</a></li><li><a href="#punto">Con punto o sin punto</a></li><li><a href="#repaso">Preguntas</a></li><li><a href="#cierre">Lo esencial</a></li></ol>
+  </aside>
+  <article>
+    <section id="mapa" class="aparece">
+      <div class="antetitulo">Para qué sirve este módulo</div>
+      <h2>Cuatro herramientas que usa todo programa de potencia</h2>
+      <p>ETAP, PSS®E o PowerFactory hacen por dentro lo mismo que estos scripts. Verlo en MATLAB es ver cómo piensa el programa.</p>
+      <div class="mapa-sep">
+        <div class="paso"><span class="n">42–44</span><b>Fortescue</b><p>Pasa fases a secuencias con <code>A\Vabc</code>. Con eso se calculan las fallas desbalanceadas.</p></div>
+        <div class="paso"><span class="n">45–49</span><b>Vectores e índices</b><p>Una tensión por nodo en columna. Con índices se lee un nodo, una fila o los que no cumplen.</p></div>
+        <div class="paso"><span class="n">50–54</span><b>Operaciones</b><p><code>*</code> para la red completa, <code>.*</code> nodo por nodo. <code>\</code> para resolver.</p></div>
+        <div class="paso"><span class="n">55–61</span><b>Ybus y Zbus</b><p>La red en una matriz. Su inversa da el cortocircuito con una sola columna.</p></div>
+      </div>
+    </section>
+
+    <section id="indices" class="aparece">
+      <div class="simulador">
+        <div class="antetitulo" style="color:var(--naranja)">Practica</div>
+        <h3 style="color:#fff;margin:4px 0 6px">Señala con índices</h3>
+        <p>Elige una expresión y mira qué parte de la Ybus o de V regresa. Es la Ybus del ejercicio 3, en pu.</p>
+        <div class="idx-rej">
+          <div>
+            <span class="mando-titulo">Y (3×3)</span>
+            <div class="matriz" id="iMat" style="margin-top:8px"></div>
+            <span class="mando-titulo" style="display:block;margin-top:14px">V = [1.00 0.98 0.96]'</span>
+            <div class="vec" id="iVec"></div>
+          </div>
+          <div>
+            <div class="expr-lista" id="iExpr" role="group" aria-label="Expresión de índices"></div>
+            <div class="veredicto" id="iVer" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="punto" class="aparece">
+      <div class="simulador">
+        <div class="antetitulo" style="color:var(--naranja)">Practica</div>
+        <h3 style="color:#fff;margin:4px 0 6px">¿Con punto o sin punto?</h3>
+        <p>Las mismas Y y V. Elige cómo está escrita V y la operación. MATLAB a veces marca error y a veces da un resultado que no significa nada.</p>
+        <div class="sim-pie" style="margin-top:4px;justify-content:flex-start">
+          <span class="mando-titulo" style="margin:0">V escrita como</span>
+          <div class="segmento" id="pForma" role="group" aria-label="Forma de V">
+            <button type="button" data-v="col" aria-pressed="true">columna [1; 0.98; 0.96]</button>
+            <button type="button" data-v="fila" aria-pressed="false">fila [1 0.98 0.96]</button>
+          </div>
+        </div>
+        <div class="expr-lista" id="pExpr" role="group" aria-label="Operación" style="margin-top:14px"></div>
+        <div class="veredicto" id="pVer" aria-live="polite"></div>
+        <div class="punto-res" id="pRes"></div>
+      </div>
+    </section>
+
+    <section id="repaso" class="aparece">
+      <div class="repaso" id="r02">
+        <div class="antetitulo">Retroalimentación</div>
+        <h2>Las 16 preguntas de la sesión</h2>
+        <p>Intenta contestar antes de abrir cada respuesta. Cada una dice qué es, por qué funciona así y para qué sirve en potencia. Tu avance se guarda en este navegador.</p>
+        <div class="repaso-cabeza">
+          <div class="filtros" role="group" aria-label="Filtrar por tema">
+            <button type="button" data-tema="todas" aria-pressed="true">Todas</button>
+            <button type="button" data-tema="sec" aria-pressed="false">Secuencias</button>
+            <button type="button" data-tema="idx" aria-pressed="false">Vectores e índices</button>
+            <button type="button" data-tema="ops" aria-pressed="false">Operaciones</button>
+            <button type="button" data-tema="ybus" aria-pressed="false">Ybus y falla</button>
+          </div>
+          <div class="avance"><span class="pista"><i></i></span><b>0 de 16</b><button type="button" class="reiniciar-avance boton claro chico" style="min-height:30px;padding:0 12px;font-size:12px">Reiniciar</button></div>
+        </div>
+        <div class="preguntas">
+          <details class="pregunta" data-tema="sec"><summary><span class="num">1</span><span>¿Para qué sirve la matriz de Fortescue en sistemas de potencia?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Para pasar de las tensiones o corrientes de fase (a, b, c) a sus componentes de secuencia (0, 1 y 2), y al revés.</p>
+            <ul><li><b>Positiva (1):</b> el sistema normal, tres fasores iguales a 120° que giran a-b-c.</li><li><b>Negativa (2):</b> tres fasores iguales que giran al revés, a-c-b. Aparece con desbalance.</li><li><b>Cero (0):</b> tres fasores iguales y en fase. Solo existe si hay camino a tierra.</li></ul>
+            <p>Una falla monofásica o bifásica desbalancea el sistema y resolverla en fases es muy laborioso. En secuencias cada red se resuelve por separado y luego se juntan. Así lo hacen ETAP y PSS®E por dentro, y es la base del módulo 04.</p></div></details>
+          <details class="pregunta" data-tema="sec"><summary><span class="num">2</span><span>Si medimos Va, Vb y Vc en campo, ¿qué escribimos en MATLAB para sacar V0, V1 y V2?</span><span class="mas">+</span></summary><div class="resp">
+            <p><code>V012 = A\Vabc</code></p>
+            <p>La relación es Vabc = A·V012. En campo el relevador mide las fases y queremos las secuencias, así que hay que despejar V012, y en MATLAB eso se hace con la barra invertida. Antes hay que armar <code>a = exp(1j*2*pi/3)</code>, <code>A = [1 1 1; 1 a^2 a; 1 a a^2]</code> y poner las fases en columna.</p>
+            <p>Para comprobar: <code>A*V012</code> debe regresar exactamente Vabc.</p></div></details>
+          <details class="pregunta" data-tema="sec"><summary><span class="num">3</span><span>En un sistema balanceado, ¿cuánto valen V0 y V2? ¿Cómo se mide el desbalance?</span><span class="mas">+</span></summary><div class="resp">
+            <p>V0 y V2 valen cero y solo queda V1, igual a la tensión de fase. Si aparecen, hay desbalance, y mientras más grandes, más desbalance:</p>
+            <p><code>desbalance (%) = |V2| / |V1| × 100</code></p>
+            <p>En el ejercicio 1, con la fase b en 0.9 pu, sale |V1| = 0.967 y |V2| = 0.033, o sea 3.45 %. Ese valor se compara contra la norma de calidad de energía. Importa porque la secuencia negativa calienta motores y generadores.</p></div></details>
+          <details class="pregunta" data-tema="idx"><summary><span class="num">4</span><span>¿Qué diferencia hay entre [1 2 3] y [1; 2; 3]? ¿Cuál usamos para las tensiones?</span><span class="mas">+</span></summary><div class="resp">
+            <p>El espacio pone el siguiente número a la derecha y el punto y coma baja a la siguiente fila. <code>[1 2 3]</code> es una fila de 1×3 y <code>[1; 2; 3]</code> es una columna de 3×1.</p>
+            <p>Las tensiones van en columna porque la ecuación de la red es I = Ybus·V, y una matriz de n×n solo se multiplica por un vector de n×1. Si V quedó en fila, se voltea con <code>V.'</code>. Pruébalo arriba en <a href="#punto">¿Con punto o sin punto?</a></p></div></details>
+          <details class="pregunta" data-tema="idx"><summary><span class="num">5</span><span>¿Cómo creamos la Ybus vacía de 50 nodos y todas las tensiones en 1 pu?</span><span class="mas">+</span></summary><div class="resp">
+            <p><code>Y = zeros(50)</code> da una matriz de 50×50 en ceros: así empieza siempre la Ybus, y luego el script la llena línea por línea.</p>
+            <p><code>V = ones(50,1)</code> da una columna de 50 unos. A eso se le llama perfil plano y es el punto de partida del flujo de carga: Newton-Raphson supone todo en 1 pu y 0° y corrige en cada iteración.</p></div></details>
+          <details class="pregunta" data-tema="idx"><summary><span class="num">6</span><span>¿Qué regresan Y(2,:), Y(:,3) y V(end)?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Los paréntesis leen una parte de la variable: primero fila, luego columna.</p>
+            <ul><li><code>Y(2,:)</code>: toda la fila 2. Es todo lo que se conecta al nodo 2.</li><li><code>Y(:,3)</code>: toda la columna 3.</li><li><code>V(end)</code>: el último elemento, sin saber cuántos hay.</li></ul>
+            <p>MATLAB empieza a contar en 1, no en 0: el primer nodo es <code>V(1)</code>. Puedes probarlas en <a href="#indices">Señala con índices</a>.</p></div></details>
+          <details class="pregunta" data-tema="idx"><summary><span class="num">7</span><span>¿Cómo encontramos en una línea los buses con tensión menor a 0.95 pu?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Con un índice lógico. <code>V &lt; 0.95</code> regresa 1 donde se cumple y 0 donde no. <code>V(V &lt; 0.95)</code> regresa los valores, <code>bus(V &lt; 0.95)</code> los números de bus y <code>sum(V &lt; 0.95)</code> cuántos son.</p>
+            <p>Es la revisión de cada flujo de carga. En una red de cientos de buses lo hace en una línea en lugar de revisarlos uno por uno.</p></div></details>
+          <details class="pregunta" data-tema="idx"><summary><span class="num">8</span><span>¿Por qué isequal(Y, Y') da 0 aunque la Ybus sea simétrica?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque <code>Y'</code> transpone y además conjuga. Con complejos, −15j se vuelve +15j y la matriz ya no es igual. Para solo transponer se usa <code>Y.'</code>, y por eso la comprobación correcta es <code>isequal(Y, Y.')</code>, que da 1.</p>
+            <p>Con números reales no hay diferencia. En potencia casi todo es complejo, así que conviene acostumbrarse a <code>.'</code>.</p></div></details>
+          <details class="pregunta" data-tema="ops"><summary><span class="num">9</span><span>¿Cuándo usamos .* y cuándo *? Da un ejemplo de potencia.</span><span class="mas">+</span></summary><div class="resp">
+            <p><code>.*</code> multiplica elemento por elemento, nodo por nodo. <code>*</code> es el producto de matrices: fila por columna, multiplicando y sumando. En la potencia inyectada van los dos:</p>
+            <p><code>S = V.*conj(Ybus*V)</code></p>
+            <p><code>Ybus*V</code> da las corrientes inyectadas de toda la red. <code>V.*conj(I)</code> multiplica cada tensión por su propia corriente. Regla: con punto (<code>.*</code>, <code>./</code>, <code>.^</code>) es elemento por elemento; sin punto es álgebra de matrices.</p></div></details>
+          <details class="pregunta" data-tema="ops"><summary><span class="num">10</span><span>Si MATLAB no marca error, ¿ya podemos confiar en el resultado?</span><span class="mas">+</span></summary><div class="resp">
+            <p>No. MATLAB solo se queja cuando las dimensiones no dejan hacer la operación. Si se olvida el paréntesis y se escribe <code>V.*conj(Ybus).*V</code>, sale una matriz de 3×3 que no significa nada y no hay aviso.</p>
+            <p>Dos formas de revisarlo: con <code>size()</code>, porque la potencia debe ser de n×1; y con un caso chico que ya sepamos resolver a mano o en ETAP.</p></div></details>
+          <details class="pregunta" data-tema="ops"><summary><span class="num">11</span><span>¿Por qué resolvemos con A\b y no con inv(A)*b?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Dan lo mismo, pero <code>A\b</code> resuelve por eliminación (factorización LU) sin calcular la inversa. <code>inv(A)*b</code> calcula toda la inversa y luego multiplica: más lento y con más error de redondeo.</p>
+            <p>En potencia pesa más: la Ybus de una red real es casi toda ceros, pero su inversa sale llena. Newton-Raphson resuelve <code>dx = J\df</code> en cada iteración. Solo usamos <code>inv</code> cuando queremos la matriz completa, como la Zbus.</p></div></details>
+          <details class="pregunta" data-tema="ybus"><summary><span class="num">12</span><span>¿Cuál es la regla para armar la Ybus por inspección?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Primero cada impedancia se pasa a admitancia: y = 1/z.</p>
+            <ul><li><b>Diagonal Yii:</b> la suma de las admitancias que llegan al nodo i. Si al nodo 1 llegan las líneas 1-2 y 1-3, Y11 = y12 + y13.</li><li><b>Fuera de la diagonal Yij:</b> menos la admitancia entre i y j. Si no hay línea, es cero.</li></ul>
+            <p>Sale simétrica (sin desfasadores) y casi toda ceros en redes grandes. Con ella empiezan los flujos, el cortocircuito y la estabilidad.</p></div></details>
+          <details class="pregunta" data-tema="ybus"><summary><span class="num">13</span><span>¿Qué hace el for del script de la Ybus y por qué el contador es k y no i?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Da una vuelta por cada renglón de la tabla [desde hasta R X]. En cada vuelta saca los dos nodos, calcula y = 1/(R + jX), la suma en Y(i,i) y Y(j,j) y la resta en Y(i,j) y Y(j,i). Es la regla de a mano, pero igual sirve con 3 que con 300 líneas.</p>
+            <p>Usamos k porque i y j ya son los nodos, y además en MATLAB son la unidad imaginaria: si se usan como contador dejan de valer √−1. Por eso escribimos <code>1j</code>. Míralo vuelta por vuelta en el <a href="ejercicios-diapos-42-61.html#ej4">ejercicio 4</a>.</p></div></details>
+          <details class="pregunta" data-tema="ybus"><summary><span class="num">14</span><span>En el modelo π, ¿dónde se suma la B/2 y por qué?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Solo en la diagonal de los dos extremos: <code>Y(i,i) + 1j*B/2</code> y <code>Y(j,j) + 1j*B/2</code>. Las dos ramas de B/2 van del nodo a tierra, no unen dos nodos, por eso no aparecen fuera de la diagonal.</p>
+            <p>En líneas largas la capacitancia genera reactivos. Sin ella el flujo da tensiones y reactivos equivocados, y no se vería la sobretensión de una línea larga en vacío (efecto Ferranti).</p></div></details>
+          <details class="pregunta" data-tema="ybus"><summary><span class="num">15</span><span>¿Por qué sin generadores la Ybus no tiene inversa?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Si solo hay líneas, cada fila suma cero: la diagonal es la suma de las admitancias y fuera están las mismas con signo menos. Una matriz así es singular y MATLAB da una advertencia y resultados sin sentido.</p>
+            <p>Físicamente la red está flotando: nada la une a tierra. Al sumar 1/(jX") de cada generador en la diagonal de su nodo, las filas dejan de sumar cero y ya se puede invertir.</p></div></details>
+          <details class="pregunta" data-tema="ybus"><summary><span class="num">16</span><span>Con la Zbus, ¿cómo calculamos la falla trifásica en el nodo k y la tensión de otro nodo?</span><span class="mas">+</span></summary><div class="resp">
+            <p><code>If = Vf / Z(k,k)</code>. Z(k,k) es el Thévenin de toda la red visto desde el nodo fallado: es la ley de Ohm.</p>
+            <p><code>Vi = Vf − Z(i,k)*If</code>, y todas de una vez con <code>V = Vf − Z(:,k)*If</code>.</p>
+            <p>Con una sola columna de la Zbus sale todo el cortocircuito: la corriente y cómo se hunde la tensión en cada nodo. En el nodo fallado debe salir cero. Pruébalo en el <a href="ejercicios-diapos-42-61.html#ej5">ejercicio 5</a>.</p></div></details>
+        </div>
+      </div>
+    </section>
+
+    <section id="cierre" class="aparece">
+      <div class="cierre">
+        <div class="antetitulo" style="color:var(--naranja)">Para cerrar</div>
+        <h2>Lo esencial de la sesión</h2>
+        <p>Si contestaste bien la 1, 9, 11, 12 y 16, ya tienes lo más importante. Lo demás se refuerza con los cinco ejercicios.</p>
+        <div class="esencial"><span>V012 = A\Vabc</span><span>Tensiones en columna</span><span>* red completa · .* nodo por nodo</span><span>A\b y no inv(A)*b</span><span>Ybus por inspección</span><span>If = Vf / Zkk</span></div>
+      </div>
+      <nav class="vecinos" aria-label="Otras páginas">
+        <a href="../01-fundamentos/practica-1.html"><small>← Anterior · 01</small><b>Práctica 1: corriente nominal y cortocircuito</b></a>
+        <a class="sig" href="ejercicios-diapos-42-61.html"><small>Siguiente · 02 →</small><b>Los 5 ejercicios</b></a>
+      </nav>
+    </section>
+
+  </article>
+</div>
+
+<footer class="pie">
+  <img src="../img/logo-epsol.png" alt="EPSOL">
+  <span>Curso MATLAB para Sistemas Eléctricos de Potencia · 2026</span>
+</footer>
+
+<script src="../assets/matriz.js"></script>
+<script src="../assets/sitio.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const { C, suma, mul, conj, abs, polar } = Cx;
+const Y = [[C(0, -15), C(0, 10), C(0, 5)], [C(0, 10), C(0, -18), C(0, 8)], [C(0, 5), C(0, 8), C(0, -13)]];
+const V = [polar(1, 0), polar(0.98, -3), polar(0.96, -5)];
+const VN = ['1.00', '0.98', '0.96'];
+const cx = (z, d = 3) => { const r = Math.abs(z.re) < 5e-4 ? '' : z.re.toFixed(d).replace('-', '−'), i = Math.abs(z.im) < 5e-4 ? '' : `${Math.abs(z.im).toFixed(d)}i`; if (r && i) return `${r} ${z.im < 0 ? '−' : '+'} ${i}`; if (r) return r; if (i) return (z.im < 0 ? '−' : '') + i; return '0'; };
+const im = z => `${z.im < 0 ? '−' : ''}${Math.abs(z.im)}j`;
+const marcar = (g, v) => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+
+/* ---------- Señala con índices ---------- */
+const IDX = [
+  { e: 'Y(2,3)', c: [[1, 2]], t: 'Un solo elemento: fila 2, columna 3', p: 'Es la casilla de la línea 2-3. Vale 8j porque fuera de la diagonal va menos la admitancia de la línea, y esa admitancia es −8j.', d: '1×1' },
+  { e: 'Y(2,:)', c: [[1, 0], [1, 1], [1, 2]], t: 'Toda la fila 2', p: 'Todo lo que se conecta al nodo 2: su admitancia propia y las de las líneas que llegan a él.', d: '1×3' },
+  { e: 'Y(:,3)', c: [[0, 2], [1, 2], [2, 2]], t: 'Toda la columna 3', p: 'En la Zbus esta misma expresión da las tensiones de toda la red con falla en el nodo 3.', d: '3×1' },
+  { e: 'diag(Y)', c: [[0, 0], [1, 1], [2, 2]], t: 'La diagonal como columna', p: 'Las admitancias propias de cada nodo. Son las únicas casillas donde se suma la B/2 y los generadores.', d: '3×1' },
+  { e: 'Y(1:2,1:2)', c: [[0, 0], [0, 1], [1, 0], [1, 1]], t: 'Un bloque de 2×2', p: 'Los dos puntos entre números dan un rango. Se usa para separar los buses PQ de los PV en el jacobiano.', d: '2×2' },
+  { e: 'V(end)', v: [2], t: 'El último elemento de V', p: 'El último nodo, sin saber cuántos hay. Si mañana la red tiene 300 nodos, el script no cambia.', d: '1×1' },
+  { e: 'V(V < 0.97)', v: [2], t: 'Solo los que cumplen la condición', p: 'V < 0.97 da [0; 0; 1] y ese vector de unos y ceros filtra. Es la revisión de buses fuera de banda.', d: '1×1' },
+  { e: 'Y(0,1)', err: true, t: 'Error: índice fuera de rango', p: 'MATLAB cuenta desde 1. Y(0,1) no existe y marca «Index in position 1 is invalid». El primer nodo es 1.', d: 'error' }
+];
+const iMat = $('iMat'), iVec = $('iVec');
+iMat.innerHTML = Y.flatMap(f => f.map(z => `<span>${im(z)}</span>`)).join('');
+iVec.innerHTML = VN.map(v => `<span>${v}</span>`).join('');
+$('iExpr').innerHTML = IDX.map((x, n) => `<button type="button" data-v="${n}" aria-pressed="false">${x.e}</button>`).join('');
+function indice(n) {
+  const x = IDX[n];
+  marcar($('iExpr'), String(n));
+  [...iMat.children].forEach((s, k) => s.classList.toggle('toca', !!x.c && x.c.some(([a, b]) => a * 3 + b === k)));
+  [...iVec.children].forEach((s, k) => s.classList.toggle('toca', !!x.v && x.v.includes(k)));
+  const ver = $('iVer'); ver.className = 'veredicto' + (x.err ? ' mal' : '');
+  ver.innerHTML = `<b>${x.t}</b><p>${x.p}</p><span class="dim">&gt;&gt; ${x.e}   →   ${x.err ? 'Error' : 'tamaño ' + x.d}</span>`;
+}
+$('iExpr').addEventListener('click', e => { const b = e.target.closest('button'); if (b) indice(+b.dataset.v); });
+
+/* ---------- Con punto o sin punto ---------- */
+const OPS = ['Y*V', 'V.*conj(Y*V)', 'V.*conj(Y).*V', 'V*conj(Y*V)', 'sum(V.*conj(Y*V))', "isequal(Y, Y')", "isequal(Y, Y.')"];
+let forma = 'col', op = 1;
+const Iny = Y.map(f => f.reduce((s, z, k) => suma(s, mul(z, V[k])), C(0)));
+const S = V.map((v, k) => mul(v, conj(Iny[k])));
+function resultado() {
+  const col = forma === 'col', o = OPS[op];
+  let r = {};
+  if (o === 'Y*V') r = col ? { b: 'Corrientes inyectadas', p: 'Matriz de 3×3 por columna de 3×1: fila por columna. Una corriente por nodo.', d: '3×1', m: Iny.map(z => [z]) } : { mal: 1, b: 'Error de dimensiones', p: 'Y es de 3×3 y V es de 1×3. Para multiplicar con *, las columnas de Y deben ser iguales a las filas de V. Se arregla con V.\'', d: 'Incorrect dimensions for matrix multiplication' };
+  else if (o === 'V.*conj(Y*V)') r = col ? { b: 'Potencia de cada nodo', p: 'Y*V da las corrientes y .* multiplica cada tensión por su propia corriente. El nodo 1 genera y los nodos 2 y 3 consumen.', d: '3×1', m: S.map(z => [z]) } : { mal: 1, b: 'Error de dimensiones', p: 'Falla primero Y*V, por la misma razón que arriba: V está en fila.', d: 'Incorrect dimensions for matrix multiplication' };
+  else if (o === 'V.*conj(Y).*V') { const M = Y.map((f, a) => f.map((z, b) => col ? mul(mul(V[a], conj(z)), V[a]) : mul(mul(V[b], conj(z)), V[b]))); r = { ojo: 1, b: 'Corre sin error, pero no significa nada', p: `Se olvidó el paréntesis. MATLAB expande V a lo ${col ? 'ancho' : 'alto'} y da una matriz de 3×3. No hay aviso: por eso se revisa con size(S).`, d: '3×3', m: M }; }
+  else if (o === 'V*conj(Y*V)') r = col ? { mal: 1, b: 'Error de dimensiones', p: 'Columna de 3×1 por columna de 3×1 no se puede con *. Aquí iba .* para ir nodo por nodo.', d: 'Incorrect dimensions for matrix multiplication' } : { mal: 1, b: 'Error de dimensiones', p: 'Falla Y*V porque V está en fila.', d: 'Incorrect dimensions for matrix multiplication' };
+  else if (o === 'sum(V.*conj(Y*V))') r = col ? { b: 'Pérdidas de la red', p: 'La suma de lo que entra en todos los nodos es lo que se queda en la red. Sin resistencias, P da cero y solo quedan los reactivos de las líneas.', d: '1×1', m: [[S.reduce((a, z) => suma(a, z), C(0))]] } : { mal: 1, b: 'Error de dimensiones', p: 'Falla Y*V porque V está en fila.', d: 'Incorrect dimensions for matrix multiplication' };
+  else if (o === "isequal(Y, Y')") r = { ojo: 1, b: 'Da 0 aunque Y sea simétrica', p: "El apóstrofo solo transpone y conjuga: −15j pasa a +15j. No depende de cómo esté escrita V.", d: 'ans = 0 (logical)' };
+  else r = { b: 'Da 1: la Ybus es simétrica', p: "Con punto apóstrofo solo se transpone. Es la comprobación correcta con números complejos.", d: 'ans = 1 (logical)' };
+  const ver = $('pVer'); ver.className = 'veredicto' + (r.mal ? ' mal' : r.ojo ? ' ojo' : '');
+  ver.innerHTML = `<b>${r.b}</b><p>${r.p}</p><span class="dim">&gt;&gt; ${o}   →   ${r.mal ? 'Error: ' : ''}${r.d}</span>`;
+  $('pRes').innerHTML = r.m ? `<div class="matriz" style="--n:${r.m[0].length}">${r.m.flat().map(z => `<span>${cx(z)}</span>`).join('')}</div>` : '';
+  marcar($('pExpr'), String(op));
+}
+$('pExpr').innerHTML = OPS.map((o, n) => `<button type="button" data-v="${n}" aria-pressed="false">${o}</button>`).join('');
+$('pExpr').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { op = +b.dataset.v; resultado(); } });
+$('pForma').addEventListener('cambio', e => { forma = e.detail; resultado(); });
+
+indice(1); resultado();
+}
+</script>
 </body>
 </html>

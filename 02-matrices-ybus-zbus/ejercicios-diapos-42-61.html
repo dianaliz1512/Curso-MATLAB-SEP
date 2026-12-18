@@ -3,179 +3,215 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MATLAB para SEP – Ejercicios de la sesión (diapos 42 a 61)</title>
-<style>
-  :root{--navy:#021A3A;--blue:#1FA0C8;--blue2:#249FD9;--teal:#43C2C3;--green:#7ED957;--orange:#F7891E;--light:#f2f8fb;}
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:Arial,Helvetica,sans-serif;color:var(--navy);line-height:1.55}
-  .top{height:10px;background:linear-gradient(90deg,var(--blue) 0 35%,var(--teal) 35% 75%,var(--green) 75%)}
-  .wrap{max-width:880px;margin:0 auto;padding:34px 24px 60px}
-  .kicker{color:var(--orange);font-weight:700;letter-spacing:.08em;font-size:13px}
-  h1{font-size:30px;line-height:1.15;margin:6px 0 8px}
-  .rule{width:110px;height:6px;background:var(--orange);margin:12px 0 18px}
-  .lead{font-size:17px;font-weight:700;color:var(--blue2);margin-bottom:10px}
-  .ex{border:2px solid var(--blue);border-radius:14px;padding:18px 20px;margin:22px 0}
-  .ex h2{font-size:20px;margin-bottom:2px}
-  .tags{margin:6px 0 10px}
-  .tag{display:inline-block;background:var(--navy);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;margin-right:4px}
-  .ex p{margin-bottom:8px}
-  .ex ol{margin:6px 0 10px 22px}
-  .ex li{margin-bottom:4px}
-  code{background:#eef5f9;padding:1px 5px;border-radius:4px;font-family:Consolas,Menlo,monospace;font-size:14px}
-  pre{background:#0d2340;color:#e8f1f8;padding:14px 16px;border-radius:10px;overflow-x:auto;font-family:Consolas,Menlo,monospace;font-size:14px;line-height:1.45;margin:8px 0}
-  pre .c{color:#7fc8e0}
-  details{margin-top:8px;border-left:5px solid var(--orange);padding:6px 14px;background:#fff7ef;border-radius:0 10px 10px 0}
-  details.hint{border-left-color:var(--teal);background:var(--light)}
-  summary{font-weight:700;cursor:pointer}
-  .res{font-weight:700;color:var(--blue2)}
-  .box{border:2px solid var(--blue);border-radius:14px;padding:14px 18px;background:var(--light);margin:16px 0}
-  .box h3{color:var(--blue);font-size:15px;letter-spacing:.04em;margin-bottom:6px}
-  .fx{background:#fff;border:2px dashed var(--teal);border-radius:10px;padding:10px 14px;margin:8px 0 10px;font-size:16px}
-  .fx b{color:var(--blue);font-size:13px;letter-spacing:.05em;display:block;margin-bottom:4px}
-  .fx span{display:inline-block;margin-right:22px;font-family:"Cambria Math",Cambria,Georgia,serif;font-size:17px}
-  .step{margin:8px 0 4px;font-weight:700;color:var(--navy)}
-  .sol ol{margin:4px 0 8px 22px}.sol li{margin-bottom:3px}
-  .why{font-size:14.5px;background:#fff;border-left:4px solid var(--blue);padding:6px 10px;margin:8px 0}
-  .bottom{height:12px;background:var(--orange)}
-  .volver{display:inline-block;margin-bottom:14px;color:var(--blue2);font-weight:700;text-decoration:none}
-  @media print{details{display:block}details>*{display:block}}
-</style>
+<title>Ejercicios: secuencias, matrices, Ybus y falla · Curso MATLAB para SEP</title>
+<meta name="claude:search" content="Ejercicios del módulo de matrices, Ybus y Zbus de un curso de MATLAB para sistemas de potencia: componentes simétricas, perfil de tensiones, potencia por nodo, Ybus con un for y falla trifásica con la Zbus. Con pistas, soluciones y simuladores.">
+<meta name="description" content="Módulo 02 del curso de MATLAB para SEP: cinco ejercicios con pista, solución explicada y simuladores para Fortescue, perfil de tensiones, Ybus paso a paso y falla con Zbus.">
+<meta name="theme-color" content="#F7F5F0">
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/estilo.css">
+<link rel="stylesheet" href="../assets/modulo.css">
+<style>.enunciado{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:start}.enunciado ol{margin:10px 0 0;padding-left:20px}.enunciado li{margin:6px 0}.etiquetas{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}.etiquetas span{font:600 12px var(--mono);padding:4px 10px;border-radius:99px;background:rgba(31,160,200,.1);color:#137FA1}.etiquetas span.diapo{background:rgba(247,137,30,.12);color:#B75F0C}details.desplegable{margin-top:14px;border-radius:16px;background:#fff;box-shadow:var(--sombra);overflow:hidden}details.desplegable>summary{cursor:pointer;list-style:none;padding:15px 20px;font-weight:600;display:flex;align-items:center;gap:10px}details.desplegable>summary::-webkit-details-marker{display:none}details.desplegable>summary::before{content:'';width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .25s}details.desplegable[open]>summary::before{transform:rotate(45deg)}details.desplegable>div{padding:0 20px 18px}details.desplegable.pista>summary{color:#B75F0C}details.desplegable.sol>summary{color:#137FA1}.salida{display:grid;gap:6px;margin:12px 0}.salida div{font:14px var(--mono);padding:8px 12px;border-radius:10px;background:var(--papel)}.widget{margin-top:20px}.fas2 svg{width:100%;height:auto;display:block}.fas2 text{font:600 12px var(--mono)}.fas2 .circ{fill:none;stroke:rgba(255,255,255,.14)}.fas2 .eje{stroke:rgba(255,255,255,.1)}.fas2 line.f{stroke-width:3;stroke-linecap:round;transition:all .35s var(--salida)}.barras-v svg{width:100%;height:auto;display:block}.barras-v text{font:12px var(--mono);fill:var(--gris)}.barras-v .b{transition:fill .3s,height .3s,y .3s}.barras-v .lim{stroke:var(--naranja);stroke-width:2;stroke-dasharray:6 5}.paso-cod{font:13.5px/1.75 var(--mono);background:var(--marino);color:#CFE0F2;border-radius:16px;padding:14px 16px;overflow-x:auto;white-space:pre}.paso-cod .l{display:block;padding:0 8px;border-radius:6px;transition:background .3s}.paso-cod .l.on{background:rgba(247,137,30,.25);color:#fff}.ybus-rej{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}.ybus-rej .matriz{color:#fff;--n:3}.ybus-rej .matriz span{min-width:118px}.red3 svg{width:100%;height:auto;display:block}.red3 text{font:600 13px var(--mono);fill:#fff}.red3 .ln{stroke:rgba(255,255,255,.45);stroke-width:3}.red3 .nodo{fill:#0B2D57;stroke:var(--cian);stroke-width:3;cursor:pointer;transition:fill .3s,stroke .3s}.red3 .nodo.falla{fill:var(--naranja);stroke:#fff}.red3 .gen{fill:none;stroke:#5EE0B4;stroke-width:2.4}.red3 .v{font:500 12px var(--mono);fill:#B9C9DC}.red3 .rayo{fill:var(--naranja);transition:opacity .3s}@media (max-width:820px){.enunciado,.ybus-rej{grid-template-columns:1fr}}</style>
 </head>
 <body>
-<div class="top"></div>
-<div class="wrap">
-  <a class="volver" href="../index.html">← Volver al curso</a>
-  <div class="kicker">MATLAB PARA SEP · PRÁCTICA · DIAPOS 42 A 61</div>
-  <h1>5 ejercicios: secuencias, matrices, Ybus y falla</h1>
-  <div class="rule"></div>
-  <p class="lead">Un ejercicio por tema de hoy. Primero se intenta solo; luego se abre la pista y al final la solución.</p>
-  <div class="box"><h3>ANTES DE EMPEZAR</h3>
-  <p>Abre un script nuevo (New Script) y empieza siempre con <code>clc; clear;</code>. Si un resultado no coincide, revisa primero con <code>size()</code> que las dimensiones sean las correctas.</p>
-  <p>Todo va en p.u. Las respuestas salen con <code>i</code> aunque escribas <code>j</code>.</p></div>
+<div class="progreso" aria-hidden="true"></div>
+<header class="barra">
+  <a class="marca" href="../"><img src="../img/logo-epsol.png" alt="EPSOL"><span>Curso MATLAB para SEP</span></a>
+  <nav aria-label="Navegación del curso">
+    <a href="retro-diapos-42-61.html" class="opc">← 02</a>
+    <a href="../#modulos">Todos los módulos</a>
+  </nav>
+</header>
+<div class="cabeza-mod">
+  <div class="numero" aria-hidden="true">02</div>
+  <div class="antetitulo aparece">Módulo 02 · Práctica · diapos 42 a 61</div>
+  <h1 class="aparece" style="--retraso:.05s">Cinco ejercicios: <span>secuencias, matrices, Ybus y falla</span></h1>
+  <p class="bajada aparece" style="--retraso:.1s">Un ejercicio por tema de la sesión. Primero se intenta solo, luego se abre la pista y al final la solución. Cada uno tiene algo que se puede mover para ver qué pasa.</p>
+  <div class="fichas aparece" style="--retraso:.15s"><a class="ficha" href="#ej1"><small>PRUEBA</small> Fortescue en vivo</a><a class="ficha" href="#ej4"><small>PRUEBA</small> Ybus vuelta por vuelta</a><a class="ficha" href="#ej5"><small>PRUEBA</small> Falla en cualquier nodo</a><a class="ficha" href="https://drive.google.com/drive/folders/1tIa47eihxgTNMFV4Q6AOG8-BzEMUPkmb" target="_blank" rel="noopener"><small>DRIVE</small> Carpeta del módulo</a></div>
+  <nav class="sub-nav aparece" style="--retraso:.2s" aria-label="Páginas del módulo"><a href="retro-diapos-42-61.html">Retroalimentación</a><a href="ejercicios-diapos-42-61.html" aria-current="page">Ejercicios</a></nav>
+</div>
+<div class="cuerpo">
+  <aside class="indice" aria-label="En esta página">
+    <b>EN ESTA PÁGINA</b>
+    <ol><li><a href="#antes">Antes de empezar</a></li><li><a href="#ej1">1 · Desbalance</a></li><li><a href="#ej2">2 · Perfil de tensiones</a></li><li><a href="#ej3">3 · Potencia por nodo</a></li><li><a href="#ej4">4 · Ybus con un for</a></li><li><a href="#ej5">5 · Falla con la Zbus</a></li><li><a href="#comandos">Comandos</a></li></ol>
+  </aside>
+  <article>
+    <section id="antes" class="aparece">
+      <div class="antetitulo">Antes de empezar</div>
+      <h2>Un script nuevo y tres costumbres</h2>
+      <div class="claves panel">
+        <div class="clave"><b>Empieza limpio</b><p>Cada ejercicio en un script nuevo que empiece con <code>clc; clear;</code>. Así ningún resultado viejo se cuela en el nuevo.</p></div>
+        <div class="clave"><b>Revisa dimensiones</b><p>Si un resultado no coincide, lo primero es <code>size()</code>. Casi siempre el error es una fila donde iba una columna.</p></div>
+        <div class="clave"><b>Todo en pu</b><p>Las respuestas salen con <code>i</code> aunque escribas <code>j</code>. Para MATLAB son lo mismo.</p></div>
+      </div>
+    </section>
 
-  <div class="ex">
-    <h2>Ejercicio 1. Desbalance de tensión con componentes simétricas</h2>
-    <div class="tags"><span class="tag">Fortescue</span><span class="tag">A\b</span><span class="tag">abs · angle</span><span class="tag">diapos 42–44</span></div>
-    <p>En un tablero se midieron las tensiones de fase: <b>Va = 1∠0°</b>, <b>Vb = 0.9∠−120°</b> y <b>Vc = 1∠120°</b> p.u. (la fase b está baja).</p>
-    <ol>
-      <li>Arma el operador <code>a</code> y la matriz de Fortescue <code>A</code>.</li>
-      <li>Escribe las tres fases en un vector columna con <code>pol</code>.</li>
-      <li>Obtén V0, V1 y V2 con su magnitud y ángulo en grados.</li>
-      <li>Calcula el desbalance en % como |V2| / |V1| × 100.</li>
-    </ol>
-    <div class="fx"><b>FÓRMULAS</b><span>a = 1∠120°</span><span>Vabc = A · V012</span><span>V012 = A \ Vabc</span><span>% desb = |V2|/|V1|·100</span></div>
-    <details class="hint"><summary>Pista</summary><p><code>a = exp(1j*2*pi/3)</code> y <code>A = [1 1 1; 1 a^2 a; 1 a a^2]</code>. Para el fasor: <code>pol = @(m,d) m*exp(1j*deg2rad(d))</code>. El tercer elemento de V012 es V2: <code>V012(3)</code>.</p></details>
-    <details class="sol"><summary>Solución detallada</summary>
-<p class="step">1) Qué esperar antes de calcular</p>
-<ol><li>Si las tres fases fueran iguales, V0 y V2 darían cero y V1 daría 1.</li>
-<li>Como solo la fase b bajó 10 %, V1 baja un poco y V0 y V2 aparecen pequeños.</li></ol>
-<p class="step">2) En MATLAB</p>
-<pre>clc; clear;
-pol = @(m,d) m*exp(1j*deg2rad(d));   <span class="c">% magnitud y grados → complejo</span>
-a = exp(1j*2*pi/3);                   <span class="c">% operador a: gira 120°</span>
+    <section id="ej1" class="aparece">
+      <div class="antetitulo">Ejercicio 1</div>
+      <h2>Desbalance de tensión con componentes simétricas</h2>
+      <div class="etiquetas"><span>Fortescue</span><span>A\b</span><span>abs · angle</span><span class="diapo">diapos 42–44</span></div>
+      <div class="enunciado">
+        <div>
+          <p>En un tablero se midieron las tensiones de fase Va = 1∠0°, Vb = 0.9∠−120° y Vc = 1∠120° pu. La fase b está baja.</p>
+          <ol><li>Arma el operador <i>a</i> y la matriz de Fortescue A.</li><li>Escribe las tres fases en un vector columna.</li><li>Obtén V0, V1 y V2 con magnitud y ángulo en grados.</li><li>Calcula el desbalance como |V2| / |V1| × 100.</li></ol>
+        </div>
+        <div class="formula">a = 1∠120°<br>Vabc = A · V012<br>V012 = A \ Vabc<br>desbalance = |V2| / |V1| · 100</div>
+      </div>
+      <details class="desplegable pista"><summary>Pista</summary><div><p><code>a = exp(1j*2*pi/3)</code> y <code>A = [1 1 1; 1 a^2 a; 1 a a^2]</code>. Para escribir un fasor: <code>pol = @(m,d) m*exp(1j*deg2rad(d))</code>. El tercer elemento de V012 es V2: <code>V012(3)</code>.</p></div></details>
+      <details class="desplegable sol"><summary>Solución explicada</summary><div>
+        <p>Antes de calcular: si las tres fases fueran iguales, V0 y V2 darían cero y V1 daría 1. Como solo la fase b bajó 10 %, V1 baja un poco y aparecen V0 y V2 pequeños.</p>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>ejercicio_1.m</span></div>
+<pre><code>clc; clear;
+pol = @(m,d) m*<span class="n">exp</span>(1j*<span class="n">deg2rad</span>(d));   <span class="c">% magnitud y grados -&gt; complejo</span>
+a = <span class="n">exp</span>(1j*2*pi/3);                   <span class="c">% operador a: gira 120°</span>
 A = [1 1 1; 1 a^2 a; 1 a a^2];        <span class="c">% matriz de Fortescue</span>
 Vabc = [pol(1,0); pol(0.9,-120); pol(1,120)];
 V012 = A\Vabc;                        <span class="c">% de fases a secuencias</span>
-mag = abs(V012)
-ang = rad2deg(angle(V012))
-desb = abs(V012(3))/abs(V012(2))*100</pre>
-<p class="step">3) Lo que debe salir</p>
-<ol><li>|V0| = <b>0.0333</b> ∠ 60°</li>
-<li>|V1| = <b>0.9667</b> ∠ 0°</li>
-<li>|V2| = <b>0.0333</b> ∠ −60°</li>
-<li>Desbalance = <span class="res">3.45 %</span></li></ol>
-<div class="why"><b>¿Por qué así?</b> En campo medimos fases, por eso usamos <code>A\Vabc</code> (de fases a secuencias). Comprobación: <code>A*V012</code> debe regresar <code>Vabc</code>.</div>
-</details>
-  </div>
+mag  = <span class="n">abs</span>(V012)
+ang  = <span class="n">rad2deg</span>(<span class="n">angle</span>(V012))
+desb = <span class="n">abs</span>(V012(3))/<span class="n">abs</span>(V012(2))*100</code></pre></div>
+<div class="codigo consola" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Lo que debe salir</span></div>
+<pre><code>|V0| = 0.0333 ∠  60°
+|V1| = 0.9667 ∠   0°
+|V2| = 0.0333 ∠ -60°
+desb = 3.4483</code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Pasa tres fasores de fase a sus tres componentes de secuencia y mide qué tanto pesa la negativa frente a la positiva.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>El desbalance de tensión calienta motores por la corriente de secuencia negativa. Un relevador 46 o 47 mide justo esto. En campo medimos fases, por eso vamos de fases a secuencias.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p><code>A\Vabc</code> resuelve el sistema sin calcular la inversa, que es más exacto y más rápido. Para comprobar, <code>A*V012</code> debe regresar Vabc.</p></div>
+        </div>
+      </div></details>
+      <div class="simulador widget aparece">
+        <div class="antetitulo" style="color:var(--naranja)">Muévelo</div>
+        <h3 style="color:#fff;margin:4px 0 6px">¿Qué tanto desbalance da cada medición?</h3>
+        <p>Baja o gira la fase b y mira cómo aparecen V0 y V2. Con 0.9∠−120° sale el 3.45 % del ejercicio.</p>
+        <div class="mandos-sim">
+          <div class="control"><label for="fMag">|Vb| <output id="oMag"></output></label><input type="range" id="fMag" min="0.6" max="1.1" step="0.01" value="0.9"></div>
+          <div class="control"><label for="fAng">Ángulo de Vb <output id="oAng"></output></label><input type="range" id="fAng" min="-150" max="-90" step="1" value="-120"></div>
+        </div>
+        <div class="sim-rejilla">
+          <div class="fas2"><span class="mando-titulo">Fases medidas</span><svg id="fAbc" viewBox="0 0 300 230" role="img" aria-label="Fasores Va, Vb y Vc"></svg></div>
+          <div class="fas2"><span class="mando-titulo">Secuencias (V0 y V2 aumentadas ×5)</span><svg id="f012" viewBox="0 0 300 230" role="img" aria-label="Fasores V0, V1 y V2"></svg></div>
+        </div>
+        <div class="lecturas">
+          <div class="lectura"><span>V0</span><b id="rV0"></b></div>
+          <div class="lectura"><span>V1</span><b id="rV1"></b></div>
+          <div class="lectura"><span>V2</span><b id="rV2"></b></div>
+          <div class="lectura"><span>Desbalance</span><b id="rDes"></b></div>
+        </div>
+        <div class="sim-pie"><span class="aviso" id="fAviso" aria-live="polite"></span><button type="button" class="boton chico" id="fReset">Regresar al ejercicio</button></div>
+      </div>
+    </section>
 
-  <div class="ex">
-    <h2>Ejercicio 2. Revisar el perfil de tensiones</h2>
-    <div class="tags"><span class="tag">vectores</span><span class="tag">dos puntos</span><span class="tag">índices lógicos</span><span class="tag">diapos 45–48</span></div>
-    <p>Un flujo de carga dio estas tensiones en 6 buses (p.u.): <b>1.02, 0.97, 0.93, 1.01, 0.94, 0.99</b>. El límite inferior es <b>0.95 p.u.</b></p>
-    <ol>
-      <li>Guarda las tensiones en el vector <code>V</code> y crea el vector de números de bus <code>bus = 1:6</code>.</li>
-      <li>¿Cuántos buses están por debajo de 0.95?</li>
-      <li>¿Cuáles son esas tensiones y en qué buses están?</li>
-      <li>¿Cuál es la tensión más baja y en qué bus? ¿Cuánto vale la tensión del último bus?</li>
-    </ol>
-    <div class="fx"><b>IDEA</b><span>V &lt; 0.95 da 1 donde se cumple y 0 donde no</span></div>
-    <details class="hint"><summary>Pista</summary><p><code>sum(V &lt; 0.95)</code> cuenta los unos. <code>V(V &lt; 0.95)</code> da los valores y <code>bus(V &lt; 0.95)</code> los números de bus. Para el último: <code>V(end)</code>. 🆕 <code>[Vmin, k] = min(V)</code> funciona igual que <code>max</code> con dos salidas (ejercicio 2 de la vez pasada).</p></details>
-    <details class="sol"><summary>Solución detallada</summary>
-<p class="step">1) A mano</p>
-<ol><li>Por debajo de 0.95 están 0.93 (bus 3) y 0.94 (bus 5): <b>2 buses</b>.</li>
-<li>La más baja es 0.93 en el bus 3. El último bus vale 0.99.</li></ol>
-<p class="step">2) En MATLAB</p>
-<pre>clc; clear;
+    <section id="ej2" class="aparece">
+      <div class="antetitulo">Ejercicio 2</div>
+      <h2>Revisar el perfil de tensiones</h2>
+      <div class="etiquetas"><span>vectores</span><span>dos puntos</span><span>índices lógicos</span><span class="diapo">diapos 45–48</span></div>
+      <div class="enunciado">
+        <div>
+          <p>Un flujo de carga dio estas tensiones en 6 buses, en pu: 1.02, 0.97, 0.93, 1.01, 0.94, 0.99. El límite inferior es 0.95 pu.</p>
+          <ol><li>Guarda las tensiones en el vector <code>V</code> y crea <code>bus = 1:6</code>.</li><li>¿Cuántos buses están debajo de 0.95?</li><li>¿Cuáles son esas tensiones y en qué buses están?</li><li>¿Cuál es la más baja y en qué bus? ¿Cuánto vale el último bus?</li></ol>
+        </div>
+        <div class="formula">V &lt; 0.95<small>da 1 donde se cumple y 0 donde no. Con eso se cuenta y se filtra.</small></div>
+      </div>
+      <details class="desplegable pista"><summary>Pista</summary><div><p><code>sum(V &lt; 0.95)</code> cuenta los unos. <code>V(V &lt; 0.95)</code> da los valores y <code>bus(V &lt; 0.95)</code> los números de bus. Para el último, <code>V(end)</code>. <code>[Vmin, k] = min(V)</code> funciona igual que <code>max</code> con dos salidas.</p></div></details>
+      <details class="desplegable sol"><summary>Solución explicada</summary><div>
+        <p>A mano: debajo de 0.95 están 0.93 (bus 3) y 0.94 (bus 5). La más baja es 0.93 en el bus 3 y el último bus vale 0.99.</p>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>ejercicio_2.m</span></div>
+<pre><code>clc; clear;
 V   = [1.02 0.97 0.93 1.01 0.94 0.99];
 bus = 1:6;                     <span class="c">% 1 2 3 4 5 6</span>
-nBajos = sum(V &lt; 0.95)         <span class="c">% cuántos cumplen</span>
-Vbajos = V(V &lt; 0.95)           <span class="c">% cuáles valores</span>
+nBajos   = <span class="n">sum</span>(V &lt; 0.95)       <span class="c">% cuántos cumplen</span>
+Vbajos   = V(V &lt; 0.95)         <span class="c">% cuáles valores</span>
 busBajos = bus(V &lt; 0.95)       <span class="c">% en qué buses</span>
-[Vmin, k] = min(V)             <span class="c">% el más bajo y su posición</span>
-Vult = V(end)                  <span class="c">% último bus</span></pre>
-<p class="step">3) Lo que debe salir</p>
-<ol><li>nBajos = <b>2</b></li>
-<li>Vbajos = <b>0.9300 0.9400</b> y busBajos = <b>3 5</b></li>
-<li>Vmin = <b>0.9300</b> en k = <b>3</b>; Vult = <b>0.9900</b></li></ol>
-<div class="why"><b>¿Por qué así?</b> La misma condición <code>V &lt; 0.95</code> sirve para filtrar dos vectores distintos porque tienen el mismo tamaño: la posición 3 de <code>V</code> corresponde a la posición 3 de <code>bus</code>. Así se revisan cientos de buses en una línea.</div>
-</details>
-  </div>
+[Vmin, k] = <span class="n">min</span>(V)             <span class="c">% el más bajo y su posición</span>
+Vult = V(<span class="k">end</span>)                  <span class="c">% último bus</span></code></pre></div>
+<div class="codigo consola" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Lo que debe salir</span></div>
+<pre><code>nBajos   = 2
+Vbajos   = 0.9300  0.9400
+busBajos = 3  5
+Vmin = 0.9300    k = 3
+Vult = 0.9900</code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Usa una sola condición para contar, sacar los valores y sacar los números de bus que no cumplen.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Es la revisión que se hace después de cada flujo de carga: qué buses quedan fuera de banda. En una red de 300 buses es la misma línea de código.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>La misma máscara sirve para dos vectores distintos porque tienen el mismo tamaño: la posición 3 de <code>V</code> corresponde a la posición 3 de <code>bus</code>. No hace falta un <code>for</code> con <code>if</code>.</p></div>
+        </div>
+      </div></details>
+      <div class="panel widget aparece">
+        <div class="antetitulo">Muévelo</div>
+        <h3 style="margin:4px 0 6px">Sube o baja el límite y mira qué buses salen</h3>
+        <div class="control" style="max-width:420px"><label for="pLim">Límite inferior <output id="oLim"></output></label><input type="range" id="pLim" min="0.9" max="1.02" step="0.005" value="0.95"></div>
+        <div class="barras-v"><svg id="pBar" viewBox="0 0 620 230" role="img" aria-label="Tensión de cada bus contra el límite"></svg></div>
+        <div class="salida" id="pSalida"></div>
+      </div>
+    </section>
 
-  <div class="ex">
-    <h2>Ejercicio 3. Potencia inyectada en cada nodo</h2>
-    <div class="tags"><span class="tag">* contra .*</span><span class="tag">conj</span><span class="tag">size</span><span class="tag">diapos 50–51</span></div>
-    <p>Usa la Ybus de la Práctica 2 y estas tensiones nodales:</p>
-    <p><code>Y = [-15j 10j 5j; 10j -18j 8j; 5j 8j -13j]</code><br>V1 = 1∠0°, V2 = 0.98∠−3°, V3 = 0.96∠−5° p.u.</p>
-    <ol>
-      <li>Calcula las corrientes inyectadas I = Y·V.</li>
-      <li>Calcula la potencia de cada nodo S = V·I* y revisa con <code>size</code> que sea de 3×1.</li>
-      <li>Suma las tres potencias. ¿Por qué la parte real da prácticamente cero?</li>
-    </ol>
-    <div class="fx"><b>FÓRMULAS</b><span>I = Ybus · V</span><span>S = V · I*  (nodo por nodo)</span></div>
-    <details class="hint"><summary>Pista</summary><p><code>I = Y*V</code> es matriz por vector (sin punto). <code>S = V.*conj(I)</code> es nodo por nodo (con punto). Las tensiones van en columna.</p></details>
-    <details class="sol"><summary>Solución detallada</summary>
-<p class="step">1) En MATLAB</p>
-<pre>clc; clear;
-pol = @(m,d) m*exp(1j*deg2rad(d));
+    <section id="ej3" class="aparece">
+      <div class="antetitulo">Ejercicio 3</div>
+      <h2>Potencia inyectada en cada nodo</h2>
+      <div class="etiquetas"><span>* contra .*</span><span>conj</span><span>size</span><span class="diapo">diapos 50–51</span></div>
+      <div class="enunciado">
+        <div>
+          <p>Usa la Ybus de la práctica 2 y las tensiones V1 = 1∠0°, V2 = 0.98∠−3°, V3 = 0.96∠−5° pu.</p>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Ybus de la práctica 2</span></div>
+<pre><code>Y = [-15j 10j 5j; 10j -18j 8j; 5j 8j -13j];</code></pre></div>
+          <ol><li>Calcula las corrientes inyectadas I = Y·V.</li><li>Calcula la potencia de cada nodo S = V·I* y revisa con <code>size</code> que sea de 3×1.</li><li>Suma las tres potencias. ¿Por qué la parte real da prácticamente cero?</li></ol>
+        </div>
+        <div class="formula">I = Ybus · V<br>S = V · I*<small>La primera es matriz por vector; la segunda es nodo por nodo.</small></div>
+      </div>
+      <details class="desplegable pista"><summary>Pista</summary><div><p><code>I = Y*V</code> es matriz por vector, sin punto. <code>S = V.*conj(I)</code> es nodo por nodo, con punto. Las tensiones van en columna.</p></div></details>
+      <details class="desplegable sol"><summary>Solución explicada</summary><div>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>ejercicio_3.m</span></div>
+<pre><code>clc; clear;
+pol = @(m,d) m*<span class="n">exp</span>(1j*<span class="n">deg2rad</span>(d));
 Y = [-15j 10j 5j; 10j -18j 8j; 5j 8j -13j];
 V = [pol(1,0); pol(0.98,-3); pol(0.96,-5)];   <span class="c">% columna</span>
 I = Y*V                       <span class="c">% matriz × vector</span>
-S = V.*conj(I)                <span class="c">% nodo por nodo</span>
-size(S)                       <span class="c">% debe ser 3 1</span>
-Stot = sum(S)</pre>
-<p class="step">2) Lo que debe salir</p>
-<ol><li>S1 = <b>0.931 + 0.432i</b> (el nodo 1 genera)</li>
-<li>S2 = <b>−0.250 − 0.021i</b> y S3 = <b>−0.681 − 0.323i</b> (los nodos 2 y 3 consumen)</li>
-<li>size(S) = <b>3 1</b></li>
-<li>Stot ≈ <span class="res">0 + 0.088i p.u.</span></li></ol>
-<div class="why"><b>¿Por qué así?</b> La suma de potencias inyectadas son las pérdidas de la red. Esta Ybus solo tiene parte imaginaria (líneas sin resistencia), así que no hay pérdidas de P; los 0.088 p.u. son los reactivos que consumen las reactancias de las líneas. Si escribes <code>V.*conj(Y).*V</code> sale una matriz de 3×3 sin error: por eso se revisa con <code>size</code>.</div>
-</details>
-  </div>
+S = V.*<span class="n">conj</span>(I)                <span class="c">% nodo por nodo</span>
+<span class="n">size</span>(S)                       <span class="c">% debe ser 3 1</span>
+Stot = <span class="n">sum</span>(S)</code></pre></div>
+<div class="codigo consola" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Lo que debe salir</span></div>
+<pre><code>S =  0.931 + 0.432i     % el nodo 1 genera
+    -0.250 - 0.021i     % el nodo 2 consume
+    -0.681 - 0.323i     % el nodo 3 consume
+size(S) = 3  1
+Stot ≈ 0 + 0.088i</code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Calcula cuánta corriente entra a la red en cada nodo y, con eso, cuánta potencia genera o consume cada uno.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>La suma de las potencias inyectadas son las pérdidas de la red. Esta Ybus no tiene parte real (líneas sin resistencia), así que no hay pérdidas de P. Los 0.088 pu son los reactivos que consumen las reactancias. Es la ecuación base del flujo de carga del módulo 07.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>Con un punto de más o de menos MATLAB no siempre da error. <code>V.*conj(Y).*V</code> da una matriz de 3×3 sin quejarse. Por eso se revisa con <code>size</code> antes de confiar en el número.</p></div>
+        </div>
+      </div></details>
+    </section>
 
-  <div class="ex">
-    <h2>Ejercicio 4. Ybus con un for y el modelo π</h2>
-    <div class="tags"><span class="tag">zeros</span><span class="tag">for … end</span><span class="tag">B/2</span><span class="tag">diag · isequal</span><span class="tag">diapos 55–57</span></div>
-    <p>Red de 3 nodos. Cada fila es una línea: <b>[desde hasta R X B]</b> en p.u.</p>
-    <pre>linea = [1 2 0.02 0.06 0.06;
+    <section id="ej4" class="aparece">
+      <div class="antetitulo">Ejercicio 4</div>
+      <h2>Ybus con un for y el modelo π</h2>
+      <div class="etiquetas"><span>zeros</span><span>for … end</span><span>B/2</span><span>diag · isequal</span><span class="diapo">diapos 55–57</span></div>
+      <div class="enunciado">
+        <div>
+          <p>Red de 3 nodos. Cada fila es una línea: [desde hasta R X B] en pu.</p>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>datos de las líneas</span></div>
+<pre><code>linea = [1 2 0.02 0.06 0.06;
          1 3 0.08 0.24 0.05;
-         2 3 0.06 0.18 0.04];</pre>
-    <ol>
-      <li>Crea la Ybus vacía con <code>zeros</code>.</li>
-      <li>Recorre la tabla con un <code>for</code>: calcula y = 1/(R + jX), súmala en la diagonal de los dos nodos y réstala fuera.</li>
-      <li>Agrega <b>jB/2</b> solo en la diagonal de cada extremo.</li>
-      <li>Muestra la diagonal y comprueba que la matriz sea simétrica.</li>
-    </ol>
-    <div class="fx"><b>REGLAS</b><span>Yii += y + jB/2</span><span>Yjj += y + jB/2</span><span>Yij = Yji −= y</span></div>
-    <details class="hint"><summary>Pista</summary><p>Es el script de la diapositiva 56 con una columna más. Usa <code>k</code> como contador (no <code>i</code> ni <code>j</code>). Simetría: <code>isequal(Y, Y.')</code> con punto.</p></details>
-    <details class="sol"><summary>Solución detallada</summary>
-<p class="step">1) En MATLAB</p>
-<pre>clc; clear;
+         2 3 0.06 0.18 0.04];</code></pre></div>
+          <ol><li>Crea la Ybus vacía con <code>zeros</code>.</li><li>Recorre la tabla con un <code>for</code>: calcula y = 1/(R + jX), súmala en la diagonal de los dos nodos y réstala fuera de la diagonal.</li><li>Agrega jB/2 solo en la diagonal de cada extremo.</li><li>Muestra la diagonal y comprueba que la matriz sea simétrica.</li></ol>
+        </div>
+        <div class="formula">Yii += y + jB/2<br>Yjj += y + jB/2<br>Yij = Yji −= y</div>
+      </div>
+      <details class="desplegable pista"><summary>Pista</summary><div><p>Es el script de la diapositiva 56 con una columna más. Usa <code>k</code> como contador, no <code>i</code> ni <code>j</code>, porque esas las vas a usar para los nodos. Para la simetría: <code>isequal(Y, Y.')</code>, con punto.</p></div></details>
+      <details class="desplegable sol"><summary>Solución explicada</summary><div>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>ejercicio_4.m</span></div>
+<pre><code>clc; clear;
 linea = [1 2 0.02 0.06 0.06;
          1 3 0.08 0.24 0.05;
          2 3 0.06 0.18 0.04];
 nb = 3;
-Y = zeros(nb);                           <span class="c">% Ybus vacía</span>
-for k = 1:size(linea,1)                  <span class="c">% una vuelta por línea</span>
+Y = <span class="n">zeros</span>(nb);                           <span class="c">% Ybus vacía</span>
+<span class="k">for</span> k = 1:<span class="n">size</span>(linea,1)                  <span class="c">% una vuelta por línea</span>
   i = linea(k,1);  j = linea(k,2);       <span class="c">% sus nodos</span>
   y = 1/(linea(k,3) + 1j*linea(k,4));    <span class="c">% admitancia serie</span>
   B = linea(k,5);                        <span class="c">% capacitancia total</span>
@@ -183,65 +219,266 @@ for k = 1:size(linea,1)                  <span class="c">% una vuelta por línea
   Y(j,j) = Y(j,j) + y + 1j*B/2;
   Y(i,j) = Y(i,j) - y;                   <span class="c">% fuera de la diagonal</span>
   Y(j,i) = Y(j,i) - y;
-end
-Y
-diag(Y)
-isequal(Y, Y.')</pre>
-<p class="step">2) Lo que debe salir</p>
-<ol><li>Y(1,1) = <b>6.250 − 18.695i</b>, Y(2,2) = <b>6.667 − 19.950i</b>, Y(3,3) = <b>2.917 − 8.705i</b></li>
-<li>Y(1,2) = <b>−5 + 15i</b>, Y(1,3) = <b>−1.25 + 3.75i</b>, Y(2,3) = <b>−1.667 + 5i</b></li>
-<li>isequal(Y, Y.') = <span class="res">1 (simétrica)</span></li></ol>
-<div class="why"><b>¿Por qué así?</b> La B/2 conecta el nodo con tierra, no une dos nodos, por eso solo aparece en la diagonal. Fíjate que sube la parte imaginaria de la diagonal: sin B, Y(1,1) sería 6.25 − 18.75i.</div>
-</details>
-  </div>
+<span class="k">end</span>
+<span class="n">diag</span>(Y)
+<span class="n">isequal</span>(Y, Y.')</code></pre></div>
+<div class="codigo consola" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Lo que debe salir</span></div>
+<pre><code>Y(1,1) =  6.250 - 18.695i    Y(1,2) = -5.000 + 15.000i
+Y(2,2) =  6.667 - 19.950i    Y(1,3) = -1.250 +  3.750i
+Y(3,3) =  2.917 -  8.705i    Y(2,3) = -1.667 +  5.000i
+isequal(Y, Y.') = 1          % simétrica</code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Arma la Ybus línea por línea: cada vuelta del <code>for</code> toca cuatro casillas, dos en la diagonal y dos fuera.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>La B/2 es la capacitancia de la línea repartida en sus dos extremos (modelo π). Conecta cada nodo con tierra, no une dos nodos, por eso solo va en la diagonal. Sin ella, Y(1,1) sería 6.25 − 18.75i.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p><code>Y(i,i) = Y(i,i) + …</code> acumula: si un nodo tiene tres líneas, recibe tres sumas. <code>Y.'</code> transpone sin conjugar; con <code>Y'</code> se conjugaría y la prueba de simetría fallaría.</p></div>
+        </div>
+      </div></details>
+      <div class="simulador widget aparece">
+        <div class="antetitulo" style="color:var(--naranja)">Paso a paso</div>
+        <h3 style="color:#fff;margin:4px 0 6px">La Ybus, vuelta por vuelta</h3>
+        <p>Avanza el <code style="background:rgba(255,255,255,.1);color:#fff">for</code> y mira qué casillas toca cada línea. Las que cambian se iluminan.</p>
+        <div class="ybus-rej">
+          <div class="paso-cod" id="yCod"></div>
+          <div>
+            <span class="mando-titulo" id="yTit">Antes del for: Y = zeros(3)</span>
+            <div class="matriz" id="yMat" style="margin-top:8px"></div>
+            <div class="nota-sim" id="yNota" style="margin-top:10px"></div>
+          </div>
+        </div>
+        <div class="sim-pie">
+          <label class="interruptor"><span>Incluir jB/2</span><input type="checkbox" id="yB" checked></label>
+          <div class="descargas" style="display:flex;gap:10px">
+            <button type="button" class="boton claro chico" id="yAtras">← Atrás</button>
+            <button type="button" class="boton chico" id="ySig">Siguiente vuelta →</button>
+          </div>
+        </div>
+      </div>
+    </section>
 
-  <div class="ex">
-    <h2>Ejercicio 5. Falla trifásica con la Zbus</h2>
-    <div class="tags"><span class="tag">inv</span><span class="tag">Zbus</span><span class="tag">columna Z(:,k)</span><span class="tag">diapos 58–61</span></div>
-    <p>Red de 3 nodos con líneas puramente reactivas <b>[desde hasta R X]</b>:</p>
-    <pre>linea = [1 2 0 0.20;
+    <section id="ej5" class="aparece">
+      <div class="antetitulo">Ejercicio 5</div>
+      <h2>Falla trifásica con la Zbus</h2>
+      <div class="etiquetas"><span>inv</span><span>Zbus</span><span>columna Z(:,k)</span><span class="diapo">diapos 58–61</span></div>
+      <div class="enunciado">
+        <div>
+          <p>Red de 3 nodos con líneas puramente reactivas [desde hasta R X]. Hay generadores en el nodo 1 (X" = 0.15) y en el nodo 3 (X" = 0.25). Ocurre una falla trifásica franca en el nodo 2 con Vf = 1 pu.</p>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>datos de las líneas</span></div>
+<pre><code>linea = [1 2 0 0.20;
          1 3 0 0.40;
-         2 3 0 0.25];</pre>
-    <p>Hay generadores en el <b>nodo 1 (X'' = 0.15)</b> y en el <b>nodo 3 (X'' = 0.25)</b>. Ocurre una falla trifásica franca en el <b>nodo 2</b>, con Vf = 1 p.u.</p>
-    <ol>
-      <li>Arma la Ybus con el for del ejercicio 4 (sin B).</li>
-      <li>Suma los generadores en la diagonal de su nodo: 1/(jX'').</li>
-      <li>Obtén la Zbus y la corriente de falla en el nodo 2.</li>
-      <li>Calcula las tensiones de los tres nodos durante la falla.</li>
-    </ol>
-    <div class="fx"><b>FÓRMULAS</b><span>Zbus = Ybus⁻¹</span><span>If = Vf / Zkk</span><span>Vi = Vf − Zik · If</span></div>
-    <details class="hint"><summary>Pista</summary><p><code>Z = inv(Y)</code>. La falla es en k = 2, así que se usa la columna 2: <code>Z(:,2)</code>. Con eso calculas las tres tensiones de una vez: <code>V = 1 - Z(:,2)*If</code>.</p></details>
-    <details class="sol"><summary>Solución detallada</summary>
-<p class="step">1) En MATLAB</p>
-<pre>clc; clear;
+         2 3 0 0.25];</code></pre></div>
+          <ol><li>Arma la Ybus con el <code>for</code> del ejercicio 4, sin B.</li><li>Suma los generadores en la diagonal de su nodo: 1/(jX").</li><li>Obtén la Zbus y la corriente de falla en el nodo 2.</li><li>Calcula las tensiones de los tres nodos durante la falla.</li></ol>
+        </div>
+        <div class="formula">Zbus = Ybus⁻¹<br>If = Vf / Zkk<br>Vi = Vf − Zik · If</div>
+      </div>
+      <details class="desplegable pista"><summary>Pista</summary><div><p><code>Z = inv(Y)</code>. La falla es en k = 2, así que se usa la columna 2: <code>Z(:,2)</code>. Con eso salen las tres tensiones de una vez: <code>V = 1 - Z(:,2)*If</code>.</p></div></details>
+      <details class="desplegable sol"><summary>Solución explicada</summary><div>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>ejercicio_5.m</span></div>
+<pre><code>clc; clear;
 linea = [1 2 0 0.20; 1 3 0 0.40; 2 3 0 0.25];
-nb = 3;  Y = zeros(nb);
-for k = 1:size(linea,1)
+nb = 3;  Y = <span class="n">zeros</span>(nb);
+<span class="k">for</span> k = 1:<span class="n">size</span>(linea,1)
   i = linea(k,1);  j = linea(k,2);
   y = 1/(linea(k,3) + 1j*linea(k,4));
   Y(i,i) = Y(i,i) + y;  Y(j,j) = Y(j,j) + y;
   Y(i,j) = Y(i,j) - y;  Y(j,i) = Y(j,i) - y;
-end
+<span class="k">end</span>
 Y(1,1) = Y(1,1) + 1/(0.15j);    <span class="c">% generador del nodo 1</span>
 Y(3,3) = Y(3,3) + 1/(0.25j);    <span class="c">% generador del nodo 3</span>
-Z  = inv(Y);                    <span class="c">% Zbus</span>
+Z  = <span class="n">inv</span>(Y);                    <span class="c">% Zbus</span>
 If = 1/Z(2,2)                   <span class="c">% falla en el nodo 2</span>
-abs(If)
 V  = 1 - Z(:,2)*If              <span class="c">% tensiones durante la falla</span>
-abs(V)</pre>
-<p class="step">2) Lo que debe salir</p>
-<ol><li>Ybus sin generadores = <b>[−7.5i 5i 2.5i; 5i −9i 4i; 2.5i 4i −6.5i]</b></li>
-<li>Z(2,2) = <b>0.2055i</b> p.u. (impedancia de Thévenin en el nodo 2)</li>
-<li>If = <b>−4.865i</b>, o sea <span class="res">4.87 p.u. a −90°</span></li>
-<li>|V| = <b>0.561; 0; 0.515</b> p.u. (nodos 1, 2 y 3)</li></ol>
-<div class="why"><b>¿Por qué así?</b> En el nodo fallado la tensión es cero, como debe ser en una falla franca: es la comprobación rápida de que todo está bien. Los nodos con generador se caen a casi la mitad. Sin los generadores la Ybus no tendría inversa porque cada fila sumaría cero.</div>
-</details>
-  </div>
+<span class="n">abs</span>(V)</code></pre></div>
+<div class="codigo consola" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Lo que debe salir</span></div>
+<pre><code>Ybus sin generadores = [-7.5i 5i 2.5i; 5i -9i 4i; 2.5i 4i -6.5i]
+Z(2,2) = 0.2055i     % Thévenin en el nodo 2
+If = -4.865i         % 4.87 pu a -90°
+abs(V) = 0.561  0  0.515</code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Invierte la Ybus para tener la Zbus, toma el Thévenin del nodo fallado y calcula la corriente y las tensiones de toda la red durante la falla.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Es el método de los 12.84 kA del módulo 03, en una red más chica. La tensión del nodo fallado sale cero, como debe ser en una falla franca: es la comprobación rápida de que todo está bien.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p><code>Z(:,2)</code> es toda la columna 2 y da las tres tensiones en una línea. Sin los generadores la Ybus no tendría inversa, porque cada fila sumaría cero: no habría ninguna conexión a tierra.</p></div>
+        </div>
+      </div></details>
+      <div class="simulador widget aparece">
+        <div class="antetitulo" style="color:var(--naranja)">Pruébalo</div>
+        <h3 style="color:#fff;margin:4px 0 6px">Falla en cualquier nodo</h3>
+        <p>Toca un nodo para poner ahí la falla. La Zbus es la misma; solo cambia qué columna se usa.</p>
+        <div class="sim-rejilla">
+          <div class="red3"><svg id="zRed" viewBox="0 0 380 260" role="img" aria-label="Red de tres nodos con dos generadores"></svg></div>
+          <div>
+            <span class="mando-titulo">Zbus (pu) · columna usada</span>
+            <div class="matriz" id="zMat" style="color:#fff;--n:3;margin:8px 0 12px"></div>
+            <div class="lecturas">
+              <div class="lectura"><span>Zkk</span><b id="zZkk"></b></div>
+              <div class="lectura"><span>If</span><b id="zIf"></b></div>
+              <div class="lectura"><span>|V1| · |V2| · |V3|</span><b id="zV"></b></div>
+            </div>
+          </div>
+        </div>
+        <div class="sim-pie">
+          <span class="aviso" id="zAviso" aria-live="polite"></span>
+          <div class="segmento" id="zNodo" role="group" aria-label="Nodo fallado">
+            <button type="button" data-v="1" aria-pressed="false">Nodo 1</button>
+            <button type="button" data-v="2" aria-pressed="true">Nodo 2</button>
+            <button type="button" data-v="3" aria-pressed="false">Nodo 3</button>
+          </div>
+        </div>
+      </div>
+    </section>
 
-  <div class="box"><h3>COMANDOS QUE SE USAN</h3>
-  <p><b>De hoy:</b> <code>zeros</code>, <code>:</code>, <code>end</code>, <code>V(V&lt;0.95)</code>, <code>diag</code>, <code>isequal</code>, <code>.'</code>, <code>.*</code>, <code>size</code>, <code>A\b</code>, <code>inv</code>, <code>for … end</code>.</p>
-  <p><b>🆕 Nuevo:</b> <code>[Vmin, k] = min(V)</code> → el valor más pequeño y su posición (igual que <code>max</code>).</p></div>
+    <section id="comandos" class="aparece">
+      <div class="antetitulo">Para tener a la mano</div>
+      <h2>Comandos de estos ejercicios</h2>
+      <div class="glosario">
+        <input class="buscar" type="search" placeholder="Busca un comando o un tema, por ejemplo: diagonal" aria-label="Buscar comando">
+        <dl>
+          <div class="g"><dt>A \ b</dt><dd>Resuelve A·x = b sin invertir. <i>En SEP:</i> de fases a secuencias.</dd></div>
+          <div class="g"><dt>@(m,d) …</dt><dd>Función anónima. <i>En SEP:</i> escribir un fasor con magnitud y grados.</dd></div>
+          <div class="g"><dt>V(V &lt; 0.95)</dt><dd>Filtra con una condición. <i>En SEP:</i> los buses fuera de banda.</dd></div>
+          <div class="g"><dt>[Vmin, k] = min(V)</dt><dd>El valor más chico y su posición. <i>En SEP:</i> la tensión más baja y su bus.</dd></div>
+          <div class="g"><dt>V(end)</dt><dd>El último elemento. <i>En SEP:</i> el último bus, sin contar cuántos hay.</dd></div>
+          <div class="g"><dt>Y * V</dt><dd>Matriz por vector. <i>En SEP:</i> corrientes inyectadas.</dd></div>
+          <div class="g"><dt>V .* conj(I)</dt><dd>Elemento por elemento. <i>En SEP:</i> potencia de cada nodo.</dd></div>
+          <div class="g"><dt>size(S)</dt><dd>Dimensiones. <i>En SEP:</i> revisar que S sea 3×1 y no 3×3.</dd></div>
+          <div class="g"><dt>zeros(nb)</dt><dd>Matriz de ceros de nb×nb. <i>En SEP:</i> la Ybus vacía.</dd></div>
+          <div class="g"><dt>for k = 1:size(linea,1)</dt><dd>Una vuelta por renglón. <i>En SEP:</i> una vuelta por línea.</dd></div>
+          <div class="g"><dt>diag(Y)</dt><dd>La diagonal como vector. <i>En SEP:</i> las admitancias propias.</dd></div>
+          <div class="g"><dt>isequal(Y, Y.')</dt><dd>Compara dos matrices. <i>En SEP:</i> comprobar que la Ybus sea simétrica.</dd></div>
+          <div class="g"><dt>inv(Y)</dt><dd>Inversa. <i>En SEP:</i> la Zbus.</dd></div>
+          <div class="g"><dt>Z(:,k)</dt><dd>Toda la columna k. <i>En SEP:</i> las tensiones de la red con falla en k.</dd></div>
+        </dl>
+        <p class="vacio" hidden>No encontré ese comando en estos ejercicios.</p>
+      </div>
+      <nav class="vecinos" aria-label="Otras páginas">
+        <a href="retro-diapos-42-61.html"><small>← Anterior · 02</small><b>Retroalimentación de matrices</b></a>
+        <a class="sig" href="../03-cortocircuito-pu/retro-cortocircuito.html"><small>Siguiente · 03 →</small><b>Cortocircuito trifásico</b></a>
+      </nav>
+    </section>
+
+  </article>
 </div>
-<div class="bottom"></div>
+
+<footer class="pie">
+  <img src="../img/logo-epsol.png" alt="EPSOL">
+  <span>Curso MATLAB para Sistemas Eléctricos de Potencia · 2026</span>
+</footer>
+
+<script src="../assets/matriz.js"></script>
+<script src="../assets/sitio.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const { C, suma, resta, mul, div, esc, abs, ang, polar, ceros, inv, aSecuencias } = Cx;
+const llenar = r => r.style.setProperty('--lleno', ((r.value - r.min) / (r.max - r.min) * 100) + '%');
+const presionar = (g, v) => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v) === String(v)));
+const cx = (z, d = 3) => { const r = Math.abs(z.re) < 5e-4 ? '' : z.re.toFixed(d).replace('-', '−'), s = z.im < 0 ? '−' : (r ? '+' : ''), i = Math.abs(z.im) < 5e-4 ? '' : `${Math.abs(z.im).toFixed(d)}i`; return (r && i ? `${r} ${s} ${i}` : r || (i ? (z.im < 0 ? '−' : '') + i : '0')); };
+
+/* ---------- Ejercicio 1: Fortescue ---------- */
+const COL3 = ['#F7891E', '#1FA0C8', '#5EE0B4'];
+function fasores(svg, vs, nombres, k = 1) {
+  const c = [150, 115], R = 92;
+  let s = `<circle class="circ" cx="${c[0]}" cy="${c[1]}" r="${R}"/><line class="eje" x1="${c[0] - R - 10}" x2="${c[0] + R + 10}" y1="${c[1]}" y2="${c[1]}"/><line class="eje" y1="${c[1] - R - 10}" y2="${c[1] + R + 10}" x1="${c[0]}" x2="${c[0]}"/>`;
+  vs.forEach((v, i) => {
+    const m = abs(v) * k * R / 1.1, th = Math.atan2(v.im, v.re), x = c[0] + m * Math.cos(th), y = c[1] - m * Math.sin(th);
+    s += `<line class="f" x1="${c[0]}" y1="${c[1]}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${COL3[i]}"/><text x="${(c[0] + (m + 16) * Math.cos(th)).toFixed(1)}" y="${(c[1] - (m + 16) * Math.sin(th) + 4).toFixed(1)}" fill="${COL3[i]}" text-anchor="middle">${nombres[i]}</text>`;
+  });
+  svg.innerHTML = s;
+}
+function fortescue() {
+  const m = +$('fMag').value, g = +$('fAng').value;
+  $('oMag').textContent = `${m.toFixed(2)} pu`; $('oAng').textContent = `${g}°`;
+  const Vabc = [polar(1, 0), polar(m, g), polar(1, 120)];
+  const [V0, V1, V2] = aSecuencias(Vabc);
+  fasores($('fAbc'), Vabc, ['Va', 'Vb', 'Vc']);
+  fasores($('f012'), [esc(V0, 5), V1, esc(V2, 5)], ['V0', 'V1', 'V2']);
+  const t = v => { const g = abs(v) < 1e-6 ? 0 : Math.round(ang(v)); return `${abs(v).toFixed(4)} ∠${g === 0 ? 0 : g}°`; };
+  $('rV0').textContent = t(V0); $('rV1').textContent = t(V1); $('rV2').textContent = t(V2);
+  const d = abs(V2) / abs(V1) * 100; $('rDes').textContent = `${d.toFixed(2)} %`;
+  $('fAviso').textContent = d > 2 ? `Arriba del 2 %: un motor alimentado así se calienta de más por la secuencia negativa.` : d < 0.01 ? 'Sistema balanceado: V0 y V2 en cero.' : '';
+}
+['fMag', 'fAng'].forEach(id => $(id).addEventListener('input', () => { llenar($(id)); fortescue(); }));
+$('fReset').addEventListener('click', () => { $('fMag').value = 0.9; $('fAng').value = -120; ['fMag', 'fAng'].forEach(id => llenar($(id))); fortescue(); });
+
+/* ---------- Ejercicio 2: perfil de tensiones ---------- */
+const VP = [1.02, 0.97, 0.93, 1.01, 0.94, 0.99];
+function perfil() {
+  const lim = +$('pLim').value; $('oLim').textContent = `${lim.toFixed(3)} pu`;
+  const y0 = 200, y = v => y0 - (v - 0.88) / (1.06 - 0.88) * 180, w = 70;
+  let s = '';
+  for (const v of [0.9, 0.95, 1.0, 1.05]) s += `<line stroke="#EEF2F6" x1="50" x2="610" y1="${y(v)}" y2="${y(v)}"/><text x="44" y="${y(v) + 4}" text-anchor="end">${v.toFixed(2)}</text>`;
+  VP.forEach((v, i) => {
+    const x = 70 + i * 90, malo = v < lim;
+    s += `<rect class="b" x="${x}" y="${y(v)}" width="${w}" height="${y0 - y(v)}" rx="8" fill="${malo ? 'var(--naranja)' : 'var(--cian)'}"/><text x="${x + w / 2}" y="${y(v) - 7}" text-anchor="middle" style="font-weight:600;fill:var(--tinta)">${v.toFixed(2)}</text><text x="${x + w / 2}" y="${y0 + 20}" text-anchor="middle">bus ${i + 1}</text>`;
+  });
+  s += `<line class="lim" x1="50" x2="610" y1="${y(lim)}" y2="${y(lim)}"/>`;
+  $('pBar').innerHTML = s;
+  const idx = VP.map((v, i) => v < lim ? i : -1).filter(i => i >= 0);
+  const mn = Math.min(...VP);
+  $('pSalida').innerHTML = `<div>&gt;&gt; nBajos = sum(V &lt; ${lim.toFixed(3)})  →  <b>${idx.length}</b></div><div>&gt;&gt; Vbajos = V(V &lt; ${lim.toFixed(3)})  →  <b>${idx.length ? idx.map(i => VP[i].toFixed(4)).join('  ') : '[] (vacío)'}</b></div><div>&gt;&gt; busBajos = bus(V &lt; ${lim.toFixed(3)})  →  <b>${idx.length ? idx.map(i => i + 1).join('  ') : '[] (vacío)'}</b></div><div>&gt;&gt; [Vmin, k] = min(V)  →  <b>${mn.toFixed(4)}, k = ${VP.indexOf(mn) + 1}</b></div>`;
+}
+$('pLim').addEventListener('input', () => { llenar($('pLim')); perfil(); });
+
+/* ---------- Ejercicio 4: Ybus vuelta por vuelta ---------- */
+const LIN = [[1, 2, 0.02, 0.06, 0.06], [1, 3, 0.08, 0.24, 0.05], [2, 3, 0.06, 0.18, 0.04]];
+const COD = ['Y = zeros(nb);', 'for k = 1:size(linea,1)', '  i = linea(k,1);  j = linea(k,2);', '  y = 1/(linea(k,3) + 1j*linea(k,4));', '  Y(i,i) = Y(i,i) + y + 1j*B/2;', '  Y(j,j) = Y(j,j) + y + 1j*B/2;', '  Y(i,j) = Y(i,j) - y;', '  Y(j,i) = Y(j,i) - y;', 'end'];
+let paso = 0;
+function ybusHasta(n, conB) {
+  const Y = ceros(3);
+  for (let k = 0; k < n; k++) {
+    const [i, j, R, X, B] = LIN[k], y = div(C(1), C(R, X)), b = C(0, conB ? B / 2 : 0);
+    Y[i - 1][i - 1] = suma(Y[i - 1][i - 1], suma(y, b)); Y[j - 1][j - 1] = suma(Y[j - 1][j - 1], suma(y, b));
+    Y[i - 1][j - 1] = resta(Y[i - 1][j - 1], y); Y[j - 1][i - 1] = resta(Y[j - 1][i - 1], y);
+  }
+  return Y;
+}
+function ybusPaso() {
+  const conB = $('yB').checked, Y = ybusHasta(Math.min(paso, 3), conB);
+  const lin = paso >= 1 && paso <= 3 ? LIN[paso - 1] : null, toca = lin ? [[lin[0], lin[0]], [lin[1], lin[1]], [lin[0], lin[1]], [lin[1], lin[0]]].map(([a, b]) => `${a - 1}${b - 1}`) : [];
+  $('yMat').innerHTML = Y.flatMap((f, a) => f.map((z, b) => `<span class="${toca.includes(`${a}${b}`) ? 'toca' : (abs(z) < 1e-9 ? 'cero' : '')}">${cx(z)}</span>`)).join('');
+  const on = paso === 0 ? [0] : paso <= 3 ? [1, 2, 3, 4, 5, 6, 7] : [8];
+  $('yCod').innerHTML = COD.map((l, i) => `<span class="l${on.includes(i) ? ' on' : ''}">${conB ? l : l.replace(' + 1j*B/2', '')}</span>`).join('');
+  if (paso === 0) { $('yTit').textContent = 'Antes del for: Y = zeros(3)'; $('yNota').textContent = 'Nueve ceros. Cada línea va a tocar cuatro casillas.'; }
+  else if (paso <= 3) {
+    const [i, j, R, X, B] = lin, y = div(C(1), C(R, X));
+    $('yTit').textContent = `Vuelta k = ${paso}: línea ${i}–${j}`;
+    $('yNota').innerHTML = `y = 1/(${R} + j${X}) = ${cx(y)}${conB ? ` · jB/2 = j${(B / 2).toFixed(3)}` : ''}. Se suma en Y(${i},${i}) y Y(${j},${j}) y se resta en Y(${i},${j}) y Y(${j},${i}).`;
+  } else { $('yTit').textContent = 'Después del end: la Ybus completa'; $('yNota').textContent = conB ? 'Simétrica: isequal(Y, Y.\') da 1. Quita jB/2 para ver que Y(1,1) pasa a 6.25 − 18.75i.' : 'Sin B: Y(1,1) = 6.25 − 18.75i. La B/2 solo cambia la diagonal.'; }
+  $('yAtras').disabled = paso === 0; $('ySig').disabled = paso === 4;
+  $('ySig').textContent = paso === 3 ? 'Terminar el for →' : 'Siguiente vuelta →';
+}
+$('ySig').addEventListener('click', () => { paso = Math.min(4, paso + 1); ybusPaso(); });
+$('yAtras').addEventListener('click', () => { paso = Math.max(0, paso - 1); ybusPaso(); });
+$('yB').addEventListener('change', ybusPaso);
+
+/* ---------- Ejercicio 5: falla en cualquier nodo ---------- */
+const Yf = (() => {
+  const Y = ceros(3);
+  for (const [i, j, X] of [[1, 2, 0.2], [1, 3, 0.4], [2, 3, 0.25]]) { const y = div(C(1), C(0, X)); Y[i - 1][i - 1] = suma(Y[i - 1][i - 1], y); Y[j - 1][j - 1] = suma(Y[j - 1][j - 1], y); Y[i - 1][j - 1] = resta(Y[i - 1][j - 1], y); Y[j - 1][i - 1] = resta(Y[j - 1][i - 1], y); }
+  Y[0][0] = suma(Y[0][0], div(C(1), C(0, 0.15))); Y[2][2] = suma(Y[2][2], div(C(1), C(0, 0.25)));
+  return Y;
+})();
+const Zf = inv(Yf), POS = [[80, 70], [300, 70], [190, 200]];
+let nodo = 2;
+function falla() {
+  const k = nodo - 1, If = div(C(1), Zf[k][k]), V = Zf.map(f => resta(C(1), mul(f[k], If)));
+  $('zMat').innerHTML = Zf.flatMap((f, a) => f.map((z, b) => `<span class="${b === k ? 'toca' : ''}">${cx(z, 4)}</span>`)).join('');
+  $('zZkk').textContent = `${cx(Zf[k][k], 4)} pu`;
+  $('zIf').textContent = `${abs(If).toFixed(3)} pu ∠${Math.round(ang(If))}°`;
+  $('zV').textContent = V.map(v => abs(v).toFixed(3)).join(' · ');
+  let s = '';
+  for (const [a, b, X] of [[0, 1, 0.2], [0, 2, 0.4], [1, 2, 0.25]]) { const [x1, y1] = POS[a], [x2, y2] = POS[b]; s += `<line class="ln" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><text class="v" x="${(x1 + x2) / 2 + (a === 0 && b === 1 ? 0 : a === 0 ? -34 : 34)}" y="${(y1 + y2) / 2 + (a === 0 && b === 1 ? -10 : 4)}" text-anchor="middle">j${X}</text>`; }
+  for (const [n, Xg, dx] of [[0, 0.15, -1], [2, 0.25, 0]]) { const [x, y] = POS[n], gx = n === 0 ? x - 58 : x, gy = n === 0 ? y : y + 50; s += `<line class="ln" x1="${x}" y1="${y}" x2="${gx}" y2="${gy}"/><circle class="gen" cx="${gx}" cy="${gy}" r="15"/><path class="gen" d="M${gx - 8} ${gy} q4 -7 8 0 t8 0"/><text class="v" x="${gx}" y="${gy + (n === 0 ? 32 : 30)}" text-anchor="middle">X"=${Xg}</text>`; }
+  POS.forEach(([x, y], i) => { s += `<g role="button" tabindex="0" data-n="${i + 1}" aria-label="Falla en el nodo ${i + 1}"><circle class="nodo${i === k ? ' falla' : ''}" cx="${x}" cy="${y}" r="22"/><text x="${x}" y="${y + 5}" text-anchor="middle">${i + 1}</text></g><text class="v" x="${x + (i === 1 ? 30 : i === 0 ? 0 : 34)}" y="${y + (i === 2 ? 4 : -32)}" text-anchor="${i === 1 ? 'start' : 'middle'}">|V| = ${abs(V[i]).toFixed(3)}</text>`; });
+  $('zRed').innerHTML = s;
+  $('zRed').querySelectorAll('[data-n]').forEach(g => { const ir = () => { nodo = +g.dataset.n; presionar($('zNodo'), nodo); falla(); }; g.addEventListener('click', ir); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ir(); } }); });
+  const vmin = Math.min(...V.filter((_, i) => i !== k).map(abs));
+  $('zAviso').textContent = nodo === 2 ? 'Es el caso del ejercicio: 4.87 pu y el nodo 2 en cero.' : nodo === 1 ? 'Junto al generador más fuerte (X" = 0.15) la Zkk es la más chica y la corriente la más alta: 8.83 pu.' : `Nodo 3: 6.76 pu. Fíjate que la tensión del nodo fallado siempre sale cero.`;
+}
+$('zNodo').addEventListener('cambio', e => { nodo = +e.detail; falla(); });
+
+['fMag', 'fAng', 'pLim'].forEach(id => llenar($(id)));
+fortescue(); perfil(); ybusPaso(); falla();
+}
+</script>
 </body>
 </html>
