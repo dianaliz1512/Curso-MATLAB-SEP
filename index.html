@@ -113,8 +113,8 @@
   .pieza.pendiente .medalla { border-style: dashed; background: transparent; }
   .pieza.pendiente .medalla svg { opacity: .55; }
   .pieza .nombre { display: block; margin-top: 14px; font: 600 14px/1.25 var(--texto); color: rgba(255,255,255,.62); transition: color .4s; }
-  .pieza[aria-current="true"] .medalla { transform: scale(1.14); border-color: var(--naranja); border-width: 2px; background: color-mix(in srgb, var(--fondo) 70%, var(--naranja)); }
-  .pieza[aria-current="true"] .medalla b { background: var(--naranja); }
+  .pieza[aria-current="true"] .medalla { transform: scale(1.14); border-color: var(--naranja); background: var(--naranja); }
+  .pieza[aria-current="true"] .medalla svg { stroke: var(--marino); }
   .pieza[aria-current="true"] .nombre { color: #fff; }
 
   .detalle { position: relative; max-width: 760px; margin: -6px auto 0; padding: 0 max(4vw, 16px); text-align: center; }
@@ -285,7 +285,7 @@
           <animateMotion id="viaje" dur="2.4s" begin="2.6s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".65 0 .35 1" path="M210 46 V380 H336"/>
         </circle>
       </svg>
-      <div class="rotulo"><span><b>DIAG. 01</b></span><span>Sistema de ejemplo de todo el curso</span><span>23 / 0.48 kV</span></div>
+      <div class="rotulo"><span><b>DIAG. 01</b></span><span>Sistema de ejemplo del curso</span><span>23 / 0.48 kV</span></div>
     </div>
   </div>
 </section>
