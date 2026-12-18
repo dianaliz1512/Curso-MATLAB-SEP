@@ -91,7 +91,7 @@ onda = @(F, tt) sqrt(2)*abs(F)*cos(w*tt + angle(F));
 I = zeros(N, 3);  V = zeros(N, 3);
 for x = 1:3
     pre  = onda(IpreF(x), t);
-    fal  = onda(IfalF(x), t) - (onda(IfalF(x), t0) - onda(IpreF(x), t0)) * exp(-(t - t0)/tau);
+    fal  = onda(IfalF(x), t) - (onda(IfalF(x), t0) - onda(IpreF(x), t0)) * exp(-max(t - t0, 0)/tau);   % max(…,0): antes de t0 no hay decaimiento (evita Inf con tau ≈ 0)
     I(:,x) = pre.*(t < t0) + fal.*(t >= t0 & t < t1);              % después: 0 A
     V(:,x) = onda(VpreF(x), t).*(t < t0 | t >= t1) + onda(VfalF(x), t).*(t >= t0 & t < t1);
 end

@@ -3,244 +3,674 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MATLAB para SEP – De MATLAB a COMTRADE</title>
-<meta name="claude:search" content="Página explicativa de un curso de MATLAB para sistemas de potencia: cómo un script calcula una falla con componentes simétricas, genera las formas de onda que ve un relevador y las guarda en formato COMTRADE (.cfg y .dat) para reproducirlas en una maleta de pruebas. Incluye el flujo, el código por secciones, la estructura del archivo y los pasos para la demostración. Estilo de apuntes de clase.">
-<style>
-  /* Mismo estilo que las páginas de retroalimentación anteriores del curso */
-  :root{color-scheme:light;--navy:#021A3A;--blue:#1FA0C8;--blue2:#249FD9;--teal:#43C2C3;--green:#7ED957;--orange:#F7891E;--light:#f2f8fb;}
-  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
-  body{font-family:Arial,Helvetica,sans-serif;color:var(--navy);background:#fff;line-height:1.55;overflow-x:clip}
-  .top{height:10px;background:linear-gradient(90deg,var(--blue) 0 35%,var(--teal) 35% 75%,var(--green) 75%)}
-  .wrap{max-width:880px;margin:0 auto;padding:34px 20px 60px}
-  .kicker{color:var(--orange);font-weight:700;letter-spacing:.08em;font-size:13px}
-  h1{font-size:30px;line-height:1.15;margin:6px 0 8px}
-  .rule{width:110px;height:6px;background:var(--orange);margin:12px 0 18px}
-  .lead{font-size:17px;font-weight:700;color:var(--blue2);margin-bottom:10px}
-  code{background:#eef5f9;padding:1px 5px;border-radius:4px;font-family:Consolas,Menlo,monospace;font-size:14px;overflow-wrap:anywhere}
-  pre{background:#0d2340;color:#e8f1f8;padding:14px 16px;border-radius:10px;overflow-x:auto;font-family:Consolas,Menlo,monospace;font-size:14px;line-height:1.45;margin:8px 0}
-  pre code{background:none;padding:0;color:inherit}
-  pre .c{color:#7fc8e0}
-  details{margin-top:8px;border-left:5px solid var(--orange);padding:6px 14px;background:#fff7ef;border-radius:0 10px 10px 0}
-  summary{font-weight:700;cursor:pointer;min-height:28px}
-  .box{border:2px solid var(--blue);border-radius:14px;padding:14px 18px;background:var(--light);margin:16px 0}
-  .box h3{color:var(--blue);font-size:15px;letter-spacing:.04em;margin-bottom:6px}
-  .blk{color:var(--orange);font-weight:700;letter-spacing:.06em;font-size:13px;margin:28px 0 4px}
-  .qa{border:2px solid var(--blue);border-radius:14px;padding:14px 18px;margin:12px 0}
-  .q{font-weight:700;font-size:17px}
-  .n{display:inline-block;background:var(--navy);color:#fff;border-radius:6px;font-size:13px;padding:1px 8px;margin-right:6px}
-  .qa details ul,.qa details ol,.box ul{margin:6px 0 8px 22px}.qa details li,.box li{margin-bottom:4px}.qa details p{margin:6px 0}
-  .fx{background:#fff;border:2px dashed var(--teal);border-radius:10px;padding:10px 14px;margin:8px 0 10px;font-family:"Cambria Math",Cambria,Georgia,serif;font-size:17px}
-  .res{font-weight:700;color:var(--blue2)}
-  .bottom{height:12px;background:var(--orange)}
-  @media print{details{display:block}details>*{display:block}}
-  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-
-  .flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:18px 0 8px}
-  .st{flex:1 1 150px;border:2px solid var(--blue);border-radius:12px;padding:10px 12px;background:var(--light)}
-  .st b{display:block;color:var(--blue2);font-size:13px;letter-spacing:.05em}
-  .st span{font-size:14.5px}
-  .ar{align-self:center;color:var(--orange);font-weight:700;font-size:22px}
-  h2{font-size:21px;margin:30px 0 6px}
-  .sec{border:2px solid var(--blue);border-radius:14px;padding:14px 18px;margin:12px 0}
-  .sec h3{font-size:17px;margin-bottom:4px}
-  .sec p,.sec li{font-size:15.5px}
-  .sec ul,.sec ol{margin:6px 0 6px 22px}
-  .note{border-left:5px solid var(--orange);background:#fff7ef;border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
-  p{margin:6px 0}
-  @media(max-width:600px){.ar{display:none}}
-</style>
+<title>De MATLAB a COMTRADE · Curso MATLAB para SEP</title>
+<meta name="claude:search" content="Página del módulo de COMTRADE de un curso de MATLAB para sistemas de potencia. Visor del registro de una falla monofásica, explicación de los archivos .cfg y .dat, generador de fallas en el navegador que descarga el COMTRADE, código explicado y preguntas de repaso.">
+<meta name="description" content="Módulo 05 del curso de MATLAB para SEP: cómo exportar una falla a COMTRADE (IEEE C37.111) para reproducirla con la maleta de pruebas. Visor del archivo, generador en vivo y código explicado.">
+<meta name="theme-color" content="#F7F5F0">
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/estilo.css">
+<link rel="stylesheet" href="../assets/modulo.css">
+<style>.ondas{position:relative;--o-txt:var(--gris);--o-rej:#EEF2F6;--o-eje:#C9D3DD;--o-in:var(--tinta);--o-ic:var(--verde);--o-zona:rgba(247,137,30,.07);--o-marca:#D62E2E}.ondas svg{width:100%;height:auto;display:block;touch-action:none}.ondas text{font:11px var(--mono);fill:var(--o-txt)}.ondas .rej{stroke:var(--o-rej)}.ondas .eje{stroke:var(--o-eje)}.ondas .zona{fill:var(--o-zona)}.ondas .marca{stroke:var(--o-marca);stroke-width:1.2;stroke-dasharray:4 4}.ondas .marca-t{fill:var(--o-marca);font-weight:600}.ondas .s{fill:none;stroke-width:1.7;stroke-linejoin:round}.ondas .s.ia,.ondas .s.va{stroke:var(--naranja)}.ondas .s.ib,.ondas .s.vb{stroke:var(--cian)}.ondas .s.ic,.ondas .s.vc{stroke:var(--o-ic)}.ondas .s.in{stroke:var(--o-in);stroke-dasharray:5 4;stroke-width:1.4}.ondas .pts circle{stroke:none}.ondas .cursor{stroke:var(--o-in);stroke-width:1;opacity:.45}.simulador .ondas{--o-txt:#9FB2C8;--o-rej:rgba(255,255,255,.06);--o-eje:rgba(255,255,255,.2);--o-in:#fff;--o-ic:#5EE0B4;--o-zona:rgba(247,137,30,.10);--o-marca:#FF8A65}.punta{position:absolute;pointer-events:none;background:var(--marino);color:#fff;border-radius:12px;padding:10px 12px;font:12px/1.55 var(--mono);box-shadow:var(--sombra);opacity:0;transition:opacity .15s;min-width:180px;z-index:2}.simulador .punta{background:#fff;color:var(--tinta)}.punta span{display:block}.punta i{font-style:normal;opacity:.6}.chips-canal{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}.chips-canal button{font:600 12.5px var(--mono);padding:6px 11px;border-radius:99px;border:1.5px solid var(--linea);background:#fff;color:var(--tinta);cursor:pointer;display:inline-flex;align-items:center;gap:6px}.chips-canal button i{width:10px;height:10px;border-radius:50%}.chips-canal button[aria-pressed=false]{opacity:.45;text-decoration:line-through}.simulador .chips-canal button{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16);color:#fff}.visor-cab{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:6px}.estado-archivo{font:600 12.5px var(--mono);color:var(--verde)}.estado-archivo.mal{color:var(--naranja)}.simulador .chips-canal button[data-c="3"] i{background:#fff!important}.cfg-lineas{display:grid;gap:3px;font:13px/1.45 var(--mono);background:var(--marino);border-radius:18px;padding:14px;overflow-x:auto}.cfg-lineas button{all:unset;cursor:pointer;display:grid;grid-template-columns:28px 1fr;gap:10px;padding:5px 10px;border-radius:9px;color:#CFE0F2;white-space:pre}.cfg-lineas button span{color:#5D7896;text-align:right}.cfg-lineas button:hover,.cfg-lineas button:focus-visible{background:rgba(255,255,255,.07)}.cfg-lineas button[aria-pressed=true]{background:rgba(31,160,200,.22);color:#fff;box-shadow:inset 3px 0 0 var(--cian)}.cfg-rejilla{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}.cfg-exp{position:sticky;top:90px}.cfg-exp h4{margin:2px 0 8px;font:600 17px var(--titulo);color:var(--tinta)}.campos{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}.campo{font:12.5px var(--mono);border:1px solid var(--linea);border-radius:10px;padding:6px 9px;background:#fff;display:grid;gap:2px;min-width:64px}.campo b{color:var(--tinta);font-weight:600}.campo small{color:var(--gris);font:11px var(--texto)}.campo.clave{border-color:var(--cian);background:rgba(31,160,200,.07)}.renglon-crudo{font:13.5px var(--mono);background:var(--marino);color:#fff;border-radius:14px;padding:12px 16px;overflow-x:auto;white-space:nowrap}.renglon-crudo em{font-style:normal;color:#7FD3F0}.atajos{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}.cuentas-ren td:nth-child(n+2){text-align:right;font-family:var(--mono)}.cuentas-ren td.res{font-weight:700;color:var(--tinta)}.mandos-05{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:18px 0}.descargas{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.tabla-fas td:nth-child(n+2){text-align:right;font-family:var(--mono)}.tabla-fas td.fuerte{color:#fff;font-weight:600}@media (max-width:820px){.cfg-rejilla{grid-template-columns:1fr}.cfg-exp{position:static}}</style>
 </head>
-<body><div class="top"></div>
-<div class="wrap">
-  <a href="../index.html" style="display:inline-block;margin-bottom:14px;color:#249FD9;font-weight:700;text-decoration:none">← Volver al curso</a>
-  <div class="kicker">CURSO MATLAB PARA SEP · FALLAS Y PRUEBAS DE RELEVADORES</div>
-  <h1>De MATLAB a la maleta de pruebas: exportar una falla a COMTRADE</h1>
-  <div class="rule"></div>
-  <p class="lead">El script <code>exportar_comtrade_falla.m</code> calcula una falla con componentes simétricas, arma las formas de onda que vería un relevador y las guarda en COMTRADE. Con ese archivo, la maleta de pruebas reproduce la falla en un relevador real.</p>
-
-  <div class="flow">
-    <div class="st"><b>1 · CÁLCULO</b><span>Zbus1, Zbus2, Zbus0 y fórmulas de la falla</span></div>
-    <div class="ar">→</div>
-    <div class="st"><b>2 · FORMAS DE ONDA</b><span>Prefalla, falla con CD e interruptor abierto</span></div>
-    <div class="ar">→</div>
-    <div class="st"><b>3 · COMTRADE</b><span>Archivos .cfg y .dat (IEEE C37.111)</span></div>
-    <div class="ar">→</div>
-    <div class="st"><b>4 · MALETA</b><span>Se reproduce en el relevador real</span></div>
-  </div>
-
-  <h2>¿Qué es COMTRADE y por qué importa?</h2>
-  <div class="sec">
-    <p><b>COMTRADE</b> (Common Format for Transient Data Exchange, norma IEEE C37.111) es el formato estándar para guardar formas de onda de un sistema eléctrico. Es el formato en que los relevadores y registradores de fallas guardan sus eventos, y el que leen las maletas de pruebas y los programas de análisis.</p>
-    <p>Se usa de dos maneras:</p>
-    <ul>
-      <li><b>Para analizar:</b> después de un disparo se descarga el registro del relevador y se revisa qué vio.</li>
-      <li><b>Para probar:</b> se toma un evento (real o simulado) y la maleta lo reproduce en otro relevador para ver si opera como debe. Esto último es lo que hacemos con MATLAB.</li>
-    </ul>
-    <p>Es la misma idea de una prueba HIL: un modelo genera las señales y un relevador real las recibe. La diferencia es que el HIL calcula en tiempo real y responde al disparo, y el COMTRADE es una grabación fija que se reproduce.</p>
-  </div>
-
-  <h2>El código, sección por sección</h2>
-
-  <div class="sec">
-    <h3>1. Configuración</h3>
-    <p>Es lo único que se cambia. Todo lo demás se calcula solo.</p>
-<pre><code>cfg.tipo   = 2;          <span class="c">% 1 = 3F | 2 = 1F | 3 = 2F | 4 = 2FT</span>
-cfg.bus    = 2;          <span class="c">% 1 = 23 kV | 2 = 0.48 kV | 3 = terminales M1</span>
-cfg.con    = 1;          <span class="c">% T1: 1 = Δ–Yg | 2 = sin aterrizar | 3 = Yg–Yg</span>
-cfg.XR     = 15;         <span class="c">% X/R de red y T1 (Inf = lámina)</span>
-cfg.ang    = 0;          <span class="c">% ángulo de Va al iniciar la falla</span>
-cfg.RTC    = [800 5];    <span class="c">% TC del relevador</span>
-cfg.RTP    = [480 120];  <span class="c">% TP del relevador</span>
-cfg.tPre   = 0.200;  cfg.tFalla = 0.300;  cfg.tPost = 0.100;
-cfg.fs     = 3840;       <span class="c">% 64 muestras por ciclo</span></code></pre>
-    <p>La X/R va en 15 y no en infinito porque con infinito la componente de CD nunca decae, y eso no es realista para reproducirlo en un relevador.</p>
-  </div>
-
-  <div class="sec">
-    <h3>2. Cálculo de la falla</h3>
-    <p>Es lo mismo que vimos en la sesión de fallas asimétricas:</p>
-    <ol>
-      <li>Se arman las tres redes de secuencia como tablas de ramas y se invierten para tener Zbus1, Zbus2 y Zbus0.</li>
-      <li>Con el Thévenin del bus fallado se aplica la fórmula del tipo de falla. En la monofásica, I0 = I1 = I2 = 1/(Z1 + Z2 + Z0 + 3Rf).</li>
-      <li>Se calcula la corriente que pasa por el secundario de T1, porque el relevador está ahí y no en el punto de falla. Se le suma la corriente de carga (80 % de T1, FP 0.9).</li>
-      <li>Con la matriz de Fortescue se pasa a fases, y con el TC y el TP a valores secundarios.</li>
-    </ol>
-<pre><code>It   = [0; (V1(1)-V1(2))/zT; (V2(1)-V2(2))/zT];   <span class="c">% secuencias por T1</span>
-It(1) = -V0(2)/zT;                                <span class="c">% Δ–Yg: la I0 regresa por el neutro</span>
-IfalF = A*It * kI;                                <span class="c">% fases, en A secundarios</span></code></pre>
-  </div>
-
-  <div class="sec">
-    <h3>3. Formas de onda</h3>
-    <p>Cada fasor se convierte en una senoidal: x(t) = √2·|X|·cos(ωt + θ). La señal tiene tres etapas:</p>
-    <ul>
-      <li><b>Prefalla</b> (200 ms): tensiones nominales y corriente de carga.</li>
-      <li><b>Falla</b> (300 ms): corriente de falla más una componente de CD que decae con τ = (X/R)/ω. Esa CD hace que la corriente no salte de golpe al iniciar la falla.</li>
-      <li><b>Interruptor abierto</b> (100 ms): corriente en cero y tensiones de regreso a su valor nominal, porque el TP está del lado de T1.</li>
-    </ul>
-<pre><code>fal = onda(IfalF(x), t) - (onda(IfalF(x), t0) - onda(IpreF(x), t0)) * exp(-(t - t0)/tau);</code></pre>
-    <p>El <b>ángulo de incidencia</b> decide en qué punto de la onda empieza la falla, y con eso cuánta CD aparece. Sirve para probar el peor caso de asimetría.</p>
-  </div>
-
-  <div class="sec">
-    <h3>4. Escritura del COMTRADE</h3>
-    <p>COMTRADE guarda <b>números enteros</b>, y cada canal trae un factor <code>a</code> para regresar al valor real: valor = a × entero. Por eso el código busca el máximo de cada canal y lo reparte en el rango de −32767 a 32767:</p>
-<pre><code>escala = max(abs(X), [], 1) / 32767;     <span class="c">% factor a de cada canal</span>
-D = round(X ./ escala);                  <span class="c">% enteros que van al .dat</span></code></pre>
-    <p>Luego escribe los dos archivos con <code>fprintf</code>: primero el .cfg, que describe el registro, y después el .dat, que trae las muestras.</p>
-  </div>
-
-  <div class="sec">
-    <h3>5. Comprobación</h3>
-    <p>El programa vuelve a leer el .dat con <code>dlmread</code>, lo multiplica por la escala y lo compara contra las ondas originales. El error sale en 0.0015 %, que es solo el redondeo a enteros. Así se asegura que lo que va a reproducir la maleta es lo que se calculó.</p>
-  </div>
-
-  <h2>Los dos archivos: qué es cada uno y cómo se complementan</h2>
-  <div class="flow">
-    <div class="st"><b>.CFG · EL INSTRUCTIVO</b><span>Dice qué es cada columna, sus unidades, su escala y cada cuánto se tomó una muestra</span></div>
-    <div class="ar">+</div>
-    <div class="st"><b>.DAT · LOS DATOS</b><span>Miles de renglones de números enteros: las muestras de la onda</span></div>
-    <div class="ar">=</div>
-    <div class="st"><b>LA FALLA COMPLETA</b><span>Ondas en amperes y volts que la maleta puede reproducir</span></div>
-  </div>
-  <p>Ninguno sirve solo. El .dat sin el .cfg son números sin significado, y el .cfg sin el .dat es una descripción sin datos. Por eso siempre se copian y se cargan juntos, con el mismo nombre.</p>
-
-  <div class="sec">
-    <h3>El .cfg es el «instructivo» del registro</h3>
-    <p><b>Qué es:</b> un archivo de texto corto, de unos 16 renglones, que describe el registro.</p>
-    <p><b>Qué nos dice:</b></p>
-    <ul>
-      <li>cuántos canales hay y cómo se llaman (IA, IB, IC, IN, VA, VB, VC);</li>
-      <li>de qué fase es cada canal y en qué unidad está (A o V);</li>
-      <li>el factor <b>a</b> para convertir los enteros del .dat en amperes o volts;</li>
-      <li>las relaciones de TC y TP, y si los valores son primarios (P) o secundarios (S);</li>
-      <li>la frecuencia, las muestras por segundo y la hora exacta del inicio de la falla.</li>
-    </ul>
-    <p><b>Para qué nos ayuda:</b> la maleta lee el .cfg para saber qué canal mandar a cada salida, con qué escala y a qué velocidad. Con la hora del disparo puede marcar el instante de la falla y medir el tiempo de operación del relevador.</p>
-<pre><code>EPSOL_CURSO_MATLAB,SIMULADOR_FALLAS,1999   <span class="c">← estación, equipo y versión de la norma</span>
-7,7A,0D   <span class="c">← 7 canales: 7 analógicos, 0 digitales</span>
-1,IA,A,RELEVADOR_T1,A,0.00344867131,0,0,-32767,32767,800,5,S   <span class="c">← canal 1: nombre, fase, unidad, factor a, TC 800/5, S = secundario</span>
-2,IB,B,RELEVADOR_T1,A,0.000188902649,0,0,-32767,32767,800,5,S
-...   <span class="c">← canales 3 a 6 con el mismo formato</span>
-7,VC,C,RELEVADOR_T1,V,0.00302271539,0,0,-32767,32767,277.128,69.282,S   <span class="c">← canal 7: TP 277/69.3 V fase-neutro</span>
-60   <span class="c">← frecuencia del sistema</span>
-1   <span class="c">← número de frecuencias de muestreo</span>
-3840,2304   <span class="c">← muestras por segundo y total de muestras</span>
-10/12/2026,16:22:03.675000   <span class="c">← hora de la primera muestra</span>
-10/12/2026,16:22:03.875000   <span class="c">← hora del disparo (inicio de la falla)</span>
-ASCII   <span class="c">← tipo de archivo de datos</span>
-1   <span class="c">← multiplicador de tiempo</span></code></pre>
-  </div>
-
-  <div class="sec">
-    <h3>El .dat son los datos crudos de la onda</h3>
-    <p><b>Qué es:</b> un archivo grande con una muestra por renglón. En el ejemplo son 2304 renglones, porque son 600 ms × 3840 muestras por segundo.</p>
-    <p><b>Qué trae cada renglón:</b> el número de muestra, el tiempo en microsegundos y un entero por cada canal, en el orden que dice el .cfg.</p>
-<pre><code>1,0,1110,-18629,-2377,0,32767,-16231,-16207
-2,260,1157,-17300,-5570,0,32609,-13398,-18881
-3,521,1193,-15805,-8709,0,32137,-10435,-21372
-...
-<span class="c">nº, tiempo (µs),  IA,    IB,    IC, IN,    VA,     VB,     VC</span></code></pre>
-    <p><b>Para qué nos ayuda:</b> son los puntos de la onda que la maleta va a reproducir uno tras otro, cada 260 µs. Se guardan como enteros porque así ocupan menos espacio y se leen igual en cualquier equipo.</p>
-  </div>
-
-  <div class="sec">
-    <h3>Ejemplo: cómo se juntan para dar un valor real</h3>
-    <p>Tomamos el primer renglón del .dat (t = 0, todavía en prefalla) y le aplicamos el factor <b>a</b> de cada canal que viene en el .cfg:</p>
-    <div class="fx">VA = 32767 × 0.00299019104 = <b>97.98 V</b></div>
-    <p>Es el pico de la tensión: √2 × 69.28 V = 97.98 V. Sale en su máximo porque en t = 0 el ángulo de Va es 0°.</p>
-    <div class="fx">VB = −16231 × 0.00301819445 = <b>−48.99 V</b></div>
-    <p>Es la mitad del pico y negativa, porque VB va 120° atrás: 97.98 × cos(−120°) = −48.99 V.</p>
-    <div class="fx">IA = 1110 × 0.00344867131 = <b>3.83 A</b></div>
-    <p>Es la corriente de carga en ese instante: √2 × 3.007 A × cos(−25.8°) = 3.83 A.</p>
-    <p>Así se ve cómo se complementan: <b>el .dat da el número y el .cfg dice qué significa</b>. Es lo mismo que hace la maleta, solo que con las 2304 muestras de los 7 canales.</p>
-  </div>
-
-  <div class="sec">
-    <h3>Cómo se complementa con lo que ya vimos en el curso</h3>
-    <ul>
-      <li><b>Sesión de cortocircuito (12.84 kA):</b> nos dio la Zbus y la corriente trifásica en estado estable.</li>
-      <li><b>Sesión de fallas asimétricas:</b> con Zbus1, Zbus2, Zbus0 y Fortescue obtuvimos los <b>fasores</b> de cada falla. El simulador los muestra en pantalla.</li>
-      <li><b>Este script:</b> toma esos mismos fasores y los convierte en <b>ondas en el tiempo</b>, con prefalla, componente de CD y apertura del interruptor. Luego los guarda en un formato que entiende cualquier equipo de pruebas.</li>
-    </ul>
-    <p>El simulador sirve para <b>entender y calcular</b> la falla; el COMTRADE sirve para <b>probar</b> con ella un relevador real. Es el mismo camino de una prueba HIL: primero se modela y luego se le aplica al equipo.</p>
-  </div>
-
-  <h2>Resultado del ejemplo: falla 1F en 0.48 kV</h2>
-  <div class="sec">
-<pre><code>Canal      Prefalla    Ángulo        Falla    Ángulo
-IA         3.007 A      -25.8°    76.223 A      -84.2°
-IB         3.007 A     -145.8°     4.335 A     -124.1°
-IC         3.007 A       94.2°     1.108 A       98.3°
-IN         0.000 A        0.0°    78.494 A      -86.3°
-VA        69.282 V        0.0°     0.000 V        0.0°
-VB        69.282 V     -120.0°    70.005 V     -121.1°
-VC        69.282 V      120.0°    70.113 V      121.1°</code></pre>
-    <ul>
-      <li><b>IN = 78.5 A</b> es toda la corriente de falla a tierra (12.56 kA / 160), porque toda la I0 regresa por el neutro de T1.</li>
-      <li><b>IA = 76.2 A</b> es menor porque los motores aportan secuencia positiva y negativa que no pasa por T1.</li>
-      <li><b>VA = 0</b> en la fase fallada; VB y VC suben un poco, a 70 V.</li>
-    </ul>
-  </div>
-
-  <div class="note"><b>Antes de reproducirlo:</b> con TC de 800/5 la falla da 76 A secundarios, y una maleta típica entrega unos 32 A por canal. El programa avisa cuando se pasa. Para la demostración usa <code>cfg.RTC = [2000 5]</code> (unos 30.5 A) o reproduce con escala en el software de la maleta.</div>
-
-  <h2>Cómo hacer la demostración</h2>
-  <div class="sec">
-    <ol>
-      <li>Correr <code>exportar_comtrade_falla</code> y revisar la gráfica y la tabla en la ventana de comandos.</li>
-      <li>Abrir <code>falla_comtrade.cfg</code> en el visor de la maleta (por ejemplo, OMICRON TransView) para ver que las ondas son las mismas.</li>
-      <li>Cargarlo en el módulo de reproducción (por ejemplo, Advanced TransPlay), asignar IA, IB, IC a las salidas de corriente y VA, VB, VC a las de tensión.</li>
-      <li>Reproducir en el relevador y revisar qué funciones arrancan (51, 51N) y en cuánto tiempo dispara.</li>
-      <li>Cambiar un dato (por ejemplo, T1 sin aterrizar o una Rf de 0.02 Ω), generar otro archivo y comparar: el 51N deja de arrancar.</li>
-    </ol>
-  </div>
-
-  <div class="box">
-    <h3>PARA CERRAR</h3>
-    <p>En un solo script se juntan todos los temas del curso: matrices y Zbus, componentes simétricas, gráficas y escritura de archivos. El resultado ya no se queda en la pantalla: es un archivo con el que se prueba un relevador real, que es el mismo camino que sigue una prueba HIL con OPAL-RT.</p>
-  </div>
+<body>
+<div class="progreso" aria-hidden="true"></div>
+<header class="barra">
+  <a class="marca" href="../"><img src="../img/logo-epsol.png" alt="EPSOL"><span>Curso MATLAB para SEP</span></a>
+  <nav aria-label="Navegación del curso">
+    <a href="../04-fallas-asimetricas/retro-fallas-asimetricas.html" class="opc">← 04</a>
+    <a href="../#modulos">Todos los módulos</a>
+  </nav>
+</header>
+<div class="cabeza-mod">
+  <div class="numero" aria-hidden="true">05</div>
+  <div class="antetitulo aparece">Módulo 05 · Pruebas de relevadores</div>
+  <h1 class="aparece" style="--retraso:.05s">De MATLAB a la maleta: <span>exportar una falla a COMTRADE</span></h1>
+  <p class="bajada aparece" style="--retraso:.1s">Las corrientes de falla dejan de ser números en la ventana de comandos. Se vuelven ondas que la maleta de pruebas le inyecta a un relevador real, y en esta página puedes abrir el archivo, leerlo renglón por renglón y generar el tuyo.</p>
+  <div class="fichas aparece" style="--retraso:.15s"><a class="ficha" href="exportar_comtrade_falla.m" download><small>CÓDIGO</small> exportar_comtrade_falla.m</a><a class="ficha" href="falla_1F_demo_TC2000.cfg" download><small>ARCHIVO</small> falla_1F_demo_TC2000.cfg</a><a class="ficha" href="falla_1F_demo_TC2000.dat" download><small>ARCHIVO</small> falla_1F_demo_TC2000.dat</a><a class="ficha" href="#generador"><small>PRUEBA</small> Generador de fallas</a></div>
+  
 </div>
-<div class="bottom"></div>
+<div class="cuerpo">
+  <aside class="indice" aria-label="En esta página">
+    <b>EN ESTA PÁGINA</b>
+    <ol><li><a href="#idea">La idea</a></li><li><a href="#visor">El archivo por dentro</a></li><li><a href="#cfg">El .cfg, línea por línea</a></li><li><a href="#renglon">Un renglón del .dat</a></li><li><a href="#generador">Genera tu falla</a></li><li><a href="#codigo">El código</a></li><li><a href="#resultados">Qué ve el relevador</a></li><li><a href="#maleta">En la maleta</a></li><li><a href="#repaso">Preguntas de repaso</a></li><li><a href="#que-pasa">¿Qué pasa si…?</a></li><li><a href="#comandos">Comandos</a></li></ol>
+  </aside>
+  <article>
+    <section id="idea" class="aparece">
+      <div class="antetitulo">La idea</div>
+      <h2>Una falla calculada que un relevador real puede sentir</h2>
+      <p>En los módulos 03 y 04 la falla terminó en fasores: 12.84 kA en la trifásica, 12.56 kA en la monofásica. Un relevador no recibe fasores, recibe ondas en el secundario de sus TC y TP. Este script toma esos fasores, arma las ondas que vería el relevador de T1 durante 600 ms y las guarda en el formato que lee cualquier maleta de pruebas.</p>
+      <div class="ruta-pasos" style="--n:4;margin-top:22px">
+        <div><b>Calcular</b><span>Zbus1, Zbus2, Zbus0 y la fórmula de la falla, como en el módulo 04</span></div>
+        <div><b>Armar las ondas</b><span>Prefalla, falla con componente de CD e interruptor abierto</span></div>
+        <div><b>Escribir COMTRADE</b><span>Un .cfg que describe y un .dat con las muestras (IEEE C37.111)</span></div>
+        <div><b>Reproducir</b><span>La maleta inyecta las ondas y se mide qué hace el relevador</span></div>
+      </div>
+      <div class="tipos" style="grid-template-columns:repeat(2,1fr);margin-top:26px">
+        <div class="tipo"><div class="eti" style="color:var(--cian)">PARA ANALIZAR</div><h4>Lo que el relevador vio</h4><p>Después de un disparo se descarga el registro del relevador en COMTRADE y se revisa qué corrientes y tensiones tenía, y en qué momento operó.</p></div>
+        <div class="tipo"><div class="eti" style="color:var(--naranja)">PARA PROBAR</div><h4>Lo que el relevador va a ver</h4><p>Se toma un evento, real o simulado, y la maleta lo reproduce en otro relevador. Esto es lo que hacemos con MATLAB: la falla la calculamos nosotros.</p></div>
+      </div>
+      <p style="margin-top:18px">Es la misma idea de una prueba HIL: un modelo genera las señales y un equipo real las recibe. La diferencia es que en HIL el simulador responde en tiempo real al disparo, y el COMTRADE es una grabación fija que se reproduce tal cual.</p>
+    </section>
+
+    <section id="visor" class="aparece">
+      <div class="antetitulo">El archivo por dentro</div>
+      <h2>Visor del registro de ejemplo</h2>
+      <p>Este es el archivo que está en la carpeta del módulo: una falla monofásica a-T en el bus de 0.48 kV, vista por el relevador del secundario de T1 con TC 2000/5. La página lee el .cfg y el .dat igual que lo haría la maleta. Pasa el cursor sobre las ondas para ver el renglón y los valores de cada muestra.</p>
+      <div class="panel">
+        <div class="visor-cab">
+          <span class="estado-archivo" id="estado">Leyendo el archivo…</span>
+          <div class="segmento" id="vVentana" role="group" aria-label="Qué parte del registro ver">
+            <button type="button" data-v="todo" aria-pressed="true">Todo el registro</button>
+            <button type="button" data-v="inicio" aria-pressed="false">Inicio de la falla</button>
+            <button type="button" data-v="apertura" aria-pressed="false">Apertura</button>
+          </div>
+        </div>
+        <div class="chips-canal" id="vChips" role="group" aria-label="Canales visibles"></div>
+        <div class="ondas" id="vOndas">
+          <svg id="vSvg" viewBox="0 0 760 430" role="img" aria-labelledby="tVis"><title id="tVis">Corrientes IA, IB, IC, IN y tensiones VA, VB, VC del registro de ejemplo</title></svg>
+          <div class="punta" id="vPunta" aria-hidden="true"></div>
+        </div>
+        <div class="lecturas" style="margin-top:14px">
+          <div class="lectura"><span>Prefalla · IA eficaz</span><b id="vPre">–</b></div>
+          <div class="lectura"><span>Falla · IA eficaz</span><b id="vFal">–</b></div>
+          <div class="lectura"><span>Falla · IN = 3I0</span><b id="vIn">–</b></div>
+          <div class="lectura"><span>Pico de IA (con CD)</span><b id="vPico">–</b></div>
+        </div>
+        <p class="nota-sim" style="margin-top:12px">Los valores eficaces salen de un ciclo completo (64 muestras), igual que los calcula un relevador digital. Al dar clic sobre la gráfica, ese renglón se abre más abajo en la calculadora.</p>
+      </div>
+    </section>
+
+    <section id="cfg" class="aparece">
+      <div class="antetitulo">.cfg · el instructivo</div>
+      <h2>El .cfg, línea por línea</h2>
+      <p>Son 16 renglones de texto. Sin ellos el .dat serían miles de números sin unidades ni escala. Toca cualquier línea para ver qué dice y para qué la usa la maleta.</p>
+      <div class="cfg-rejilla">
+        <div class="cfg-lineas" id="cfgLineas" role="group" aria-label="Líneas del archivo .cfg"></div>
+        <div class="panel cfg-exp" id="cfgExp" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="renglon" class="aparece">
+      <div class="antetitulo">.dat · los datos</div>
+      <h2>Un renglón del .dat, convertido a amperes y volts</h2>
+      <p>Cada renglón es una muestra: número, tiempo en microsegundos y un entero por canal. El entero por sí solo no dice nada. Se multiplica por el factor <i>a</i> de ese canal en el .cfg y sale el valor real en el secundario. Mueve el renglón o usa los atajos.</p>
+      <div class="panel">
+        <div class="control"><label for="cRen">Renglón <output id="oRen"></output></label><input type="range" id="cRen" min="1" max="2304" step="1" value="1"></div>
+        <div class="atajos">
+          <button type="button" class="boton claro chico" data-ren="1">Renglón 1 (prefalla)</button>
+          <button type="button" class="boton claro chico" data-ren="769">Inicio de la falla</button>
+          <button type="button" class="boton claro chico" data-ren="pico">Pico de IA</button>
+          <button type="button" class="boton claro chico" data-ren="1921">Interruptor abierto</button>
+        </div>
+        <div class="renglon-crudo" id="renCrudo"></div>
+        <div style="overflow-x:auto;margin-top:14px">
+          <table class="tabla-mini cuentas-ren"><thead><tr><th>Canal</th><th>Entero</th><th>× factor a</th><th>= valor</th></tr></thead><tbody id="renTabla"></tbody></table>
+        </div>
+        <p class="nota-sim" id="renNota" style="margin-top:12px"></p>
+      </div>
+    </section>
+
+    <section id="generador">
+      <div class="simulador aparece">
+        <div class="antetitulo" style="color:var(--naranja)">Pruébalo</div>
+        <h2>Genera tu propia falla y descarga el COMTRADE</h2>
+        <p>Es el cálculo de <code style="background:rgba(255,255,255,.1);color:#fff">exportar_comtrade_falla.m</code> corriendo en tu navegador. Con los mismos datos que el archivo de ejemplo da exactamente los mismos enteros, muestra por muestra. Cambia la falla, mira las ondas y llévate el .cfg y el .dat.</p>
+        <div class="sim-top">
+          <div><span class="mando-titulo">Corriente de falla más alta en el relevador</span><div class="cuenta" id="gMax">30.49<small>A sec</small></div><div class="nota-sim" id="gNota" style="margin-top:4px"></div></div>
+          <span class="validacion" id="gValida" hidden></span>
+        </div>
+        <div class="mandos-05">
+          <div><span class="mando-titulo">Tipo de falla</span>
+            <div class="segmento" id="gTipo" role="group" aria-label="Tipo de falla">
+              <button type="button" data-v="1" aria-pressed="false">3F</button>
+              <button type="button" data-v="2" aria-pressed="true">1F a-T</button>
+              <button type="button" data-v="3" aria-pressed="false">2F b-c</button>
+              <button type="button" data-v="4" aria-pressed="false">2FT</button>
+            </div>
+          </div>
+          <div><span class="mando-titulo">Falla en</span>
+            <div class="segmento" id="gBus" role="group" aria-label="Bus fallado">
+              <button type="button" data-v="1" aria-pressed="false">23 kV</button>
+              <button type="button" data-v="2" aria-pressed="true">0.48 kV</button>
+              <button type="button" data-v="3" aria-pressed="false">Motor M1</button>
+            </div>
+          </div>
+          <div><span class="mando-titulo">Conexión de T1</span>
+            <div class="segmento" id="gCon" role="group" aria-label="Conexión de T1">
+              <button type="button" data-v="1" aria-pressed="true">Δ–Yg</button>
+              <button type="button" data-v="2" aria-pressed="false">Δ–Y sin tierra</button>
+              <button type="button" data-v="3" aria-pressed="false">Yg–Yg</button>
+            </div>
+          </div>
+          <div><span class="mando-titulo">TC del relevador</span>
+            <div class="segmento" id="gRtc" role="group" aria-label="Relación del TC">
+              <button type="button" data-v="800" aria-pressed="false">800/5</button>
+              <button type="button" data-v="1200" aria-pressed="false">1200/5</button>
+              <button type="button" data-v="2000" aria-pressed="true">2000/5</button>
+            </div>
+          </div>
+          <div class="control"><label for="gAng">Ángulo de Va al iniciar la falla <output id="oAng"></output></label><input type="range" id="gAng" min="0" max="180" step="5" value="0"></div>
+          <div class="control"><label for="gRf">Resistencia de falla <output id="oRf"></output></label><input type="range" id="gRf" min="0" max="50" step="1" value="0"></div>
+          <div><span class="mando-titulo">X/R de la red y de T1</span>
+            <div class="segmento" id="gXr" role="group" aria-label="Relación X/R">
+              <button type="button" data-v="15" aria-pressed="true">15</button>
+              <button type="button" data-v="Inf" aria-pressed="false">∞ (la CD no decae)</button>
+            </div>
+          </div>
+        </div>
+        <div class="chips-canal" id="gChips" role="group" aria-label="Canales visibles"></div>
+        <div class="ondas" id="gOndas">
+          <svg id="gSvg" viewBox="0 0 760 430" role="img" aria-labelledby="tGen"><title id="tGen">Corrientes y tensiones que se van a reproducir con la falla elegida</title></svg>
+          <div class="punta" id="gPunta" aria-hidden="true"></div>
+        </div>
+        <div class="lecturas" style="margin-top:14px">
+          <div class="lectura"><span>Constante de tiempo de la CD</span><b id="gTau"></b></div>
+          <div class="lectura"><span>Pico más alto (con CD)</span><b id="gPico"></b></div>
+          <div class="lectura"><span>Pico / (√2 · eficaz)</span><b id="gAsim"></b></div>
+          <div class="lectura"><span>Muestras · duración</span><b>2304 · 600 ms</b></div>
+        </div>
+        <div style="overflow-x:auto;margin-top:16px">
+          <table class="tabla-mini tabla-fas"><thead><tr><th>Canal</th><th>Prefalla</th><th>Ángulo</th><th>Falla</th><th>Ángulo</th></tr></thead><tbody id="gTabla"></tbody></table>
+        </div>
+        <div class="sim-pie">
+          <span class="aviso" id="gAviso" aria-live="polite"></span>
+          <div class="descargas">
+            <button type="button" class="boton chico" id="bajarCfg">Descargar .cfg</button>
+            <button type="button" class="boton chico" id="bajarDat">Descargar .dat</button>
+            <button type="button" class="boton claro chico" id="gReiniciar">Regresar al ejemplo</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="codigo" class="aparece">
+      <div class="antetitulo">exportar_comtrade_falla.m</div>
+      <h2>El código, sección por sección</h2>
+      <p>Un solo script junta casi todo el curso: matrices, Zbus, componentes simétricas, vectores de tiempo, gráficas y escritura de archivos. Lo único que se toca es la sección 1; lo demás se calcula solo.</p>
+      <div class="pestanas" role="tablist" aria-label="Secciones del código">
+        <button role="tab" aria-selected="true" aria-controls="c1" id="tc1">1 · Configuración</button>
+        <button role="tab" aria-selected="false" aria-controls="c2" id="tc2" tabindex="-1">2 · La falla</button>
+        <button role="tab" aria-selected="false" aria-controls="c3" id="tc3" tabindex="-1">3 · Lo que ve T1</button>
+        <button role="tab" aria-selected="false" aria-controls="c4" id="tc4" tabindex="-1">4 · Ondas</button>
+        <button role="tab" aria-selected="false" aria-controls="c5" id="tc5" tabindex="-1">5 · Escribir</button>
+        <button role="tab" aria-selected="false" aria-controls="c6" id="tc6" tabindex="-1">6 · Comprobar</button>
+      </div>
+      <div class="panel-cod" role="tabpanel" id="c1" aria-labelledby="tc1">
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 1. CONFIGURACIÓN (lo único que hay que cambiar)</span></div>
+<pre><code>cfg.tipo   = 2;          <span class="c">% 1 = 3F | 2 = 1F (a-T) | 3 = 2F (b-c) | 4 = 2FT (b-c-T)</span>
+cfg.bus    = 2;          <span class="c">% 1 = Bus 23 kV | 2 = Bus 0.48 kV | 3 = Terminales M1</span>
+cfg.con    = 1;          <span class="c">% T1: 1 = Δ–Y aterrizado | 2 = Δ–Y sin aterrizar | 3 = Y–Y aterrizado</span>
+cfg.Rf     = 0;          <span class="c">% Resistencia de falla [ohm]</span>
+cfg.XR     = 15;         <span class="c">% X/R de red y T1 (Inf = la CD no decae)</span>
+cfg.ang    = 0;          <span class="c">% Ángulo de Va al iniciar la falla [°]</span>
+cfg.RTC    = [800 5];    <span class="c">% TC del relevador [A prim, A sec]</span>
+cfg.RTP    = [480 120];  <span class="c">% TP entre fases [V prim, V sec]</span>
+cfg.tPre   = 0.200;  cfg.tFalla = 0.300;  cfg.tPost = 0.100;
+cfg.fs     = 3840;       <span class="c">% 64 muestras por ciclo a 60 Hz</span>
+cfg.limite = 32;         <span class="c">% Corriente máxima por canal de la maleta [A]</span></code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Junta en una estructura todos los datos que cambian de una prueba a otra: la falla, el aterrizamiento, el TC, los tiempos y la frecuencia de muestreo.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Cada campo es una decisión de prueba. La X/R va en 15 y no en infinito porque con infinito la CD nunca decae, y eso no pasa en una red real. 3840 Hz da 64 muestras por ciclo, suficiente para la mayoría de las maletas.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>Una estructura (<code>cfg.campo</code>) agrupa todo bajo un solo nombre. Si mañana se quiere correr diez casos, basta con un ciclo que cambie <code>cfg.tipo</code> o <code>cfg.ang</code> y vuelva a llamar el resto.</p></div>
+        </div>
+      </div>
+      <div class="panel-cod" role="tabpanel" id="c2" aria-labelledby="tc2" hidden>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 2. CÁLCULO DE LA FALLA (componentes simétricas)</span></div>
+<pre><code>r1 = [1 0 zred; 1 2 zT; 2 3 zcab; 2 4 zcab; 3 0 zmot; 4 0 zmot];
+r2 = r1;
+r0 = [1 0 zred; 2 3 3*zcab; 2 4 3*zcab];
+<span class="k">if</span> cfg.con == 1, r0 = [r0; 2 0 zT]; <span class="k">elseif</span> cfg.con == 3, r0 = [r0; 1 2 zT]; <span class="k">end</span>
+Z1 = <span class="n">inv</span>(armarYbus(r1, 4) + 1e-9*<span class="n">eye</span>(4));
+Z0 = <span class="n">inv</span>(armarYbus(r0, 4) + 1e-9*<span class="n">eye</span>(4));
+
+k = cfg.bus;  zf = cfg.Rf/Zb(k);
+<span class="k">switch</span> cfg.tipo
+    <span class="k">case</span> 2, I0 = 1/(z1 + z2 + z0 + 3*zf); I012 = [I0; I0; I0];
+    ...
+<span class="k">end</span></code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Arma las tres redes de secuencia como tablas de ramas, saca sus Zbus y aplica la fórmula del tipo de falla en el bus elegido.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Es el módulo 04 completo en diez líneas. La conexión de T1 solo cambia la red cero: con Δ–Yg la rama va del bus de 0.48 kV a tierra, con Yg–Yg une los dos buses y sin tierra no aparece.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p><code>switch</code> elige la fórmula sin una cadena de <code>if</code>. El <code>1e-9*eye(4)</code> es una admitancia mínima a tierra para que la matriz se pueda invertir aunque la red cero quede abierta.</p></div>
+        </div>
+      </div>
+      <div class="panel-cod" role="tabpanel" id="c3" aria-labelledby="tc3" hidden>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% Corriente por el secundario de T1, que es donde está el relevador</span></div>
+<pre><code>V1 = 1 - Z1(:,k)*I012(2);  V2 = -Z2(:,k)*I012(3);  V0 = -Z0(:,k)*I012(1);
+It = [0; (V1(1) - V1(2))/zT; (V2(1) - V2(2))/zT];
+<span class="k">if</span> cfg.con == 1, It(1) = -V0(2)/zT; <span class="k">end</span>      <span class="c">% Δ–Yg: la I0 regresa por el neutro</span>
+It = It + [0; Iload; 0];                     <span class="c">% se suma la carga de prefalla</span>
+
+kI    = Ib(2)*1000 / (cfg.RTC(1)/cfg.RTC(2));   <span class="c">% pu -&gt; A secundarios</span>
+IfalF = A*It * kI;                              <span class="c">% fases, en el secundario del TC</span></code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Calcula las tensiones de secuencia en todos los nodos, de ahí la corriente que cruza T1, y la pasa a fases y a amperes secundarios.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>El relevador no está en el punto de falla. Ve lo que pasa por T1, que es la aportación de la red sin la de los motores. Por eso en la 1F IA da 30.49 A y no la falla completa entre 400.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p><code>Z1(:,k)</code> toma toda la columna del bus fallado y da las tensiones de los cuatro nodos de un golpe. <code>A*It</code> es Fortescue: de secuencias a fases con un producto de matriz por vector.</p></div>
+        </div>
+      </div>
+      <div class="panel-cod" role="tabpanel" id="c4" aria-labelledby="tc4" hidden>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 3. FORMAS DE ONDA (prefalla -> falla -> interruptor abierto)</span></div>
+<pre><code>t  = (0:N-1)' / cfg.fs;
+t0 = (<span class="n">ceil</span>(cfg.tPre*f) + cfg.ang/360) / f;        <span class="c">% inicio de la falla</span>
+t1 = t0 + cfg.tFalla;                             <span class="c">% abre el interruptor</span>
+onda = @(F, tt) <span class="n">sqrt</span>(2)*<span class="n">abs</span>(F)*<span class="n">cos</span>(w*tt + <span class="n">angle</span>(F));
+
+pre = onda(IpreF(x), t);
+fal = onda(IfalF(x), t) - (onda(IfalF(x), t0) - onda(IpreF(x), t0)) * <span class="n">exp</span>(-<span class="n">max</span>(t - t0, 0)/tau);
+I(:,x) = pre.*(t &lt; t0) + fal.*(t &gt;= t0 &amp; t &lt; t1);   <span class="c">% después de t1: 0 A</span></code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Convierte cada fasor en una senoidal y la parte en tres etapas: 200 ms de prefalla, 300 ms de falla y 100 ms con el interruptor abierto.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>La corriente en una inductancia no puede saltar. El término con <code>exp</code> es la componente de CD que arranca justo en la diferencia entre la onda de falla y la de prefalla, y se apaga con τ = (X/R)/ω. El ángulo de inicio decide cuánta CD aparece.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p><code>onda</code> es una función anónima: se define en una línea y se usa para corrientes y tensiones. Las máscaras lógicas <code>(t &lt; t0)</code> valen 1 o 0, así que sumar los tramos multiplicados por su máscara arma la señal completa sin ciclos <code>for</code> sobre el tiempo. El <code>max(t - t0, 0)</code> evita un número infinito antes de t0 cuando τ sale casi cero.</p></div>
+        </div>
+      </div>
+      <div class="panel-cod" role="tabpanel" id="c5" aria-labelledby="tc5" hidden>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 4. ESCRIBIR EL COMTRADE (.cfg + .dat)</span></div>
+<pre><code>escala = <span class="n">max</span>(<span class="n">abs</span>(X), [], 1) / 32767;     <span class="c">% factor a de cada canal</span>
+D = <span class="n">round</span>(X ./ escala);                  <span class="c">% enteros de -32767 a 32767</span>
+
+fid = <span class="n">fopen</span>([cfg.nombre '.cfg'], 'w');
+<span class="n">fprintf</span>(fid, '%s,SIMULADOR_FALLAS,1999\r\n', cfg.estacion);
+<span class="n">fprintf</span>(fid, '7,7A,0D\r\n');
+<span class="k">for</span> c = 1:7
+    <span class="n">fprintf</span>(fid, '%d,%s,%s,RELEVADOR_T1,%s,%.9g,0,0,-32767,32767,%.6g,%.6g,S\r\n', ...
+        c, nom{c}, fas{c}, uni{c}, escala(c), pr, se);
+<span class="k">end</span>
+...
+M = [(1:N)', <span class="n">round</span>(t*1e6), D];
+<span class="n">fprintf</span>(fid, [<span class="n">repmat</span>('%d,', 1, 8) '%d\r\n'], M.');</code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Calcula el factor <i>a</i> de cada canal, convierte las ondas a enteros y escribe los dos archivos con <code>fprintf</code>.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Cada canal usa todo el rango de enteros: su valor más alto queda en 32767. Así el error de redondeo es de una parte en 65534, igual para un canal de 30 A que para uno de 2 A.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p><code>max(abs(X), [], 1)</code> saca el máximo de cada columna. <code>X ./ escala</code> divide cada columna entre su propio factor. <code>fprintf</code> recorre la matriz por columnas, por eso se le pasa <code>M.'</code> (transpuesta) para que escriba un renglón por muestra. El <code>\r\n</code> es el fin de línea que pide la norma.</p></div>
+        </div>
+      </div>
+      <div class="panel-cod" role="tabpanel" id="c6" aria-labelledby="tc6" hidden>
+<div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 5. COMPROBACIÓN: se lee el .dat y se compara contra las ondas originales</span></div>
+<pre><code>L   = <span class="n">dlmread</span>([cfg.nombre '.dat'], ',');
+Xr  = L(:, 3:9) .* escala;
+err = <span class="n">max</span>(<span class="n">abs</span>(Xr - X), [], 1) ./ <span class="n">max</span>(<span class="n">max</span>(<span class="n">abs</span>(X), [], 1), eps) * 100;
+
+<span class="k">if</span> <span class="n">max</span>(<span class="n">abs</span>(IfalF)) &gt; cfg.limite
+    <span class="n">fprintf</span>('OJO: la falla da %.1f A sec y la maleta entrega hasta %g A por canal.\n', ...
+            <span class="n">max</span>(<span class="n">abs</span>(IfalF)), cfg.limite);
+<span class="k">end</span></code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Vuelve a leer el archivo recién escrito, lo regresa a amperes y volts y lo compara contra las ondas calculadas. También revisa que la corriente quepa en la maleta.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Antes de conectar un relevador hay que estar seguros de que lo que se va a inyectar es lo que se calculó. El error máximo es 0.0015 %, que es solo el redondeo a enteros (media parte en 32767).</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p><code>dlmread</code> lee un archivo de números separados por comas a una matriz. <code>L(:, 3:9)</code> salta el número de muestra y el tiempo. <code>eps</code> evita dividir entre cero en un canal que siempre vale 0, como IN en una falla trifásica.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultados" class="aparece">
+      <div class="antetitulo">Resultado del ejemplo</div>
+      <h2>Qué ve el relevador en la falla 1F de 0.48 kV</h2>
+      <p>Valores eficaces en el secundario, con TC 2000/5 y TP 480/120 V. Salen del archivo de ejemplo con un ciclo de falla a los 430 ms, cuando la CD ya se apagó.</p>
+      <div class="panel" style="overflow-x:auto">
+        <table class="tabla-mini">
+          <thead><tr><th>Canal</th><th style="text-align:right">Prefalla</th><th style="text-align:right">Falla</th><th>Qué significa</th></tr></thead>
+          <tbody>
+            <tr><td><b>IA</b></td><td class="num">1.203 A</td><td class="num">30.489 A ∠−84.2°</td><td>La fase fallada. Es lo que T1 aporta, sin la parte de los motores.</td></tr>
+            <tr><td><b>IB · IC</b></td><td class="num">1.203 A</td><td class="num">1.734 · 0.443 A</td><td>Casi solo carga. Las fases sanas apenas se mueven.</td></tr>
+            <tr><td><b>IN</b></td><td class="num">0 A</td><td class="num">31.398 A ∠−86.3°</td><td>Es 3I0: toda la falla a tierra, 12.56 kA entre 400. Regresa por el neutro de T1.</td></tr>
+            <tr><td><b>VA</b></td><td class="num">69.28 V</td><td class="num">0 V</td><td>Falla franca: la fase a queda en cero.</td></tr>
+            <tr><td><b>VB · VC</b></td><td class="num">69.28 V</td><td class="num">70.01 · 70.11 V</td><td>Suben un poco. Con T1 sólido a tierra no llegan a 1.73 pu.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="claves panel" style="margin-top:18px">
+        <div class="clave"><b>¿Por qué IN es mayor que IA?</b><p>IN lleva toda la I0. IA lleva I0 + I1 + I2, pero los motores aportan parte de la I1 y la I2 por su cuenta, y esa parte no pasa por T1.</p></div>
+        <div class="clave"><b>¿Por qué TC 2000/5?</b><p>Con 800/5, como en la sesión, la falla da 76.2 A secundarios. Una maleta típica entrega unos 32 A por canal. Con 2000/5 baja a 30.5 A y se puede reproducir sin escalar.</p></div>
+      </div>
+    </section>
+
+    <section id="maleta" class="aparece">
+      <div class="antetitulo">La demostración</div>
+      <h2>Del archivo al relevador, en la maleta</h2>
+      <p>Los nombres de software son de OMICRON porque es lo que más se ve en campo, pero cualquier maleta que lea COMTRADE sigue los mismos pasos.</p>
+      <div class="ruta-pasos" style="--n:5">
+        <div><b>Generar</b><span>Correr el script y revisar la gráfica y la tabla en la ventana de comandos</span></div>
+        <div><b>Revisar</b><span>Abrir el .cfg en el visor de la maleta (por ejemplo, TransView) y ver que las ondas sean las mismas</span></div>
+        <div><b>Asignar</b><span>En el módulo de reproducción (por ejemplo, Advanced TransPlay), IA, IB, IC a corrientes y VA, VB, VC a tensiones</span></div>
+        <div><b>Reproducir</b><span>Inyectar al relevador y ver qué funciones arrancan (51, 51N) y en cuánto tiempo dispara</span></div>
+        <div><b>Comparar</b><span>Cambiar un dato, por ejemplo T1 sin aterrizar, generar otro archivo y ver que el 51N ya no arranca</span></div>
+      </div>
+      <p style="margin-top:18px">Ojo con la duración: la falla dura 300 ms porque así lo fijamos en <code>cfg.tFalla</code>, no porque el relevador dispare. Si el ajuste del relevador es más lento que eso, la grabación termina antes de que opere. Para medir tiempos largos se alarga <code>cfg.tFalla</code>.</p>
+    </section>
+
+    <section id="repaso" class="aparece">
+      <div class="repaso" id="r05">
+        <div class="antetitulo">Retroalimentación</div>
+        <h2>Preguntas de repaso</h2>
+        <p>Intenta contestar antes de abrir cada respuesta. Todas se refieren al archivo de ejemplo: falla 1F en 0.48 kV, T1 Δ–Yg, TC 2000/5. Tu avance se guarda en este navegador.</p>
+        <div class="repaso-cabeza">
+          <div class="filtros" role="group" aria-label="Filtrar por tema">
+            <button type="button" data-tema="todas" aria-pressed="true">Todas</button>
+            <button type="button" data-tema="formato" aria-pressed="false">El formato</button>
+            <button type="button" data-tema="ondas" aria-pressed="false">Las ondas</button>
+            <button type="button" data-tema="codigo" aria-pressed="false">El código</button>
+            <button type="button" data-tema="maleta" aria-pressed="false">La prueba</button>
+          </div>
+          <div class="avance"><span class="pista"><i></i></span><b>0 de 12</b><button type="button" class="reiniciar-avance boton claro chico" style="min-height:30px;padding:0 12px;font-size:12px">Reiniciar</button></div>
+        </div>
+        <div class="preguntas">
+          <details class="pregunta" data-tema="formato"><summary><span class="num">1</span><span>¿Por qué COMTRADE guarda enteros y no directamente amperes y volts?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque así cada muestra ocupa lo mismo, se lee igual en cualquier equipo y no hay dudas de formato decimal. El valor real se recupera con valor = a × entero + b, donde <i>a</i> y <i>b</i> vienen en el .cfg para cada canal.</p>
+            <p>Como cada canal usa todo el rango de ±32767, el error de redondeo máximo es media unidad: 0.0015 % del valor más alto del canal.</p></div></details>
+          <details class="pregunta" data-tema="formato"><summary><span class="num">2</span><span>Te mandan solo el .dat de un evento. ¿Qué puedes hacer con él?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Casi nada. Sabrías cuántas muestras hay y verías la forma de las ondas, pero no qué canal es qué, en qué unidades está, con qué factor se convierte ni si los valores son primarios o secundarios. Por eso los dos archivos siempre viajan juntos y con el mismo nombre.</p></div></details>
+          <details class="pregunta" data-tema="formato"><summary><span class="num">3</span><span>¿Qué significa la S al final de cada canal y qué cambiaría con una P?</span><span class="mas">+</span></summary><div class="resp">
+            <p>S quiere decir que los valores del archivo están en el secundario del TC o TP: 30.49 A en IA. Con P estarían en el primario, 12.2 kA, y la maleta tendría que usar las relaciones 2000/5 y 277.1/69.3 que vienen en el mismo renglón para llevarlos a lo que se inyecta.</p></div></details>
+          <details class="pregunta" data-tema="formato"><summary><span class="num">4</span><span>¿Cómo sabe la maleta cada cuánto mandar una muestra?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Por la línea <code>3840,2304</code> del .cfg: 3840 muestras por segundo, 2304 en total. Eso da una muestra cada 260.4 µs, 64 por ciclo. La segunda columna del .dat trae el mismo dato en microsegundos (0, 260, 521…), redondeado al entero.</p></div></details>
+          <details class="pregunta" data-tema="ondas"><summary><span class="num">5</span><span>¿Por qué la corriente no salta de golpe al empezar la falla?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque la red es casi pura inductancia y la corriente en una inductancia es continua. Justo al inicio, la corriente tiene que valer lo mismo que en prefalla. La diferencia contra la onda de falla aparece como una componente de CD que decae con τ = (X/R)/ω.</p>
+            <p>En el ejemplo la impedancia total de la falla tiene X/R = 15.4, así que τ = 40.9 ms. A los 200 ms de falla la CD ya es menos del 1 %.</p></div></details>
+          <details class="pregunta" data-tema="ondas"><summary><span class="num">6</span><span>¿Por qué el ángulo de inicio cambia tanto el pico de la corriente?</span><span class="mas">+</span></summary><div class="resp">
+            <p>La CD inicial vale lo que la onda de falla tendría en ese instante menos lo que traía la prefalla. Como la corriente de falla va unos 84° atrás de la tensión, cuando la falla empieza con Va en su pico (0°) la corriente de falla está cerca de cero y casi no hay CD: el pico de IA es 45.2 A.</p>
+            <p>Si empieza con Va cruzando por cero (90°), la corriente de falla está en su máximo y la CD es casi completa: el pico sube a 77.7 A. Es el peor caso para un TC o para una función instantánea.</p>
+            <button type="button" class="boton chico" data-caso='{"ang":90}' data-ir="generador">Verlo con 90°</button></div></details>
+          <details class="pregunta" data-tema="ondas"><summary><span class="num">7</span><span>¿Por qué las tensiones regresan a su valor nominal cuando abre el interruptor?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque el TP está del lado de T1 y el interruptor separa la falla. Con la falla despejada, la red vuelve a mantener la tensión del bus y el TP la mide. Las corrientes, en cambio, quedan en cero porque el relevador está en el mismo circuito que el interruptor que abrió.</p></div></details>
+          <details class="pregunta" data-tema="ondas"><summary><span class="num">8</span><span>En la gráfica, IN es una onda punteada. ¿La calcula el script o la mide un TC?</span><span class="mas">+</span></summary><div class="resp">
+            <p>La calcula: <code>In = sum(I, 2)</code>, la suma de las tres fases en cada muestra. Es el neutro residual que forma un relevador con tres TC en estrella. Por eso en una falla trifásica o bifásica sin tierra IN sale cero.</p></div></details>
+          <details class="pregunta" data-tema="codigo"><summary><span class="num">9</span><span>¿Por qué <code>escala = max(abs(X), [], 1) / 32767</code> y no un factor fijo para todos los canales?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque los canales tienen tamaños muy distintos: IA llega a 45 A y IC a 1.7 A. Con un factor fijo, IC usaría unos cuantos enteros y se vería escalonada. Con un factor por canal, cada uno usa todo el rango y tiene la misma resolución relativa.</p></div></details>
+          <details class="pregunta" data-tema="codigo"><summary><span class="num">10</span><span>¿Para qué volver a leer el .dat con <code>dlmread</code> si ya tenemos las ondas en memoria?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Para probar el archivo, no el cálculo. Si hubiera un error de formato en <code>fprintf</code>, una columna corrida o un factor mal escrito, el error saldría grande. Con 0.0015 % sabemos que lo que va a inyectar la maleta es lo que calculamos.</p></div></details>
+          <details class="pregunta" data-tema="codigo"><summary><span class="num">11</span><span>¿Por qué <code>fprintf</code> recibe <code>M.'</code> y no <code>M</code>?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque <code>fprintf</code> toma los datos columna por columna. Si se le pasa <code>M</code> escribiría primero todos los números de muestra, luego todos los tiempos, y así. Con la transpuesta, cada columna de <code>M.'</code> es una muestra completa y sale un renglón por muestra.</p></div></details>
+          <details class="pregunta" data-tema="maleta"><summary><span class="num">12</span><span>Con TC 800/5 la falla da 76 A y la maleta entrega 32 A por canal. ¿Qué opciones hay?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Tres. Generar el archivo con un TC de mayor relación (2000/5 da 30.5 A, por eso el ejemplo lo usa). Reproducirlo con escala en el software de la maleta, si el relevador se ajusta en primarios. O probar con una falla con Rf, que baja la corriente pero ya no es el mismo caso.</p>
+            <p>Si se cambia el TC del archivo, hay que acordarse de que el ajuste del relevador en secundarios también cambia.</p>
+            <button type="button" class="boton chico" data-caso='{"RTC":800}' data-ir="generador">Ver el aviso con 800/5</button></div></details>
+        </div>
+      </div>
+    </section>
+
+    <section id="que-pasa" class="aparece">
+      <div class="antetitulo">Ejercicio rápido</div>
+      <h2>¿Qué pasa si…?</h2>
+      <p>Piensa la respuesta antes de abrirla y después compruébala en el generador. Todas parten del archivo de ejemplo.</p>
+      <div class="ejercicios">
+        <details class="ejercicio"><summary><span class="letra">A</span><span>La falla empieza con Va en 90° en lugar de 0°</span><span class="mas">+</span></summary><div class="resp"><p><b>El pico de IA sube de 45.2 a 77.7 A</b> (en IN, de 46.5 a 80.7 A). El valor eficaz no cambia, 30.49 A; lo que cambia es la CD de los primeros ciclos.</p><button type="button" class="boton chico" data-caso='{"ang":90}' data-ir="generador">Probar en el generador</button></div></details>
+        <details class="ejercicio"><summary><span class="letra">B</span><span>T1 pasa a Δ–Y sin aterrizar</span><span class="mas">+</span></summary><div class="resp"><p><b>IN se va a cero y las fases solo llevan la carga, 1.20 A.</b> Sin camino para la I0 no hay falla a tierra que ver, y el 51N no arranca. Es el ejercicio de comparación de la demostración.</p><button type="button" class="boton chico" data-caso='{"con":2}' data-ir="generador">Probar en el generador</button></div></details>
+        <details class="ejercicio"><summary><span class="letra">C</span><span>Rf = 20 mΩ en la falla</span><span class="mas">+</span></summary><div class="resp"><p><b>IA baja a 22.6 A y la CD casi desaparece.</b> La resistencia baja la X/R de la falla y τ pasa de 40.9 a 2.7 ms.</p><button type="button" class="boton chico" data-caso='{"Rf":20}' data-ir="generador">Probar en el generador</button></div></details>
+        <details class="ejercicio"><summary><span class="letra">D</span><span>La falla es trifásica</span><span class="mas">+</span></summary><div class="resp"><p><b>Las tres fases llevan 30.39 A e IN se queda en cero.</b> El 51 de fase arranca y el 51N no, porque no hay corriente residual.</p><button type="button" class="boton chico" data-caso='{"tipo":1}' data-ir="generador">Probar en el generador</button></div></details>
+      </div>
+    </section>
+
+    <section id="comandos" class="aparece">
+      <div class="antetitulo">Para tener a la mano</div>
+      <h2>Comandos de MATLAB de este módulo</h2>
+      <div class="glosario">
+        <input class="buscar" type="search" placeholder="Busca un comando o un tema, por ejemplo: archivo" aria-label="Buscar comando">
+        <dl>
+          <div class="g"><dt>cfg.campo = valor</dt><dd>Estructura con campos. <i>En SEP:</i> todos los datos de una prueba bajo un solo nombre.</dd></div>
+          <div class="g"><dt>@(F, tt) …</dt><dd>Función anónima de una línea. <i>En SEP:</i> convertir un fasor en senoidal.</dd></div>
+          <div class="g"><dt>(0:N-1)' / fs</dt><dd>Vector de tiempo en columna. <i>En SEP:</i> el instante de cada muestra del registro.</dd></div>
+          <div class="g"><dt>x .* (t &lt; t0)</dt><dd>Máscara lógica. <i>En SEP:</i> separar prefalla, falla e interruptor abierto sin ciclos.</dd></div>
+          <div class="g"><dt>exp(-t/tau)</dt><dd>Exponencial. <i>En SEP:</i> la CD que decae con τ = (X/R)/ω.</dd></div>
+          <div class="g"><dt>max(abs(X), [], 1)</dt><dd>Máximo de cada columna. <i>En SEP:</i> el factor a de cada canal.</dd></div>
+          <div class="g"><dt>round(x)</dt><dd>Redondeo al entero. <i>En SEP:</i> las muestras que van al .dat.</dd></div>
+          <div class="g"><dt>fopen / fclose</dt><dd>Abrir y cerrar un archivo. <i>En SEP:</i> crear el .cfg y el .dat.</dd></div>
+          <div class="g"><dt>fprintf(fid, …)</dt><dd>Escribir con formato a un archivo. <i>En SEP:</i> cada renglón del COMTRADE.</dd></div>
+          <div class="g"><dt>repmat('%d,', 1, 8)</dt><dd>Repite un texto. <i>En SEP:</i> el formato de 9 columnas de cada muestra.</dd></div>
+          <div class="g"><dt>dlmread(archivo, ',')</dt><dd>Lee números separados por comas. <i>En SEP:</i> comprobar el .dat recién escrito.</dd></div>
+          <div class="g"><dt>datestr(now, …)</dt><dd>Fecha y hora como texto. <i>En SEP:</i> la hora de la primera muestra y del disparo.</dd></div>
+          <div class="g"><dt>switch … case</dt><dd>Elegir entre varios casos. <i>En SEP:</i> la fórmula de cada tipo de falla.</dd></div>
+        </dl>
+        <p class="vacio" hidden>No encontré ese comando en este módulo.</p>
+      </div>
+
+      <div class="cierre" style="margin-top:56px">
+        <div class="antetitulo" style="color:var(--naranja)">Para cerrar</div>
+        <h2>Lo esencial del módulo</h2>
+        <p>El resultado ya no se queda en la pantalla: es un archivo con el que se prueba un relevador real. Con estas mismas corrientes, el siguiente módulo ajusta los relevadores 51 de T1 y revisa que coordinen.</p>
+        <div class="esencial"><span>.cfg describe, .dat trae los datos</span><span>valor = a × entero</span><span>La CD depende del ángulo de inicio</span><span>IN = 3I0 calculado</span><span>Revisar que quepa en la maleta</span></div>
+      </div>
+      <nav class="vecinos" aria-label="Otros módulos">
+        <a href="../04-fallas-asimetricas/retro-fallas-asimetricas.html"><small>← Anterior · 04</small><b>Fallas asimétricas</b></a>
+        <a class="sig" href="../06-proteccion-51/proteccion-51-explicacion.html"><small>Siguiente · 06 →</small><b>Protección 51 / 51N</b></a>
+      </nav>
+    </section>
+
+  </article>
+</div>
+
+<footer class="pie">
+  <img src="../img/logo-epsol.png" alt="EPSOL">
+  <span>Curso MATLAB para Sistemas Eléctricos de Potencia · 2026</span>
+</footer>
+
+<script src="../assets/comtrade.js"></script>
+<script src="../assets/sitio.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const Ct = Comtrade, NS = 'http://www.w3.org/2000/svg';
+const NOM = Ct.NOM, UNI = Ct.UNI, CLS = ['ia', 'ib', 'ic', 'in', 'va', 'vb', 'vc'];
+const COLOR = ['var(--naranja)', 'var(--cian)', 'var(--verde)', 'var(--tinta)', 'var(--naranja)', 'var(--cian)', 'var(--verde)'];
+const llenar = r => r.style.setProperty('--lleno', ((r.value - r.min) / (r.max - r.min) * 100) + '%');
+const presionar = (g, v) => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v) === String(v)));
+const grados = z => Ct.abs(z) < 1e-9 ? 0 : Ct.arg(z) * 180 / Math.PI;
+
+/* ---------- Gráfica de ondas (se usa en el visor y en el generador) ---------- */
+const G = { x0: 58, x1: 744, pI: [18, 196], pV: [234, 404] };
+function graficaOndas(svg, punta, chips, alClic) {
+  const st = { datos: null, vis: [1, 1, 1, 1, 1, 1, 1], ventana: [0, 0.6], t0: 0.2, t1: 0.5 };
+  chips.innerHTML = NOM.map((n, i) => `<button type="button" aria-pressed="true" data-c="${i}"><i style="background:${COLOR[i]}"></i>${n}</button>`).join('');
+  chips.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    const i = +b.dataset.c; st.vis[i] = st.vis[i] ? 0 : 1; b.setAttribute('aria-pressed', !!st.vis[i]); dibujar();
+  }));
+  const xT = t => G.x0 + (t - st.ventana[0]) / (st.ventana[1] - st.ventana[0]) * (G.x1 - G.x0);
+  function rango(canales) {
+    const { X, t } = st.datos; let m = 0;
+    for (const c of canales) if (st.vis[c]) for (let n = 0; n < t.length; n++) if (t[n] >= st.ventana[0] && t[n] <= st.ventana[1]) m = Math.max(m, Math.abs(X[c][n]));
+    if (!m) m = 1;
+    const paso = [0.5, 1, 2, 5, 10, 20, 25, 50, 100, 200].find(p => m / p <= 4) || 500;
+    return { lim: Math.ceil(m / paso) * paso, paso };
+  }
+  function panel(canales, [ya, yb], titulo, uni) {
+    const { X, t } = st.datos, { lim, paso } = rango(canales), yM = (ya + yb) / 2, k = (yb - ya) / 2 / lim;
+    const y = v => yM - v * k;
+    let s = `<rect class="zona" x="${xT(Math.max(st.t0, st.ventana[0]))}" y="${ya}" width="${Math.max(0, xT(Math.min(st.t1, st.ventana[1])) - xT(Math.max(st.t0, st.ventana[0])))}" height="${yb - ya}"/>`;
+    for (let v = -lim; v <= lim + 1e-9; v += paso) s += `<line class="${Math.abs(v) < 1e-9 ? 'eje' : 'rej'}" x1="${G.x0}" x2="${G.x1}" y1="${y(v)}" y2="${y(v)}"/><text x="${G.x0 - 8}" y="${y(v) + 4}" text-anchor="end">${+v.toFixed(1)}</text>`;
+    s += `<text x="${G.x0}" y="${ya - 5}" style="font-weight:600">${titulo} <tspan style="font-weight:400">[${uni}]</tspan></text>`;
+    const n0 = t.findIndex(v => v >= st.ventana[0]), n1 = t.length - 1 - [...t].reverse().findIndex(v => v <= st.ventana[1]);
+    const pocas = n1 - n0 < 300;
+    for (const c of canales) {
+      if (!st.vis[c]) continue;
+      let d = '';
+      for (let n = n0; n <= n1; n++) d += (n === n0 ? 'M' : 'L') + xT(t[n]).toFixed(1) + ' ' + y(X[c][n]).toFixed(1);
+      s += `<path class="s ${CLS[c]}" d="${d}"/>`;
+      if (pocas) { s += `<g class="pts" fill="${COLOR[c]}">`; for (let n = n0; n <= n1; n++) s += `<circle cx="${xT(t[n]).toFixed(1)}" cy="${y(X[c][n]).toFixed(1)}" r="1.9"/>`; s += '</g>'; }
+    }
+    return s;
+  }
+  function dibujar() {
+    if (!st.datos) return;
+    const [a, b] = st.ventana, span = b - a, pasoT = [0.002, 0.005, 0.01, 0.02, 0.05, 0.1].find(p => span / p <= 9) || 0.1;
+    let s = '';
+    for (let tt = Math.ceil(a / pasoT) * pasoT; tt <= b + 1e-9; tt += pasoT) {
+      const x = xT(tt); s += `<line class="rej" x1="${x}" x2="${x}" y1="${G.pI[0]}" y2="${G.pV[1]}"/><text x="${x}" y="${G.pV[1] + 17}" text-anchor="middle">${+(tt * 1000).toFixed(1)}</text>`;
+    }
+    s += `<text x="${G.x1}" y="${G.pV[1] + 17}" text-anchor="end" style="font-weight:600">ms</text>`;
+    s += panel([0, 1, 2, 3], G.pI, 'Corrientes', 'A sec');
+    s += panel([4, 5, 6], G.pV, 'Tensiones fase-neutro', 'V sec');
+    for (const [tt, txt] of [[st.t0, 'falla'], [st.t1, 'abre']]) if (tt >= a && tt <= b) { const x = xT(tt); s += `<line class="marca" x1="${x}" x2="${x}" y1="${G.pI[0]}" y2="${G.pV[1]}"/><text class="marca-t" x="${x + 5}" y="${G.pI[0] + 12}">${txt}</text>`; }
+    s += `<line class="cursor" id="${svg.id}-cur" y1="${G.pI[0]}" y2="${G.pV[1]}" style="display:none"/>`;
+    svg.innerHTML = svg.querySelector('title').outerHTML + s;
+  }
+  function muestraEn(ev) {
+    const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * 760 / r.width;
+    if (px < G.x0 || px > G.x1 || !st.datos) return null;
+    const tt = st.ventana[0] + (px - G.x0) / (G.x1 - G.x0) * (st.ventana[1] - st.ventana[0]);
+    return Math.max(0, Math.min(st.datos.t.length - 1, Math.round(tt * st.datos.fs)));
+  }
+  svg.addEventListener('pointermove', ev => {
+    const n = muestraEn(ev), cur = document.getElementById(svg.id + '-cur');
+    if (n == null) { punta.style.opacity = 0; if (cur) cur.style.display = 'none'; return; }
+    const { X, t, D } = st.datos, x = xT(t[n]);
+    if (cur) { cur.setAttribute('x1', x); cur.setAttribute('x2', x); cur.style.display = ''; }
+    let h = `<b>Renglón ${n + 1}</b><i> · ${(t[n] * 1000).toFixed(2)} ms</i>`;
+    for (let c = 0; c < 7; c++) if (st.vis[c]) h += `<span><b style="color:${COLOR[c].replace('var(--tinta)', 'currentColor')}">${NOM[c]}</b> ${X[c][n].toFixed(2)} ${UNI[c]}${D ? `<i> · ${D[c][n]}</i>` : ''}</span>`;
+    punta.innerHTML = h;
+    const r = svg.getBoundingClientRect(), pxl = ev.clientX - r.left, izq = pxl > r.width * 0.62;
+    punta.style.left = (izq ? pxl - 200 : pxl + 14) + 'px'; punta.style.top = Math.max(6, ev.clientY - r.top - 60) + 'px'; punta.style.opacity = 1;
+  });
+  svg.addEventListener('pointerleave', () => { punta.style.opacity = 0; const c = document.getElementById(svg.id + '-cur'); if (c) c.style.display = 'none'; });
+  if (alClic) svg.addEventListener('click', ev => { const n = muestraEn(ev); if (n != null) alClic(n); });
+  return {
+    poner(datos, t0, t1) { st.datos = datos; st.t0 = t0; st.t1 = t1; dibujar(); },
+    ventana(a, b) { st.ventana = [a, b]; dibujar(); }
+  };
+}
+
+/* ---------- Visor del archivo real ---------- */
+const ARCH = 'falla_1F_demo_TC2000';
+let cab = null, reg = null, picoIA = 1;
+const visor = graficaOndas($('vSvg'), $('vPunta'), $('vChips'), n => { ponerRenglon(n + 1); $('renglon').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+const VENT = { todo: [0, 0.6], inicio: [0.19, 0.26], apertura: [0.485, 0.53] };
+$('vVentana').addEventListener('cambio', e => visor.ventana(...VENT[e.detail]));
+
+async function cargar() {
+  let txtCfg, txtDat, real = true;
+  try {
+    const [a, b] = await Promise.all([fetch(ARCH + '.cfg'), fetch(ARCH + '.dat')]);
+    if (!a.ok || !b.ok) throw new Error('no');
+    [txtCfg, txtDat] = await Promise.all([a.text(), b.text()]);
+    if (!/^\s*\S+,\S+,1999/.test(txtCfg)) throw new Error('no');
+  } catch (e) {
+    // Sin acceso al archivo: se recalcula en el navegador (da los mismos enteros)
+    const r = Ct.generar({}); real = false;
+    txtCfg = Ct.textoCfg(r, new Date(2026, 11, 10, 16, 48, 19, 380)); txtDat = Ct.textoDat(r);
+  }
+  cab = Ct.leerCfg(txtCfg); reg = Ct.leerDat(txtDat, cab); reg.fs = cab.fs;
+  const est = $('estado');
+  est.textContent = real ? `Leído de ${ARCH}.cfg y .dat · ${reg.N} muestras · ${cab.fs} Hz` : `No pude leer el archivo desde aquí, así que muestro el mismo registro recalculado en el navegador (${reg.N} muestras, mismos enteros)`;
+  est.classList.toggle('mal', !real);
+  const t0 = 0.2, t1 = 0.5;
+  visor.poner(reg, t0, t1);
+  const f = (c, i0) => Ct.fasor(reg.X[c], reg.t, i0, 64);
+  const pre = f(0, 0), fal = f(0, Math.round(0.43 * cab.fs)), fin = f(3, Math.round(0.43 * cab.fs));
+  let m = 0; reg.X[0].forEach((v, n) => { if (Math.abs(v) > m) { m = Math.abs(v); picoIA = n + 1; } });
+  $('vPre').textContent = `${Ct.abs(pre).toFixed(3)} A`;
+  $('vFal').textContent = `${Ct.abs(fal).toFixed(3)} A ∠${grados(fal).toFixed(1)}°`;
+  $('vIn').textContent = `${Ct.abs(fin).toFixed(3)} A ∠${grados(fin).toFixed(1)}°`;
+  $('vPico').textContent = `${m.toFixed(2)} A · ${(reg.t[picoIA - 1] * 1000).toFixed(1)} ms`;
+  pintarCfg(); ponerRenglon(+$('cRen').value);
+}
+
+/* ---------- El .cfg, línea por línea ---------- */
+const CAMPOS = [['n', 'número'], ['nombre', 'canal'], ['fase', 'fase'], ['circuito', 'equipo'], ['unidad', 'unidad'], ['a', 'factor a'], ['b', 'suma b'], ['skew', 'retraso µs'], ['mín', 'entero mín'], ['máx', 'entero máx'], ['primario', 'relación'], ['secundario', 'relación'], ['P/S', 'P o S']];
+function explicar(i) {
+  const L = cab.lineas, nA = cab.canales.length, l = L[i], p = l.split(',');
+  let h = '';
+  if (i === 0) h = `<h4>Quién y con qué norma</h4><p>Nombre de la estación (<b>${p[0]}</b>), el equipo que grabó (<b>${p[1]}</b>) y la versión de la norma: <b>${p[2]}</b>, es decir IEEE C37.111-1999.</p><p>La maleta usa el año para saber cómo leer el resto del archivo.</p>`;
+  else if (i === 1) h = `<h4>Cuántos canales hay</h4><p><b>${p[0]}</b> canales en total: <b>${p[1]}</b> analógicos y <b>${p[2]}</b> digitales.</p><p>Los analógicos son corrientes y tensiones. Los digitales serían contactos, como el disparo del relevador o el estado del interruptor; en un registro simulado no hay.</p>`;
+  else if (i <= 1 + nA) {
+    const c = cab.canales[i - 2], ent = c.nom === 'IA' ? 1110 : null;
+    h = `<h4>Canal ${p[0]}: ${c.nom}</h4><div class="campos">${p.map((v, j) => `<div class="campo${[1, 4, 5, 10, 11, 12].includes(j) ? ' clave' : ''}"><b>${v}</b><small>${CAMPOS[j] ? CAMPOS[j][1] : ''}</small></div>`).join('')}</div>`;
+    h += `<p>El dato que más importa es el factor <b>a = ${c.a}</b>: cada entero del .dat en esta columna se multiplica por él para dar ${c.uni === 'A' ? 'amperes' : 'volts'} secundarios.</p>`;
+    h += c.uni === 'A' ? `<p>La relación del TC es ${c.pr}/${c.se} y la <b>S</b> final dice que los valores están en el secundario. Con este TC, 1 A del archivo son ${c.pr / c.se} A en el primario.</p>` : `<p>El TP va en volts fase-neutro: ${c.pr}/${c.se} es 480/120 V entre fases dividido entre √3.</p>`;
+  }
+  else if (i === 2 + nA) h = `<h4>Frecuencia del sistema</h4><p><b>${l} Hz</b>. La maleta la usa como referencia y para calcular fasores si se le pide.</p>`;
+  else if (i === 3 + nA) h = `<h4>Cuántas frecuencias de muestreo</h4><p><b>${l}</b>. Un registro real puede cambiar de frecuencia a la mitad, por ejemplo más rápido durante la falla. El nuestro usa una sola.</p>`;
+  else if (i === 4 + nA) h = `<h4>Muestreo y número de muestras</h4><p><b>${p[0]}</b> muestras por segundo hasta la muestra <b>${p[1]}</b>. Una muestra cada ${(1e6 / +p[0]).toFixed(1)} µs, ${+p[0] / 60} por ciclo.</p><p>${p[1]} muestras entre ${p[0]} por segundo son ${(+p[1] / +p[0] * 1000).toFixed(0)} ms de registro.</p>`;
+  else if (i === 5 + nA) h = `<h4>Hora de la primera muestra</h4><p><b>${l}</b>. La pone el script con <code>datestr(now, …)</code>. En un registro real es la hora del GPS del relevador.</p>`;
+  else if (i === 6 + nA) h = `<h4>Hora del disparo del registro</h4><p><b>${l}</b>, 200 ms después de la primera: es el instante en que empieza la falla. Con esta marca la maleta puede medir el tiempo de operación del relevador desde el inicio de la falla.</p>`;
+  else if (i === 7 + nA) h = `<h4>Tipo de archivo de datos</h4><p><b>${l}</b>: el .dat es texto que se puede abrir en el Bloc de notas o en Excel. La otra opción es BINARY, más compacto pero ilegible a simple vista.</p>`;
+  else h = `<h4>Multiplicador de tiempo</h4><p><b>${l}</b>: la columna de tiempo del .dat ya está en microsegundos y no hay que multiplicarla por nada.</p>`;
+  $('cfgExp').innerHTML = h;
+}
+function pintarCfg() {
+  const caja = $('cfgLineas');
+  caja.innerHTML = cab.lineas.map((l, i) => `<button type="button" aria-pressed="${i === 2}" data-i="${i}"><span>${i + 1}</span>${l.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</button>`).join('');
+  caja.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    caja.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); explicar(+b.dataset.i);
+  }));
+  explicar(2);
+}
+
+/* ---------- Un renglón del .dat ---------- */
+function ponerRenglon(n) {
+  if (!reg) return;
+  n = Math.max(1, Math.min(reg.N, n)); const i = n - 1, r = $('cRen');
+  r.value = n; llenar(r); $('oRen').textContent = `${n} · ${(reg.t[i] * 1000).toFixed(3)} ms`;
+  const ent = reg.D.map(c => c[i]);
+  $('renCrudo').innerHTML = `<em>${n},${Math.round(reg.t[i] * 1e6)},</em>${ent.join(',')}`;
+  $('renTabla').innerHTML = cab.canales.map((c, j) => `<tr><td><b style="color:${COLOR[j]}">${c.nom}</b></td><td>${ent[j]}</td><td>${c.a}</td><td class="res">${(ent[j] * c.a).toFixed(3)} ${c.uni}</td></tr>`).join('');
+  const t = reg.t[i];
+  $('renNota').textContent = n === 1 ? 'Prefalla en t = 0. VA sale en su pico, 97.98 V = √2 × 69.28 V, porque Va empieza en 0°. IA = 1.531 A es la corriente de carga en ese instante: √2 × 1.203 A × cos(−25.8°).'
+    : t < 0.2 ? 'Prefalla: tensiones nominales y la corriente de carga del 80 % de T1 con FP 0.9.'
+    : n === 769 ? 'Primera muestra de la falla. VA ya cayó a cero, pero IA tiene el mismo entero que en el renglón 1 (1110): la corriente no puede saltar. Desde aquí crece con la componente de CD.'
+    : t < 0.5 ? (n === picoIA ? 'El pico de IA. Es más alto que √2 × 30.49 = 43.1 A porque todavía queda algo de componente de CD.' : 'Falla: VA en cero, IA e IN grandes. En los primeros ciclos se suma la componente de CD.')
+    : 'Interruptor abierto: corrientes en cero y tensiones de regreso a su valor nominal.';
+}
+$('cRen').addEventListener('input', e => ponerRenglon(+e.target.value));
+document.querySelectorAll('[data-ren]').forEach(b => b.addEventListener('click', () => ponerRenglon(b.dataset.ren === 'pico' ? picoIA : +b.dataset.ren)));
+
+/* ---------- Generador ---------- */
+const BASE = { tipo: 2, bus: 2, con: 1, Rf: 0, ang: 0, RTC: 2000, XR: 15 };
+let est = { ...BASE }, ultimo = null;
+const gen = graficaOndas($('gSvg'), $('gPunta'), $('gChips'));
+const TIPO = { 1: '3F', 2: '1F', 3: '2F', 4: '2FT' }, BUS = { 1: '23 kV', 2: '0.48 kV', 3: 'M1' };
+function animar(el, v) {
+  const desde = parseFloat(el.dataset.v ?? v), t0 = performance.now(), dur = 450; el.dataset.v = v;
+  const paso = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.innerHTML = `${(desde + (v - desde) * e).toFixed(2)}<small>A sec</small>`; if (k < 1) requestAnimationFrame(paso); };
+  requestAnimationFrame(paso);
+}
+function generar() {
+  const r = Ct.generar({ tipo: est.tipo, bus: est.bus, con: est.con, Rf: est.Rf / 1000, ang: est.ang, RTC: [est.RTC, 5], XR: est.XR === 'Inf' ? Infinity : +est.XR });
+  r.fs = r.cfg.fs; ultimo = r;
+  gen.poner(r, r.t0, r.t1);
+  animar($('gMax'), r.maxSec);
+  const fases = [...r.IfalF, r.InFal], cual = fases.map(Ct.abs).indexOf(r.maxSec);
+  $('gNota').textContent = `en ${NOM[cual]} · falla ${TIPO[est.tipo]} en ${BUS[est.bus]} · TC ${est.RTC}/5`;
+  let pk = 0, pc = 0; for (let c = 0; c < 4; c++) for (const v of r.X[c]) if (Math.abs(v) > pk) { pk = Math.abs(v); pc = c; }
+  $('gTau').textContent = !isFinite(r.tau) || r.tau > 10 ? 'no decae' : r.tau < 1e-4 ? '≈ 0 ms' : `${(r.tau * 1000).toFixed(1)} ms`;
+  $('gPico').textContent = `${pk.toFixed(2)} A en ${NOM[pc]}`;
+  const ef = Ct.abs(fases[pc]);
+  $('gAsim').textContent = ef > 0.5 ? (pk / (Math.SQRT2 * ef)).toFixed(2) : '–';
+  const filas = [...r.IpreF, r.InPre, ...r.VpreF].map((p, j) => [p, [...r.IfalF, r.InFal, ...r.VfalF][j]]);
+  $('gTabla').innerHTML = filas.map(([p, q], j) => `<tr><td><b style="color:${COLOR[j].replace('var(--tinta)', '#fff')}">${NOM[j]}</b></td><td>${Ct.abs(p).toFixed(3)} ${UNI[j]}</td><td>${grados(p).toFixed(1)}°</td><td class="fuerte">${Ct.abs(q).toFixed(3)} ${UNI[j]}</td><td>${grados(q).toFixed(1)}°</td></tr>`).join('');
+  const esEj = est.tipo === 2 && est.bus === 2 && est.con === 1 && est.Rf === 0 && est.ang === 0 && est.RTC === 2000 && String(est.XR) === '15';
+  const v = $('gValida'); v.hidden = !esEj; v.textContent = '✓ Igual al archivo de ejemplo, entero por entero';
+  $('gAviso').textContent = r.maxSec > 32 ? `Se pasa: ${r.maxSec.toFixed(1)} A y la maleta entrega unos 32 A por canal. Usa un TC de mayor relación o escala al reproducir.` : r.maxSec < 2 ? 'Casi no hay corriente de falla en el secundario de T1: el relevador solo ve la carga.' : '';
+}
+function bajar(texto, nombre) {
+  const url = URL.createObjectURL(new Blob([texto], { type: 'text/plain' }));
+  const a = document.createElement('a'); a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+const nombreArchivo = () => `falla_${TIPO[est.tipo]}_${BUS[est.bus].replace(/[ .]/g, '')}_TC${est.RTC}${est.ang ? '_ang' + est.ang : ''}${est.Rf ? '_Rf' + est.Rf + 'mohm' : ''}`;
+let inicio = new Date();
+$('bajarCfg').addEventListener('click', () => { inicio = new Date(); bajar(Ct.textoCfg(ultimo, inicio), nombreArchivo() + '.cfg'); });
+$('bajarDat').addEventListener('click', () => bajar(Ct.textoDat(ultimo), nombreArchivo() + '.dat'));
+$('gTipo').addEventListener('cambio', e => { est.tipo = +e.detail; generar(); });
+$('gBus').addEventListener('cambio', e => { est.bus = +e.detail; generar(); });
+$('gCon').addEventListener('cambio', e => { est.con = +e.detail; generar(); });
+$('gRtc').addEventListener('cambio', e => { est.RTC = +e.detail; generar(); });
+$('gXr').addEventListener('cambio', e => { est.XR = e.detail; generar(); });
+$('gAng').addEventListener('input', e => { est.ang = +e.target.value; $('oAng').textContent = `${est.ang}°`; generar(); });
+$('gRf').addEventListener('input', e => { est.Rf = +e.target.value; $('oRf').textContent = `${est.Rf} mΩ`; generar(); });
+function poner(c) {
+  est = { ...BASE, ...c };
+  presionar($('gTipo'), est.tipo); presionar($('gBus'), est.bus); presionar($('gCon'), est.con); presionar($('gRtc'), est.RTC); presionar($('gXr'), est.XR);
+  for (const [id, k, u] of [['gAng', 'ang', '°'], ['gRf', 'Rf', ' mΩ']]) { $(id).value = est[k]; llenar($(id)); $('o' + id.slice(1)).textContent = est[k] + u; }
+  generar();
+}
+$('gReiniciar').addEventListener('click', () => poner({}));
+document.querySelectorAll('[data-caso]').forEach(b => b.addEventListener('click', () => { poner(JSON.parse(b.dataset.caso)); $(b.dataset.ir).scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+poner({});
+cargar();
+}
+</script>
 </body>
 </html>
