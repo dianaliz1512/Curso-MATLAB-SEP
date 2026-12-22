@@ -368,26 +368,10 @@ addEventListener('scroll', alBajar, { passive: true });
 alBajar();
 window.__montarCadena = mod => { cadena = mod; alBajar(); };
 </script>
-<script>
-if (location.search.includes('depurar')) {
-  const pre = document.createElement('pre');
-  pre.id = 'depurar';
-  pre.style.cssText = 'position:fixed;left:0;bottom:0;z-index:99;background:#fff;color:#900;font:12px monospace;margin:0;padding:8px;max-width:100%;white-space:pre-wrap';
-  document.body.appendChild(pre);
-  const di = m => { pre.textContent += m + '\n'; };
-  window.__di = di;
-  addEventListener('error', e => di('error: ' + e.message + ' ' + (e.filename || '') + ':' + (e.lineno || '')));
-  addEventListener('unhandledrejection', e => di('promesa: ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason)));
-  const c = document.createElement('canvas');
-  di('webgl2: ' + !!c.getContext('webgl2') + ' webgl: ' + !!document.createElement('canvas').getContext('webgl'));
-}
-</script>
 <script type="module">
 import { montarCadena } from './aisladores.js';
 let cadena = null;
-try { cadena = montarCadena(document.getElementById('lienzo')); }
-catch (e) { if (window.__di) window.__di('montar: ' + (e.stack || e.message)); }
-if (window.__di) window.__di('cadena: ' + !!cadena);
+try { cadena = montarCadena(document.getElementById('lienzo')); } catch (e) { cadena = null; }
 if (cadena) window.__montarCadena(cadena);
 else document.getElementById('lienzo').remove();
 </script>

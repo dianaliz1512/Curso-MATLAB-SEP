@@ -19,7 +19,7 @@ export function montarCadena(lienzo, { alAvance } = {}) {
 
   const escena = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  escena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  escena.environment = pmrem.fromScene(new RoomEnvironment(), 0.02).texture;
 
   const camara = new THREE.PerspectiveCamera(28, 1, 0.1, 200);
   camara.position.set(0, 0, 30);
@@ -35,9 +35,9 @@ export function montarCadena(lienzo, { alAvance } = {}) {
 
   // ---------- Materiales ----------
   const vidrio = new THREE.MeshPhysicalMaterial({
-    color: '#8fd3c4', transmission: 1, thickness: 0.7, roughness: 0.06, ior: 1.52,
-    attenuationColor: '#2c8a7a', attenuationDistance: 1.4, clearcoat: 1, clearcoatRoughness: 0.04,
-    specularIntensity: 1, envMapIntensity: 1.2,
+    color: '#b4e6da', transmission: 1, thickness: 1.3, roughness: 0.04, ior: 1.52,
+    attenuationColor: '#1f7d6c', attenuationDistance: 0.55, clearcoat: 1, clearcoatRoughness: 0.03,
+    specularIntensity: 1, envMapIntensity: 1.6,
   });
   const galvanizado = new THREE.MeshStandardMaterial({ color: '#b7bcc1', metalness: 1, roughness: 0.38, envMapIntensity: 1.1 });
   const cemento = new THREE.MeshStandardMaterial({ color: '#8d8a84', metalness: 0, roughness: 0.95 });
@@ -152,7 +152,7 @@ export function montarCadena(lienzo, { alAvance } = {}) {
 
     if (girar) pivote.rotation.y += dt * 0.12;
     pivote.rotation.x = 0.12 - 0.05 * p;
-    pivote.rotation.z = -0.06 + 0.14 * p;
+    pivote.rotation.z = -0.04 + 0.02 * p;
 
     // La cámara se aleja conforme se abre la cadena; en pantallas angostas, un poco más
     const ajuste = camara.aspect < 0.8 ? 1.25 : 1;
