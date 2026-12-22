@@ -75,6 +75,8 @@ h1 span { display: block; }
 .puntos i.on { background: var(--marino); }
 
 .nota { position: absolute; z-index: 2; left: 50%; bottom: 34px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.nota { transition: opacity .4s; }
+.nota.fuera { opacity: 0 !important; }
 .nota::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--verde); box-shadow: 0 0 0 4px rgba(24, 160, 139, .18); }
 
 .sello { position: absolute; right: var(--margen); bottom: 26px; z-index: 2; width: 104px; height: 104px; }
@@ -351,6 +353,7 @@ const portada = document.getElementById('inicio');
 const pasos = [...document.querySelectorAll('.paso')];
 const puntos = [...document.querySelectorAll('.puntos i')];
 const barra = document.getElementById('barra');
+const nota = document.querySelector('.nota');
 let cadena = null, pasoActual = 0;
 function alBajar() {
   const r = portada.getBoundingClientRect();
@@ -362,6 +365,7 @@ function alBajar() {
     puntos.forEach((el, i) => el.classList.toggle('on', i <= n));
   }
   if (cadena) cadena.fijarAvance(p);
+  nota.classList.toggle('fuera', p > .35);
   barra.classList.toggle('con-fondo', r.bottom < innerHeight * .9);
 }
 addEventListener('scroll', alBajar, { passive: true });

@@ -152,6 +152,7 @@ export function montarCadena(lienzo, { alAvance } = {}) {
 
     if (girar) t += dt;
     pivote.rotation.y = 0.35 + Math.sin(t * 0.22) * 0.3 + p * 0.5;
+    abajo.rotation.y = -pivote.rotation.y; // el conductor se queda de frente, como en la línea
     pivote.rotation.x = 0.12 - 0.05 * p;
     pivote.rotation.z = -0.04 + 0.02 * p;
 
