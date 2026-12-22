@@ -234,7 +234,7 @@ a.ir:hover .circulo { background: var(--marino); color: #fff; }
       <div class="sello entra" style="--k:8" aria-hidden="true">
         <svg viewBox="0 0 120 120">
           <defs><path id="circulo" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0"/></defs>
-          <g class="giro"><text font-family="JetBrains Mono, monospace" font-size="9.6" letter-spacing="2.6" fill="#021A3A"><textPath href="#circulo">SEIS TEMAS · QUINCE SESIONES · EPSOL 2026 ·</textPath></text></g>
+          <g class="giro"><text font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="1.6" fill="#021A3A"><textPath href="#circulo">SEIS TEMAS · QUINCE SESIONES · EPSOL 2026 ·</textPath></text></g>
           <circle cx="60" cy="60" r="27" fill="#021A3A"/>
           <path d="M63 44 52 62h8l-3 14 11-18h-8z" fill="#F7891E"/>
         </svg>
@@ -369,9 +369,26 @@ addEventListener('scroll', alBajar, { passive: true });
 alBajar();
 window.__montarCadena = mod => { cadena = mod; alBajar(); };
 </script>
+<script>
+if (location.search.includes('depurar')) {
+  const pre = document.createElement('pre');
+  pre.id = 'depurar';
+  pre.style.cssText = 'position:fixed;left:0;bottom:0;z-index:99;background:#fff;color:#900;font:12px monospace;margin:0;padding:8px;max-width:100%;white-space:pre-wrap';
+  document.body.appendChild(pre);
+  const di = m => { pre.textContent += m + '\n'; };
+  window.__di = di;
+  addEventListener('error', e => di('error: ' + e.message + ' ' + (e.filename || '') + ':' + (e.lineno || '')));
+  addEventListener('unhandledrejection', e => di('promesa: ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason)));
+  const c = document.createElement('canvas');
+  di('webgl2: ' + !!c.getContext('webgl2') + ' webgl: ' + !!document.createElement('canvas').getContext('webgl'));
+}
+</script>
 <script type="module">
 import { montarCadena } from './aisladores.js';
-const cadena = montarCadena(document.getElementById('lienzo'));
+let cadena = null;
+try { cadena = montarCadena(document.getElementById('lienzo')); }
+catch (e) { if (window.__di) window.__di('montar: ' + (e.stack || e.message)); }
+if (window.__di) window.__di('cadena: ' + !!cadena);
 if (cadena) window.__montarCadena(cadena);
 else document.getElementById('lienzo').remove();
 </script>
