@@ -108,10 +108,6 @@ h1 span { color: var(--verde-hondo); }
 .recorrido .pista b { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--turquesa), var(--verde-vivo)); }
 .recorrido span:last-child { font-family: var(--mono); font-weight: 500; min-width: 3.2em; text-align: right; }
 
-.bajar { display: none; position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--gris); text-decoration: none; }
-.bajar i { width: 22px; height: 34px; border-radius: 12px; box-shadow: inset 0 0 0 2px var(--menta-2); position: relative; }
-.bajar i::after { content: ""; position: absolute; left: 50%; top: 7px; width: 4px; height: 7px; margin-left: -2px; border-radius: 2px; background: var(--verde); animation: rueda 1.8s infinite; }
-@keyframes rueda { 60% { transform: translateY(9px); opacity: 0; } 100% { opacity: 0; } }
 
 /* Cifras */
 .cifras { padding: 8px 0 0; }
@@ -187,7 +183,7 @@ footer a:hover { color: var(--verde-vivo); }
   .fijo { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; align-items: stretch; gap: 14px; padding: 80px var(--margen) 16px; }
   .izq { display: contents; }
   .encabezado { grid-row: 1; gap: 10px; }
-  .encabezado .etiqueta, .sub, .acciones, .bajar, .chip.a { display: none; }
+  .encabezado .etiqueta, .sub, .acciones, .chip.a { display: none; }
   .ventana { grid-row: 2; height: auto; min-height: 0; border-radius: 22px; }
   .pasos { grid-row: 3; max-width: none; }
   .pasos li { display: none; padding: 12px; background: var(--blanco); box-shadow: var(--sombra); }
@@ -204,7 +200,7 @@ footer a:hover { color: var(--verde-vivo); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .chip.a i, .bajar i::after { animation: none; }
+  .chip.a i { animation: none; }
   .revela { opacity: 1; translate: none; transition: none; }
 }
 </style>
@@ -257,7 +253,6 @@ footer a:hover { color: var(--verde-vivo); }
         <div class="recorrido" aria-hidden="true"><span>Recorrido</span><span class="pista"><b id="prog"></b></span><span id="pct">0%</span></div>
       </div>
 
-      <a class="bajar" href="#temas"><i aria-hidden="true"></i>Baja para recorrer la línea</a>
     </div>
   </section>
 
