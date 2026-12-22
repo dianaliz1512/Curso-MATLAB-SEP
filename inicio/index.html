@@ -10,283 +10,318 @@
 <link rel="icon" href="../img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root {
-  --papel: #EEE8DF;
-  --papel-2: #E5DDD0;
-  --marino: #021A3A;
-  --tinta: #1B2433;
-  --gris: #5E5A54;
-  --linea: rgba(2, 26, 58, .14);
-  --verde: #18A08B;
-  --naranja: #F7891E;
-  --serif: 'DM Serif Display', Georgia, 'Times New Roman', serif;
-  --sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --fondo: #E4E8EE;
+  --panel: #F7F8FA;
+  --tinta: #0B0C12;
+  --gris: #4A505C;
+  --cobalto: #2236FF;
+  --lima: #D4FF3A;
+  --naranja: #FF5A1F;
+  --cielo-1: #3C86FF;
+  --cielo-2: #DCEBFA;
+  --borde: 2px solid var(--tinta);
+  --sombra: 6px 6px 0 var(--tinta);
+  --sans: 'Archivo', system-ui, sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, monospace;
-  --margen: clamp(20px, 4vw, 56px);
+  --margen: clamp(16px, 3.4vw, 48px);
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--papel); color: var(--tinta); font: 400 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+body {
+  margin: 0; color: var(--tinta); font: 400 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased;
+  background-color: var(--fondo);
+  background-image: linear-gradient(rgba(34, 54, 255, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(34, 54, 255, .07) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
 a { color: inherit; }
-img { display: block; max-width: 100%; }
-:focus-visible { outline: 2px solid var(--naranja); outline-offset: 3px; border-radius: 4px; }
+:focus-visible { outline: 3px solid var(--cobalto); outline-offset: 3px; }
 @view-transition { navigation: auto; }
 
-.etiqueta { font: 500 11.5px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--gris); }
+.mono { font: 700 11.5px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+
+/* Botones */
+.boton { display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; border: var(--borde); background: var(--lima); color: var(--tinta); text-decoration: none; font: 800 14px/1 var(--sans); font-stretch: 110%; text-transform: uppercase; letter-spacing: .02em; box-shadow: 4px 4px 0 var(--tinta); transition: transform .15s, box-shadow .15s; }
+.boton:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--tinta); }
+.boton:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--tinta); }
+.boton.azul { background: var(--cobalto); color: #fff; }
+.boton svg { flex: none; }
 
 /* Barra */
-.barra { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px var(--margen); transition: background .3s, box-shadow .3s; }
-.barra.con-fondo { background: rgba(238, 232, 223, .86); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 1px 0 var(--linea); }
+.barra { position: fixed; inset: 0 0 auto; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px var(--margen); background: var(--panel); border-bottom: var(--borde); }
 .marca { display: flex; align-items: center; gap: 12px; text-decoration: none; }
-.marca img { height: 30px; width: auto; }
-.marca span { font-size: 13px; color: var(--gris); border-left: 1px solid var(--linea); padding-left: 12px; line-height: 1.25; }
-.barra nav { display: flex; align-items: center; gap: 28px; font-size: 14px; }
-.barra nav a { text-decoration: none; }
-.barra nav a:not(.pildora):hover { text-decoration: underline; text-underline-offset: 4px; }
-.pildora { display: inline-flex; align-items: center; gap: 10px; background: var(--marino); color: #fff !important; text-decoration: none; border-radius: 999px; padding: 11px 20px; font: 500 14px/1 var(--sans); transition: background .25s, transform .25s; }
-.pildora:hover { background: #0B2E5C; transform: translateY(-1px); }
-.pildora svg { transition: transform .25s; }
-.pildora:hover svg { transform: translateX(3px); }
+.marca img { height: 28px; width: auto; }
+.marca span { font: 700 11px/1.25 var(--mono); letter-spacing: .06em; text-transform: uppercase; border-left: var(--borde); padding-left: 12px; }
+.barra nav { display: flex; align-items: center; gap: 18px; }
+.barra nav > a:not(.boton) { font: 700 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; text-decoration: none; }
+.barra nav > a:not(.boton):hover { background: var(--lima); }
+.barra .boton { padding: 9px 14px; font-size: 12.5px; box-shadow: 3px 3px 0 var(--tinta); }
 
-/* Portada con la cadena de aisladores */
-.portada { position: relative; height: 300vh; }
-.fijo { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .9fr) minmax(0, .8fr); align-items: center; padding: 96px var(--margen) 40px; }
-#lienzo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.izq, .der { position: relative; z-index: 2; }
-.izq { grid-column: 1; align-self: center; }
-.izq .etiqueta { margin-bottom: 22px; }
-h1 { font: 400 clamp(64px, 10.6vw, 176px)/.84 var(--serif); letter-spacing: -.01em; text-transform: uppercase; color: var(--marino); margin: 0; }
-h1 span { display: block; }
-.sub { font: italic 400 clamp(20px, 1.8vw, 26px)/1.25 var(--serif); color: var(--tinta); margin: 26px 0 0; max-width: 20ch; }
-.bajar { position: absolute; left: var(--margen); bottom: 34px; z-index: 2; display: flex; align-items: center; gap: 12px; font-size: 14px; text-decoration: none; padding-bottom: 6px; border-bottom: 1px solid var(--tinta); }
-.bajar svg { transition: transform .25s; }
-.bajar:hover svg { transform: translateY(3px); }
+/* Portada */
+.portada { position: relative; height: 320vh; }
+.fijo { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: clamp(20px, 3vw, 44px); align-items: center; padding: 84px var(--margen) 28px; }
+.izq { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.encabezado { display: flex; flex-direction: column; gap: 18px; }
+.chapas { display: flex; flex-wrap: wrap; gap: 8px; }
+.chapa { display: inline-block; padding: 5px 9px; border: var(--borde); background: var(--panel); }
+.chapa.lima { background: var(--lima); }
+h1 { margin: 0; font: 900 clamp(40px, 6.1vw, 104px)/.88 var(--sans); font-stretch: 122%; letter-spacing: -.035em; text-transform: uppercase; }
+h1 .l { display: block; }
+h1 .azul { color: var(--cobalto); }
+h1 .caja { background: var(--tinta); color: var(--lima); padding: 0 .12em; margin-left: -.04em; }
+.sub { margin: 0; max-width: 34em; font-size: clamp(15px, 1.15vw, 17.5px); color: var(--gris); }
+.sub b { color: var(--tinta); }
 
-.der { grid-column: 3; justify-self: end; width: min(340px, 100%); min-height: 330px; }
-.paso { position: absolute; inset: 0 0 auto; opacity: 0; transform: translateY(18px); transition: opacity .5s, transform .5s; pointer-events: none; }
+.pasos { border: var(--borde); background: var(--panel); box-shadow: var(--sombra); max-width: 520px; }
+.pasos-tabs { display: flex; border-bottom: var(--borde); }
+.pasos-tabs i { flex: 1; font: 700 11px/1 var(--mono); font-style: normal; padding: 9px 10px; border-right: var(--borde); letter-spacing: .08em; text-transform: uppercase; transition: background .25s, color .25s; }
+.pasos-tabs i:last-child { border-right: 0; }
+.pasos-tabs i.on { background: var(--cobalto); color: #fff; }
+.pasos-cuerpo { position: relative; min-height: 172px; }
+.paso { position: absolute; inset: 0; padding: 16px 18px 18px; opacity: 0; transform: translateY(10px); transition: opacity .35s, transform .35s; pointer-events: none; }
 .paso.activo { opacity: 1; transform: none; pointer-events: auto; }
-.paso .num { font: 400 64px/1 var(--serif); color: var(--marino); display: block; margin-bottom: 14px; }
-.paso h2 { font: 400 34px/1.08 var(--serif); color: var(--marino); margin: 10px 0 14px; }
-.paso p { margin: 0 0 22px; color: var(--tinta); font-size: 15.5px; }
-.puntos { position: absolute; left: 0; bottom: 0; display: flex; gap: 8px; }
-.puntos i { width: 26px; height: 3px; border-radius: 2px; background: var(--linea); transition: background .4s; }
-.puntos i.on { background: var(--marino); }
+.paso h2 { margin: 6px 0; font: 850 clamp(19px, 1.6vw, 24px)/1.08 var(--sans); font-stretch: 112%; text-transform: uppercase; letter-spacing: -.01em; }
+.paso p { margin: 0 0 14px; font-size: 14.5px; color: var(--gris); }
+.paso .mono { color: var(--cobalto); }
 
-.nota { position: absolute; z-index: 2; left: 50%; bottom: 34px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; white-space: nowrap; }
-.nota { transition: opacity .4s; }
-.nota.fuera { opacity: 0 !important; }
-.nota::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--verde); box-shadow: 0 0 0 4px rgba(24, 160, 139, .18); }
+/* Ventana con la escena 3D */
+.ventana { position: relative; display: flex; flex-direction: column; height: min(74svh, 720px); border: var(--borde); background: var(--panel); box-shadow: 10px 10px 0 var(--tinta); min-width: 0; }
+.ventana-titulo { display: flex; align-items: center; gap: 10px; padding: 7px 10px; background: var(--cobalto); color: #fff; border-bottom: var(--borde); }
+.ventana-titulo .mono { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-transform: none; }
+.botones-v { display: flex; gap: 6px; }
+.botones-v i { width: 14px; height: 14px; border: 2px solid #fff; }
+.botones-v i:first-child { background: var(--lima); border-color: var(--tinta); }
+.cielo { position: relative; flex: 1; overflow: hidden; background: linear-gradient(180deg, var(--cielo-1) 0%, #8FC0FF 46%, var(--cielo-2) 64%, var(--cielo-2) 100%); }
+.cielo::before { content: ""; position: absolute; right: 12%; top: 6%; width: 24%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(255,255,255,.45) 24%, rgba(255,255,255,0) 64%); pointer-events: none; }
+.burbuja { position: absolute; z-index: 1; border-radius: 50%; background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.95) 0 9%, rgba(255,255,255,.3) 22%, rgba(120,200,255,.1) 60%, rgba(255,255,255,.4) 100%); border: 1px solid rgba(255,255,255,.7); pointer-events: none; animation: flota 9s ease-in-out infinite; }
+.burbuja.b1 { width: 54px; height: 54px; left: 7%; top: 18%; }
+.burbuja.b2 { width: 26px; height: 26px; left: 17%; top: 34%; animation-delay: -3s; }
+.burbuja.b3 { width: 38px; height: 38px; right: 8%; top: 46%; animation-delay: -6s; }
+@keyframes flota { 50% { transform: translateY(-14px); } }
+#lienzo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.respaldo { position: absolute; inset: auto 0 0; width: 100%; height: 80%; }
+.con-3d .respaldo { display: none; }
+.hud { position: absolute; z-index: 2; padding: 5px 8px; background: var(--panel); border: var(--borde); }
+.hud.a { left: 12px; top: 12px; }
+.hud.b { right: 12px; bottom: 12px; background: var(--lima); }
+.ventana-estado { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-top: var(--borde); background: var(--panel); }
+.barra-prog { flex: 1; height: 12px; border: var(--borde); background: repeating-linear-gradient(90deg, transparent 0 8px, rgba(11,12,18,.1) 8px 10px); }
+.barra-prog b { display: block; height: 100%; width: 0; background: var(--cobalto); }
 
-.sello { position: absolute; right: var(--margen); bottom: 26px; z-index: 2; width: 104px; height: 104px; }
-.sello svg { width: 100%; height: 100%; }
-.sello .giro { transform-origin: 50% 50%; animation: girar 22s linear infinite; }
-@keyframes girar { to { transform: rotate(360deg); } }
+.bajar { position: absolute; left: var(--margen); bottom: 14px; text-decoration: none; }
+.bajar:hover { background: var(--lima); }
 
-.entra { opacity: 0; transform: translateY(24px); animation: entrar .9s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: calc(var(--k) * 110ms + 150ms); }
-@keyframes entrar { to { opacity: 1; transform: none; } }
-.nota.entra { transform: translate(-50%, 24px); animation-name: entrar-nota; }
-@keyframes entrar-nota { to { opacity: 1; transform: translateX(-50%); } }
+/* Cinta */
+.cinta { overflow: hidden; border-block: var(--borde); background: var(--tinta); color: var(--lima); }
+.cinta-pista { display: flex; width: max-content; animation: corre 45s linear infinite; }
+.cinta span { padding: 13px 0; white-space: nowrap; font: 800 15px/1 var(--sans); font-stretch: 118%; text-transform: uppercase; letter-spacing: .02em; }
+.cinta span::after { content: "✦"; color: #fff; margin: 0 22px; }
+@keyframes corre { to { transform: translateX(-50%); } }
 
 /* Temas */
-.temas { position: relative; z-index: 3; background: var(--papel); border-top: 1px solid var(--linea); padding: clamp(72px, 10vw, 130px) var(--margen) clamp(60px, 8vw, 100px); }
-.temas .cabeza { width: min(1240px, 100%); margin: 0 auto clamp(40px, 6vw, 72px); display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px 64px; align-items: end; }
-.temas h2 { font: 400 clamp(44px, 6.4vw, 92px)/.95 var(--serif); color: var(--marino); margin: 14px 0 0; }
-.temas h2 em { font-style: italic; }
-.temas .cabeza p { margin: 0 0 8px; font-size: 16.5px; max-width: 46ch; }
-.leyenda { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 18px; }
-.leyenda span { display: inline-flex; align-items: center; gap: 8px; }
-.punto { width: 9px; height: 9px; border-radius: 50%; background: #B8AFA2; flex: none; }
-.punto.listo { background: var(--verde); }
-.punto.preparando { background: var(--naranja); }
+.temas { padding: clamp(64px, 9vw, 120px) var(--margen) clamp(64px, 8vw, 110px); }
+.temas-cab { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 32px; align-items: end; margin-bottom: 40px; }
+.temas-cab h2 { margin: 14px 0 0; font: 900 clamp(38px, 5.4vw, 86px)/.9 var(--sans); font-stretch: 122%; letter-spacing: -.03em; text-transform: uppercase; }
+.temas-cab h2 em { font-style: normal; color: var(--cobalto); }
+.temas-cab p { margin: 0 0 14px; color: var(--gris); }
+.leyenda { display: flex; flex-wrap: wrap; gap: 8px; }
 
-.lista { list-style: none; margin: 0 auto; padding: 0; width: min(1240px, 100%); border-top: 1px solid var(--marino); }
-.tema { display: grid; grid-template-columns: 120px minmax(0, 1fr) 220px; gap: 20px 36px; padding: 34px 0; border-bottom: 1px solid var(--linea); position: relative; isolation: isolate; }
-.tema::before { content: ''; position: absolute; inset: 0 calc(var(--margen) * -1); background: var(--papel-2); opacity: 0; transition: opacity .3s; z-index: -1; }
-.tema:hover::before { opacity: 1; }
-.tema .num { font: 400 clamp(48px, 5vw, 76px)/.9 var(--serif); color: var(--marino); }
-.tema[data-estado="pronto"] .num { color: #B3A999; }
-.tema h3 { font: 400 clamp(28px, 2.8vw, 40px)/1.05 var(--serif); color: var(--marino); margin: 6px 0 12px; }
+.rejilla { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.tema { position: relative; display: flex; flex-direction: column; border: var(--borde); background: var(--panel); box-shadow: var(--sombra); }
+.tema.ancho { grid-column: span 2; }
+.tema.completo { grid-column: 1 / -1; }
+.tema-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-bottom: var(--borde); }
+.tema[data-estado="listo"] .tema-cab { background: var(--cobalto); color: #fff; }
+.estado { padding: 4px 8px; border: var(--borde); background: var(--panel); color: var(--tinta); }
+.estado.listo { background: var(--lima); }
+.estado.preparando { background: var(--naranja); color: #fff; }
+.estado.pronto { background: transparent; border-style: dashed; }
+.tema-cuerpo { flex: 1; display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 18px; padding: 18px; }
+.icono { width: 76px; height: 76px; border: var(--borde); background: var(--fondo); display: grid; place-items: center; }
+.icono svg { width: 54px; height: 54px; }
+.tema h3 { margin: 0 0 8px; font: 850 clamp(21px, 1.9vw, 28px)/1.02 var(--sans); font-stretch: 112%; text-transform: uppercase; letter-spacing: -.015em; }
 .tema h3 a { text-decoration: none; }
-.tema h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
-.tema p { margin: 0; max-width: 62ch; }
-.lado { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; gap: 18px; text-align: right; }
-.estado { display: inline-flex; align-items: center; gap: 8px; font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
-.ir { display: inline-flex; align-items: center; gap: 12px; font-size: 14px; text-decoration: none; color: var(--gris); }
-a.ir { color: var(--marino); font-weight: 500; }
-a.ir .circulo { width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--marino); display: grid; place-items: center; transition: background .25s, color .25s; }
-a.ir:hover .circulo { background: var(--marino); color: #fff; }
+.tema h3 a:hover { background: var(--lima); }
+.tema p { margin: 0; color: var(--gris); font-size: 15px; }
+.modulos { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: var(--borde); border-left: var(--borde); }
+.modulos a { display: flex; gap: 8px; align-items: baseline; padding: 9px 10px; border-right: var(--borde); border-bottom: var(--borde); text-decoration: none; font-size: 13.5px; font-weight: 600; height: 100%; transition: background .15s; }
+.modulos a:hover { background: var(--lima); }
+.modulos b { font: 700 11px/1 var(--mono); color: var(--cobalto); }
+.partes { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.partes li { border: var(--borde); padding: 10px 12px; font-size: 14px; background: var(--fondo); }
+.partes b { display: block; font: 700 11px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--naranja); }
+.tema-pie { display: flex; justify-content: flex-end; padding: 0 18px 16px; }
+.tema-pie .nota { color: var(--gris); }
 
-.modulos { list-style: none; padding: 0; margin: 22px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 28px; border-top: 1px solid var(--linea); }
-.modulos li { border-bottom: 1px solid var(--linea); }
-.modulos a { display: flex; gap: 12px; align-items: baseline; padding: 11px 0; text-decoration: none; font-size: 14.5px; transition: color .2s, padding .2s; }
-.modulos a:hover { color: var(--marino); padding-left: 6px; }
-.modulos b { font: 500 12px/1 var(--mono); color: #11806F; }
-.partes { list-style: none; padding: 0; margin: 20px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.partes li { border: 1px solid var(--linea); border-radius: 10px; padding: 14px 16px; font-size: 14.5px; background: rgba(255, 255, 255, .35); }
-.partes b { display: block; font: 500 11.5px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: #B4600F; margin-bottom: 4px; }
+/* Cierre */
+.cierre { background: var(--cobalto); color: #fff; border-top: var(--borde); padding: clamp(64px, 9vw, 120px) var(--margen); }
+.cierre .dentro { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr); gap: 40px; align-items: end; }
+.cierre h2 { margin: 10px 0 0; font: 900 clamp(44px, 7vw, 120px)/.86 var(--sans); font-stretch: 122%; letter-spacing: -.035em; text-transform: uppercase; }
+.cierre h2 em { font-style: normal; color: var(--lima); }
+.cierre p { margin: 0 0 22px; font-size: 17px; color: rgba(255,255,255,.86); }
+.cierre .mono { color: rgba(255,255,255,.75); }
 
-.revela { opacity: 0; transform: translateY(26px); transition: opacity .8s cubic-bezier(.2, .7, .2, 1), transform .8s cubic-bezier(.2, .7, .2, 1); }
-.revela.visto { opacity: 1; transform: none; }
+footer { background: var(--tinta); color: #fff; padding: 22px var(--margen); }
+footer .dentro { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+footer a { text-decoration: none; }
+footer a:hover { color: var(--lima); }
+.codigo-barras { width: 150px; height: 26px; background: repeating-linear-gradient(90deg, #fff 0 2px, transparent 2px 4px, #fff 4px 5px, transparent 5px 9px, #fff 9px 12px, transparent 12px 14px); }
 
-/* Cierre y pie */
-.cierre { background: var(--marino); color: #fff; padding: clamp(80px, 11vw, 150px) var(--margen); }
-.cierre .dentro { width: min(1240px, 100%); margin: 0 auto; display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: end; }
-.cierre h2 { font: 400 clamp(48px, 7vw, 108px)/.92 var(--serif); margin: 14px 0 0; }
-.cierre h2 em { color: #7FD3EC; }
-.cierre .etiqueta { color: rgba(255, 255, 255, .6); }
-.cierre p { margin: 0 0 26px; color: rgba(255, 255, 255, .8); max-width: 40ch; }
-.cierre .pildora { background: var(--papel); color: var(--marino) !important; }
-.cierre .pildora:hover { background: #fff; }
-.pie { background: var(--marino); color: rgba(255, 255, 255, .62); border-top: 1px solid rgba(255, 255, 255, .12); }
-.pie .dentro { width: min(1240px, 100%); margin: 0 auto; padding: 26px var(--margen); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 13.5px; }
-.pie a { color: #fff; }
+/* Aparecer al bajar */
+.revela { opacity: 0; translate: 0 18px; transition: opacity .6s, translate .6s; }
+.revela.visto { opacity: 1; translate: 0 0; }
 
-@media (max-width: 1100px) {
-  .fijo { grid-template-columns: minmax(0, 1fr) minmax(0, .7fr) minmax(0, .9fr); }
-  .tema { grid-template-columns: 90px minmax(0, 1fr); }
-  .lado { grid-column: 2; flex-direction: row; align-items: center; text-align: left; }
+@media (max-width: 1080px) {
+  .rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tema.ancho, .tema.completo { grid-column: 1 / -1; }
 }
-@media (max-width: 820px) {
-  .marca span { display: none; }
-  .fijo { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; align-items: start; padding: 88px var(--margen) 30px; }
-  #lienzo { position: relative; inset: auto; grid-column: 1; grid-row: 2; width: 100%; height: 100%; min-height: 200px; margin: 6px 0; }
-  .izq { grid-row: 1; }
-  .izq .etiqueta { margin-bottom: 14px; }
-  h1 { font-size: clamp(56px, 17vw, 110px); }
-  .sub { margin-top: 16px; font-size: 19px; }
-  .der { grid-column: 1; grid-row: 3; justify-self: stretch; width: 100%; min-height: 250px; }
-  .paso { background: rgba(238, 232, 223, .9); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-radius: 14px; padding: 18px 18px 6px; }
-  .paso .num { font-size: 40px; margin-bottom: 6px; }
-  .paso h2 { font-size: 27px; margin: 6px 0 8px; }
-  .paso p { font-size: 15px; margin-bottom: 16px; }
-  .puntos { left: 18px; }
-  .bajar, .sello, .nota { display: none; }
-  .temas .cabeza, .cierre .dentro { grid-template-columns: 1fr; }
-  .tema { grid-template-columns: 1fr; gap: 10px; padding: 28px 0; }
-  .tema .num { font-size: 44px; }
-  .lado { grid-column: 1; justify-content: space-between; }
-  .modulos { grid-template-columns: 1fr 1fr; }
+@media (max-width: 900px) {
+  .portada { height: 260vh; }
+  .fijo { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; align-items: stretch; gap: 14px; padding: 68px var(--margen) 16px; }
+  .izq { display: contents; }
+  .encabezado { grid-row: 1; gap: 10px; }
+  .chapas, .sub, .bajar, .hud.a { display: none; }
+  .ventana { grid-row: 2; height: auto; min-height: 0; box-shadow: 6px 6px 0 var(--tinta); }
+  .pasos { grid-row: 3; max-width: none; box-shadow: 5px 5px 0 var(--tinta); }
+  .pasos-cuerpo { min-height: 152px; }
+  .paso { padding: 12px 14px 14px; }
+  .paso p { font-size: 13.5px; margin-bottom: 10px; }
+  .temas-cab, .cierre .dentro { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 520px) {
-  .barra .pildora { padding: 10px 14px; font-size: 13px; }
-  .barra nav { gap: 16px; }
-  .modulos, .partes { grid-template-columns: 1fr; }
+@media (max-width: 620px) {
+  .barra .marca span, .barra nav > a:not(.boton) { display: none; }
+  .rejilla { grid-template-columns: minmax(0, 1fr); }
+  .tema-cuerpo { grid-template-columns: minmax(0, 1fr); }
+  .icono { width: 60px; height: 60px; }
+  .icono svg { width: 42px; height: 42px; }
+  .modulos, .partes { grid-template-columns: minmax(0, 1fr); }
+  .pasos-tabs i { padding: 8px 6px; font-size: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-  .entra, .revela { opacity: 1; transform: none; }
-  .nota.entra { transform: translateX(-50%); }
+  .cinta-pista, .burbuja { animation: none; }
+  .revela { opacity: 1; translate: none; transition: none; }
 }
 </style>
 </head>
 <body>
+
 <header class="barra" id="barra">
-  <a class="marca" href="#inicio"><img src="../img/logo-epsol.png" alt="EPSOL"><span>Curso de Sistemas<br>Eléctricos de Potencia</span></a>
+  <a class="marca" href="#inicio" aria-label="EPSOL"><img src="../img/logo-epsol.png" alt="EPSOL"><span>Curso de Sistemas<br>Eléctricos de Potencia</span></a>
   <nav aria-label="Principal">
     <a href="#temas">Temas</a>
-    <a class="pildora" href="../">Entrar a MATLAB
-      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <a class="boton" href="../">Entrar a MATLAB
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg></a>
   </nav>
 </header>
 
 <main>
   <section class="portada" id="inicio" aria-labelledby="titulo">
     <div class="fijo">
-      <canvas id="lienzo" aria-hidden="true"></canvas>
-
       <div class="izq">
-        <div class="etiqueta entra" style="--k:0">EPSOL · Curso 2026</div>
-        <h1 id="titulo"><span class="entra" style="--k:1">La red</span><span class="entra" style="--k:2">por</span><span class="entra" style="--k:3">dentro</span></h1>
-        <p class="sub entra" style="--k:4">Sistemas eléctricos de potencia, de MATLAB al aislamiento.</p>
+        <div class="encabezado">
+          <div class="chapas"><span class="chapa mono lima">EPSOL · Curso 2026</span><span class="chapa mono">6 temas</span><span class="chapa mono">15 sesiones</span></div>
+          <h1 id="titulo"><span class="l">Sistemas</span><span class="l">eléctricos</span><span class="l"><span class="caja">de</span> <span class="azul">potencia</span></span></h1>
+          <p class="sub">Un mismo sistema de ejemplo, de principio a fin: lo programamos en <b>MATLAB</b>, lo comparamos con <b>MATPOWER</b> y <b>PowerWorld</b>, y cerramos con la <b>coordinación de aislamiento</b> de una subestación.</p>
+        </div>
+
+        <div class="pasos" id="pasos">
+          <div class="pasos-tabs" aria-hidden="true"><i class="on">01 · Inicio</i><i>02 · MATLAB</i><i>03 · Aislamiento</i></div>
+          <div class="pasos-cuerpo">
+            <div class="paso activo">
+              <span class="mono">Seis temas · Quince sesiones</span>
+              <h2>Un mismo sistema, de principio a fin</h2>
+              <p>Resolvemos el mismo sistema de ejemplo en cada tema, así lo que sale en uno lo volvemos a usar en el siguiente.</p>
+              <a class="boton" href="../">Entrar a MATLAB <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg></a>
+            </div>
+            <div class="paso">
+              <span class="mono">Sesiones 01 a 13</span>
+              <h2>Lo que ETAP y PSS®E hacen por dentro</h2>
+              <p>Lo programamos en MATLAB: por unidad, Ybus, cortocircuito, protección 51 y flujos de carga. Luego lo comparamos con MATPOWER y PowerWorld.</p>
+            </div>
+            <div class="paso">
+              <span class="mono">Sesiones 14 y 15</span>
+              <h2>Hasta el aislamiento de una subestación</h2>
+              <p>Cerramos eligiendo el nivel de aislamiento de una subestación de 115 kV con la especificación CFE L0000-06.</p>
+              <a class="boton azul" href="#temas">Ver los seis temas <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4v12m-5-5 5 5 5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg></a>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="der entra" style="--k:5" id="pasos">
-        <div class="paso activo" data-paso="0">
-          <span class="num">1</span>
-          <div class="etiqueta">Seis temas · Quince sesiones</div>
-          <h2>Un mismo sistema, de principio a fin</h2>
-          <p>Resolvemos el mismo sistema de ejemplo en cada tema, así lo que sale en uno lo volvemos a usar en el siguiente.</p>
-          <a class="pildora" href="../">Entrar a MATLAB
-            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <div class="ventana" id="ventana">
+        <div class="ventana-titulo">
+          <div class="botones-v" aria-hidden="true"><i></i><i></i><i></i></div>
+          <span class="mono">linea_115kv.3d · vista en vivo</span>
         </div>
-        <div class="paso" data-paso="1">
-          <span class="num">2</span>
-          <div class="etiqueta">Sesiones 01 a 13</div>
-          <h2>Lo que ETAP y PSS®E hacen por dentro</h2>
-          <p>Lo programamos en MATLAB: por unidad, Ybus, cortocircuito, protección 51 y flujos de carga. Luego lo comparamos con MATPOWER y PowerWorld.</p>
+        <div class="cielo">
+          <i class="burbuja b1"></i><i class="burbuja b2"></i><i class="burbuja b3"></i>
+          <svg class="respaldo" viewBox="0 0 600 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <g fill="none" stroke="#0B0C12" stroke-width="2">
+              <path d="M280 300 L292 60 L308 60 L320 300 M286 180 H314 M283 240 H317 M289 120 H311 M292 60 L300 30 L308 60"/>
+              <path d="M286 180 L314 240 M314 180 L286 240 M289 120 L314 180 M311 120 L286 180 M292 60 L311 120 M308 60 L289 120"/>
+              <path d="M240 110 H360 M230 150 H370 M240 190 H360"/>
+              <path d="M0 140 Q120 175 240 125 M360 125 Q480 175 600 140 M0 180 Q115 215 230 165 M370 165 Q485 215 600 180 M0 220 Q120 250 240 205 M360 205 Q480 250 600 220" stroke="#2236FF"/>
+            </g>
+          </svg>
+          <canvas id="lienzo" aria-hidden="true"></canvas>
+          <span class="hud a mono">Línea de transmisión · doble circuito</span>
+          <span class="hud b mono" id="hud-torre">Torre 01 / 06</span>
         </div>
-        <div class="paso" data-paso="2">
-          <span class="num">3</span>
-          <div class="etiqueta">Sesiones 14 y 15</div>
-          <h2>Hasta el aislamiento de una subestación</h2>
-          <p>Cerramos eligiendo el nivel de aislamiento de una subestación de 115 kV con la especificación CFE L0000-06.</p>
-          <a class="pildora" href="#temas">Ver los seis temas
-            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4v12m-5-5 5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="ventana-estado">
+          <span class="mono">Recorrido</span>
+          <div class="barra-prog" aria-hidden="true"><b id="prog"></b></div>
+          <span class="mono" id="pct">0%</span>
         </div>
-        <div class="puntos" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
       </div>
 
-      <a class="bajar entra" style="--k:6" href="#temas">Ver los seis temas
-        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4v12m-5-5 5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-      <div class="nota etiqueta entra" style="--k:7">Cadena de suspensión · 8 discos de vidrio templado</div>
-      <div class="sello entra" style="--k:8" aria-hidden="true">
-        <svg viewBox="0 0 120 120">
-          <defs><path id="circulo" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0"/></defs>
-          <g class="giro"><text font-family="JetBrains Mono, monospace" font-size="9" fill="#021A3A"><textPath href="#circulo" textLength="284" lengthAdjust="spacing">SEIS TEMAS · QUINCE SESIONES · EPSOL 2026 ·</textPath></text></g>
-          <circle cx="60" cy="60" r="27" fill="#021A3A"/>
-          <path d="M63 44 52 62h8l-3 14 11-18h-8z" fill="#F7891E"/>
-        </svg>
-      </div>
+      <a class="bajar mono" href="#temas">↓ Baja para recorrer la línea</a>
     </div>
   </section>
 
-  <section class="temas" id="temas" aria-labelledby="t-temas">
-    <div class="cabeza">
-      <div class="revela">
-        <div class="etiqueta">La ruta del curso</div>
-        <h2 id="t-temas">Seis temas, <em>un mismo</em> sistema.</h2>
+  <div class="cinta" aria-hidden="true"><div class="cinta-pista" id="cinta"></div></div>
+
+  <section class="temas" id="temas" aria-labelledby="temas-titulo">
+    <div class="temas-cab revela">
+      <div>
+        <span class="chapa mono lima">La ruta del curso</span>
+        <h2 id="temas-titulo">Seis temas, <em>un mismo</em> sistema.</h2>
       </div>
-      <div class="revela">
+      <div>
         <p>Van en el orden en que los vamos a ver. El sistema de los módulos de MATLAB se vuelve a resolver en MATPOWER y en PowerWorld, y la falla del módulo 03 regresa en alta impedancia. Por ahora hay <b id="listos">1</b> <span id="listos-txt">tema listo</span>.</p>
-        <div class="leyenda etiqueta">
-          <span><i class="punto listo"></i>Listo</span>
-          <span><i class="punto preparando"></i>En preparación</span>
-          <span><i class="punto"></i>Próximamente</span>
-        </div>
+        <div class="leyenda"><span class="estado listo mono">Listo</span><span class="estado preparando mono">En preparación</span><span class="estado pronto mono">Próximamente</span></div>
       </div>
     </div>
-    <ol class="lista" id="paradas"></ol>
+    <ol class="rejilla" id="paradas"></ol>
   </section>
 
-  <section class="cierre" aria-labelledby="t-cierre">
-    <div class="dentro">
-      <div class="revela">
-        <div class="etiqueta">Por dónde empezar</div>
-        <h2 id="t-cierre">Empezamos con <em>MATLAB.</em></h2>
+  <section class="cierre" aria-labelledby="cierre-titulo">
+    <div class="dentro revela">
+      <div>
+        <span class="mono">Por dónde empezar</span>
+        <h2 id="cierre-titulo">Empezamos con <em>MATLAB.</em></h2>
       </div>
-      <div class="revela">
+      <div>
         <p>Nueve módulos con el código explicado paso por paso, simuladores y los archivos .m para correrlos en clase.</p>
-        <a class="pildora" href="../">Entrar al curso de MATLAB
-          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="boton" href="../">Entrar al curso de MATLAB <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg></a>
       </div>
     </div>
   </section>
 </main>
 
-<footer class="pie">
+<footer>
   <div class="dentro">
-    <span>Curso de Sistemas Eléctricos de Potencia · EPSOL · Puebla, 2026</span>
-    <a href="../">Ir al curso de MATLAB</a>
+    <span class="mono">Curso de Sistemas Eléctricos de Potencia · EPSOL · Puebla, 2026</span>
+    <span class="codigo-barras" aria-hidden="true"></span>
+    <a class="mono" href="../">Ir al curso de MATLAB →</a>
   </div>
 </footer>
 
 <script>
-/* Para abrir un tema nuevo, cambia su estado a 'listo'. */
 const TEMAS = [
-  { id: 'matlab', sesion: '01–09', etiqueta: 'Sesiones', titulo: 'MATLAB para sistemas de potencia', estado: 'listo', href: '../',
+  { id: 'matlab', sesion: '01–09', etiqueta: 'Sesiones', titulo: 'MATLAB para sistemas de potencia', estado: 'listo', href: '../', icono: 'matlab', tam: 'ancho',
     texto: 'Del entorno de MATLAB a la prueba en tiempo real. Programamos por unidad, Ybus y Zbus, cortocircuito, fallas asimétricas, protección 51 y flujos de carga, y lo llevamos a Simulink y RT-LAB.',
     modulos: [
       ['01', 'Fundamentos de MATLAB', '../01-fundamentos/retro-sesion-1.html'],
@@ -298,49 +333,64 @@ const TEMAS = [
       ['07', 'Flujos de carga', '../07-flujos-de-carga/flujos-de-carga-explicacion.html'],
       ['08', 'Simulink y Simscape', '../08-simulink/simulink-explicacion.html'],
       ['09', 'RT-LAB y prueba HIL', '../09-rtlab-hil/rtlab-hil-explicacion.html'] ] },
-  { id: 'matpower', sesion: '10', etiqueta: 'Sesión', titulo: 'MATPOWER', estado: 'pronto', href: '../matpower/',
+  { id: 'matpower', sesion: '10', etiqueta: 'Sesión', titulo: 'MATPOWER', estado: 'pronto', href: '../matpower/', icono: 'red',
     texto: 'Flujos de carga con los casos de prueba case9, case14 y case118, contingencias N-1 con un for, y casos traídos de PSS®E. Comparamos contra el Newton-Raphson que programamos en el módulo 07.' },
-  { id: 'powerworld', sesion: '11', etiqueta: 'Sesión', titulo: 'PowerWorld', estado: 'pronto', href: '../powerworld/',
+  { id: 'powerworld', sesion: '11', etiqueta: 'Sesión', titulo: 'PowerWorld', estado: 'pronto', href: '../powerworld/', icono: 'unifilar',
     texto: 'El mismo sistema en una herramienta comercial: flujos, contingencias y fallas, y qué tanto se parecen sus resultados a los de MATLAB.' },
-  { id: 'ia', sesion: '12', etiqueta: 'Sesión', titulo: 'IA con Claude para ingeniería', estado: 'pronto', href: '../ia-claude/',
+  { id: 'ia', sesion: '12', etiqueta: 'Sesión', titulo: 'IA con Claude para ingeniería', estado: 'pronto', href: '../ia-claude/', icono: 'ia',
     texto: 'Usar Claude para escribir, explicar y depurar scripts de potencia, revisando cada resultado contra lo que ya calculamos a mano y en MATLAB.' },
-  { id: 'alta-impedancia', sesion: '13', etiqueta: 'Sesión', titulo: 'Fallas de alta impedancia', estado: 'pronto', href: '../alta-impedancia/',
+  { id: 'alta-impedancia', sesion: '13', etiqueta: 'Sesión', titulo: 'Fallas de alta impedancia', estado: 'pronto', href: '../alta-impedancia/', icono: 'falla',
     texto: 'Por qué el 51N no ve una falla de decenas de amperes y cómo encontrarla por su tercer armónico. La simulamos y la exportamos a COMTRADE.' },
-  { id: 'coordinacion', sesion: '14–15', etiqueta: 'Sesiones', titulo: 'Coordinación de aislamiento', estado: 'preparando', href: '../coordinacion-aislamiento/',
+  { id: 'coordinacion', sesion: '14–15', etiqueta: 'Sesiones', titulo: 'Coordinación de aislamiento', estado: 'preparando', href: '../coordinacion-aislamiento/', icono: 'aislador', tam: 'completo',
     texto: 'Elegir el nivel de aislamiento de una subestación de 115 kV en Puebla con la especificación CFE L0000-06, y comprobar el margen del apartarrayos.',
     partes: [
       ['Sesión 14', 'Formas de onda, factor de falla a tierra, altitud y distancia de fuga'],
       ['Sesión 15', 'Memoria de cálculo completa y onda viajera hasta el transformador'] ] }
 ];
 
+// Íconos dibujados a mano en el estilo de la página
+const T = '#0B0C12', A = '#2236FF';
+const ICONOS = {
+  matlab: `<svg viewBox="0 0 64 64" fill="none" stroke="${T}" stroke-width="3"><rect x="5" y="9" width="54" height="40"/><path d="M5 17h54M22 57h20M32 49v8"/><path d="M12 40c6-14 10-16 14-8s7 10 12-4 6-6 10 2" stroke="${A}"/></svg>`,
+  red: `<svg viewBox="0 0 64 64" fill="none" stroke="${T}" stroke-width="3"><path d="M14 14 50 14 32 50 14 14M14 14 32 30 50 14M32 30v20"/><rect x="8" y="8" width="12" height="12" fill="${A}"/><rect x="44" y="8" width="12" height="12" fill="#fff"/><rect x="26" y="44" width="12" height="12" fill="#fff"/><rect x="27" y="25" width="10" height="10" fill="#D4FF3A"/></svg>`,
+  unifilar: `<svg viewBox="0 0 64 64" fill="none" stroke="${T}" stroke-width="3"><circle cx="14" cy="32" r="9"/><path d="M10 32c2-4 4-4 4 0s2 4 4 0" stroke="${A}"/><path d="M23 32h10M33 14v36M33 22h12M33 42h12M45 18v8M45 38v8M45 22h12M45 42h8l-3 6"/></svg>`,
+  ia: `<svg viewBox="0 0 64 64" fill="none" stroke="${T}" stroke-width="3"><rect x="16" y="16" width="32" height="32"/><path d="M24 8v8M32 8v8M40 8v8M24 48v8M32 48v8M40 48v8M8 24h8M8 32h8M8 40h8M48 24h8M48 32h8M48 40h8"/><path d="M32 22l2.6 7.4L42 32l-7.4 2.6L32 42l-2.6-7.4L22 32l7.4-2.6z" fill="${A}" stroke="none"/></svg>`,
+  falla: `<svg viewBox="0 0 64 64" fill="none" stroke="${T}" stroke-width="3"><path d="M4 30c5-12 9-12 13 0s8 12 12 0"/><path d="M29 30l4-16 3 26 3-20 3 14c3-8 6-10 9-4s5 6 7 0" stroke="${A}"/><path d="M32 44v8M24 52h16M27 56h10M30 60h4"/></svg>`,
+  aislador: `<svg viewBox="0 0 64 64" fill="none" stroke="${T}" stroke-width="3"><path d="M32 4v8"/><circle cx="32" cy="6" r="3"/><path d="M18 18q14-8 28 0l-4 3H22zM18 30q14-8 28 0l-4 3H22zM18 42q14-8 28 0l-4 3H22z" fill="#6FE3D2"/><path d="M32 45v9M20 56h24" stroke="${A}"/></svg>`
+};
+
 const ESTADO = { listo: 'Listo', preparando: 'En preparación', pronto: 'Próximamente' };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const flecha = '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const flecha = '<svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg>';
 
-function fila(t, i) {
+function tarjeta(t, i) {
   const listo = t.estado === 'listo';
   const titulo = listo ? `<a href="${t.href}">${esc(t.titulo)}</a>` : esc(t.titulo);
   const extra = t.modulos
     ? `<ul class="modulos">${t.modulos.map(([n, nom, href]) => `<li><a href="${href}"><b>${n}</b>${esc(nom)}</a></li>`).join('')}</ul>`
     : t.partes ? `<ul class="partes">${t.partes.map(([s, d]) => `<li><b>${esc(s)}</b>${esc(d)}</li>`).join('')}</ul>` : '';
-  const ir = listo
-    ? `<a class="ir" href="${t.href}">Entrar <span class="circulo">${flecha}</span></a>`
-    : `<span class="ir">${t.estado === 'preparando' ? 'Se abre en cuanto esté listo' : 'Disponible más adelante'}</span>`;
-  return `<li class="tema revela" id="${t.id}" data-estado="${t.estado}">
-    <div class="num">${String(i + 1).padStart(2, '0')}</div>
-    <div>
-      <div class="etiqueta">${t.etiqueta} ${esc(t.sesion)}</div>
-      <h3>${titulo}</h3>
-      <p>${esc(t.texto)}</p>${extra}
+  const pie = listo
+    ? `<a class="boton azul" href="${t.href}">Entrar ${flecha}</a>`
+    : `<span class="nota mono">${t.estado === 'preparando' ? 'Se abre en cuanto esté listo' : 'Disponible más adelante'}</span>`;
+  return `<li class="tema revela ${t.tam || ''}" id="${t.id}" data-estado="${t.estado}">
+    <div class="tema-cab"><span class="mono">${String(i + 1).padStart(2, '0')} · ${t.etiqueta} ${esc(t.sesion)}</span><span class="estado ${t.estado} mono">${ESTADO[t.estado]}</span></div>
+    <div class="tema-cuerpo">
+      <div class="icono" aria-hidden="true">${ICONOS[t.icono]}</div>
+      <div><h3>${titulo}</h3><p>${esc(t.texto)}</p>${extra}</div>
     </div>
-    <div class="lado"><span class="estado"><i class="punto ${t.estado}"></i>${ESTADO[t.estado]}</span>${ir}</div>
+    <div class="tema-pie">${pie}</div>
   </li>`;
 }
 
-document.getElementById('paradas').innerHTML = TEMAS.map(fila).join('');
+document.getElementById('paradas').innerHTML = TEMAS.map(tarjeta).join('');
 const nListos = TEMAS.filter(t => t.estado === 'listo').length;
 document.getElementById('listos').textContent = nListos;
 if (nListos !== 1) document.getElementById('listos-txt').textContent = 'temas listos';
+
+// Cinta con los temas del curso
+const palabras = ['MATLAB', 'Por unidad', 'Ybus y Zbus', 'Cortocircuito', 'Fallas asimétricas', 'COMTRADE', 'Protección 51', 'Flujos de carga', 'Simulink', 'RT-LAB', 'MATPOWER', 'PowerWorld', 'IA con Claude', 'Alta impedancia', 'Coordinación de aislamiento'];
+const vuelta = palabras.map(p => `<span>${p}</span>`).join('');
+document.getElementById('cinta').innerHTML = vuelta + vuelta;
 
 // Aparecer al bajar
 const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
@@ -348,13 +398,13 @@ const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.
 }), { rootMargin: '0px 0px -8% 0px' }) : null;
 document.querySelectorAll('.revela').forEach(el => io ? io.observe(el) : el.classList.add('visto'));
 
-// Avance de la portada: cambia el paso de la derecha y abre la cadena
+// Avance de la portada: pasos, barra de recorrido y cámara de la escena
 const portada = document.getElementById('inicio');
 const pasos = [...document.querySelectorAll('.paso')];
-const puntos = [...document.querySelectorAll('.puntos i')];
-const barra = document.getElementById('barra');
-const nota = document.querySelector('.nota');
-let cadena = null, pasoActual = 0;
+const tabs = [...document.querySelectorAll('.pasos-tabs i')];
+const prog = document.getElementById('prog');
+const pct = document.getElementById('pct');
+let escena = null, pasoActual = 0;
 function alBajar() {
   const r = portada.getBoundingClientRect();
   const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
@@ -362,22 +412,25 @@ function alBajar() {
   if (n !== pasoActual) {
     pasoActual = n;
     pasos.forEach((el, i) => el.classList.toggle('activo', i === n));
-    puntos.forEach((el, i) => el.classList.toggle('on', i <= n));
+    tabs.forEach((el, i) => el.classList.toggle('on', i <= n));
   }
-  if (cadena) cadena.fijarAvance(p);
-  nota.classList.toggle('fuera', p > .35);
-  barra.classList.toggle('con-fondo', r.bottom < innerHeight * .9);
+  prog.style.width = (p * 100).toFixed(1) + '%';
+  pct.textContent = Math.round(p * 100) + '%';
+  if (escena) escena.fijarAvance(p);
 }
 addEventListener('scroll', alBajar, { passive: true });
 alBajar();
-window.__montarCadena = mod => { cadena = mod; alBajar(); };
+window.__montarEscena = m => { escena = m; alBajar(); };
 </script>
 <script type="module">
-import { montarCadena } from './aisladores.js';
-let cadena = null;
-try { cadena = montarCadena(document.getElementById('lienzo')); } catch (e) { cadena = null; }
-if (cadena) window.__montarCadena(cadena);
-else document.getElementById('lienzo').remove();
+import { montarEscena } from './escena.js';
+const lienzo = document.getElementById('lienzo');
+const hud = document.getElementById('hud-torre');
+try {
+  const m = montarEscena(lienzo, { alCambiarTorre: n => { hud.textContent = `Torre ${String(n).padStart(2, '0')} / 06`; } });
+  if (m) { document.getElementById('ventana').classList.add('con-3d'); window.__montarEscena(m); }
+  else lienzo.remove();
+} catch (e) { console.error(e); lienzo.remove(); }
 </script>
 </body>
 </html>
