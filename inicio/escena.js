@@ -7,7 +7,7 @@ import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 
 const CLARO = 70;          // separación entre torres en la escena
 const N_TORRES = 6;
-const HORIZONTE = '#DCEBFA';
+const HORIZONTE = '#E4F2EC';
 
 export function montarEscena(lienzo, { alCambiarTorre } = {}) {
   let renderer;
@@ -28,16 +28,16 @@ export function montarEscena(lienzo, { alCambiarTorre } = {}) {
 
   const camara = new THREE.PerspectiveCamera(38, 1, 0.5, 900);
 
-  escena.add(new THREE.HemisphereLight('#EAF4FF', '#7E8C9C', 1.1));
+  escena.add(new THREE.HemisphereLight('#F2FFF8', '#6E8C84', 1.15));
   const sol = new THREE.DirectionalLight('#FFF3E0', 2.2);
   sol.position.set(60, 120, 40);
   escena.add(sol);
 
   // Materiales
   const acero = new THREE.MeshStandardMaterial({ color: '#C9D1DA', metalness: 0.92, roughness: 0.28, envMapIntensity: 1.3 });
-  const vidrio = new THREE.MeshPhysicalMaterial({ color: '#6FE3D2', metalness: 0, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.04, transparent: true, opacity: 0.88, envMapIntensity: 1.6 });
+  const vidrio = new THREE.MeshPhysicalMaterial({ color: '#7FE0C8', metalness: 0, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.04, transparent: true, opacity: 0.88, envMapIntensity: 1.6 });
   const aluminio = new THREE.MeshStandardMaterial({ color: '#8E99A6', metalness: 0.85, roughness: 0.38 });
-  const brillo = new THREE.MeshBasicMaterial({ color: '#D4FF3A', toneMapped: false });
+  const brillo = new THREE.MeshBasicMaterial({ color: '#5CD66E', toneMapped: false });
 
   // ---------- Torre de celosía (doble circuito) ----------
   const piezas = [];
@@ -164,13 +164,13 @@ export function montarEscena(lienzo, { alCambiarTorre } = {}) {
   }
 
   // ---------- Suelo con retícula ----------
-  const suelo = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), new THREE.MeshStandardMaterial({ color: '#BFCCDA', roughness: 0.95, metalness: 0 }));
+  const suelo = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), new THREE.MeshStandardMaterial({ color: '#D3E5DD', roughness: 0.95, metalness: 0 }));
   suelo.rotation.x = -Math.PI / 2;
   suelo.position.y = -0.02;
   escena.add(suelo);
-  const reticula = new THREE.GridHelper(2400, 240, '#2F44FF', '#2F44FF');
+  const reticula = new THREE.GridHelper(2400, 240, '#0E8C7A', '#0E8C7A');
   reticula.material.transparent = true;
-  reticula.material.opacity = 0.22;
+  reticula.material.opacity = 0.14;
   escena.add(reticula);
 
   // ---------- Cámara y animación ----------
