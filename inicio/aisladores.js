@@ -49,10 +49,10 @@ export function montarCadena(lienzo, { alAvance } = {}) {
 
   // Perfil del disco: cara superior lisa, borde redondeado y costillas abajo para alargar la distancia de fuga
   const perfilDisco = suave([
-    [0.40, 0.30], [0.58, 0.23], [0.80, 0.12], [1.00, 0.03], [1.16, -0.05], [1.25, -0.10], [1.275, -0.15],
-    [1.25, -0.19], [1.16, -0.17], [1.06, -0.16], [1.00, -0.24], [0.97, -0.36], [0.92, -0.37], [0.88, -0.24],
-    [0.80, -0.18], [0.74, -0.28], [0.70, -0.43], [0.64, -0.44], [0.60, -0.30], [0.50, -0.23], [0.44, -0.30],
-    [0.41, -0.41], [0.31, -0.44], [0.23, -0.38], [0.22, 0.10], [0.30, 0.30], [0.40, 0.30],
+    [0.40, 0.36], [0.60, 0.28], [0.84, 0.15], [1.04, 0.02], [1.18, -0.08], [1.26, -0.14], [1.28, -0.19],
+    [1.25, -0.23], [1.16, -0.21], [1.06, -0.19], [1.00, -0.27], [0.97, -0.42], [0.92, -0.43], [0.88, -0.28],
+    [0.80, -0.21], [0.74, -0.32], [0.70, -0.50], [0.64, -0.51], [0.60, -0.34], [0.50, -0.26], [0.44, -0.34],
+    [0.41, -0.46], [0.31, -0.50], [0.23, -0.44], [0.22, 0.10], [0.30, 0.34], [0.40, 0.36],
   ], 180);
   const geoDisco = new THREE.LatheGeometry(perfilDisco, 96);
   geoDisco.computeVertexNormals();
@@ -91,7 +91,7 @@ export function montarCadena(lienzo, { alAvance } = {}) {
     u.add(new THREE.Mesh(geoDisco, vidrio));
     u.add(new THREE.Mesh(geoCaperuza, galvanizado));
     const c = new THREE.Mesh(geoCemento, cemento); c.rotation.x = Math.PI / 2; c.position.y = 0.23; u.add(c);
-    const v = new THREE.Mesh(geoVastago, galvanizado); v.position.y = -0.53; u.add(v);
+    const v = new THREE.Mesh(geoVastago, galvanizado); v.position.y = -0.56; u.add(v);
     const b = new THREE.Mesh(geoBola, galvanizado); b.position.y = -0.66; u.add(b);
     u.userData.base = -i * PASO;
     unidades.push(u);
@@ -107,7 +107,7 @@ export function montarCadena(lienzo, { alAvance } = {}) {
   const grapa = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 1.5, 40, 1, false, Math.PI * 0.1, Math.PI * 0.8), galvanizado);
   grapa.rotation.z = Math.PI / 2;
   grapa.position.y = -1.05;
-  const conductor = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 16, 48, 1, true), aluminio);
+  const conductor = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 40, 48, 1, true), aluminio);
   conductor.rotation.z = Math.PI / 2;
   conductor.position.y = -1.05;
   abajo.add(cuenca, placa, grapa, conductor);
@@ -156,7 +156,7 @@ export function montarCadena(lienzo, { alAvance } = {}) {
 
     // La cámara se aleja conforme se abre la cadena; en pantallas angostas, un poco más
     const ajuste = camara.aspect < 0.8 ? 1.25 : 1;
-    camara.position.z = (33 + 10 * p) * ajuste;
+    camara.position.z = (38 + 13 * p) * ajuste;
     renderer.render(escena, camara);
   }
 
@@ -190,7 +190,7 @@ function texturaHilos() {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(1, 40);
+  t.repeat.set(1, 100);
   t.rotation = Math.PI / 2;
   return t;
 }
