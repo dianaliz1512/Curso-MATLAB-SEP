@@ -107,10 +107,16 @@ export function montarCadena(lienzo, { alAvance } = {}) {
   const grapa = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 1.5, 40, 1, false, Math.PI * 0.1, Math.PI * 0.8), galvanizado);
   grapa.rotation.z = Math.PI / 2;
   grapa.position.y = -1.05;
-  const conductor = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 40, 48, 1, true), aluminio);
+  // Tramo corto de conductor, para que no cruce los textos de la portada
+  const conductor = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 11, 48, 1, true), aluminio);
   conductor.rotation.z = Math.PI / 2;
   conductor.position.y = -1.05;
-  abajo.add(cuenca, placa, grapa, conductor);
+  const geoPunta = new THREE.SphereGeometry(0.16, 32, 16);
+  const puntaIzq = new THREE.Mesh(geoPunta, galvanizado);
+  const puntaDer = new THREE.Mesh(geoPunta, galvanizado);
+  puntaIzq.position.set(-5.5, -1.05, 0); puntaDer.position.set(5.5, -1.05, 0);
+  puntaIzq.scale.set(0.35, 1, 1); puntaDer.scale.set(0.35, 1, 1);
+  abajo.add(cuenca, placa, grapa, conductor, puntaIzq, puntaDer);
   abajo.userData.base = -(N - 1) * PASO - 0.70;
   cadena.add(abajo);
 
@@ -192,7 +198,7 @@ function texturaHilos() {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(1, 100);
+  t.repeat.set(1, 28);
   t.rotation = Math.PI / 2;
   return t;
 }
