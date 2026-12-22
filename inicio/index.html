@@ -130,10 +130,76 @@ h1 span { color: var(--verde-hondo); }
 .tema.ancho { grid-column: span 2; }
 .tema.completo { grid-column: 1 / -1; }
 .tema-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.icono { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: var(--menta); }
-.icono svg { width: 30px; height: 30px; }
-.tema[data-estado="listo"] .icono { background: var(--verde); }
-.tema[data-estado="listo"] .icono svg * { stroke: #fff; }
+.lamina { position: relative; margin: -10px -10px 0; border-radius: 14px; overflow: hidden; aspect-ratio: 2.15; background: linear-gradient(180deg, #F5FBF7 0%, var(--menta) 100%); }
+.tema.ancho .lamina { aspect-ratio: 4.3; }
+.tema.completo .lamina { aspect-ratio: 5.9; }
+.lamina svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tema[data-estado="listo"] .lamina { background: linear-gradient(180deg, #EAF7EF 0%, #CDEBD8 100%); }
+
+/* Dibujo de línea: se traza solo y luego entran los colores */
+.arte { --l: var(--petroleo); --ac: var(--verde); --vidrio: #7FE0C8; --suave: var(--menta-2); --blanco-a: #fff; }
+.arte .t { fill: none; stroke: var(--l); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.7s cubic-bezier(.6, .05, .25, 1) var(--d, 0s); }
+.arte .t.fino { stroke-width: 1.1; opacity: .85; }
+.arte .f { fill: var(--ac); opacity: 0; transition: opacity .9s ease calc(var(--d, 0s) + 1.2s); }
+.arte .f.v { fill: var(--vidrio); }
+.arte .f.s { fill: var(--suave); }
+.arte .f.b { fill: var(--blanco-a); }
+.arte .f.n { fill: var(--naranja); }
+.arte .sol { fill: #fff; filter: drop-shadow(0 0 10px rgba(255, 255, 255, .9)); }
+.arte .p { fill: none; stroke: var(--verde-vivo); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: .035 .965; stroke-dashoffset: 1; opacity: 0; transition: opacity .6s calc(var(--d, 0s) + 1.6s); animation: flujo var(--v, 3s) linear infinite; }
+.arte .p.n { stroke: var(--naranja); stroke-width: 3; }
+.arte .p.onda { stroke-dasharray: .06 .94; }
+.arte .g { animation: gira var(--v, 6s) linear infinite; }
+.arte .y { fill: var(--l); opacity: .35; transform-box: fill-box; transform-origin: left center; transform: scaleX(0); transition: transform .5s steps(6) var(--d, 0s); }
+.arte .k { fill: none; stroke: var(--naranja); stroke-width: 1.8; stroke-linecap: round; opacity: 0; }
+.arte .r { fill: var(--naranja); opacity: 0; }
+.arte .brilla { transform-box: fill-box; transform-origin: center; }
+.visto .arte .t, .arte.visto .t { stroke-dashoffset: 0; }
+.visto .arte .f, .arte.visto .f { opacity: 1; }
+.visto .arte .p, .arte.visto .p { opacity: .95; }
+.visto .arte .y, .arte.visto .y { transform: scaleX(1); }
+.visto .arte .k { animation: chispa .9s steps(2, jump-none) infinite 2s; }
+.visto .arte .chispa { animation: latido 1.2s ease-in-out infinite 2s; }
+.visto .arte .brilla { animation: latido 2.4s ease-in-out infinite 2.4s; }
+.visto .arte .r { animation: rayo 5s linear infinite 2.2s; }
+@keyframes flujo { to { stroke-dashoffset: 0; } }
+@keyframes gira { to { transform: rotate(360deg); } }
+@keyframes chispa { 0% { opacity: 1; } 50% { opacity: .1; } 100% { opacity: 1; } }
+@keyframes latido { 50% { transform: scale(1.35); opacity: .7; } }
+@keyframes rayo { 0%, 84%, 100% { opacity: 0; } 86% { opacity: 1; } 88% { opacity: .15; } 90% { opacity: 1; } 94% { opacity: 0; } }
+.tema:hover .arte .g { animation-duration: calc(var(--v, 6s) / 2.5); }
+
+/* Recorrido de la energía: escenas que cambian al bajar */
+.historia { position: relative; height: 460vh; }
+.historia-fija { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.capa { position: absolute; inset: 0; background: var(--bg); color: var(--l); --r: 0px;
+  -webkit-mask-image: radial-gradient(circle, #000 var(--r), transparent calc(var(--r) + .7px)); mask-image: radial-gradient(circle, #000 var(--r), transparent calc(var(--r) + .7px));
+  -webkit-mask-size: 18px 18px; mask-size: 18px 18px; }
+.capa:first-child, .capa.llena { -webkit-mask-image: none; mask-image: none; }
+.capa-in { height: 100%; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(20px, 4vw, 64px); align-items: center; padding-top: 84px; padding-bottom: 70px; }
+.capa-txt { max-width: 470px; }
+.capa .num { display: block; font: 800 clamp(64px, 9vw, 140px)/.85 var(--sans); letter-spacing: -.05em; color: var(--ac); margin-bottom: 18px; }
+.capa .etiqueta { color: var(--l); }
+.capa .etiqueta::before { background: var(--ac); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ac) 25%, transparent); }
+.capa h2 { margin: 14px 0 14px; font: 800 clamp(32px, 4.2vw, 58px)/1.04 var(--sans); letter-spacing: -.03em; }
+.capa p { margin: 0 0 22px; font-size: 17.5px; opacity: .86; }
+.chip-mod { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px currentColor; color: inherit; text-decoration: none; font: 700 14px/1 var(--sans); transition: background .2s, color .2s; }
+.chip-mod:hover { background: var(--l); color: var(--bg); }
+.capa-arte { height: 100%; max-height: 560px; display: flex; align-items: flex-end; }
+.capa-arte svg { width: 100%; height: 100%; }
+.capa-arte .t { stroke-width: 2.2; transition: none; stroke-dashoffset: clamp(0, calc(1 - var(--av, 0) * 1.65 + var(--k, 0)), 1); }
+.capa-arte .t.fino { stroke-width: 1.5; }
+.capa-arte .f, .capa-arte .p, .capa-arte .y { transition: none; }
+.capa-arte .f { opacity: clamp(0, calc((var(--av, 0) - .62) * 4), 1); }
+.capa-arte .p { opacity: clamp(0, calc((var(--av, 0) - .75) * 5), .95); }
+.capa-arte .y { transform: scaleX(clamp(0, calc((var(--av, 0) - .5) * 3), 1)); }
+.capa-arte .brilla { animation: latido 2.4s ease-in-out infinite; }
+.historia-nav { position: absolute; left: 0; right: 0; bottom: 22px; z-index: 10; pointer-events: none; }
+.historia-nav ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; color: var(--nl, var(--petroleo)); transition: color .4s; }
+.historia-nav li { font: 700 12px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; opacity: .5; transition: opacity .3s; }
+.historia-nav li::before { content: ""; display: block; height: 3px; border-radius: 3px; margin-bottom: 10px; background: currentColor; opacity: .25; }
+.historia-nav li.activo { opacity: 1; }
+.historia-nav li.activo::before { opacity: 1; }
 .estado { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; font: 700 12px/1 var(--sans); background: var(--fondo); color: var(--gris); }
 .estado::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .7; }
 .estado.listo { background: var(--menta); color: var(--verde-hondo); }
@@ -190,6 +256,14 @@ footer a:hover { color: var(--verde-vivo); }
   .pasos li.activo { display: grid; }
   .pasos li::after { display: none; }
   .temas-cab, .cierre .envoltura { grid-template-columns: minmax(0, 1fr); }
+  .historia { height: 400vh; }
+  .capa-in { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-items: stretch; gap: 6px; padding-top: 78px; padding-bottom: 54px; }
+  .capa .num { font-size: 54px; margin-bottom: 8px; }
+  .capa h2 { font-size: clamp(28px, 7.4vw, 40px); margin: 10px 0 8px; }
+  .capa p { font-size: 15.5px; margin-bottom: 14px; }
+  .chip-mod { padding: 8px 14px; font-size: 13px; }
+  .capa-arte { max-height: none; min-height: 0; }
+  .historia-nav li { font-size: 10px; letter-spacing: .06em; }
   .barra nav > a:not(.boton) { display: none; }
 }
 @media (max-width: 620px) {
@@ -197,11 +271,18 @@ footer a:hover { color: var(--verde-vivo); }
   .rejilla { grid-template-columns: minmax(0, 1fr); }
   .modulos, .partes { grid-template-columns: minmax(0, 1fr); }
   .tema { padding: 20px; }
+  .tema .lamina, .tema.ancho .lamina, .tema.completo .lamina { aspect-ratio: 2.1; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .chip.a i { animation: none; }
   .revela { opacity: 1; translate: none; transition: none; }
+  .arte .t, .arte .f, .arte .p, .arte .y { transition: none !important; }
+  .arte .g, .arte .p, .arte .k, .arte .r, .arte .brilla, .arte .chispa { animation: none !important; }
+  .historia { height: auto; }
+  .historia-fija { position: static; height: auto; }
+  .capa { position: relative; min-height: 90vh; -webkit-mask-image: none; mask-image: none; --av: 1 !important; }
+  .historia-nav { display: none; }
 }
 </style>
 </head>
@@ -267,6 +348,60 @@ footer a:hover { color: var(--verde-vivo); }
     </div>
   </section>
 
+  <section class="historia" id="historia" aria-label="El recorrido de la energía">
+    <div class="historia-fija" id="historia-fija">
+      <div class="capa" data-i="0" style="--bg:#E6F4EC;--l:#00544A;--ac:#3CB460" >
+        <div class="envoltura capa-in">
+          <div class="capa-txt">
+            <span class="num" aria-hidden="true">01</span>
+            <span class="etiqueta">Generación</span>
+            <h2>Todo empieza en el generador.</h2>
+            <p>En el curso lo modelamos como una fuente detrás de su reactancia. Es el punto de partida de cada falla que calculamos.</p>
+            <a class="chip-mod" href="../03-cortocircuito-pu/retro-cortocircuito.html">Módulo 03 · Cortocircuito <svg width="14" height="14" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+          <div class="capa-arte arte" data-escena="0" style="--l:#00544A;--ac:#3CB460;--vidrio:#7FE0C8;--suave:#D2EBDD;--blanco-a:#FFFFFF"></div>
+        </div>
+      </div>
+      <div class="capa" data-i="1" style="--bg:#3CB460;--l:#FFFFFF;--ac:#003A33" aria-hidden="true">
+        <div class="envoltura capa-in">
+          <div class="capa-txt">
+            <span class="num" aria-hidden="true">02</span>
+            <span class="etiqueta">Transmisión</span>
+            <h2>Después viaja por la línea.</h2>
+            <p>Cada línea de 115 kV se vuelve una impedancia en la Ybus, y con ella resolvemos los flujos de carga.</p>
+            <a class="chip-mod" href="../07-flujos-de-carga/flujos-de-carga-explicacion.html">Módulos 02 y 07 · Ybus y flujos <svg width="14" height="14" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+          <div class="capa-arte arte" data-escena="1" style="--l:#FFFFFF;--ac:#003A33;--vidrio:#D7FFF4;--suave:rgba(255,255,255,.16);--blanco-a:rgba(255,255,255,.92)"></div>
+        </div>
+      </div>
+      <div class="capa" data-i="2" style="--bg:#00544A;--l:#D2EBDD;--ac:#5CD66E" aria-hidden="true">
+        <div class="envoltura capa-in">
+          <div class="capa-txt">
+            <span class="num" aria-hidden="true">03</span>
+            <span class="etiqueta">Subestación</span>
+            <h2>En la subestación se protege.</h2>
+            <p>Transformadores, aisladores y apartarrayos. Aquí ajustamos el 51 y elegimos el nivel de aislamiento.</p>
+            <a class="chip-mod" href="../06-proteccion-51/proteccion-51-explicacion.html">Módulo 06 · Protección 51 <svg width="14" height="14" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+          <div class="capa-arte arte" data-escena="2" style="--l:#D2EBDD;--ac:#5CD66E;--vidrio:#7FE0C8;--suave:rgba(255,255,255,.08);--blanco-a:rgba(255,255,255,.14)"></div>
+        </div>
+      </div>
+      <div class="capa" data-i="3" style="--bg:#F4F8F6;--l:#0F2B27;--ac:#14A69B" aria-hidden="true">
+        <div class="envoltura capa-in">
+          <div class="capa-txt">
+            <span class="num" aria-hidden="true">04</span>
+            <span class="etiqueta">Cálculo</span>
+            <h2>Y todo lo resolvemos en MATLAB.</h2>
+            <p>El mismo sistema, programado paso a paso y comparado después con MATPOWER y PowerWorld.</p>
+            <a class="chip-mod" href="../">Entrar al curso de MATLAB <svg width="14" height="14" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+          <div class="capa-arte arte" data-escena="3" style="--l:#0F2B27;--ac:#14A69B;--vidrio:#7FE0C8;--suave:#DCE7E2;--blanco-a:#FFFFFF"></div>
+        </div>
+      </div>
+      <div class="historia-nav" aria-hidden="true"><div class="envoltura"><ol><li class="activo">Generación</li><li>Transmisión</li><li>Subestación</li><li>Cálculo</li></ol></div></div>
+    </div>
+  </section>
+
   <section class="temas" id="temas" aria-labelledby="temas-titulo">
     <div class="envoltura">
       <div class="temas-cab revela">
@@ -304,6 +439,7 @@ footer a:hover { color: var(--verde-vivo); }
   </div>
 </footer>
 
+<script src="ilustraciones.js"></script>
 <script>
 const TEMAS = [
   { id: 'matlab', sesion: 'Sesiones 01–09', titulo: 'MATLAB para sistemas de potencia', estado: 'listo', href: '../', icono: 'matlab', tam: 'ancho',
@@ -333,15 +469,6 @@ const TEMAS = [
       ['Sesión 15', 'Memoria de cálculo completa y onda viajera hasta el transformador'] ] }
 ];
 
-const V = '#00544A', G = '#3CB460';
-const ICONOS = {
-  matlab: `<svg viewBox="0 0 32 32" fill="none" stroke="${V}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="26" height="19" rx="3"/><path d="M11 28h10M16 24v4"/><path d="M7 19c3-7 5-8 7-4s3.5 5 6-2 3-3 5 1"/></svg>`,
-  red: `<svg viewBox="0 0 32 32" fill="none" stroke="${V}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h18L16 25zM7 7l9 8 9-8M16 15v10"/><circle cx="7" cy="7" r="3" fill="#fff"/><circle cx="25" cy="7" r="3" fill="#fff"/><circle cx="16" cy="25" r="3" fill="#fff"/></svg>`,
-  unifilar: `<svg viewBox="0 0 32 32" fill="none" stroke="${V}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="16" r="5"/><path d="M5.5 16c1-2 2-2 2.5 0s1.5 2 2.5 0M13 16h4M17 7v18M17 11h6M17 21h6M23 9v4M23 19v4M23 11h5M23 21h4l-1.5 3"/></svg>`,
-  ia: `<svg viewBox="0 0 32 32" fill="none" stroke="${V}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="16" height="16" rx="3"/><path d="M12 4v4M16 4v4M20 4v4M12 24v4M16 24v4M20 24v4M4 12h4M4 16h4M4 20h4M24 12h4M24 16h4M24 20h4"/><path d="M16 11.5l1.3 3.2 3.2 1.3-3.2 1.3-1.3 3.2-1.3-3.2-3.2-1.3 3.2-1.3z"/></svg>`,
-  falla: `<svg viewBox="0 0 32 32" fill="none" stroke="${V}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c2.5-6 4.5-6 6.5 0s4 6 6 0"/><path d="M15.5 15l2-7 1.5 12 1.5-9 1.5 6c1.5-3.5 3-4 4.5-2"/><path d="M16 22v4M12 26h8M14 29h4"/></svg>`,
-  aislador: `<svg viewBox="0 0 32 32" fill="none" stroke="${V}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 2.5v4"/><path d="M9 9.5q7-4 14 0l-2 1.5H11zM9 15.5q7-4 14 0l-2 1.5H11zM9 21.5q7-4 14 0l-2 1.5H11z"/><path d="M16 23v4M10 28.5h12"/></svg>`
-};
 
 const ESTADO = { listo: 'Listo', preparando: 'En preparación', pronto: 'Próximamente' };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -357,8 +484,9 @@ function tarjeta(t) {
     ? `<span>9 módulos con simuladores</span><a class="ir" href="${t.href}">Entrar ${flecha}</a>`
     : `<span>${t.estado === 'preparando' ? 'Se abre en cuanto esté listo' : 'Disponible más adelante'}</span>`;
   return `<li class="tema revela ${t.tam || ''}" id="${t.id}" data-estado="${t.estado}">
-    <div class="tema-cab"><div class="icono" aria-hidden="true">${ICONOS[t.icono]}</div><span class="estado ${t.estado}">${ESTADO[t.estado]}</span></div>
-    <div><span class="sesion">${esc(t.sesion)}</span><h3>${titulo}</h3><p>${esc(t.texto)}</p>${extra}</div>
+    <div class="lamina arte" aria-hidden="true">${(window.LAMINAS || {})[t.id] || ''}</div>
+    <div class="tema-cab"><span class="sesion">${esc(t.sesion)}</span><span class="estado ${t.estado}">${ESTADO[t.estado]}</span></div>
+    <div><h3>${titulo}</h3><p>${esc(t.texto)}</p>${extra}</div>
     <div class="tema-pie">${pie}</div>
   </li>`;
 }
@@ -394,8 +522,39 @@ function alBajar() {
   pct.textContent = Math.round(p * 100) + '%';
   if (escena) escena.fijarAvance(p);
 }
-addEventListener('scroll', alBajar, { passive: true });
-alBajar();
+// Recorrido de la energía: cada escena entra con un fundido de puntos y se dibuja al bajar
+const historia = document.getElementById('historia');
+const fija = document.getElementById('historia-fija');
+const capas = [...historia.querySelectorAll('.capa')];
+const navHist = [...historia.querySelectorAll('.historia-nav li')];
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+capas.forEach(c => { const a = c.querySelector('[data-escena]'); a.innerHTML = (window.ESCENAS || [])[+a.dataset.escena] || ''; });
+const lim = v => Math.min(1, Math.max(0, v));
+let escHist = -1;
+function alBajarHistoria() {
+  if (quieto) { capas.forEach(c => { c.style.setProperty('--av', 1); c.removeAttribute('aria-hidden'); }); return; }
+  const r = historia.getBoundingClientRect();
+  const P = lim(-r.top / Math.max(1, r.height - innerHeight));
+  const n = capas.length, x = P * (n - .4) + .15, ancho = .32;
+  let actual = 0;
+  capas.forEach((c, i) => {
+    const t = i === 0 ? 1 : lim((x - (i - ancho)) / ancho);
+    c.style.setProperty('--r', (t * 13).toFixed(2) + 'px');
+    c.classList.toggle('llena', t >= 1);
+    c.style.visibility = t <= 0 ? 'hidden' : 'visible';
+    c.style.setProperty('--av', lim((x - i + .05) / .7).toFixed(3));
+    if (t >= .5) actual = i;
+  });
+  if (actual !== escHist) {
+    escHist = actual;
+    capas.forEach((c, i) => c.toggleAttribute('aria-hidden', i !== actual));
+    navHist.forEach((li, i) => li.classList.toggle('activo', i === actual));
+    fija.style.setProperty('--nl', getComputedStyle(capas[actual]).getPropertyValue('--l'));
+  }
+}
+addEventListener('scroll', () => { alBajar(); alBajarHistoria(); }, { passive: true });
+addEventListener('resize', alBajarHistoria);
+alBajar(); alBajarHistoria();
 window.__montarEscena = m => { escena = m; alBajar(); };
 </script>
 <script type="module">
