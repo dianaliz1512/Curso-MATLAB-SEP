@@ -35,9 +35,9 @@ export function montarCadena(lienzo, { alAvance } = {}) {
 
   // ---------- Materiales ----------
   const vidrio = new THREE.MeshPhysicalMaterial({
-    color: '#b4e6da', transmission: 1, thickness: 1.3, roughness: 0.04, ior: 1.52,
-    attenuationColor: '#1f7d6c', attenuationDistance: 0.55, clearcoat: 1, clearcoatRoughness: 0.03,
-    specularIntensity: 1, envMapIntensity: 1.6,
+    color: '#a9e2d4', transmission: 1, thickness: 0.9, roughness: 0.04, ior: 1.52,
+    attenuationColor: '#1f7d6c', attenuationDistance: 1.3, clearcoat: 1, clearcoatRoughness: 0.03,
+    specularIntensity: 1, envMapIntensity: 1.4,
   });
   const galvanizado = new THREE.MeshStandardMaterial({ color: '#b7bcc1', metalness: 1, roughness: 0.38, envMapIntensity: 1.1 });
   const cemento = new THREE.MeshStandardMaterial({ color: '#8d8a84', metalness: 0, roughness: 0.95 });
@@ -119,7 +119,7 @@ export function montarCadena(lienzo, { alAvance } = {}) {
   cadena.position.y = -centro;
 
   // ---------- Animación ----------
-  let avance = 0, objetivo = 0, ancho = 1, alto = 1, visible = true, girar = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let t = 0, avance = 0, objetivo = 0, ancho = 1, alto = 1, visible = true, girar = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const reloj = new THREE.Clock();
   const suavizar = t => t * t * (3 - 2 * t);
 
@@ -150,7 +150,8 @@ export function montarCadena(lienzo, { alAvance } = {}) {
     abajo.position.y = abajo.userData.base - (N - 1) * extra - 1.1 * p;
     cadena.position.y = -centro + ((N - 1) * extra + 1.1 * p - 0.9 * p) / 2;
 
-    if (girar) pivote.rotation.y += dt * 0.12;
+    if (girar) t += dt;
+    pivote.rotation.y = 0.35 + Math.sin(t * 0.22) * 0.3 + p * 0.5;
     pivote.rotation.x = 0.12 - 0.05 * p;
     pivote.rotation.z = -0.04 + 0.02 * p;
 
