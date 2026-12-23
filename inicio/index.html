@@ -146,6 +146,9 @@ h1 span { color: var(--durazno); }
 .tema-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .lamina { position: relative; border-radius: 20px; overflow: hidden; min-height: 240px; background: var(--sobre); }
 .lamina svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lamina canvas.cadena { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.lamina.cadena-3d { background: #EEE8DF; }
+.lamina.cadena-3d svg { display: none; }
 .tema .num-grande { font: 800 clamp(56px, 7vw, 104px)/.8 var(--sans); letter-spacing: -.05em; opacity: .9; }
 
 /* Dibujo de línea: se traza solo y luego entran los colores */
@@ -651,6 +654,31 @@ try {
   if (m) { document.getElementById('ventana').classList.add('con-3d'); window.__montarEscena(m); }
   else lienzo.remove();
 } catch (e) { console.error(e); lienzo.remove(); }
+
+// Tarjeta de coordinación: la cadena de aisladores en 3D, que se abre y se cierra sola
+import { montarCadena } from './aisladores.js';
+const lamina = document.querySelector('#coordinacion .lamina');
+if (lamina) {
+  const lc = document.createElement('canvas');
+  lc.className = 'cadena';
+  lamina.appendChild(lc);
+  try {
+    const c = montarCadena(lc, { distancia: 1.02 });
+    if (c) {
+      lamina.classList.add('cadena-3d');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const t0 = performance.now();
+        const latir = now => {
+          const f = ((now - t0) / 9000) % 1;           // ciclo de 9 s
+          const a = f < 0.15 ? 0 : f < 0.45 ? (f - 0.15) / 0.3 : f < 0.7 ? 1 : f < 1 ? 1 - (f - 0.7) / 0.3 : 0;
+          c.fijarAvance(a);
+          requestAnimationFrame(latir);
+        };
+        requestAnimationFrame(latir);
+      }
+    } else lc.remove();
+  } catch (e) { console.error(e); lc.remove(); }
+}
 </script>
 </body>
 </html>

@@ -4,14 +4,14 @@
 import * as THREE from './vendor/three.module.min.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 
-export function montarCadena(lienzo, { alAvance } = {}) {
+export function montarCadena(lienzo, { alAvance, fondo = '#EEE8DF', distancia = 1 } = {}) {
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: false, powerPreference: 'high-performance' });
   } catch (e) {
     return null; // sin WebGL la portada se queda solo con texto
   }
-  const FONDO = new THREE.Color('#EEE8DF');
+  const FONDO = new THREE.Color(fondo);
   renderer.setClearColor(FONDO, 1);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -164,7 +164,7 @@ export function montarCadena(lienzo, { alAvance } = {}) {
 
     // La cámara se aleja conforme se abre la cadena; en pantallas angostas, un poco más
     const ajuste = camara.aspect < 0.8 ? 1.25 : 1;
-    camara.position.z = (38 + 13 * p) * ajuste;
+    camara.position.z = (38 + 13 * p) * ajuste * distancia;
     renderer.render(escena, camara);
   }
 
