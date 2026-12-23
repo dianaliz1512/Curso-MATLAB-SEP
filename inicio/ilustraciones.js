@@ -200,31 +200,42 @@
     return svg(W, H, o);
   }
   function lAislamiento() {
-    const W = 1080, H = 200, gy = 178;
-    let o = sol(1010, 46, 18) + suelo(W, gy);
-    o += nube(176, 40, 1.15, .1) + nube(480, 34, .8, .3);
-    const T1 = torre(182, gy, 150, 1.25, .2), T2 = torre(384, gy, 150, 1.25, .4);
-    o += T1.svg + T2.svg + cables(T1, T2, 12, .7, []);
-    const by = gy - 124;
-    o += T(p`M576 ${gy}V${by}M690 ${gy}V${by}M566 ${by}H700M576 ${by + 14}L590 ${by}M690 ${by + 14}L676 ${by}`, .6);
-    const cad = [600, 633, 666].map(x => [x, by + 30]);
-    cad.forEach(([x], i) => { o += T(p`M${x} ${by}V${by + 30}`, .8 + i * .05) + discos(x, by, 6, 4.6, 4.2, 1.5, 1); });
-    T2.att.slice(0, 2).forEach((a, i) => { o += cable(a, cad[i], 12, 1 + i * .05); });
-    o += cable(T2.att[2], cad[2], 14, 1.1);
-    const ap = apartarrayos(752, gy, 74, 1.1, .9);
-    const tr = trafo(880, gy, 1.45, 1);
-    o += ap.svg + tr.svg;
-    o += T(p`M${cad[0][0]} ${cad[0][1]}H${cad[2][0]}`, 1.1, 't fino');
-    o += cable(cad[2], ap.top, 10, 1.2) + cable(ap.top, tr.att[0], 8, 1.3);
-    o += T(p`M1040 ${gy}V${gy - 70}M1032 ${gy - 64}h16`, 1.2);
-    o += cable(tr.att[2], [1040, gy - 70], 10, 1.4);
-    // onda viajera: del rayo al transformador
-    const a = T1.att[1], b = T2.att[1];
-    const viaje = p`M${a[0]} ${a[1]}Q${(a[0] + b[0]) / 2} ${(a[1] + b[1]) / 2 + 12} ${b[0]} ${b[1]}Q${(b[0] + cad[1][0]) / 2} ${(b[1] + cad[1][1]) / 2 + 12} ${cad[1][0]} ${cad[1][1]}H${cad[2][0]}Q${(cad[2][0] + ap.top[0]) / 2} ${(cad[2][1] + ap.top[1]) / 2 + 10} ${ap.top[0]} ${ap.top[1]}`;
-    o += T(viaje, 1.6, 'p n onda', '--v:4.5s');
-    o += rayo(a[0] + 6, 46, 1.25);
-    o += `<circle class="r destello" cx="${r1(a[0])}" cy="${r1(a[1])}" r="9"/>`;
-    return svg(W, H, o);
+    // Composición casi cuadrada: lo principal son las tres cadenas de aisladores de suspensión
+    const W = 640, H = 480, gy = 452, by = 104, xs = [236, 356, 476];
+    let o = nube(540, 74, 1.35, .1) + suelo(W, gy, .2);
+    // Torre a la izquierda y cruceta de celosía
+    o += T(p`M96 ${gy}L122 ${by - 34}M152 ${gy}L128 ${by - 34}M122 ${by - 34}H128`, .3);
+    let zz = '';
+    for (let k = 0; k < 8; k++) { const y0 = gy - k * 44, y1 = y0 - 44; zz += p`M${96 + k * 3.2} ${y0}L${149 - (k + 1) * 3} ${y1}M${152 - k * 3} ${y0}L${99 + (k + 1) * 3.2} ${y1}`; }
+    o += T(zz, .45, 't fino');
+    o += T(p`M110 ${by}H560M110 ${by + 18}H540M560 ${by}L540 ${by + 18}`, .5);
+    let cel = '';
+    for (let x = 130; x < 540; x += 26) cel += p`M${x} ${by + 18}L${x + 13} ${by}L${x + 26} ${by + 18}`;
+    o += T(cel, .65, 't fino');
+    // Cadenas: herraje, 9 discos de vidrio y grapa con el conductor
+    const pie = [];
+    xs.forEach((x, i) => {
+      const d = .8 + i * .15, y0 = by + 18, paso = 15, n = 9, yf = y0 + 10 + paso * (n + 1);
+      o += T(p`M${x} ${y0}V${y0 + 10}M${x} ${yf - 6}V${yf + 6}`, d);
+      o += T(p`M${x} ${y0 + 10}V${yf - 6}`, d, 't fino');
+      o += discos(x, y0 + 10, n, paso, 21, 5.6, d + .2);
+      o += T(p`M${x - 10} ${yf + 6}Q${x} ${yf + 16} ${x + 10} ${yf + 6}`, d + .3);
+      pie.push([x, yf + 10]);
+    });
+    pie.forEach((a, i) => {
+      o += cable([0, a[1] - 26], a, 10, 1.3 + i * .05) + cable(a, [W, a[1] - 30], 12, 1.35 + i * .05);
+    });
+    // Rayo que cae en la fase de en medio y la onda que corre por el conductor
+    const m = pie[1];
+    o += rayo(520, 92, 2.4);
+    o += T(p`M${m[0]} ${m[1]}Q${(m[0] + W) / 2} ${m[1] - 15 + 12} ${W} ${m[1] - 30}`, 1.6, 'p n onda', '--v:3.6s');
+    o += T(p`M${m[0]} ${m[1]}Q${m[0] / 2} ${m[1] - 13 + 10} 0 ${m[1] - 26}`, 1.6, 'p n onda', '--v:3.6s');
+    o += `<circle class="r destello" cx="${r1(m[0])}" cy="${r1(m[1])}" r="12"/>`;
+    // Abajo: apartarrayos protegiendo el transformador
+    const ap = apartarrayos(300, gy, 104, 1.5, 1.6);
+    const tr = trafo(470, gy, 1.9, 1.7);
+    o += ap.svg + tr.svg + cable(ap.top, tr.att[0], 10, 1.9, true, 2.6);
+    return svg(W, H, o).replace('xMidYMax slice', 'xMidYMid slice');
   }
 
   // ---------- Recorrido de la energía (escenas grandes) ----------
