@@ -4,7 +4,7 @@
 import * as THREE from './vendor/three.module.min.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 
-export function montarCadena(lienzo, { alAvance, fondo = '#EEE8DF', distancia = 1 } = {}) {
+export function montarCadena(lienzo, { alAvance, fondo = '#EEE8DF', distancia = 1, alejar = 13 } = {}) {
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: false, powerPreference: 'high-performance' });
@@ -164,7 +164,7 @@ export function montarCadena(lienzo, { alAvance, fondo = '#EEE8DF', distancia = 
 
     // La cámara se aleja conforme se abre la cadena; en pantallas angostas, un poco más
     const ajuste = camara.aspect < 0.8 ? 1.25 : 1;
-    camara.position.z = (38 + 13 * p) * ajuste * distancia;
+    camara.position.z = (38 * distancia + alejar * p) * ajuste;
     renderer.render(escena, camara);
   }
 

@@ -663,7 +663,7 @@ if (lamina) {
   lc.className = 'cadena';
   lamina.appendChild(lc);
   try {
-    const c = montarCadena(lc, { distancia: 0.82 });
+    const c = montarCadena(lc, { distancia: 0.82, alejar: 19 });
     if (c) {
       lamina.classList.add('cadena-3d');
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
