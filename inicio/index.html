@@ -61,6 +61,19 @@ body[data-tono="claro"] .fondo::after { background: radial-gradient(120% 90% at 
 .grano { position: fixed; inset: -50%; z-index: 1; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
+.fondo .fotos { position: absolute; inset: 0; overflow: hidden; background: var(--noche); }
+.fondo .fotos img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: opacity, transform;
+  filter: saturate(.9) contrast(1.06) brightness(.92); transform: scale(1.08); }
+/* Un mismo tono para todas las fotos: azul profundo en las sombras y dorado en las luces */
+.fondo .fotos::before { content: ""; position: absolute; inset: 0; z-index: 1; mix-blend-mode: soft-light;
+  background: linear-gradient(180deg, rgba(240, 189, 114, .35), rgba(20, 24, 60, .55)); }
+.fondo .fotos::after { content: ""; position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(180deg, rgba(11, 12, 30, .45) 0%, rgba(11, 12, 30, .05) 30%, rgba(11, 12, 30, .15) 60%, rgba(11, 12, 30, .7) 100%); }
+body[data-tono="claro"] .fondo .fotos::after { background: linear-gradient(90deg, rgba(250, 238, 220, .82) 0%, rgba(250, 238, 220, .45) 45%, rgba(250, 238, 220, 0) 75%); }
+.fondo.con-fotos .respaldo { opacity: 0; transition: opacity 1.4s ease; }
+.fondo.con-fotos ~ .etiquetas { display: none; }
+.creditos { font: 400 11px/1.4 var(--sans); letter-spacing: .08em; color: var(--tinta-3); }
+.creditos a { color: inherit; }
 /* ---------- Etiquetas sobre la escena ---------- */
 .etiquetas { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
 .etiqueta { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .5s ease; will-change: transform; }
@@ -383,6 +396,7 @@ footer a:hover { color: var(--tinta); }
 
 <footer>
   <span>Curso de Sistemas Eléctricos de Potencia · EPSOL · Puebla, 2026</span>
+  <span class="creditos">Fotos: <a href="https://unsplash.com/es/licencia">Unsplash</a></span>
   <a href="../">Ir al curso de MATLAB →</a>
 </footer>
 
@@ -487,13 +501,14 @@ alBajar();
 window.__paisaje = p => { paisaje = p; alBajar(); };
 </script>
 <script type="module">
-import { montarPaisaje } from './paisaje.js';
-const lienzo = document.getElementById('lienzo');
+import { montarFotos } from './fotos.js';
+const fondo = document.getElementById('fondo');
+document.getElementById('lienzo').remove();
 try {
-  const p = montarPaisaje(lienzo, document.getElementById('etiquetas'));
-  if (p) { document.getElementById('fondo').classList.add('con-3d'); window.__paisaje(p); }
-  else lienzo.remove();
-} catch (e) { console.error(e); lienzo.remove(); }
+  const p = montarFotos(fondo);
+  fondo.classList.add('con-fotos');
+  window.__paisaje(p);
+} catch (e) { console.error(e); }
 </script>
 </body>
 </html>
