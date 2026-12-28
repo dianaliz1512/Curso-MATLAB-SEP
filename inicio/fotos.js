@@ -1,6 +1,6 @@
 // Fondo con fotografías reales (Unsplash, licencia libre) que se funden al bajar.
 const FOTOS = [
-  { id: 'photo-1473341304170-971dccb5ac1e', pos: '50% 70%' },  // Inicio: torres al atardecer
+  { id: 'photo-1473341304170-971dccb5ac1e', pos: '50% 88%' },  // Inicio: torres al atardecer
   { id: 'photo-1611322629374-4faeb1926664', pos: '50% 55%' },  // El sistema: línea entre colinas
   { id: 'photo-1468787737698-f5c03f0570dd', pos: '55% 60%' },  // Generación: central al anochecer
   { id: 'photo-1588360973339-d7eb0581d30e', pos: '60% 50%' },  // Transmisión: torres en la ladera
