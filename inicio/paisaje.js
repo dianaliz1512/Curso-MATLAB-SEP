@@ -671,8 +671,9 @@ export function montarPaisaje(lienzo, capa) {
     corteTendido.constant = -(Z_INI + 2 - (Z_INI - Z_FIN + 12) * tend);
     grua.visible = obra < .9;
 
-    matNubes.forEach(m => { m.opacity = k.nubes * .95; m.color.set(k.niebla[0]).lerp(cB.set('#FFFFFF'), .55); });
-    matBruma.forEach(m => { m.opacity = k.bruma * .55; m.color.set(k.niebla[0]).lerp(cB.set('#FFFFFF'), .35); });
+    matNubes.forEach(m => { m.opacity = k.nubes * .5; m.color.set(k.niebla[0]).lerp(cB.set('#FFFFFF'), .55); });
+    const bajo = lim(1 - (camara.position.y - 18) / 50);
+    matBruma.forEach(m => { m.opacity = k.bruma * .4 * bajo; m.color.set(k.niebla[0]).lerp(cB.set('#FFFFFF'), .35); });
     const alta = e < 1 ? Math.min(1, (1 - e) * 2.2) : 0;
     const veloO = Math.max(k.velo, 0);
     matAlta.forEach(m => { m.opacity = Math.max(alta, veloO) * .9; m.color.set(k.niebla[0]).lerp(cB.set('#E9E2EA'), .6); });
