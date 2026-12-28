@@ -11,38 +11,47 @@ const N_TORRES = 6;
 // ---------- Tomas: una por capítulo ----------
 // pos y mira: cámara; cielo: [arriba, horizonte, resplandor]; niebla: [color, cerca, lejos]
 const TOMAS = [
-  { // 0 · Portada: amanecer azul, la cumbre encendida y rayos de luz
+  { // 0 · Portada: atardecer, el sol se mete detrás de la cordillera
     pos: [-18, 12, 125], mira: [-250, 80, -900], fov: 40,
-    cielo: ['#08101F', '#2E3F60', '#F2C9A0'], niebla: ['#2E3F60', 160, 2500],
-    sol: ['#FFD4A8', 2.3], hemi: ['#9FB3D9', '#141A26', .55], rayos: .95, nubes: 0, bruma: .45, polvo: .35, pulsos: .25 },
-  { // 1 · El sistema: niebla crema, todo se vuelve suave
+    cielo: ['#141634', '#E07F56', '#FFC37E'], niebla: ['#C9715A', 160, 2600],
+    sol: ['#FFB27A', 2.7], hemi: ['#F2B394', '#271B2B', .7], rayos: .8, nubes: 0, bruma: .4, polvo: .45, pulsos: .45, disco: 1 },
+  { // 1 · El sistema: niebla dorada, todo se vuelve suave
     pos: [-8, 64, 190], mira: [-190, 24, -760], fov: 42,
-    cielo: ['#DCD8CF', '#F1EDE5', '#FFFFFF'], niebla: ['#ECE8E0', 30, 1250],
-    sol: ['#FFFFFF', 1.5], hemi: ['#FFFFFF', '#B8B2A6', 1.15], rayos: 0, nubes: 0, bruma: 1, polvo: .15, pulsos: 0 },
-  { // 2 · Generación: al pie de la primera torre, mirando hacia arriba
+    cielo: ['#E6CFB2', '#F6E6CF', '#FFF2DA'], niebla: ['#F1DEC4', 30, 1250],
+    sol: ['#FFE0B4', 1.6], hemi: ['#FFF0DC', '#C2A386', 1.15], rayos: 0, nubes: 0, bruma: 1, polvo: .2, pulsos: 0, disco: .35 },
+  { // 2 · Generación: al pie de la primera torre, luz de mañana
     pos: [-16, 3.5, 24], mira: [3, 30, -12], fov: 52,
-    cielo: ['#9DA6B2', '#CBD0D6', '#FFFFFF'], niebla: ['#C9CED4', 25, 900],
-    sol: ['#FFFFFF', 1.7], hemi: ['#E8EDF3', '#7E858F', 1], rayos: 0, nubes: 0, bruma: .8, polvo: .25, pulsos: 0 },
-  { // 3 · Transmisión: sobre un mar de nubes, solo asoman las puntas de las torres
+    cielo: ['#D9B48C', '#F3DCBD', '#FFF3DE'], niebla: ['#EDD3B2', 25, 900],
+    sol: ['#FFD9A2', 2.1], hemi: ['#FFF0DC', '#8F7765', 1], rayos: 0, nubes: 0, bruma: .7, polvo: .35, pulsos: 0, disco: .3 },
+  { // 3 · Transmisión: sobre un mar de nubes rosadas
     pos: [46, 60, 90], mira: [-14, 24, -420], fov: 40,
-    cielo: ['#323944', '#8B929B', '#E6E1D8'], niebla: ['#8B929B', 120, 1900],
-    sol: ['#F3EFE8', 1.5], hemi: ['#C9D0D9', '#3A4049', .8], rayos: .15, nubes: 1, bruma: 0, polvo: 0, pulsos: 0 },
-  { // 4 · Subestación: de cerca, la cadena de aisladores de vidrio
+    cielo: ['#B6A4C4', '#F4C7A6', '#FFE6C8'], niebla: ['#EDC2A6', 120, 1900],
+    sol: ['#FFD3AE', 1.8], hemi: ['#F7DCCB', '#5B4A55', .85], rayos: .1, nubes: 1, bruma: 0, polvo: 0, pulsos: 0, disco: .6 },
+  { // 4 · Subestación: hora azul, la cadena de aisladores de cerca
     pos: [16.5, 23.4, -50], mira: [8.4, 22.4, -70], fov: 34,
-    cielo: ['#141B28', '#46546B', '#BFD8FF'], niebla: ['#3E4B60', 30, 900],
-    sol: ['#DCE8FF', 2.1], hemi: ['#9FB3D9', '#10141C', .6], rayos: 0, nubes: 0, bruma: .25, polvo: .3, pulsos: .4 },
+    cielo: ['#0F1532', '#3E4778', '#F4A56A'], niebla: ['#363F6C', 30, 900],
+    sol: ['#FFC08A', 2.3], hemi: ['#A9B3E0', '#141020', .6], rayos: 0, nubes: 0, bruma: .25, polvo: .35, pulsos: .7, disco: 0 },
   { // 5 · Cálculo: de noche, la energía corre por los conductores
     pos: [-34, 19, 24], mira: [6, 22, -260], fov: 42,
-    cielo: ['#04060B', '#121A2A', '#7FA8FF'], niebla: ['#121A2A', 60, 1300],
-    sol: ['#8FA8D8', .7], hemi: ['#5A6B8C', '#05070B', .35], rayos: .45, nubes: 0, bruma: .2, polvo: .5, pulsos: 1 },
+    cielo: ['#05060F', '#17183A', '#E39A5C'], niebla: ['#17183A', 60, 1300],
+    sol: ['#9FA6DA', .7], hemi: ['#5F5F94', '#06060C', .35], rayos: .35, nubes: 0, bruma: .2, polvo: .6, pulsos: 1, disco: 0 },
   { // 6 · Temas: de noche, alejándose
     pos: [-46, 95, 170], mira: [4, 22, -420], fov: 44,
-    cielo: ['#04060B', '#101726', '#7FA8FF'], niebla: ['#101726', 90, 1600],
-    sol: ['#8FA8D8', .6], hemi: ['#5A6B8C', '#05070B', .3], rayos: .35, nubes: 0, bruma: .1, polvo: .3, pulsos: .8 },
-  { // 7 · Cierre: vuelve el amanecer, ahora desde lo alto
+    cielo: ['#05060F', '#141634', '#E39A5C'], niebla: ['#141634', 90, 1600],
+    sol: ['#9FA6DA', .6], hemi: ['#5F5F94', '#06060C', .3], rayos: .3, nubes: 0, bruma: .1, polvo: .35, pulsos: .9, disco: 0 },
+  { // 7 · Cierre: amanece, dorado, desde lo alto
     pos: [6, 44, 220], mira: [36, 96, -1000], fov: 40,
-    cielo: ['#0A1324', '#3A4B6C', '#F5CFA6'], niebla: ['#3A4B6C', 180, 2600],
-    sol: ['#FFD4A8', 2.4], hemi: ['#9FB3D9', '#141A26', .6], rayos: 1, nubes: .35, bruma: .3, polvo: .3, pulsos: .3 }
+    cielo: ['#E9C49C', '#FBE2C2', '#FFF4E2'], niebla: ['#F4D5B2', 180, 2600],
+    sol: ['#FFD9A6', 2.4], hemi: ['#FFEEDA', '#9A7B66', .9], rayos: .6, nubes: .35, bruma: .3, polvo: .3, pulsos: .3, disco: .9 }
+];
+// Etiquetas sobre la escena: [toma, punto en la escena, título, dato]
+const ETIQUETAS = [
+  [0, [0, 36.6, 0], 'Línea de 115 kV', 'Doble circuito'],
+  [2, [0, 36.4, 0], 'Torre de suspensión', 'Celosía de acero'],
+  [2, [-8.4, 22.4, 0], 'Cadena de aisladores', 'Vidrio templado'],
+  [3, [8.4, 16.4, -105], 'Conductor de fase', 'Z = R + jX'],
+  [4, [8.4, 22.6, -70], 'Aislamiento', 'Nivel básico al impulso'],
+  [5, [-7.2, 11.4, -35], 'Flujo de potencia', 'S = P + jQ']
 ];
 export const NUM_TOMAS = TOMAS.length;
 
@@ -110,7 +119,7 @@ function texturaRayo() {
 
 const hex3 = h => { const n = parseInt(h.slice(1), 16); return new THREE.Vector3((n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255); };
 
-export function montarPaisaje(lienzo) {
+export function montarPaisaje(lienzo, capa) {
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: 'high-performance' });
@@ -150,7 +159,7 @@ export function montarPaisaje(lienzo) {
     const g = new THREE.PlaneGeometry(anchoM, prof, 220, 70);
     g.rotateX(-Math.PI / 2);
     const p = g.attributes.position, col = [];
-    const roca = new THREE.Color('#353B47'), roca2 = new THREE.Color('#4A505B'), nieve = new THREE.Color('#F4F1EA');
+    const roca = new THREE.Color('#3A3540'), roca2 = new THREE.Color('#544A50'), nieve = new THREE.Color('#FFF5E8');
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i) + cx, z = p.getZ(i) + cz;
       let y = (cresta(x * .0028 + semilla, z * .0028) * .75 + fbm(x * .006, z * .006 + semilla) * .4) * alto;
@@ -184,7 +193,7 @@ export function montarPaisaje(lienzo) {
       p.setY(i, (fbm(x * .008, z * .008) - .45) * 10 + lejos * lejos * 60 * fbm(x * .003 + 9, z * .003));
     }
     geoSuelo.computeVertexNormals(); }
-  const suelo = new THREE.Mesh(geoSuelo, new THREE.MeshStandardMaterial({ color: '#2B3038', roughness: 1, metalness: 0, flatShading: true }));
+  const suelo = new THREE.Mesh(geoSuelo, new THREE.MeshStandardMaterial({ color: '#34303A', roughness: 1, metalness: 0, flatShading: true }));
   suelo.position.set(0, -1.5, -250);
   escena.add(suelo);
 
@@ -263,8 +272,8 @@ export function montarPaisaje(lienzo) {
   escena.add(new THREE.Mesh(mergeGeometries(tubos), aluminio));
 
   // Pulsos de energía en las seis fases
-  const matPulso = new THREE.MeshBasicMaterial({ color: '#CFE4FF', transparent: true, opacity: 0, fog: false });
-  const matHalo = new THREE.SpriteMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.3, 'rgba(190,215,255,.5)'); r.addColorStop(1, 'rgba(190,215,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })(), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+  const matPulso = new THREE.MeshBasicMaterial({ color: '#FFE2B0', transparent: true, opacity: 0, fog: false });
+  const matHalo = new THREE.SpriteMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.3, 'rgba(255,190,110,.55)'); r.addColorStop(1, 'rgba(255,170,90,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })(), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
   const pulsos = rutas.flatMap((ruta, k) => [0, .5].map(f => {
     const m = new THREE.Mesh(new THREE.SphereGeometry(.22, 12, 8), matPulso);
     const h = new THREE.Sprite(matHalo); h.scale.set(3.2, 3.2, 1); m.add(h);
@@ -298,18 +307,35 @@ export function montarPaisaje(lienzo) {
   // ---------- Rayos de luz sobre la cumbre ----------
   const texR = texturaRayo();
   const rayos = [[-40, 26, 1], [42, 40, .8], [10, 14, 1.15], [96, 22, .55], [-110, 18, .5]].map(([x, w, f]) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 1700), new THREE.MeshBasicMaterial({ map: texR, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, color: '#BFD3FF' }));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 1700), new THREE.MeshBasicMaterial({ map: texR, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, color: '#FFD6A8' }));
     m.position.set(x + 60, 700, -1500);
     escena.add(m);
     return { m, f, fase: azar() * 6 };
   });
+
+  // ---------- Sol ----------
+  const POS_SOL = new THREE.Vector3(-470, 330, -2900);
+  uCielo.dirBrillo.value.copy(POS_SOL).normalize();
+  const texSol = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 512;
+    const g = c.getContext('2d');
+    const r = g.createRadialGradient(256, 256, 0, 256, 256, 256);
+    r.addColorStop(0, 'rgba(255,250,235,1)'); r.addColorStop(.16, 'rgba(255,236,190,1)'); r.addColorStop(.19, 'rgba(255,190,110,.62)');
+    r.addColorStop(.4, 'rgba(255,140,80,.2)'); r.addColorStop(1, 'rgba(255,120,70,0)');
+    g.fillStyle = r; g.fillRect(0, 0, 512, 512);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const matSol = new THREE.SpriteMaterial({ map: texSol, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+  const discoSol = new THREE.Sprite(matSol);
+  discoSol.scale.set(1500, 1500, 1); discoSol.position.copy(POS_SOL); discoSol.renderOrder = -5;
+  escena.add(discoSol);
 
   // ---------- Partículas finas en el aire ----------
   const N_POLVO = 900, pos = new Float32Array(N_POLVO * 3);
   for (let i = 0; i < N_POLVO; i++) { pos[i * 3] = (azar() - .5) * 260; pos[i * 3 + 1] = azar() * 90; pos[i * 3 + 2] = 200 - azar() * 520; }
   const geoPolvo = new THREE.BufferGeometry();
   geoPolvo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const matPolvo = new THREE.PointsMaterial({ color: '#FFFFFF', size: .28, transparent: true, opacity: 0, depthWrite: false, sizeAttenuation: true });
+  const matPolvo = new THREE.PointsMaterial({ color: '#FFE6C4', size: .3, transparent: true, opacity: 0, depthWrite: false, sizeAttenuation: true });
   const polvo = new THREE.Points(geoPolvo, matPolvo);
   escena.add(polvo);
 
@@ -330,9 +356,19 @@ export function montarPaisaje(lienzo) {
       sol: ['#' + mezclaHex(A.sol[0], B.sol[0], t), lerp(A.sol[1], B.sol[1], t)],
       hemi: ['#' + mezclaHex(A.hemi[0], B.hemi[0], t), '#' + mezclaHex(A.hemi[1], B.hemi[1], t), lerp(A.hemi[2], B.hemi[2], t)],
       rayos: lerp(A.rayos, B.rayos, t), nubes: lerp(A.nubes, B.nubes, t), bruma: lerp(A.bruma, B.bruma, t),
-      polvo: lerp(A.polvo, B.polvo, t), pulsos: lerp(A.pulsos, B.pulsos, t)
+      polvo: lerp(A.polvo, B.polvo, t), pulsos: lerp(A.pulsos, B.pulsos, t), disco: lerp(A.disco, B.disco, t)
     };
   }
+
+  // ---------- Etiquetas ----------
+  const vEt = new THREE.Vector3();
+  const etiquetas = capa ? ETIQUETAS.map(([toma, p, titulo, dato]) => {
+    const el = document.createElement('div');
+    el.className = 'etiqueta';
+    el.innerHTML = `<i></i><span><b>${titulo}</b><em>${dato}</em></span>`;
+    capa.appendChild(el);
+    return { toma, p: new THREE.Vector3(...p), el, vis: false };
+  }) : [];
 
   // ---------- Bucle ----------
   let anchoL = 1, altoL = 1, objetivo = 0, actual = 0, t = 0, visible = true;
@@ -374,12 +410,22 @@ export function montarPaisaje(lienzo) {
     for (const n of brumas) n.s.position.x = n.x + Math.sin(t * .05 * n.v) * 40;
     for (const r of rayos) r.m.material.opacity = k.rayos * r.f * (.34 + .12 * Math.sin(t * .5 + r.fase));
     matPolvo.opacity = k.polvo * .55;
+    matSol.opacity = k.disco * (.92 + .05 * Math.sin(t * .6));
     polvo.position.y = -((t * 1.2) % 30);
     polvo.position.z = camara.position.z - 40;
     matPulso.opacity = k.pulsos; matHalo.opacity = k.pulsos * .9;
     for (const p of pulsos) p.m.position.copy(enRuta(p.ruta, (t * .03 + p.fase) % 1));
 
     if (visible) renderer.render(escena, camara);
+    for (const e of etiquetas) {
+      const o = Math.max(0, 1 - Math.abs(actual - e.toma) * 2.4);
+      if (o < .01) { if (e.vis) { e.el.style.opacity = 0; e.vis = false; } continue; }
+      vEt.copy(e.p).project(camara);
+      const x = (vEt.x + 1) / 2 * anchoL, y = (1 - vEt.y) / 2 * altoL;
+      const dentro = vEt.z < 1 && x > 20 && x < anchoL - 200 && y > 90 && y < altoL - 60;
+      e.el.style.opacity = dentro ? o : 0; e.vis = dentro;
+      if (dentro) e.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+    }
     requestAnimationFrame(cuadro);
   }
 
