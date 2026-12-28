@@ -17,24 +17,24 @@ const Z_SUB = -535;                                    // centro de la subestaci
 const TOMAS = [
   { // 0 · Portada: desde el aire, al anochecer, la línea ya terminada
     pos: [150, 118, 250], mira: [-12, 0, -240], fov: 38,
-    cielo: ['#0A1230', '#3A4675', '#F49A58'], niebla: ['#3A4573', 220, 2600],
-    sol: ['#FFB077', 1.5], hemi: ['#93A2D2', '#151927', .62], rayos: .25, nubes: 0, bruma: .35, polvo: .15, pulsos: .5, disco: .8, obra: 1, luces: 1 },
+    cielo: ['#0A1230', '#3A4675', '#F49A58'], niebla: ['#2E3866', 320, 3200],
+    sol: ['#FFB077', 1.5], hemi: ['#93A2D2', '#151927', .7], rayos: .25, nubes: 0, bruma: .05, polvo: .15, pulsos: .5, disco: .8, obra: 1, luces: 1 },
   { // 1 · El sistema: vista de dron, el trazo de la línea visto desde arriba
-    pos: [14, 520, -250], mira: [0, 0, -335], fov: 44,
-    cielo: ['#0C1430', '#36416E', '#E9935A'], niebla: ['#2F3A64', 260, 2400],
-    sol: ['#FFB27A', 1.35], hemi: ['#93A2D2', '#151927', .7], rayos: 0, nubes: 0, bruma: .45, polvo: 0, pulsos: 0, disco: 0, obra: 0, luces: 1 },
+    pos: [24, 420, -275], mira: [0, 0, -365], fov: 46,
+    cielo: ['#0C1430', '#36416E', '#E9935A'], niebla: ['#3A4672', 420, 2800],
+    sol: ['#FFB27A', 1.5], hemi: ['#B9C3E6', '#2A2E3C', 1.2], rayos: 0, nubes: 0, bruma: .12, polvo: 0, pulsos: 0, disco: 0, obra: 0, luces: 1 },
   { // 2 · Generación: a ras de suelo, se arma la primera torre
     pos: [-24, 5, 34], mira: [-8, 12, -8], fov: 50,
     cielo: ['#111A3C', '#46507F', '#F4A468'], niebla: ['#3F4979', 40, 950],
     sol: ['#FFB27A', 1.25], hemi: ['#9AA7D6', '#171B29', .62], rayos: .2, nubes: 0, bruma: .55, polvo: .5, pulsos: 0, disco: .6, obra: .3, luces: 1 },
   { // 3 · Transmisión: las torres ya están arriba y se tiende el conductor
-    pos: [46, 60, 90], mira: [-14, 24, -420], fov: 40,
-    cielo: ['#1A2148', '#6F709F', '#F7B27C'], niebla: ['#6C6E9B', 140, 1900],
-    sol: ['#FFC08A', 1.5], hemi: ['#B4B8DE', '#2A2838', .7], rayos: .15, nubes: .75, bruma: 0, polvo: 0, pulsos: 0, disco: .7, obra: .85, luces: .7 },
+    pos: [46, 46, 80], mira: [-14, 20, -420], fov: 40,
+    cielo: ['#141B40', '#545A8C', '#F5A673'], niebla: ['#4C507F', 170, 2100],
+    sol: ['#FFC08A', 1.5], hemi: ['#A7AEDA', '#1E2030', .7], rayos: .15, nubes: .3, bruma: 0, polvo: 0, pulsos: 0, disco: .7, obra: .85, luces: .7 },
   { // 4 · Subestación: hora azul, el transformador y el pórtico de llegada
     pos: [40, 15, -438], mira: [-14, 6, -545], fov: 40,
-    cielo: ['#0B1230', '#2F3B6B', '#E8955A'], niebla: ['#2F3B6B', 40, 900],
-    sol: ['#FFB27A', 1.1], hemi: ['#94A0D4', '#121522', .6], rayos: 0, nubes: 0, bruma: .3, polvo: .35, pulsos: .7, disco: .3, obra: 1, luces: 1 },
+    cielo: ['#0B1230', '#2F3B6B', '#E8955A'], niebla: ['#2F3B6B', 60, 1100],
+    sol: ['#FFB27A', 1.1], hemi: ['#94A0D4', '#121522', .65], rayos: 0, nubes: 0, bruma: .08, polvo: .35, pulsos: .7, disco: .3, obra: 1, luces: 1 },
   { // 5 · Cálculo: de noche, la energía corre por los conductores
     pos: [-34, 19, 24], mira: [6, 22, -260], fov: 42,
     cielo: ['#05060F', '#17183A', '#E39A5C'], niebla: ['#17183A', 60, 1300],
@@ -50,7 +50,6 @@ const TOMAS = [
 ];
 // Etiquetas sobre la escena: [toma, punto en la escena, título, dato, lado]
 const ETIQUETAS = [
-  [0, [0, 36.6, 0], 'Línea de 115 kV', 'Doble circuito'],
   [1, [0, 4, Z_SUB], 'Subestación', '115 / 13.8 kV'],
   [1, [0, 0, -140], 'Trazo de la línea', 'Claro de 70 m'],
   [2, [0, 15, 0], 'Montaje de torre', 'Celosía de acero'],
@@ -338,7 +337,7 @@ export function montarPaisaje(lienzo, capa) {
       }
     }
     const geoPluma = mergeGeometries(pz);
-    const amarillo = new THREE.MeshStandardMaterial({ color: '#D9A23A', metalness: .3, roughness: .5 });
+    const amarillo = new THREE.MeshStandardMaterial({ color: '#A87A30', metalness: .3, roughness: .62 });
     const oscuro = new THREE.MeshStandardMaterial({ color: '#2A2B2F', metalness: .4, roughness: .7 });
     const pluma = new THREE.Mesh(geoPluma, amarillo); pluma.castShadow = true;
     const orugas = new THREE.Mesh(new THREE.BoxGeometry(7, 1.6, 9).translate(15.5, -.6, -7), oscuro); orugas.castShadow = true;
@@ -458,7 +457,7 @@ export function montarPaisaje(lienzo, capa) {
     const N = 3400;
     const pinos = new THREE.InstancedMesh(geoPino, matPino, N);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s3 = new THREE.Vector3(), p3 = new THREE.Vector3(), col = new THREE.Color();
-    const tonos = ['#1E2B26', '#24332B', '#1A2622', '#2B3A2F'];
+    const tonos = ['#2B3C34', '#33463A', '#273831', '#3B4D3F'];
     let n = 0, intentos = 0;
     while (n < N && intentos < 60000) {
       intentos++;
@@ -695,7 +694,7 @@ export function montarPaisaje(lienzo, capa) {
     const lz = k.luces;
     matFaro.opacity = lz * (.95 + .04 * Math.sin(t * 13));
     matCono.opacity = lz * .07;
-    for (const l of luces) l.intensity = lz * 260;
+    for (const l of luces) l.intensity = lz * 200;
 
     if (directo) window.__estado = { actual, obra, cortes: torres.map(x => x.corte.constant), tend: corteTendido.constant };
     if (visible) renderer.render(escena, camara);
