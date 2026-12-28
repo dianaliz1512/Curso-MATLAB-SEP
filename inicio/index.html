@@ -145,13 +145,13 @@ body[data-tono="claro"] .boton:hover { color: #FFF6EA; }
 @keyframes eco { 0% { opacity: .38; transform: translateY(.42em); } 100% { opacity: 0; transform: translateY(-.28em); } }
 
 /* Portada */
-.portada .dentro { justify-content: center; align-items: center; text-align: center; }
-.portada .antetitulo { justify-content: center; }
-.portada .antetitulo::after { content: ""; width: 34px; height: 1px; background: currentColor; opacity: .7; }
-.portada h1 { font-size: clamp(40px, 7vw, 112px); letter-spacing: .12em; line-height: 1; margin: 30px 0 30px; padding-left: .12em; text-shadow: 0 2px 40px rgba(40, 14, 20, .35); }
+.portada .dentro { justify-content: flex-end; align-items: flex-start; text-align: left; padding-bottom: 4vh; }
+.portada::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, rgba(8, 10, 24, .72) 0%, rgba(8, 10, 24, .35) 38%, transparent 62%), linear-gradient(90deg, rgba(8, 10, 24, .45), transparent 55%); }
+.portada .antetitulo { justify-content: flex-start; }
+.portada h1 { font-size: clamp(38px, 6vw, 96px); letter-spacing: .1em; line-height: 1; margin: 26px 0 26px; padding-left: 0; text-shadow: 0 2px 40px rgba(40, 14, 20, .35); }
 .portada h1 small { display: block; font-size: .62em; font-style: italic; text-transform: none; letter-spacing: .01em; color: var(--oro); margin-top: .08em; padding-left: 0; }
-.portada .bajada { font-size: clamp(16px, 1.3vw, 19px); color: var(--tinta); opacity: .86; text-shadow: 0 1px 18px rgba(30, 10, 20, .45); max-width: 32em; margin: 0 auto 46px; font-weight: 300; }
-.portada .acciones { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 22px 38px; }
+.portada .bajada { font-size: clamp(16px, 1.3vw, 19px); color: var(--tinta); opacity: .86; text-shadow: 0 1px 18px rgba(30, 10, 20, .45); max-width: 34em; margin: 0 0 40px; font-weight: 300; }
+.portada .acciones { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 22px 38px; }
 
 /* El sistema */
 .sistema .dentro { justify-content: center; gap: 54px; }
@@ -171,6 +171,8 @@ body[data-tono="claro"] .boton:hover { color: #FFF6EA; }
 .paso.arriba .dentro { justify-content: flex-start; padding-top: 6vh; }
 .paso.derecha .dentro { align-items: flex-end; }
 .cap > .dentro { position: relative; z-index: 1; }
+.sistema::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(8, 10, 24, .82) 0%, rgba(8, 10, 24, .6) 45%, rgba(8, 10, 24, .35) 100%); }
+.paso:not(.derecha)::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(8, 10, 24, .72) 0%, rgba(8, 10, 24, .4) 36%, transparent 62%); }
 .paso.derecha::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(270deg, rgba(14, 20, 34, .8) 0%, rgba(14, 20, 34, .5) 38%, transparent 68%); }
 .bloque { max-width: 560px; }
 .bloque .num { display: block; font: 300 clamp(70px, 9vw, 140px)/.9 var(--sans); letter-spacing: .02em; color: transparent; -webkit-text-stroke: 1px var(--oro); margin-bottom: 26px; }
@@ -239,7 +241,9 @@ footer a:hover { color: var(--tinta); }
   .esquina.der { display: none; }
   .etiqueta span { display: none; }
   .paso.derecha .dentro { align-items: flex-start; }
-  .paso.derecha::before { background: linear-gradient(90deg, rgba(14, 20, 34, .8) 0%, rgba(14, 20, 34, .45) 55%, transparent 90%); }
+  .sistema::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(8, 10, 24, .82) 0%, rgba(8, 10, 24, .6) 45%, rgba(8, 10, 24, .35) 100%); }
+.paso:not(.derecha)::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(8, 10, 24, .72) 0%, rgba(8, 10, 24, .4) 36%, transparent 62%); }
+.paso.derecha::before { background: linear-gradient(90deg, rgba(14, 20, 34, .8) 0%, rgba(14, 20, 34, .45) 55%, transparent 90%); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -282,7 +286,7 @@ footer a:hover { color: var(--tinta); }
     </div>
   </section>
 
-  <section class="cap sistema" id="recorrido" data-tono="claro" data-nombre="El sistema" aria-labelledby="sistema-titulo">
+  <section class="cap sistema" id="recorrido" data-tono="oscuro" data-nombre="El sistema" aria-labelledby="sistema-titulo">
     <div class="dentro">
       <div>
         <span class="antetitulo revela">El curso</span>
@@ -302,7 +306,7 @@ footer a:hover { color: var(--tinta); }
     </div>
   </section>
 
-  <section class="cap paso" data-tono="claro" data-nombre="Generación" aria-labelledby="p1">
+  <section class="cap paso" data-tono="oscuro" data-nombre="Generación" aria-labelledby="p1">
     <div class="dentro">
       <div class="bloque">
         <span class="num revela" aria-hidden="true">01</span>
@@ -314,7 +318,7 @@ footer a:hover { color: var(--tinta); }
     </div>
   </section>
 
-  <section class="cap paso arriba" data-tono="claro" data-nombre="Transmisión" aria-labelledby="p2">
+  <section class="cap paso arriba" data-tono="oscuro" data-nombre="Transmisión" aria-labelledby="p2">
     <div class="dentro">
       <div class="bloque">
         <span class="num revela" aria-hidden="true">02</span>
