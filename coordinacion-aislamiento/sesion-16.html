@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memoria de cálculo de 115 kV · Curso MATLAB para SEP</title>
+<meta name="description" content="Sesión 16 del curso de MATLAB para SEP: memoria de cálculo de coordinación de aislamiento de una subestación de 115 kV en Puebla, con ondas viajeras, corrección por altitud, márgenes del apartarrayos y selección del nivel normalizado.">
+<meta name="theme-color" content="#F7F5F0">
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/estilo.css">
+<link rel="stylesheet" href="../assets/modulo.css">
+<style>.curva svg{width:100%;height:auto;display:block}.curva text{font:12px var(--mono);fill:#9DB3CC}.curva .eje{stroke:rgba(255,255,255,.14)}.curva .lim{stroke:#FF8A65;stroke-dasharray:6 5;stroke-width:1.5}.curva .tr{fill:none;stroke:var(--cian);stroke-width:2.6}.curva .tr2{fill:none;stroke:var(--naranja);stroke-width:2.2}.curva .pt{fill:var(--naranja);stroke:#fff;stroke-width:2}.nota{background:#FFF6EC;border-left:4px solid var(--naranja);border-radius:12px;padding:14px 18px;margin:18px 0;font-size:15px}.nota b{color:var(--naranja-2)}</style>
+</head>
+<body>
+<div class="progreso" aria-hidden="true"></div>
+
+<header class="barra">
+  <a class="marca" href="../inicio/"><img src="../img/logo-epsol.png" alt="EPSOL"><span>Curso MATLAB para SEP</span></a>
+  <nav aria-label="Navegación del curso">
+    <a href="index.html" class="opc">← 15</a>
+    <a href="../inicio/">Todos los temas</a>
+  </nav>
+</header>
+
+<div class="cabeza-mod">
+  <div class="numero" aria-hidden="true">16</div>
+  <div class="antetitulo aparece">Sesión 16 · Coordinación de aislamiento</div>
+  <h1 class="aparece" style="--retraso:.05s">Memoria de cálculo de una subestación de <span>115 kV</span></h1>
+  <p class="bajada aparece" style="--retraso:.1s">Juntamos todo: el apartarrayos, la onda de rayo que viaja hasta el transformador, el factor k, la altitud de Puebla y los pasos de la IEC 60071-2, que es el método que sigue la CFE L0000-06. Al final sale el nivel de aislamiento que hay que pedir y qué tan lejos puede quedar el apartarrayos.</p>
+  <div class="fichas aparece" style="--retraso:.15s">
+    <a class="ficha" href="sesion16_memoria_115kV.m" download><small>CÓDIGO</small> sesion16_memoria_115kV.m</a>
+    <a class="ficha" href="#simulador"><small>PRUEBA</small> La memoria en vivo</a>
+    <a class="ficha" href="index.html"><small>ANTES</small> Sesión 15: las piezas</a>
+  </div>
+</div>
+
+<div class="cuerpo">
+  <aside class="indice" aria-label="En esta página">
+    <b>EN ESTA PÁGINA</b>
+    <ol>
+      <li><a href="#pasos">Los pasos</a></li>
+      <li><a href="#onda">La onda viajera</a></li>
+      <li><a href="#apartarrayos">El apartarrayos</a></li>
+      <li><a href="#l0000">Con la L0000-06</a></li>
+      <li><a href="#simulador">Simulador</a></li>
+      <li><a href="#codigo">El código</a></li>
+      <li><a href="#resultados">Resultados</a></li>
+      <li><a href="#repaso">Repaso</a></li>
+      <li><a href="#ejercicios">¿Qué pasa si…?</a></li>
+      <li><a href="#comandos">Comandos</a></li>
+    </ol>
+  </aside>
+
+  <article>
+    <section id="pasos" class="aparece">
+      <div class="antetitulo">El método</div>
+      <h2>Los cinco pasos de la memoria</h2>
+      <div class="ruta-pasos" style="--n:5">
+        <div><b>U<sub>rp</sub></b><span>Sobretensiones representativas: temporal con k, maniobra con el apartarrayos y rayo con la onda viajera.</span></div>
+        <div><b>U<sub>cw</sub></b><span>Soportada de coordinación: se multiplica por el factor de coordinación K<sub>c</sub>.</span></div>
+        <div><b>U<sub>rw</sub></b><span>Soportada requerida: factor de seguridad, y K<sub>a</sub> solo para el aislamiento externo.</span></div>
+        <div><b>Convertir</b><span>En 115 kV la maniobra se pasa a frecuencia industrial y a rayo con los factores de la norma.</span></div>
+        <div><b>Normalizar</b><span>Se elige el primer par de valores normalizados que cubre los dos requisitos.</span></div>
+      </div>
+      <p>Para U<sub>m</sub> = 123 kV, la IEC 60071-1 da dos pares normalizados: <b>185/450</b> y <b>230/550 kV</b> (frecuencia industrial en kV rms / impulso de rayo en kV cresta). El script elige el primero que alcance.</p>
+    </section>
+
+    <section id="onda" class="aparece">
+      <div class="antetitulo">Sección 2</div>
+      <h2>El transformador ve más que el apartarrayos</h2>
+      <p>El apartarrayos recorta la onda en su nivel de protección, pero el transformador está unos metros más allá. La onda viaja ese tramo, rebota en la boquilla, que se comporta como un extremo abierto, y regresa. Mientras el apartarrayos no “se entera” del rebote, la tensión en el transformador sigue subiendo.</p>
+      <div class="formula">U<sub>T</sub> ≈ U<sub>pl</sub> + 2 · S · d / v<small>S es la pendiente del frente (kV/µs), d la distancia (m) y v = 300 m/µs en línea aérea. Con 500 kV/µs y 15 m: 240 + 50 = 290 kV.</small></div>
+      <p>El script no usa solo la fórmula: simula el tramo con el método de Bergeron, el mismo que usan EMTP, ATP y RSCAD para las líneas. Con un tramo corto los dos dan lo mismo, y la simulación sirve para ver la forma de onda y para distancias donde la fórmula ya no es tan buena.</p>
+    </section>
+
+    <section id="apartarrayos" class="aparece">
+      <div class="antetitulo">Secciones 1 y 4</div>
+      <h2>El apartarrayos y los márgenes</h2>
+      <div class="tipos">
+        <div class="tipo"><div class="eti" style="color:var(--verde)">MCOV</div><h4>76 kV rms</h4><p>Tensión que aguanta continuamente. Debe pasar la tensión de fase máxima con un 5 % extra.</p><dl><dt>Pide</dt><dd>≥ 74.6 kV</dd></dl></div>
+        <div class="tipo"><div class="eti" style="color:var(--naranja-2)">U<sub>pl</sub></div><h4>240 kV cresta</h4><p>Nivel de protección al rayo con 10 kA de 8/20 µs.</p><dl><dt>Margen</dt><dd>≥ 20 %</dd></dl></div>
+        <div class="tipo"><div class="eti" style="color:var(--cian)">U<sub>ps</sub></div><h4>195 kV cresta</h4><p>Nivel de protección a maniobra.</p><dl><dt>Margen</dt><dd>≥ 15 %</dd></dl></div>
+      </div>
+      <div class="nota"><b>Apartarrayos de ejemplo:</b> estos valores no son de un catálogo. Para un proyecto se usan los de la ficha técnica del apartarrayos que se va a comprar. Los márgenes mínimos de 20 % y 15 % son los que recomienda la guía IEEE C62.22.</div>
+    </section>
+
+    <section id="l0000" class="aparece">
+      <div class="antetitulo">Antes de usarlo en un proyecto</div>
+      <h2>Qué revisar en la L0000-06</h2>
+      <p>La especificación CFE L0000-06 sigue el método de la IEC 60071. Este script usa los factores de la IEC 60071-2 y los deja todos al principio, en la estructura <code>d</code>, para que se puedan cambiar. Con tu copia de la especificación conviene revisar:</p>
+      <div class="metodos">
+        <div class="metodo"><h3>Factores</h3><p>El factor de coordinación K<sub>c</sub> y K<sub>cd</sub>, los de seguridad para aislamiento interno y externo, y el factor k de la red.</p></div>
+        <div class="metodo"><h3>Sitio</h3><p>La altitud de diseño y cómo se aplica la corrección, y el nivel de contaminación para la distancia de fuga.</p></div>
+        <div class="metodo"><h3>Equipo</h3><p>El nivel de aislamiento que pide para 115 kV, las características del apartarrayos y los márgenes mínimos.</p></div>
+      </div>
+    </section>
+
+    <section id="simulador">
+      <div class="simulador aparece">
+        <div class="antetitulo" style="color:var(--naranja)">Pruébalo</div>
+        <h2>La memoria de cálculo, en vivo</h2>
+        <p>Es el script completo corriendo aquí, con la misma simulación de ondas viajeras. Mueve la distancia del apartarrayos, la pendiente del rayo, la altitud y el nivel de protección del apartarrayos, y mira qué nivel de aislamiento sale.</p>
+        <div class="sim-rejilla">
+          <div class="curva"><svg id="graf" viewBox="0 0 640 300" role="img" aria-label="Cresta en el transformador contra la distancia al apartarrayos, con la línea del margen de 20 por ciento"></svg></div>
+          <div class="mandos-sim">
+            <div class="control"><label for="cD">Apartarrayos → transformador <output id="oD"></output></label><input type="range" id="cD" min="1" max="80" step="1" value="15"></div>
+            <div class="control"><label for="cS">Pendiente del rayo <output id="oS"></output></label><input type="range" id="cS" min="100" max="1500" step="50" value="500"></div>
+            <div class="control"><label for="cH">Altitud del sitio <output id="oH"></output></label><input type="range" id="cH" min="0" max="3000" step="5" value="2135"></div>
+            <div class="control"><label for="cU">Nivel de protección al rayo <output id="oU"></output></label><input type="range" id="cU" min="200" max="300" step="5" value="240"></div>
+            <div class="lecturas">
+              <div class="lectura"><span>Cresta en el transformador</span><b id="rV"></b></div>
+              <div class="lectura"><span>Se requiere</span><b id="rReq"></b></div>
+              <div class="lectura" id="lSel"><span>Nivel normalizado</span><b id="rSel"></b></div>
+              <div class="lectura" id="lM"><span>Margen al rayo · distancia máx.</span><b id="rM"></b></div>
+            </div>
+          </div>
+        </div>
+        <div class="sim-pie">
+          <span class="aviso" id="aviso" aria-live="polite"></span>
+          <button type="button" class="boton chico" id="reiniciar">Regresar al caso del script</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="codigo" class="aparece">
+      <div class="antetitulo">sesion16_memoria_115kV.m</div>
+      <h2>El código, sección por sección</h2>
+      <div class="pestanas" role="tablist" aria-label="Secciones del código">
+        <button role="tab" aria-selected="true" aria-controls="p1" id="b1">1 · Datos</button>
+        <button role="tab" aria-selected="false" aria-controls="p2" id="b2" tabindex="-1">2 · Onda viajera</button>
+        <button role="tab" aria-selected="false" aria-controls="p3" id="b3" tabindex="-1">3 · Memoria</button>
+        <button role="tab" aria-selected="false" aria-controls="p4" id="b4" tabindex="-1">4 · Márgenes</button>
+      </div>
+
+      <div class="panel-cod" role="tabpanel" id="p1" aria-labelledby="b1">
+        <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 1. DATOS</span></div>
+<pre><code>d.Vn   = 115;      d.Vd = 123;      <span class="c">% kV entre fases (nominal y máxima de diseño)</span>
+d.H    = 2135;                      <span class="c">% m sobre el nivel del mar (Puebla)</span>
+d.k    = 1.25;                      <span class="c">% factor de falla a tierra (X0/X1 = 3, sesión 15)</span>
+d.Kc   = 1.0;                       <span class="c">% factor de coordinación, sobretensión temporal</span>
+d.Kcd  = 1.1;                       <span class="c">% factor de coordinación, maniobra limitada por apartarrayos</span>
+d.KsI  = 1.15;                      <span class="c">% factor de seguridad, aislamiento interno</span>
+d.KsE  = 1.05;                      <span class="c">% factor de seguridad, aislamiento externo</span>
+d.S    = 500;                       <span class="c">% kV/µs, pendiente del frente de rayo que llega</span>
+d.v    = 300;                       <span class="c">% m/µs, velocidad de la onda en la línea aérea</span>
+d.dist = 15;                        <span class="c">% m, apartarrayos -&gt; boquilla del transformador</span>
+<span class="c">% Apartarrayos de ejemplo (óxido de zinc, clase de estación)</span>
+pr.MCOV = 76;      <span class="c">% kV rms, tensión de operación continua</span>
+pr.Upl  = 240;     <span class="c">% kV cresta, nivel de protección al rayo (10 kA, 8/20 µs)</span>
+pr.Ups  = 195;     <span class="c">% kV cresta, nivel de protección a maniobra</span>
+<span class="c">% Valores normalizados para Um = 123 kV (IEC 60071-1): [frecuencia industrial, rayo]</span>
+normal = [185 450; 230 550];</code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Junta en la estructura <code>d</code> los datos del sistema y los factores del método, en <code>pr</code> los del apartarrayos de ejemplo y en <code>normal</code> los dos pares normalizados para 123 kV.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>k = 1.25 sale de X0/X1 = 3 de la sesión 15. S = 500 kV/µs y v = 300 m/µs son valores típicos para una onda de rayo en una línea aérea de 115 kV.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>Con todos los datos al principio, el resto del script no tiene ningún número escrito a mano. Cambiar de subestación es cambiar esta sección.</p></div>
+        </div>
+      </div>
+
+      <div class="panel-cod" role="tabpanel" id="p2" aria-labelledby="b2" hidden>
+        <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>function [t, VA, VT] = bergeron(...)</span></div>
+<pre><code><span class="k">function</span> [t, VA, VT] = bergeron(dist, v, S, Upl, Vmax)
+<span class="c">% Rampa de pendiente S (kV/µs) hasta Vmax que llega por una línea larga al</span>
+<span class="c">% nodo del apartarrayos (A). De A sale un tramo de 'dist' metros al</span>
+<span class="c">% transformador (T), visto como extremo abierto. Apartarrayos ideal: recorta en Upl.</span>
+    <span class="k">if</span> dist == 0, dist = 0.01; <span class="k">end</span>
+    tau = dist/v;  n = 20;  dt = tau/n;  t = 0:dt:6;     <span class="c">% µs</span>
+    vin = <span class="k">min</span>(S*t, Vmax);                                <span class="c">% onda que llega a A</span>
+    Z = 1;                                               <span class="c">% solo importa la relación entre ondas</span>
+    VA = <span class="k">zeros</span>(<span class="k">size</span>(t));  VT = <span class="k">zeros</span>(<span class="k">size</span>(t));  iAT = <span class="k">zeros</span>(<span class="k">size</span>(t));
+    <span class="k">for</span> k = 1:<span class="k">numel</span>(t)
+        <span class="k">if</span> k &gt; n, hA = VT(k-n)/Z;  hT = VA(k-n)/Z + iAT(k-n);
+        <span class="k">else</span>,     hA = 0;          hT = 0; <span class="k">end</span>
+        VA(k) = <span class="k">min</span>(vin(k) + Z*hA/2, Upl);               <span class="c">% A sin apartarrayos o recortado</span>
+        iAT(k) = VA(k)/Z - hA;                           <span class="c">% corriente que entra al tramo A–T</span>
+        VT(k) = Z*hT;                                    <span class="c">% extremo abierto: corriente cero</span>
+    <span class="k">end</span>
+<span class="k">end</span></code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Simula una rampa de pendiente S que llega al apartarrayos. Del apartarrayos sale un tramo de línea al transformador, que se ve como extremo abierto. En cada paso calcula las tensiones con lo que salió del otro extremo n pasos antes.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Es el modelo de línea de Bergeron: cada extremo ve una impedancia Z y una fuente que trae la historia del otro extremo, retrasada el tiempo de viaje. El apartarrayos se representa como ideal: recorta en U<sub>pl</sub>.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>El paso de tiempo es el tiempo de viaje entre 20, así que el retraso es exactamente <code>n</code> muestras. Como solo importa la relación entre ondas, se usa <code>Z = 1</code>.</p></div>
+        </div>
+      </div>
+
+      <div class="panel-cod" role="tabpanel" id="p3" aria-labelledby="b3" hidden>
+        <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 3. MEMORIA DE CÁLCULO</span></div>
+<pre><code>Ka  = <span class="k">exp</span>(d.H/8150);                       <span class="c">% m = 1 (rayo y frecuencia industrial)</span>
+Uf  = d.Vd/<span class="k">sqrt</span>(3);                        <span class="c">% kV rms de fase</span>
+<span class="c">% 3.1 Sobretensiones representativas</span>
+Urp_t  = d.k*Uf;                           <span class="c">% temporal, kV rms</span>
+Urp_m  = pr.Ups;                           <span class="c">% maniobra, limitada por el apartarrayos, kV cresta</span>
+Urp_r  = <span class="k">max</span>(VT);                          <span class="c">% rayo en el transformador, kV cresta</span>
+<span class="c">% 3.2 Tensión soportada de coordinación</span>
+Ucw_t = d.Kc*Urp_t;   Ucw_m = d.Kcd*Urp_m;   Ucw_r = Urp_r;
+<span class="c">% 3.3 Tensión soportada requerida (interno sin altitud, externo con Ka)</span>
+Urw.tI = Ucw_t*d.KsI;        Urw.tE = Ucw_t*d.KsE*Ka;
+Urw.mI = Ucw_m*d.KsI;        Urw.mE = Ucw_m*d.KsE*Ka;
+Urw.rI = Ucw_r*d.KsI;        Urw.rE = Ucw_r*d.KsE*Ka;
+<span class="c">% 3.4 En la gama I (Um &lt;= 245 kV) la maniobra se pasa a frecuencia industrial y a rayo</span>
+conv.mI_f = 0.5;               conv.mI_r = 1.10;               <span class="c">% interno en aceite</span>
+conv.mE_f = 0.6 + Urw.mE/8500; conv.mE_r = 1.05 + Urw.mE/6000; <span class="c">% externo, en seco</span>
+reqF = <span class="k">max</span>([Urw.tI, Urw.tE, Urw.mI*conv.mI_f, Urw.mE*conv.mE_f]);  <span class="c">% kV rms (el factor ya da rms)</span>
+reqR = <span class="k">max</span>([Urw.rI, Urw.rE, Urw.mI*conv.mI_r,          Urw.mE*conv.mE_r]);          <span class="c">% kV cresta</span>
+fila = <span class="k">find</span>(normal(:,1) &gt;= reqF &amp; normal(:,2) &gt;= reqR, 1);
+<span class="k">if</span> <span class="k">isempty</span>(fila)
+    <span class="k">fprintf</span>('Ningún valor de la tabla alcanza (se piden %.1f kV rms y %.1f kV al rayo).\n', reqF, reqR);
+    <span class="k">fprintf</span>('Acerca el apartarrayos al transformador o revisa los datos.\n');
+    <span class="k">return</span>
+<span class="k">end</span>
+NBAI = normal(fila, 2);   Uf_n = normal(fila, 1);
+
+<span class="k">fprintf</span>('MEMORIA DE CÁLCULO · Subestación %d kV, %d msnm\n', d.Vn, d.H);
+<span class="k">fprintf</span>('Corrección por altitud Ka = %.3f\n', Ka);
+<span class="k">fprintf</span>('                         Urp        Ucw     Urw int   Urw ext\n');
+<span class="k">fprintf</span>('Temporal (kV rms)    %7.1f    %7.1f    %7.1f   %7.1f\n', Urp_t, Ucw_t, Urw.tI, Urw.tE);
+<span class="k">fprintf</span>('Maniobra (kV cresta) %7.1f    %7.1f    %7.1f   %7.1f\n', Urp_m, Ucw_m, Urw.mI, Urw.mE);
+<span class="k">fprintf</span>('Rayo (kV cresta)     %7.1f    %7.1f    %7.1f   %7.1f\n', Urp_r, Ucw_r, Urw.rI, Urw.rE);
+<span class="k">fprintf</span>('Maniobra pasada a frecuencia industrial: int %.1f, ext %.1f kV rms\n', ...
+        Urw.mI*conv.mI_f, Urw.mE*conv.mE_f);
+<span class="k">fprintf</span>('Maniobra pasada a rayo:                  int %.1f, ext %.1f kV cresta\n', ...
+        Urw.mI*conv.mI_r, Urw.mE*conv.mE_r);
+<span class="k">fprintf</span>('Requerido: %.1f kV rms a frecuencia industrial y %.1f kV al rayo\n', reqF, reqR);
+<span class="k">fprintf</span>('Se elige: %d kV a frecuencia industrial / NBAI %d kV\n\n', Uf_n, NBAI);</code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Sigue los pasos: sobretensiones representativas, soportada de coordinación, soportada requerida para aislamiento interno y externo, conversión de la maniobra y selección del par normalizado.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Aquí aparece la altitud: K<sub>a</sub> solo multiplica al aislamiento externo. Los factores de conversión de maniobra son los de la IEC 60071-2 para aislamiento en aceite y para aislamiento externo en seco; ya dan el valor en kV rms.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p><code>find(... , 1)</code> da la primera fila de la tabla que cumple las dos condiciones. Si ninguna cumple, el script lo dice y se detiene con <code>return</code>.</p></div>
+        </div>
+      </div>
+
+      <div class="panel-cod" role="tabpanel" id="p4" aria-labelledby="b4" hidden>
+        <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 4. MÁRGENES Y DISTANCIA MÁXIMA</span></div>
+<pre><code><span class="k">fprintf</span>('Apartarrayos: MCOV %d kV &gt;= 1.05·Vd/raíz(3) = %.1f kV: %s\n', ...
+        pr.MCOV, 1.05*Uf, siNo(pr.MCOV &gt;= 1.05*Uf));
+NBM = 0.83*NBAI;                              <span class="c">% soportado a maniobra del aislamiento en aceite</span>
+mR  = (NBAI/<span class="k">max</span>(VT) - 1)*100;   mM = (NBM/pr.Ups - 1)*100;
+<span class="k">fprintf</span>('Margen al rayo (en el transformador): %.0f %%  (mínimo 20 %%: %s)\n', mR, siNo(mR &gt;= 20));
+<span class="k">fprintf</span>('Margen a maniobra:                    %.0f %%  (mínimo 15 %%: %s)\n', mM, siNo(mM &gt;= 15));
+dd = 0:1:80;  Vt = <span class="k">zeros</span>(<span class="k">size</span>(dd));
+<span class="k">for</span> i = 1:<span class="k">numel</span>(dd)
+    [~, ~, VTi] = bergeron(dd(i), d.v, d.S, pr.Upl, 450);  Vt(i) = <span class="k">max</span>(VTi);
+<span class="k">end</span>
+dmax = dd(<span class="k">find</span>(NBAI./Vt - 1 &gt;= 0.20, 1, 'last'));
+<span class="k">fprintf</span>('Distancia máxima apartarrayos–transformador con 20 %% de margen: %d m\n', dmax);</code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Revisa la MCOV del apartarrayos, calcula los márgenes al rayo y a maniobra, y barre la distancia de 0 a 80 m para saber hasta dónde se cumple el 20 % de margen.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>El margen al rayo se calcula con la tensión en el transformador, no en el apartarrayos. La distancia máxima es un dato muy útil para el arreglo físico de la subestación.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p><code>[~, ~, VTi]</code> ignora las dos primeras salidas de la función. <code>find(..., 1, "last")</code> da la última distancia que cumple.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultados" class="aparece">
+      <div class="antetitulo">Lo que imprime MATLAB</div>
+      <h2>Resultados</h2>
+      
+      <div class="dos">
+        <div class="codigo consola" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Command Window</span></div>
+<pre><code>Rayo de 500 kV/µs, apartarrayos a 15 m del transformador:
+  en el apartarrayos 240 kV, en el transformador 290 kV
+  fórmula rápida Upl + 2·S·d/v = 290 kV
+
+MEMORIA DE CÁLCULO · Subestación 115 kV, 2135 msnm
+Corrección por altitud Ka = 1.299
+                         Urp        Ucw     Urw int   Urw ext
+Temporal (kV rms)       88.8       88.8      102.1     121.1
+Maniobra (kV cresta)   195.0      214.5      246.7     292.7
+Rayo (kV cresta)       290.0      290.0      333.5     395.7
+Maniobra pasada a frecuencia industrial: int 123.3, ext 185.7 kV rms
+Maniobra pasada a rayo:                  int 271.3, ext 321.6 kV cresta
+Requerido: 185.7 kV rms a frecuencia industrial y 395.7 kV al rayo
+Se elige: 230 kV a frecuencia industrial / NBAI 550 kV
+
+Apartarrayos: MCOV 76 kV &gt;= 1.05·Vd/raíz(3) = 74.6 kV: sí
+Margen al rayo (en el transformador): 90 %  (mínimo 20 %: sí)
+Margen a maniobra:                    134 %  (mínimo 15 %: sí)
+Distancia máxima apartarrayos–transformador con 20 % de margen: 67 m</code></pre></div>
+        <div class="claves">
+          <div class="clave"><b>290 <small>kV</small></b><p>Es la cresta en el transformador con el apartarrayos a 15 m: 50 kV más que su nivel de protección.</p></div>
+          <div class="clave"><b>185.7 <small>kV rms</small></b><p>Es la maniobra del aislamiento externo pasada a frecuencia industrial. Pasa por muy poco los 185 kV.</p></div>
+          <div class="clave"><b>230/550 <small>kV</small></b><p>Es el nivel que sale para Puebla. Al nivel del mar saldría 185/450.</p></div>
+          <div class="clave"><b>67 <small>m</small></b><p>Es la distancia máxima del apartarrayos al transformador para mantener 20 % de margen al rayo.</p></div>
+        </div>
+      </div>
+<p style="margin-top:20px">Fíjate en qué decide el nivel: al rayo bastaría 450 kV (se piden 395.7), pero la maniobra del aislamiento externo, corregida por altitud y pasada a frecuencia industrial, pide 185.7 kV rms y ya no cabe en 185. Por 0.7 kV se sube al siguiente par. Las dos gráficas del script no se pudieron revisar aquí.</p>
+    </section>
+
+    <section id="repaso" class="aparece">
+      <div class="repaso" id="r16">
+        <div class="antetitulo">Retroalimentación</div>
+        <h2>Preguntas de repaso</h2>
+        <p>Intenta contestar antes de abrir cada respuesta. Tu avance se guarda en este navegador.</p>
+        <div class="repaso-cabeza">
+          <div class="filtros" role="group" aria-label="Filtrar por tema">
+            <button type="button" data-tema="todas" aria-pressed="true">Todas</button>
+            <button type="button" data-tema="metodo" aria-pressed="false">El método</button>
+            <button type="button" data-tema="rayo" aria-pressed="false">El rayo</button>
+            <button type="button" data-tema="codigo" aria-pressed="false">El código</button>
+          </div>
+          <div class="avance"><span class="pista"><i></i></span><b>0 de 7</b><button type="button" class="reiniciar-avance boton claro chico" style="min-height:30px;padding:0 12px;font-size:12px">Reiniciar</button></div>
+        </div>
+        <div class="preguntas">
+          <details class="pregunta" data-tema="metodo"><summary><span class="num">1</span><span>¿Por qué K<sub>a</sub> no se aplica al aislamiento interno?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque el aceite, el papel o el SF6 del interior del equipo no dependen de la densidad del aire. Solo el aislamiento que trabaja en aire, como las boquillas y los aisladores, se corrige por altitud.</p></div></details>
+          <details class="pregunta" data-tema="metodo"><summary><span class="num">2</span><span>¿Por qué en 115 kV la maniobra se convierte a frecuencia industrial y a rayo?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque para U<sub>m</sub> hasta 245 kV la IEC 60071 especifica el equipo solo con esas dos pruebas. La maniobra no tiene una prueba propia en este rango, así que su requisito se pasa a las dos que sí existen.</p></div></details>
+          <details class="pregunta" data-tema="metodo"><summary><span class="num">3</span><span>¿Qué decide el nivel 230/550 kV en Puebla?</span><span class="mas">+</span></summary><div class="resp">
+            <p>La maniobra del aislamiento externo convertida a frecuencia industrial: 185.7 kV rms contra 185. Al rayo bastaría 450 kV. Es un buen ejemplo de por qué hay que hacer todos los pasos y no solo el de rayo.</p></div></details>
+          <details class="pregunta" data-tema="rayo"><summary><span class="num">4</span><span>¿Por qué el transformador ve más tensión que el apartarrayos?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque la onda rebota en la boquilla del transformador, que se comporta como un extremo abierto, y la tensión ahí se duplica mientras el apartarrayos todavía no recibe ese rebote. Entre más lejos esté, más tiempo tiene la tensión para subir.</p></div></details>
+          <details class="pregunta" data-tema="rayo"><summary><span class="num">5</span><span>¿Por qué un rayo más empinado empeora las cosas?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque en el mismo tiempo de viaje la tensión sube más. Con 1000 kV/µs en vez de 500, la cresta en el transformador pasa de 290 a 340 kV y la distancia máxima baja de 67 a 33 m.</p></div></details>
+          <details class="pregunta" data-tema="codigo"><summary><span class="num">6</span><span>¿Qué hace el método de Bergeron?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Representa la línea con una impedancia en cada extremo y una fuente que trae lo que salió del otro extremo un tiempo de viaje antes. Así no hay que resolver ecuaciones diferenciales: cada paso usa valores ya calculados.</p></div></details>
+          <details class="pregunta" data-tema="codigo"><summary><span class="num">7</span><span>¿Por qué el paso de tiempo es el tiempo de viaje entre 20?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Para que el retraso de la línea sea un número entero de pasos y no haya que interpolar. Con 20 pasos por tiempo de viaje, la rampa del frente queda bien representada.</p></div></details>
+        </div>
+      </div>
+    </section>
+
+    <section id="ejercicios" class="aparece">
+      <div class="antetitulo">Para practicar</div>
+      <h2>¿Qué pasa si…?</h2>
+      <p>Primero piénsalo, luego abre la respuesta y pruébalo tú en MATLAB.</p>
+      <div class="ejercicios">
+        <details class="ejercicio"><summary><span class="letra">A</span><span>La misma subestación está al nivel del mar.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>K<sub>a</sub> = 1 y el requisito a frecuencia industrial baja a 141.1 kV rms. Sale 185/450 kV, el margen al rayo es de 55 % y la distancia máxima, 40 m. La altitud de Puebla sube un escalón el nivel de aislamiento.</p><button type="button" class="boton chico claro" data-caso='{"H":0}' data-ir="simulador">Probar en el simulador</button></div></details>
+        <details class="ejercicio"><summary><span class="letra">B</span><span>El rayo llega con 1000 kV/µs.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>La cresta en el transformador sube a 340 kV. El nivel sigue en 230/550 kV, pero la distancia máxima baja de 67 a 33 m.</p><button type="button" class="boton chico claro" data-caso='{"S":1000}' data-ir="simulador">Probar en el simulador</button></div></details>
+        <details class="ejercicio"><summary><span class="letra">C</span><span>El apartarrayos tiene un nivel de protección de 280 kV en vez de 240.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>La cresta en el transformador sube a 330 kV, el margen al rayo baja a 67 % y la distancia máxima, a 53 m.</p><button type="button" class="boton chico claro" data-caso='{"Upl":280}' data-ir="simulador">Probar en el simulador</button></div></details>
+        <details class="ejercicio"><summary><span class="letra">D</span><span>El apartarrayos queda a 70 m del transformador.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>La cresta llega a 468 kV y se pedirían 639 kV al rayo: ni 230/550 alcanza. El script lo avisa y se detiene. La solución es acercar el apartarrayos o poner otro junto al transformador.</p><button type="button" class="boton chico claro" data-caso='{"dist":70}' data-ir="simulador">Probar en el simulador</button></div></details>
+      </div>
+    </section>
+
+    <section id="comandos" class="aparece">
+      <div class="antetitulo">Para tener a la mano</div>
+      <h2>Comandos de esta sesión</h2>
+      <div class="glosario">
+        <input class="buscar" type="search" placeholder="Busca un comando o un tema, por ejemplo: return" aria-label="Buscar comando">
+        <dl>
+          <div class="g"><dt>d.k = 1.25</dt><dd>Campo de una estructura. <i>En SEP:</i> guardar todos los datos del proyecto juntos.</dd></div>
+          <div class="g"><dt>normal = [185 450; 230 550]</dt><dd>Matriz de dos columnas. <i>En SEP:</i> la tabla de valores normalizados.</dd></div>
+          <div class="g"><dt>find(normal(:,1) &gt;= reqF &amp; ..., 1)</dt><dd>Primera fila que cumple dos condiciones. <i>En SEP:</i> elegir el par normalizado.</dd></div>
+          <div class="g"><dt>return</dt><dd>Termina el script en ese punto. <i>En SEP:</i> detenerse si ningún valor alcanza.</dd></div>
+          <div class="g"><dt>max([a, b, c])</dt><dd>El mayor de varios valores. <i>En SEP:</i> el requisito que manda.</dd></div>
+          <div class="g"><dt>min(S*t, Vmax)</dt><dd>Mínimo elemento por elemento. <i>En SEP:</i> una rampa que se queda en su valor máximo.</dd></div>
+          <div class="g"><dt>[~, ~, VTi] = bergeron(...)</dt><dd>Ignorar salidas de una función. <i>En SEP:</i> quedarse solo con la tensión del transformador.</dd></div>
+          <div class="g"><dt>find(..., 1, "last")</dt><dd>Último índice que cumple. <i>En SEP:</i> la distancia máxima con 20 % de margen.</dd></div>
+          <div class="g"><dt>xline(dmax, "k:")</dt><dd>Línea vertical en la gráfica. <i>En SEP:</i> marcar la distancia máxima.</dd></div>
+        </dl>
+        <p class="vacio" hidden>No encontré ese comando en esta sesión.</p>
+      </div>
+
+      <div class="cierre" style="margin-top:56px">
+        <div class="antetitulo" style="color:var(--naranja)">Para cerrar</div>
+        <h2>De la teoría a la especificación</h2>
+        <p>Con un script de cien líneas sale la memoria completa: la cresta en el transformador, los requisitos con y sin altitud, el nivel normalizado y la distancia máxima del apartarrayos. En Puebla, la altitud sube el nivel de 185/450 a 230/550 kV. Antes de usarlo en un proyecto real, cambia el apartarrayos por el de catálogo y revisa los factores contra la L0000-06.</p>
+        <div class="esencial"><span>Transformador: 290 kV</span><span>Puebla: 230/550 kV</span><span>Nivel del mar: 185/450 kV</span><span>Distancia máx.: 67 m</span><span>Factores por revisar en la L0000-06</span></div>
+      </div>
+      <nav class="vecinos" aria-label="Otras sesiones">
+        <a href="index.html"><small>← Anterior · 15</small><b>Fundamentos de coordinación de aislamiento</b></a>
+        <a class="sig" href="../inicio/"><small>Siguiente · ↩ →</small><b>Todos los temas</b></a>
+      </nav>
+    </section>
+
+  </article>
+</div>
+
+<footer class="pie">
+  <img src="../img/logo-epsol.png" alt="EPSOL">
+  <span>Curso MATLAB para Sistemas Eléctricos de Potencia · 2026</span>
+</footer>
+
+<script src="../assets/sitio.js"></script>
+<script>
+{
+
+const $ = id => document.getElementById(id);
+function curva(svg, op) {
+  // op: {xs, series:[{ys, cls}], xMin, xMax, yMin, yMax, logY, lims:[{y, txt}], pt:{x, y}, xt, yt, xEt, yEt}
+  const W = 640, H = 300, iz = 60, de = 16, ar = 16, ab = 40;
+  const ly = v => op.logY ? Math.log10(Math.max(v, 1e-9)) : v;
+  const y0 = ly(op.yMin), y1 = ly(op.yMax);
+  const X = x => iz + (x - op.xMin) / (op.xMax - op.xMin) * (W - iz - de);
+  const Y = y => ar + (y1 - Math.min(y1, Math.max(y0, ly(y)))) / (y1 - y0) * (H - ar - ab);
+  let s = '';
+  (op.yt || []).forEach(v => { s += `<line class="eje" x1="${iz}" x2="${W - de}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${iz - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`; });
+  (op.xt || []).forEach(v => { s += `<text x="${X(v)}" y="${H - 18}" text-anchor="middle">${v}</text>`; });
+  s += `<text x="${(iz + W - de) / 2}" y="${H - 2}" text-anchor="middle">${op.xEt}</text>`;
+  s += `<text x="14" y="${ar + 4}" transform="rotate(-90 14 ${ar + 4})" text-anchor="end">${op.yEt}</text>`;
+  (op.lims || []).forEach(l => { s += `<line class="lim" x1="${iz}" x2="${W - de}" y1="${Y(l.y)}" y2="${Y(l.y)}"/><text x="${W - de}" y="${Y(l.y) - 6}" text-anchor="end" style="fill:#FFB199">${l.txt}</text>`; });
+  op.series.forEach(se => { s += `<path class="${se.cls}" d="${op.xs.map((x, k) => (k ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(se.ys[k]).toFixed(1)).join(' ')}"/>`; });
+  if (op.pt) s += `<circle class="pt" r="6" cx="${X(op.pt.x)}" cy="${Y(op.pt.y)}"/>`;
+  svg.innerHTML = s;
+}
+function casos(poner) {
+  document.querySelectorAll('[data-caso]').forEach(b => b.addEventListener('click', () => {
+    poner(JSON.parse(b.dataset.caso));
+    $(b.dataset.ir).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
+}
+function bergeron(dist, v, S, Upl, Vmax) {
+  if (dist < 0.5) return { mA: Upl, mT: Upl };
+  const tau = dist / v, n = 20, dt = tau / n, N = Math.floor(6 / dt + 1e-9) + 1;
+  const VA = new Float64Array(N), VT = new Float64Array(N), iAT = new Float64Array(N);
+  let mA = 0, mT = 0;
+  for (let k = 0; k < N; k++) {
+    const t = k * dt, vin = Math.min(S * t, Vmax);
+    let hA = 0, hT = 0;
+    if (k >= n) { hA = VT[k - n]; hT = VA[k - n] + iAT[k - n]; }
+    VA[k] = Math.min(vin + hA / 2, Upl); iAT[k] = VA[k] - hA; VT[k] = hT;
+    if (VA[k] > mA) mA = VA[k]; if (VT[k] > mT) mT = VT[k];
+  }
+  return { mA, mT };
+}
+function memoria(o) {
+  const Ka = Math.exp(o.H / 8150), Uf = 123 / Math.sqrt(3);
+  const VTm = bergeron(o.dist, 300, o.S, o.Upl, 450).mT;
+  const Ut = 1.25 * Uf, Um = o.Ups, Ur = VTm;
+  const cw = { t: Ut, m: 1.1 * Um, r: Ur };
+  const w = { tI: cw.t * 1.15, tE: cw.t * 1.05 * Ka, mI: cw.m * 1.15, mE: cw.m * 1.05 * Ka, rI: cw.r * 1.15, rE: cw.r * 1.05 * Ka };
+  const fE = 0.6 + w.mE / 8500, rE = 1.05 + w.mE / 6000;
+  const reqF = Math.max(w.tI, w.tE, w.mI * 0.5, w.mE * fE), reqR = Math.max(w.rI, w.rE, w.mI * 1.1, w.mE * rE);
+  const normal = [[185, 450], [230, 550]];
+  const sel = normal.find(x => x[0] >= reqF && x[1] >= reqR) || null;
+  let mR = null, mM = null, dmax = null;
+  if (sel) {
+    mR = (sel[1] / VTm - 1) * 100; mM = (0.83 * sel[1] / o.Ups - 1) * 100;
+    for (let dd = 0; dd <= 80; dd++) if (sel[1] / bergeron(dd, 300, o.S, o.Upl, 450).mT - 1 >= 0.2) dmax = dd;
+  }
+  return { Ka, VTm, reqF, reqR, sel, mR, mM, dmax };
+}
+
+const base = { dist: 15, S: 500, H: 2135, Upl: 240 };
+let d = { ...base };
+function calcular() {
+  $('oD').textContent = `${d.dist} m`; $('oS').textContent = `${d.S} kV/µs`; $('oH').textContent = `${d.H} m`; $('oU').textContent = `${d.Upl} kV`;
+  const r = memoria({ ...d, Ups: 195 });
+  $('rV').innerHTML = `${r.VTm.toFixed(0)}<small>kV cresta</small>`;
+  $('rReq').innerHTML = `${r.reqF.toFixed(1)} / ${r.reqR.toFixed(0)}<small>kV rms / cresta</small>`;
+  $('rSel').innerHTML = r.sel ? `${r.sel[0]} / ${r.sel[1]}<small>kV</small>` : 'ninguno<small>alcanza</small>';
+  $('lSel').classList.toggle('alerta', !r.sel);
+  $('rM').innerHTML = r.sel ? `${r.mR.toFixed(0)} %<small>${r.dmax === null ? '—' : r.dmax + ' m'}</small>` : '—';
+  $('lM').classList.toggle('alerta', !r.sel || r.mR < 20);
+  $('aviso').textContent = !r.sel ? 'Con estos datos no alcanza ni 230/550 kV: acerca el apartarrayos al transformador.' : (r.sel[1] === 550 && r.reqF > 185 && r.reqR <= 450) ? 'La prueba a frecuencia industrial es la que obliga a subir a 230/550 kV.' : '';
+  const xs = [], ys = []; for (let x = 0; x <= 80; x += 2) { xs.push(x); ys.push(bergeron(x, 300, d.S, d.Upl, 450).mT); }
+  const lim = r.sel ? r.sel[1] / 1.2 : 550 / 1.2;
+  curva($('graf'), { xs, series: [{ ys, cls: 'tr' }], xMin: 0, xMax: 80, yMin: 150, yMax: 700, yt: [200, 300, 400, 500, 600, 700], xt: [0, 20, 40, 60, 80],
+    xEt: 'distancia apartarrayos–transformador (m)', yEt: 'kV cresta', lims: [{ y: lim, txt: `NBAI/1.2 = ${lim.toFixed(0)} kV` }], pt: { x: d.dist, y: r.VTm } });
+}
+const ctl = { cD: 'dist', cS: 'S', cH: 'H', cU: 'Upl' };
+Object.entries(ctl).forEach(([id, k]) => $(id).addEventListener('input', e => { d[k] = +e.target.value; calcular(); }));
+function poner(c) { d = { ...base, ...c }; Object.entries(ctl).forEach(([id, k]) => { $(id).value = d[k]; window.llenarRango($(id)); }); calcular(); }
+$('reiniciar').addEventListener('click', () => poner({}));
+casos(poner);
+calcular();
+
+}
+</script>
+</body>
+</html>

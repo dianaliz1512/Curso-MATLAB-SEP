@@ -236,6 +236,8 @@ h1 span { color: var(--durazno); }
 .modulos b { font: 500 12px/1 var(--mono); opacity: .75; }
 .partes { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .partes li { padding: 12px 14px; border-radius: 12px; background: var(--sobre); font-size: 14.5px; }
+.partes a { display: block; color: inherit; text-decoration: none; }
+.partes a:hover b { text-decoration: underline; }
 .partes b { display: block; font: 700 12px/1.5 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ambar); }
 .tema-pie { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; border-top: 1px solid var(--chip); font-size: 14px; color: var(--tx2); }
 .tema-pie .ir { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: #fff; font-weight: 700; color: var(--c); text-decoration: none; }
@@ -337,7 +339,7 @@ footer a:hover { color: var(--brillo); }
     <div class="fijo">
       <div class="izq">
         <div class="encabezado">
-          <span class="etiqueta">EPSOL · Curso 2026 · 15 sesiones</span>
+          <span class="etiqueta">EPSOL · Curso 2026 · 16 sesiones</span>
           <h1 id="titulo">Sistemas eléctricos de potencia, <span>de la teoría al código.</span></h1>
           <p class="sub">Un mismo sistema de ejemplo, de principio a fin: lo programamos en MATLAB, lo comparamos con MATPOWER y PowerWorld, y cerramos con la coordinación de aislamiento de una subestación.</p>
         </div>
@@ -373,9 +375,9 @@ footer a:hover { color: var(--brillo); }
   <section class="cifras" aria-label="El curso en cifras">
     <div class="envoltura revela">
       <ul>
-        <li><b>6</b><span>temas</span></li>
-        <li><b>15</b><span>sesiones</span></li>
-        <li><b>9</b><span>módulos de MATLAB listos</span></li>
+        <li><b>9</b><span>módulos de MATLAB</span></li>
+        <li><b>16</b><span>sesiones</span></li>
+        <li><b>6</b><span>temas listos</span></li>
         <li><b>1</b><span>mismo sistema de ejemplo</span></li>
       </ul>
     </div>
@@ -446,7 +448,7 @@ footer a:hover { color: var(--brillo); }
           <h2 id="temas-titulo">Seis temas, <span>un mismo sistema.</span></h2>
         </div>
         <div>
-          <p>Van en el orden en que los vamos a ver. El sistema de los módulos de MATLAB se vuelve a resolver en MATPOWER y en PowerWorld, y la falla del módulo 03 regresa en alta impedancia. Por ahora hay <b id="listos">1</b> <span id="listos-txt">tema listo</span>.</p>
+          <p>Van en el orden en que los vamos a ver. El sistema de los módulos de MATLAB se vuelve a resolver en MATPOWER y en PowerWorld, y la falla del módulo 03 regresa en alta impedancia. Ya hay <b id="listos">1</b> <span id="listos-txt">tema listo</span>.</p>
           <div class="leyenda"><span class="estado listo">Listo</span><span class="estado preparando">En preparación</span><span class="estado pronto">Próximamente</span></div>
         </div>
       </div>
@@ -490,19 +492,22 @@ const TEMAS = [
       ['07', 'Flujos de carga', '../07-flujos-de-carga/flujos-de-carga-explicacion.html'],
       ['08', 'Simulink y Simscape', '../08-simulink/simulink-explicacion.html'],
       ['09', 'RT-LAB y prueba HIL', '../09-rtlab-hil/rtlab-hil-explicacion.html'] ] },
-  { id: 'matpower', sesion: 'Sesión 10', titulo: 'MATPOWER', estado: 'pronto', href: '../matpower/', icono: 'red',
-    texto: 'Flujos de carga con los casos de prueba case9, case14 y case118, contingencias N-1 con un for, y casos traídos de PSS®E. Comparamos contra el Newton-Raphson que programamos en el módulo 07.' },
-  { id: 'powerworld', sesion: 'Sesión 11', titulo: 'PowerWorld', estado: 'pronto', href: '../powerworld/', icono: 'unifilar',
-    texto: 'El mismo sistema en una herramienta comercial: flujos, contingencias y fallas, y qué tanto se parecen sus resultados a los de MATLAB.' },
-  { id: 'ia', sesion: 'Sesión 12', titulo: 'IA con Claude para ingeniería', estado: 'pronto', href: '../ia-claude/', icono: 'ia',
+  { id: 'matpower', sesion: 'Sesión 10', titulo: 'MATPOWER', estado: 'listo', href: '../matpower/', icono: 'red', pie: 'Con contingencias N-1',
+    texto: 'Pasamos el sistema de 3 buses al formato de MATPOWER, resolvemos el IEEE 9 buses y sacamos cada línea para una contingencia N-1. Comparamos contra el Newton-Raphson que programamos en el módulo 07.' },
+  { id: 'powerworld', sesion: 'Sesión 11', titulo: 'PowerWorld', estado: 'listo', href: '../powerworld/', icono: 'unifilar', pie: 'Comparación bus por bus',
+    texto: 'El IEEE 9 buses en una herramienta comercial: flujos y fallas trifásicas y monofásicas, y qué tanto se parecen sus resultados a los de MATLAB.' },
+  { id: 'ia', sesion: 'Sesión 12', titulo: 'IA con Claude para ingeniería', estado: 'listo', href: '../ia-claude/', icono: 'ia', pie: 'Con un caso de revisión',
     texto: 'Usar Claude para escribir, explicar y depurar scripts de potencia, revisando cada resultado contra lo que ya calculamos a mano y en MATLAB.' },
-  { id: 'alta-impedancia', sesion: 'Sesión 13', titulo: 'Fallas de alta impedancia', estado: 'pronto', href: '../alta-impedancia/', icono: 'falla',
-    texto: 'Por qué el 51N no ve una falla de decenas de amperes y cómo encontrarla por su tercer armónico. La simulamos y la exportamos a COMTRADE.' },
-  { id: 'coordinacion', sesion: 'Sesiones 14–15', titulo: 'Coordinación de aislamiento', estado: 'preparando', href: '../coordinacion-aislamiento/', icono: 'aislador', tam: 'completo',
+  { id: 'alta-impedancia', sesion: 'Sesiones 13–14', titulo: 'Fallas de alta impedancia', estado: 'listo', href: '../alta-impedancia/', icono: 'falla', pie: '2 sesiones con simuladores',
+    texto: 'Por qué el 51N no ve una falla de decenas de amperes y cómo encontrarla por su tercer armónico. La simulamos, armamos un detector y la exportamos a COMTRADE.',
+    partes: [
+      ['Sesión 13', 'La falla que el 51N no ve y el modelo de arco', '../alta-impedancia/'],
+      ['Sesión 14', 'Un detector por 3.er armónico y su COMTRADE', '../alta-impedancia/sesion-14.html'] ] },
+  { id: 'coordinacion', sesion: 'Sesiones 15–16', titulo: 'Coordinación de aislamiento', estado: 'listo', href: '../coordinacion-aislamiento/', icono: 'aislador', tam: 'completo', pie: '2 sesiones con simuladores',
     texto: 'Elegir el nivel de aislamiento de una subestación de 115 kV en Puebla con la especificación CFE L0000-06, y comprobar el margen del apartarrayos.',
     partes: [
-      ['Sesión 14', 'Formas de onda, factor de falla a tierra, altitud y distancia de fuga'],
-      ['Sesión 15', 'Memoria de cálculo completa y onda viajera hasta el transformador'] ] }
+      ['Sesión 15', 'Formas de onda, factor de falla a tierra, altitud y distancia de fuga', '../coordinacion-aislamiento/'],
+      ['Sesión 16', 'Memoria de cálculo completa y onda viajera hasta el transformador', '../coordinacion-aislamiento/sesion-16.html'] ] }
 ];
 
 
@@ -523,9 +528,9 @@ function tarjeta(t) {
   const titulo = listo ? `<a href="${t.href}">${esc(t.titulo)}</a>` : esc(t.titulo);
   const extra = t.modulos
     ? `<ul class="modulos">${t.modulos.map(([n, nom, href]) => `<li><a href="${href}"><b>${n}</b>${esc(nom)}</a></li>`).join('')}</ul>`
-    : t.partes ? `<ul class="partes">${t.partes.map(([s, d]) => `<li><b>${esc(s)}</b>${esc(d)}</li>`).join('')}</ul>` : '';
+    : t.partes ? `<ul class="partes">${t.partes.map(([s, d, href]) => listo && href ? `<li><a href="${href}"><b>${esc(s)}</b>${esc(d)}</a></li>` : `<li><b>${esc(s)}</b>${esc(d)}</li>`).join('')}</ul>` : '';
   const pie = listo
-    ? `<span>9 módulos con simuladores</span><a class="ir" href="${t.href}">Entrar ${flecha}</a>`
+    ? `<span>${esc(t.pie || '9 módulos con simuladores')}</span><a class="ir" href="${t.href}">Entrar ${flecha}</a>`
     : `<span>${t.estado === 'preparando' ? 'Se abre en cuanto esté listo' : 'Disponible más adelante'}</span>`;
   const k = COLOR[t.id], n = TEMAS.indexOf(t);
   const estilo = `--i:${n};--c:${k.c}`;

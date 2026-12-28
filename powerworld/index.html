@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PowerWorld · Curso MATLAB para SEP</title>
+<meta name="description" content="Sesión 11 del curso de MATLAB para SEP: el IEEE 9 buses en PowerWorld Simulator, flujo de carga y fallas, comparados bus por bus contra MATLAB.">
+<meta name="theme-color" content="#F7F5F0">
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/estilo.css">
+<link rel="stylesheet" href="../assets/modulo.css">
+<style>.curva svg{width:100%;height:auto;display:block}.curva text{font:12px var(--mono);fill:#9DB3CC}.curva .eje{stroke:rgba(255,255,255,.14)}.curva .lim{stroke:#FF8A65;stroke-dasharray:6 5;stroke-width:1.5}.curva .tr{fill:none;stroke:var(--cian);stroke-width:2.6}.curva .tr2{fill:none;stroke:var(--naranja);stroke-width:2.2}.curva .pt{fill:var(--naranja);stroke:#fff;stroke-width:2}.nota{background:#FFF6EC;border-left:4px solid var(--naranja);border-radius:12px;padding:14px 18px;margin:18px 0;font-size:15px}.nota b{color:var(--naranja-2)}</style>
+</head>
+<body>
+<div class="progreso" aria-hidden="true"></div>
+
+<header class="barra">
+  <a class="marca" href="../inicio/"><img src="../img/logo-epsol.png" alt="EPSOL"><span>Curso MATLAB para SEP</span></a>
+  <nav aria-label="Navegación del curso">
+    <a href="../matpower/" class="opc">← 10</a>
+    <a href="../inicio/">Todos los temas</a>
+  </nav>
+</header>
+
+<div class="cabeza-mod">
+  <div class="numero" aria-hidden="true">11</div>
+  <div class="antetitulo aparece">Sesión 11 · PowerWorld</div>
+  <h1 class="aparece" style="--retraso:.05s">PowerWorld y MATLAB, <span>bus por bus</span></h1>
+  <p class="bajada aparece" style="--retraso:.1s">PowerWorld Simulator es un programa gráfico para flujos de carga y fallas, muy usado en la enseñanza porque se ve cómo se mueve la potencia por la red. Aquí capturamos el IEEE 9 buses en PowerWorld, calculamos lo mismo en MATLAB y comparamos tensiones, corrientes de falla y potencia de cortocircuito.</p>
+  <div class="fichas aparece" style="--retraso:.15s">
+    <a class="ficha" href="sesion11_comparar_powerworld.m" download><small>CÓDIGO</small> sesion11_comparar_powerworld.m</a>
+    <a class="ficha" href="#pasos"><small>PASOS</small> Capturar en PowerWorld</a>
+    <a class="ficha" href="https://www.powerworld.com"><small>DESCARGA</small> powerworld.com</a>
+  </div>
+</div>
+
+<div class="cuerpo">
+  <aside class="indice" aria-label="En esta página">
+    <b>EN ESTA PÁGINA</b>
+    <ol>
+      <li><a href="#para-que">Para qué comparar</a></li>
+      <li><a href="#pasos">Pasos en PowerWorld</a></li>
+      <li><a href="#datos-falla">Datos para fallas</a></li>
+      <li><a href="#codigo">El código</a></li>
+      <li><a href="#resultados">Resultados</a></li>
+      <li><a href="#comparar">Comparar el CSV</a></li>
+      <li><a href="#repaso">Repaso</a></li>
+      <li><a href="#ejercicios">¿Qué pasa si…?</a></li>
+      <li><a href="#comandos">Comandos</a></li>
+    </ol>
+  </aside>
+
+  <article>
+    <section id="para-que" class="aparece">
+      <div class="antetitulo">La idea</div>
+      <h2>¿Para qué comparar dos programas?</h2>
+      <p>En un estudio real casi nunca se trabaja con un solo programa. CENACE usa PSS®E, en EPSOL usamos ETAP, en la universidad se usa PowerWorld y en investigación MATPOWER. Cuando un resultado se pasa de un programa a otro, la primera pregunta es si los dos dan lo mismo con los mismos datos.</p>
+      <p>Comparar sirve para dos cosas: <b>encontrar errores de captura</b> (un dato mal puesto se nota de inmediato como una diferencia en un bus) y <b>entender los supuestos</b> de cada programa, por ejemplo qué tensión de prefalla usa o cómo modela las cargas en una falla.</p>
+      <div class="formula">ΔV = V<sub>PowerWorld</sub> − V<sub>MATLAB</sub><small>Si los datos son iguales, la diferencia en el flujo de carga debe quedar abajo de 0.001 pu en todos los buses.</small></div>
+      <p>PowerWorld solo corre en Windows. Si tu computadora es Mac, se puede usar en una máquina virtual o en una computadora del laboratorio. La versión de evaluación gratuita tiene un límite de buses, pero el IEEE 9 buses cabe sin problema.</p>
+    </section>
+
+    <section id="pasos" class="aparece">
+      <div class="antetitulo">En PowerWorld</div>
+      <h2>Pasos para capturar el IEEE 9 buses</h2>
+      <div class="ruta-pasos" style="--n:5">
+        <div><b>Caso nuevo</b><span>File › New Case, base de 100 MVA y 60 Hz, en modo Edit.</span></div>
+        <div><b>Buses</b><span>Nueve buses a 345 kV. El bus 1 es el slack a 1.0 pu.</span></div>
+        <div><b>Generadores y cargas</b><span>G2 con 163 MW y G3 con 85 MW, los tres a 1.0 pu. Cargas en 5, 7 y 9.</span></div>
+        <div><b>Líneas y transformadores</b><span>R, X y B en pu con los mismos valores de mpc.branch.</span></div>
+        <div><b>Run Mode</b><span>Single Solution para el flujo, y Fault Analysis para las fallas.</span></div>
+      </div>
+      <p>Los datos de cada elemento son exactamente los de la tabla <code>mpc.branch</code> de la sesión 10. Al terminar, el flujo debe dar 71.95 MW en el generador 1 y 4.955 MW de pérdidas. Si no da eso, hay un dato mal capturado.</p>
+    </section>
+
+    <section id="datos-falla" class="aparece">
+      <div class="antetitulo">Supuestos</div>
+      <h2>Lo que necesita una falla además del flujo</h2>
+      <p>Para el flujo de carga basta con la red de secuencia positiva. Para las fallas hay que darle a PowerWorld los mismos supuestos que usa el script. Si uno de los dos usa algo distinto, la corriente de falla cambia aunque el flujo coincida.</p>
+      <div class="tipos">
+        <div class="tipo"><div class="eti" style="color:var(--cian)">GENERADORES</div><h4>Reactancia subtransitoria</h4><p>En la pestaña de parámetros de falla de cada generador, en la base de 100 MVA.</p><dl><dt>G1</dt><dd>X″ = 0.0608 pu</dd><dt>G2 · G3</dt><dd>0.1198 · 0.1813 pu</dd></dl></div>
+        <div class="tipo"><div class="eti" style="color:var(--verde)">TRANSFORMADORES</div><h4>Conexión Δ–Yg</h4><p>La delta del lado del generador y la estrella aterrizada del lado de 345 kV.</p><dl><dt>SEC. CERO</dt><dd>aterriza el bus de 345 kV</dd><dt>GENERADOR</dt><dd>no aporta I0</dd></dl></div>
+        <div class="tipo"><div class="eti" style="color:var(--naranja-2)">LÍNEAS Y CARGAS</div><h4>Z0 y prefalla</h4><p>Las líneas con Z0 = 3·Z1. Las cargas como impedancia constante y la prefalla del flujo de carga.</p><dl><dt>LÍNEAS</dt><dd>R0, X0 = 3 R1, 3 X1</dd><dt>PREFALLA</dt><dd>del flujo, no 1.0 pu</dd></dl></div>
+      </div>
+      <p class="nota"><b>Revisa en tu versión.</b> En las opciones de Fault Analysis, confirma que use las tensiones del flujo de carga como prefalla y que incluya las cargas. Si usa 1.0 pu en todos los buses o deja fuera las cargas, la corriente cambia unos puntos porcentuales y no es un error de captura.</p>
+    </section>
+
+    <section id="codigo" class="aparece">
+      <div class="antetitulo">sesion11_comparar_powerworld.m</div>
+      <h2>El código, sección por sección</h2>
+      <div class="pestanas" role="tablist" aria-label="Secciones del código">
+        <button role="tab" aria-selected="true" aria-controls="p1" id="b1">1 · Flujo de referencia</button>
+        <button role="tab" aria-selected="false" aria-controls="p2" id="b2" tabindex="-1">2 · Trifásica</button>
+        <button role="tab" aria-selected="false" aria-controls="p3" id="b3" tabindex="-1">3 · Monofásica</button>
+        <button role="tab" aria-selected="false" aria-controls="p4" id="b4" tabindex="-1">4 · Leer PowerWorld</button>
+      </div>
+
+      <div class="panel-cod" role="tabpanel" id="p1" aria-labelledby="b1">
+        <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 1. FLUJO DE CARGA DE REFERENCIA</span></div>
+<pre><code>mpc = caso9();
+r   = nrCurso(mpc);
+<span class="k">fprintf</span>('=== Flujo de carga IEEE 9 buses (referencia MATLAB) ===\n');
+<span class="k">fprintf</span>(' Bus   |V| (pu)    Ángulo\n');
+<span class="k">for</span> i = 1:9, <span class="k">fprintf</span>('  %d    %.4f   %8.4f°\n', i, <span class="k">abs</span>(r.V(i)), <span class="k">rad2deg</span>(<span class="k">angle</span>(r.V(i)))); <span class="k">end</span>
+<span class="k">fprintf</span>('Generador 1 (slack): %.2f MW, %.2f Mvar\n', <span class="k">real</span>(r.S(1)), <span class="k">imag</span>(r.S(1)));
+<span class="k">fprintf</span>('Pérdidas: %.3f MW\n\n', <span class="k">real</span>(r.perd));</code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Resuelve el IEEE 9 buses con el Newton-Raphson del curso e imprime la tensión de cada bus, lo que entrega el slack y las pérdidas.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Estos son los valores contra los que se revisa PowerWorld. Si el flujo no coincide, no tiene caso comparar las fallas, porque la prefalla ya sería distinta.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>Es la misma función <code>nrCurso</code> de la sesión 10, copiada al final del script para que funcione solo. <code>rad2deg(angle(...))</code> convierte el ángulo a grados para imprimirlo.</p></div>
+        </div>
+      </div>
+
+      <div class="panel-cod" role="tabpanel" id="p2" aria-labelledby="b2" hidden>
+        <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 2. FALLA TRIFÁSICA EN CADA BUS</span></div>
+<pre><code>Sb  = mpc.baseMVA;   kV = 345;   Ib = Sb/(<span class="k">sqrt</span>(3)*kV);          <span class="c">% kA base en 345 kV</span>
+Xg  = [0.0608 0.1198 0.1813];                                    <span class="c">% X" en pu</span>
+Y1  = armarYbus(mpc);
+<span class="k">for</span> g = 1:3, k = mpc.gen(g,1); Y1(k,k) = Y1(k,k) + 1/(1j*Xg(g)); <span class="k">end</span>
+Ycarga = (mpc.bus(:,3) - 1j*mpc.bus(:,4))/Sb ./ <span class="k">abs</span>(r.V).^2;    <span class="c">% carga como admitancia</span>
+Y1  = Y1 + <span class="k">diag</span>(Ycarga);
+Z1  = <span class="k">inv</span>(Y1);
+<span class="k">fprintf</span>('=== Falla trifásica franca, prefalla del flujo de carga ===\n');
+<span class="k">fprintf</span>(' Bus   |Zkk| (pu)   If (pu)    If (kA)   Scc (MVA)\n');
+I3 = <span class="k">zeros</span>(9,1);
+<span class="k">for</span> k = 1:9
+    I3(k) = <span class="k">abs</span>(r.V(k)/Z1(k,k));
+    <span class="k">fprintf</span>('  %d    %.4f      %6.3f     %6.3f    %7.1f\n', k, <span class="k">abs</span>(Z1(k,k)), I3(k), I3(k)*Ib, I3(k)*Sb);
+<span class="k">end</span>
+<span class="k">fprintf</span>('\n');</code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Arma la Ybus de secuencia positiva, le agrega la X″ de cada generador y las cargas como admitancia, la invierte y saca la corriente de falla trifásica en cada bus.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Es el método de la Zbus del módulo 03, ahora en una red de 9 buses: I<sub>f</sub> = V<sub>prefalla</sub> / Z<sub>kk</sub>. La corriente base en 345 kV es 0.167 kA, y la potencia de cortocircuito en MVA es I<sub>f</sub> en pu por 100.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>La carga como admitancia es <code>conj(S)/|V|²</code>, y <code>diag(Ycarga)</code> la pone en la diagonal de un jalón. <code>Z1 = inv(Y1)</code> sí se justifica aquí, porque necesitamos todos los Z<sub>kk</sub> de la diagonal.</p></div>
+        </div>
+      </div>
+
+      <div class="panel-cod" role="tabpanel" id="p3" aria-labelledby="b3" hidden>
+        <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 3. FALLA MONOFÁSICA EN EL BUS 5</span></div>
+<pre><code><span class="c">% Secuencia cero: líneas con 3·Z1 (sin capacitancia), transformadores Δ–Yg</span>
+<span class="c">% conectan su bus de 345 kV a tierra con su reactancia; los generadores</span>
+<span class="c">% quedan del lado Δ y no aportan corriente de secuencia cero.</span>
+Y0 = <span class="k">zeros</span>(9);
+<span class="k">for</span> kr = 1:<span class="k">size</span>(mpc.branch,1)
+    br = mpc.branch(kr,:);  i = br(1);  j = br(2);
+    <span class="k">if</span> br(3) == 0                                  <span class="c">% transformador elevador</span>
+        alta = <span class="k">max</span>(i,j);                           <span class="c">% los buses 4, 6 y 8 son de 345 kV</span>
+        Y0(alta,alta) = Y0(alta,alta) + 1/(1j*br(4));
+    <span class="k">else</span>
+        y = 1/(3*(br(3) + 1j*br(4)));
+        Y0(i,i) = Y0(i,i) + y;  Y0(j,j) = Y0(j,j) + y;  Y0(i,j) = Y0(i,j) - y;  Y0(j,i) = Y0(j,i) - y;
+    <span class="k">end</span>
+<span class="k">end</span>
+<span class="c">% Las cargas se toman sin aterrizar: no entran en la red de secuencia cero</span>
+alta = 4:9;                                         <span class="c">% los buses 1 a 3 quedan del lado Δ</span>
+Z0 = <span class="k">zeros</span>(9);  Z0(alta,alta) = <span class="k">inv</span>(Y0(alta,alta));
+Z2 = Z1;                                            <span class="c">% X2 = X1</span>
+k = 5;   a = <span class="k">exp</span>(1j*2*<span class="k">pi</span>/3);   A = [1 1 1; 1 a^2 a; 1 a a^2];
+I0 = r.V(k)/(Z1(k,k) + Z2(k,k) + Z0(k,k));
+Iabc = A*[I0; I0; I0];
+<span class="k">fprintf</span>('=== Falla monofásica a-T en el bus 5 ===\n');
+<span class="k">fprintf</span>('Z1 = %.4f%+.4fj   Z0 = %.4f%+.4fj  (pu)\n', <span class="k">real</span>(Z1(k,k)), <span class="k">imag</span>(Z1(k,k)), <span class="k">real</span>(Z0(k,k)), <span class="k">imag</span>(Z0(k,k)));
+<span class="k">fprintf</span>('Ia = %.3f pu = %.3f kA   (la trifásica en el bus 5 da %.3f kA)\n\n', <span class="k">abs</span>(Iabc(1)), <span class="k">abs</span>(Iabc(1))*Ib, I3(5)*Ib);</code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Arma la red de secuencia cero, saca Z0 del bus 5 y calcula la falla de fase a tierra con I0 = V / (Z1 + Z2 + Z0).</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Es la falla del módulo 04. Los transformadores Δ–Yg aterrizan el lado de 345 kV y aíslan a los generadores en secuencia cero, por eso los buses 1, 2 y 3 se quedan fuera de Z0.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>Con <code>alta = 4:9</code> se invierte solo la parte de la matriz que está conectada; si se invierte completa, MATLAB avisa que es singular. <code>A*[I0; I0; I0]</code> regresa las tres corrientes de fase.</p></div>
+        </div>
+      </div>
+
+      <div class="panel-cod" role="tabpanel" id="p4" aria-labelledby="b4" hidden>
+        <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 4. COMPARAR CONTRA LO QUE EXPORTA POWERWORLD</span></div>
+<pre><code><span class="c">% En PowerWorld: Case Information &gt; Buses, clic derecho &gt; Save As &gt; CSV.</span>
+<span class="c">% Deja las columnas Number, PU Volt y Angle (Deg) en ese orden.</span>
+archivo = 'powerworld_buses.csv';
+<span class="k">if</span> <span class="k">exist</span>(archivo, 'file')
+    pw = <span class="k">dlmread</span>(archivo, ',', 2, 0);              <span class="c">% PowerWorld pone 2 renglones de encabezado</span>
+    pw = sortrows(pw(:,1:3), 1);
+    dV = pw(:,2) - <span class="k">abs</span>(r.V);   dA = pw(:,3) - <span class="k">rad2deg</span>(<span class="k">angle</span>(r.V));
+    <span class="k">fprintf</span>('=== MATLAB contra PowerWorld ===\n Bus   ΔV (pu)     Δángulo (°)\n');
+    <span class="k">for</span> i = 1:9, <span class="k">fprintf</span>('  %d    %+.5f    %+.4f\n', pw(i,1), dV(i), dA(i)); <span class="k">end</span>
+    <span class="k">if</span> <span class="k">max</span>(<span class="k">abs</span>(dV)) &lt; 1e-3, <span class="k">fprintf</span>('Coinciden: diferencia máxima %.1e pu\n', <span class="k">max</span>(<span class="k">abs</span>(dV)));
+    <span class="k">else</span>, <span class="k">fprintf</span>('Revisa datos: hay diferencias mayores a 0.001 pu\n'); <span class="k">end</span>
+<span class="k">else</span>
+    <span class="k">fprintf</span>('No encontré %s. Exporta los buses desde PowerWorld y vuelve a correr.\n', archivo);
+<span class="k">end</span></code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Si existe el archivo que exportaste de PowerWorld, lo lee, lo ordena por número de bus y calcula la diferencia de tensión y de ángulo contra MATLAB.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Es la revisión que se hace al migrar un caso entre programas. Una diferencia en un solo bus apunta a un dato mal capturado cerca de ese bus.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p><code>dlmread(archivo, ',', 2, 0)</code> lee números separados por comas saltándose los 2 primeros renglones de encabezado. Si tu versión de PowerWorld pone otro número de renglones, cambia el 2. <code>sortrows</code> ordena por la primera columna.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultados" class="aparece">
+      <div class="antetitulo">Lo que imprime MATLAB</div>
+      <h2>Resultados</h2>
+      
+      <div class="dos">
+        <div class="codigo consola" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Command Window</span></div>
+<pre><code>=== Flujo de carga IEEE 9 buses (referencia MATLAB) ===
+ Bus   |V| (pu)    Ángulo
+  1    1.0000     0.0000°
+  2    1.0000     9.6687°
+  3    1.0000     4.7711°
+  4    0.9870    -2.4066°
+  5    0.9755    -4.0173°
+  6    1.0034     1.9256°
+  7    0.9856     0.6215°
+  8    0.9962     3.7991°
+  9    0.9576    -4.3499°
+Generador 1 (slack): 71.95 MW, 24.07 Mvar
+Pérdidas: 4.955 MW
+
+=== Falla trifásica franca, prefalla del flujo de carga ===
+ Bus   |Zkk| (pu)   If (pu)    If (kA)   Scc (MVA)
+  1    0.0497      20.114      3.366     2011.4
+  2    0.0807      12.388      2.073     1238.8
+  3    0.1036       9.653      1.615      965.3
+  4    0.0770      12.825      2.146     1282.5
+  5    0.1192       8.185      1.370      818.5
+  6    0.1044       9.611      1.608      961.1
+  7    0.1126       8.755      1.465      875.5
+  8    0.0924      10.782      1.804     1078.2
+  9    0.1099       8.713      1.458      871.3
+
+=== Falla monofásica a-T en el bus 5 ===
+Z1 = 0.0312+0.1150j   Z0 = 0.0365+0.2083j  (pu)
+Ia = 6.513 pu = 1.090 kA   (la trifásica en el bus 5 da 1.370 kA)
+
+No encontré powerworld_buses.csv. Exporta los buses desde PowerWorld y vuelve a correr.</code></pre></div>
+        <div class="claves">
+          <div class="clave"><b>3.366 <small>kA</small></b><p>Es la falla trifásica más alta, en el bus 1, porque ahí está el generador más fuerte (X″ de 0.0608 pu) conectado directo.</p></div>
+          <div class="clave"><b>1.370 <small>kA</small></b><p>Es la más baja, en el bus 5. Ahí está la carga y queda lejos de los tres generadores.</p></div>
+          <div class="clave"><b>1.090 <small>kA</small></b><p>La monofásica en el bus 5 es menor que la trifásica, porque Z0 (0.208 pu de reactancia) es más grande que Z1 en ese bus.</p></div>
+          <div class="clave"><b>0.001 <small>pu</small></b><p>Es la diferencia máxima que se acepta en el flujo de carga entre PowerWorld y MATLAB con los mismos datos.</p></div>
+        </div>
+      </div>
+      <div id="comparar" style="margin-top:34px">
+        <h3>Comparar el CSV de PowerWorld</h3>
+        <p>En PowerWorld, en Run Mode, abre <b>Case Information › Buses</b>, deja las columnas <b>Number</b>, <b>PU Volt</b> y <b>Angle (Deg)</b> en ese orden, y guarda la tabla como CSV con el nombre <code>powerworld_buses.csv</code> en la misma carpeta del script. Al volver a correrlo imprime algo así:</p>
+        <div class="codigo consola" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Command Window</span></div>
+<pre><code>=== MATLAB contra PowerWorld ===
+ Bus   ΔV (pu)     Δángulo (°)
+  1    +0.00000    +0.0000
+  ...
+  9    +0.00004    -0.0012
+Coinciden: diferencia máxima 5.5e-05 pu</code></pre></div>
+        <p>Este ejemplo se armó con un archivo de prueba, no con una exportación real. Para las fallas, PowerWorld muestra la corriente por bus en la ventana de Fault Analysis; ahí basta con comparar contra la tabla de arriba, bus por bus.</p>
+      </div>
+    </section>
+
+    <section id="repaso" class="aparece">
+      <div class="repaso" id="r11">
+        <div class="antetitulo">Retroalimentación</div>
+        <h2>Preguntas de repaso</h2>
+        <p>Intenta contestar antes de abrir cada respuesta. Tu avance se guarda en este navegador.</p>
+        <div class="repaso-cabeza">
+          <div class="filtros" role="group" aria-label="Filtrar por tema">
+            <button type="button" data-tema="todas" aria-pressed="true">Todas</button>
+            <button type="button" data-tema="pw" aria-pressed="false">PowerWorld</button>
+            <button type="button" data-tema="falla" aria-pressed="false">Fallas</button>
+            <button type="button" data-tema="codigo" aria-pressed="false">El código</button>
+          </div>
+          <div class="avance"><span class="pista"><i></i></span><b>0 de 8</b><button type="button" class="reiniciar-avance boton claro chico" style="min-height:30px;padding:0 12px;font-size:12px">Reiniciar</button></div>
+        </div>
+        <div class="preguntas">
+          <details class="pregunta" data-tema="pw"><summary><span class="num">1</span><span>¿Por qué se compara primero el flujo y después las fallas?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque las fallas usan como prefalla las tensiones del flujo de carga. Si el flujo no coincide, la corriente de falla tampoco va a coincidir y no sabremos si el problema está en los datos de la red o en los datos de falla.</p></div></details>
+          <details class="pregunta" data-tema="pw"><summary><span class="num">2</span><span>¿Qué indica una diferencia grande en un solo bus?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Casi siempre un dato mal capturado en un elemento conectado a ese bus: una impedancia con el punto decimal recorrido, una carga en el bus equivocado o una B olvidada. Si la diferencia es pareja en todos los buses, suele ser la tensión del slack o la base.</p></div></details>
+          <details class="pregunta" data-tema="pw"><summary><span class="num">3</span><span>¿Por qué conviene usar PowerWorld si ya tenemos MATLAB?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque se ve la red: los flujos se animan sobre el diagrama, se pueden abrir interruptores con un clic y se notan las sobrecargas por color. Para explicar un resultado o revisar un caso rápido es muy práctico. MATLAB es mejor para automatizar, por ejemplo correr cientos de casos.</p></div></details>
+          <details class="pregunta" data-tema="falla"><summary><span class="num">4</span><span>¿Por qué la falla en el bus 1 es la más alta?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque el generador 1 tiene la X″ más baja, 0.0608 pu, y está conectado directo al bus 1. La Z<sub>kk</sub> de ese bus es la más chica de la red, 0.0497 pu, y la corriente es la tensión entre esa impedancia.</p></div></details>
+          <details class="pregunta" data-tema="falla"><summary><span class="num">5</span><span>¿Por qué los generadores no aportan corriente de secuencia cero?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque están del lado delta de sus transformadores. La delta no deja pasar corriente de secuencia cero hacia la línea: las tres corrientes iguales y en fase circulan dentro de la delta. Del lado de 345 kV el transformador sí aterriza el bus con su reactancia.</p></div></details>
+          <details class="pregunta" data-tema="falla"><summary><span class="num">6</span><span>¿Qué pasa con la corriente de falla si PowerWorld usa 1.0 pu de prefalla en lugar del flujo?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Cambia en proporción a la tensión. En el bus 5, que está en 0.9755 pu, la corriente subiría como 2.5 %. No es un error: es otro supuesto. Por eso hay que revisar las opciones antes de concluir que algo está mal.</p></div></details>
+          <details class="pregunta" data-tema="codigo"><summary><span class="num">7</span><span>¿Por qué se usa inv aquí si en el curso dijimos que mejor \?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque para las fallas necesitamos la diagonal completa de la Zbus, una Z<sub>kk</sub> por cada bus. Para resolver un solo sistema de ecuaciones sigue siendo mejor <code>\</code>; para obtener la Zbus completa se invierte la Ybus.</p></div></details>
+          <details class="pregunta" data-tema="codigo"><summary><span class="num">8</span><span>¿Qué hace sortrows en la comparación?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Ordena la tabla de PowerWorld por número de bus. PowerWorld puede exportar los buses en otro orden, y sin ordenar estaríamos restando el bus 3 de PowerWorld contra el bus 7 de MATLAB.</p></div></details>
+        </div>
+      </div>
+    </section>
+
+    <section id="ejercicios" class="aparece">
+      <div class="antetitulo">Para practicar</div>
+      <h2>¿Qué pasa si…?</h2>
+      <p>Primero piénsalo, luego abre la respuesta y pruébalo tú en MATLAB.</p>
+      <div class="ejercicios">
+        <details class="ejercicio"><summary><span class="letra">A</span><span>Se olvida poner la X″ del generador 2 en PowerWorld.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>Sin X″ el generador no aporta a la falla. En el script se simula con una X″ enorme: la falla en el bus 2 baja de 2.073 a 0.689 kA y en el bus 8 de 1.804 a 0.912 kA. El flujo de carga sale igual, porque ahí la X″ no se usa. Por eso un flujo correcto no garantiza fallas correctas.</p></div></details>
+        <details class="ejercicio"><summary><span class="letra">B</span><span>Se cambia el transformador 8-2 a conexión Yg–Yg.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>Si el neutro del generador 2 está aterrizado, el generador empieza a aportar corriente de secuencia cero, la Z0 de los buses cercanos baja y la falla monofásica sube. En el script se ve agregando la rama 8-2 a la red de secuencia cero y metiendo el bus 2 en la lista <code>alta</code>, con la X0 del generador hacia tierra.</p></div></details>
+        <details class="ejercicio"><summary><span class="letra">C</span><span>Las cargas se dejan fuera del cálculo de falla.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>Quita la línea <code>Y1 = Y1 + diag(Ycarga)</code> y vuelve a correr. Todas las corrientes bajan: la del bus 5 pasa de 1.370 a 1.255 kA, 8 % menos, porque las cargas son impedancias en paralelo que bajan la Z<sub>kk</sub>. Es otra de las opciones de Fault Analysis que hay que revisar antes de comparar.</p></div></details>
+        <details class="ejercicio"><summary><span class="letra">D</span><span>¿Cómo compararías también los flujos por las ramas?</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>Igual que los buses: en Case Information › Branches exportas desde, hacia, MW y Mvar, y comparas contra los flujos que calcula <code>nrCurso</code>. Hay que tener cuidado con el sentido: PowerWorld reporta los dos extremos de cada rama.</p></div></details>
+      </div>
+    </section>
+
+    <section id="comandos" class="aparece">
+      <div class="antetitulo">Para tener a la mano</div>
+      <h2>Comandos de esta sesión</h2>
+      <div class="glosario">
+        <input class="buscar" type="search" placeholder="Busca un comando o un tema, por ejemplo: csv" aria-label="Buscar comando">
+        <dl>
+          <div class="g"><dt>inv(Y1)</dt><dd>Matriz inversa. <i>En SEP:</i> la Zbus completa para sacar todos los Z<sub>kk</sub>.</dd></div>
+          <div class="g"><dt>diag(Ycarga)</dt><dd>Arma una matriz diagonal con un vector. <i>En SEP:</i> poner la admitancia de cada carga en su bus.</dd></div>
+          <div class="g"><dt>rad2deg(angle(V))</dt><dd>Ángulo en grados de un complejo. <i>En SEP:</i> el ángulo de tensión de cada bus.</dd></div>
+          <div class="g"><dt>exp(1j*2*pi/3)</dt><dd>El operador a. <i>En SEP:</i> pasar de componentes simétricas a fases.</dd></div>
+          <div class="g"><dt>Z0(alta, alta) = inv(...)</dt><dd>Invierte solo una parte de la matriz. <i>En SEP:</i> la red de secuencia cero conectada a tierra.</dd></div>
+          <div class="g"><dt>exist(archivo, 'file')</dt><dd>Revisa si un archivo existe. <i>En SEP:</i> saber si ya exportaste el CSV de PowerWorld.</dd></div>
+          <div class="g"><dt>dlmread(f, ',', 2, 0)</dt><dd>Lee números de un archivo de texto. <i>En SEP:</i> el CSV de PowerWorld sin sus encabezados.</dd></div>
+          <div class="g"><dt>sortrows(A, 1)</dt><dd>Ordena los renglones por una columna. <i>En SEP:</i> poner los buses en orden antes de comparar.</dd></div>
+        </dl>
+        <p class="vacio" hidden>No encontré ese comando en esta sesión.</p>
+      </div>
+
+      <div class="cierre" style="margin-top:56px">
+        <div class="antetitulo" style="color:var(--naranja)">Para cerrar</div>
+        <h2>Mismos datos, mismos resultados</h2>
+        <p>Con los mismos datos y los mismos supuestos, PowerWorld y MATLAB dan el mismo flujo y las mismas fallas. Cuando no coinciden, la diferencia dice dónde buscar: en un bus, en los datos de falla o en las opciones de prefalla. En la siguiente sesión usamos una IA para escribir código, y la revisamos con las mismas pruebas.</p>
+        <div class="esencial"><span>Primero el flujo, luego las fallas</span><span>Falla máxima: 3.366 kA en el bus 1</span><span>Monofásica en el bus 5: 1.090 kA</span><span>Revisar la prefalla en las opciones</span><span>PowerWorld solo en Windows</span></div>
+      </div>
+      <nav class="vecinos" aria-label="Otras sesiones">
+        <a href="../matpower/"><small>← Anterior · 10</small><b>MATPOWER</b></a>
+        <a class="sig" href="../ia-claude/"><small>Siguiente · 12 →</small><b>IA para programar y revisar</b></a>
+      </nav>
+    </section>
+
+  </article>
+</div>
+
+<footer class="pie">
+  <img src="../img/logo-epsol.png" alt="EPSOL">
+  <span>Curso MATLAB para Sistemas Eléctricos de Potencia · 2026</span>
+</footer>
+
+<script src="../assets/sitio.js"></script>
+</body>
+</html>

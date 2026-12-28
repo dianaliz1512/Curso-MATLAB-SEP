@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Detector de alta impedancia · Curso MATLAB para SEP</title>
+<meta name="description" content="Sesión 14 del curso de MATLAB para SEP: un detector de fallas de alta impedancia por 3.er armónico con criterios de energía y aleatoriedad, prueba contra un rectificador y registro en COMTRADE.">
+<meta name="theme-color" content="#F7F5F0">
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/estilo.css">
+<link rel="stylesheet" href="../assets/modulo.css">
+<style>.curva svg{width:100%;height:auto;display:block}.curva text{font:12px var(--mono);fill:#9DB3CC}.curva .eje{stroke:rgba(255,255,255,.14)}.curva .lim{stroke:#FF8A65;stroke-dasharray:6 5;stroke-width:1.5}.curva .tr{fill:none;stroke:var(--cian);stroke-width:2.6}.curva .tr2{fill:none;stroke:var(--naranja);stroke-width:2.2}.curva .pt{fill:var(--naranja);stroke:#fff;stroke-width:2}.nota{background:#FFF6EC;border-left:4px solid var(--naranja);border-radius:12px;padding:14px 18px;margin:18px 0;font-size:15px}.nota b{color:var(--naranja-2)}</style>
+</head>
+<body>
+<div class="progreso" aria-hidden="true"></div>
+
+<header class="barra">
+  <a class="marca" href="../inicio/"><img src="../img/logo-epsol.png" alt="EPSOL"><span>Curso MATLAB para SEP</span></a>
+  <nav aria-label="Navegación del curso">
+    <a href="index.html" class="opc">← 13</a>
+    <a href="../inicio/">Todos los temas</a>
+  </nav>
+</header>
+
+<div class="cabeza-mod">
+  <div class="numero" aria-hidden="true">14</div>
+  <div class="antetitulo aparece">Sesión 14 · Fallas de alta impedancia</div>
+  <h1 class="aparece" style="--retraso:.05s">Un detector por <span>3.er armónico</span></h1>
+  <p class="bajada aparece" style="--retraso:.1s">En la sesión 13 vimos que la corriente del arco tiene 3.er armónico y cambia de un ciclo a otro. Ahora armamos un detector con esas dos huellas, lo probamos contra una falla que se apaga y se prende, y contra un rectificador que también mete 3.er armónico pero sin ser falla.</p>
+  <div class="fichas aparece" style="--retraso:.15s">
+    <a class="ficha" href="sesion14_deteccion_alta_impedancia.m" download><small>CÓDIGO</small> sesion14_deteccion_alta_impedancia.m</a>
+    <a class="ficha" href="#simulador"><small>PRUEBA</small> Ajusta el detector</a>
+    <a class="ficha" href="index.html"><small>ANTES</small> Sesión 13: la falla</a>
+  </div>
+</div>
+
+<div class="cuerpo">
+  <aside class="indice" aria-label="En esta página">
+    <b>EN ESTA PÁGINA</b>
+    <ol>
+      <li><a href="#idea">La idea</a></li>
+      <li><a href="#logica">La lógica</a></li>
+      <li><a href="#comerciales">En los relevadores</a></li>
+      <li><a href="#simulador">Simulador</a></li>
+      <li><a href="#codigo">El código</a></li>
+      <li><a href="#resultados">Resultados</a></li>
+      <li><a href="#repaso">Repaso</a></li>
+      <li><a href="#ejercicios">¿Qué pasa si…?</a></li>
+      <li><a href="#comandos">Comandos</a></li>
+    </ol>
+  </aside>
+
+  <article>
+    <section id="idea" class="aparece">
+      <div class="antetitulo">Dos preguntas</div>
+      <h2>Qué tiene que ver el detector</h2>
+      <p>La magnitud de 3I0 no sirve, porque la falla y la carga tienen corrientes parecidas. Así que el detector se fija en dos cosas que la carga normal no hace:</p>
+      <div class="metodos">
+        <div class="metodo"><h3>Energía</h3><p>¿El 3.er armónico de 3I0 cambió de golpe contra su valor de los últimos segundos?</p><div class="formula">|I<sub>3</sub>(k) − I<sub>3,ref</sub>| &gt; umbral</div><p class="pro"><b>A favor:</b> la carga cambia despacio; la referencia la sigue.</p><p class="contra"><b>En contra:</b> un rectificador que entra también cambia el 3.º de golpe.</p></div>
+        <div class="metodo"><h3>Aleatoriedad</h3><p>¿Ese cambio es distinto de un ciclo al siguiente?</p><div class="formula">| ΔI<sub>3</sub>(k) − ΔI<sub>3</sub>(k−1) | &gt; umbral</div><p class="pro"><b>A favor:</b> el arco se apaga, se prende y nunca es igual.</p><p class="contra"><b>En contra:</b> hay que esperar varios ciclos para estar seguros.</p></div>
+      </div>
+      <p>El cambio se mide como <b>fasor</b>, no solo en magnitud: si el 3.º de la falla queda desfasado del de la carga, la resta vectorial lo nota aunque la magnitud total casi no cambie.</p>
+    </section>
+
+    <section id="logica" class="aparece">
+      <div class="antetitulo">Paso por paso</div>
+      <h2>La lógica, ciclo a ciclo</h2>
+      <div class="ruta-pasos" style="--n:5">
+        <div><b>Medir</b><span>En cada ciclo, la DFT de 64 muestras da la fundamental y el fasor del 3.er armónico de 3I0 (módulo 08).</span></div>
+        <div><b>Comparar</b><span>Se resta el fasor contra una referencia que es el promedio de los últimos 3 s.</span></div>
+        <div><b>Congelar</b><span>Si hay energía, la referencia no se mueve, para que la falla no se vuelva “normal”.</span></div>
+        <div><b>Contar</b><span>Se cuentan los ciclos que cumplen energía y aleatoriedad en el último segundo.</span></div>
+        <div><b>Alarmar</b><span>Con 15 ciclos o más dentro de ese segundo, da alarma. Disparar o solo avisar es decisión de cada empresa.</span></div>
+      </div>
+      <div class="nota"><b>Ojo:</b> los umbrales de este script son didácticos. Se eligieron para el ejemplo y no salen de ninguna norma ni de ningún fabricante.</div>
+    </section>
+
+    <section id="comerciales" class="aparece">
+      <div class="antetitulo">En campo</div>
+      <h2>Cómo lo hacen los relevadores</h2>
+      <p>Varios fabricantes tienen una función de alta impedancia en sus relevadores de alimentador. Usan la misma idea general de este script (armónicos, energía, aleatoriedad y conteo en el tiempo), pero cada uno con su propio algoritmo y sus propios ajustes, y casi siempre con más criterios: armónicos pares, inter-armónicos, la tendencia de la carga, o si la falla aparece después de un disparo y recierre.</p>
+      <p>Por eso este script no reproduce a ningún relevador en particular. Sirve para entender qué está midiendo el relevador y para generar un COMTRADE que se puede inyectar con la maleta, como en el módulo 05. Para ajustar uno real se usa la guía de su fabricante.</p>
+    </section>
+
+    <section id="simulador">
+      <div class="simulador aparece">
+        <div class="antetitulo" style="color:var(--naranja)">Pruébalo</div>
+        <h2>Ajusta el detector</h2>
+        <p>Aquí están los fasores del 3.er armónico de cada ciclo que calcula el script, para la falla y para el rectificador. Mueve los ajustes y mira si la falla da alarma y si el rectificador la da sin deber.</p>
+        <div class="sim-rejilla">
+          <div class="curva"><svg id="graf" viewBox="0 0 640 300" role="img" aria-label="Cambio del 3.er armónico ciclo a ciclo para la falla y el rectificador, con la línea del umbral"></svg></div>
+          <div class="mandos-sim">
+            <div class="control"><label for="cU">Umbral de energía <output id="oU"></output></label><input type="range" id="cU" min="0.2" max="3" step="0.1" value="1"></div>
+            <div class="control"><label for="cA">Umbral de aleatoriedad <output id="oA"></output></label><input type="range" id="cA" min="0" max="1.5" step="0.05" value="0.4"></div>
+            <div class="control"><label for="cC">Ciclos en 1 s para alarma <output id="oC"></output></label><input type="range" id="cC" min="5" max="60" step="1" value="15"></div>
+            <div class="lecturas">
+              <div class="lectura"><span>Falla · solo energía</span><b id="rFE"></b></div>
+              <div class="lectura" id="lF"><span>Falla · energía + aleatorio</span><b id="rFA"></b></div>
+              <div class="lectura" id="lRE"><span>Rectificador · solo energía</span><b id="rRE"></b></div>
+              <div class="lectura" id="lR"><span>Rectificador · energía + aleatorio</span><b id="rRA"></b></div>
+            </div>
+          </div>
+        </div>
+        <div class="sim-pie">
+          <span class="aviso" id="aviso" aria-live="polite"></span>
+          <button type="button" class="boton chico" id="reiniciar">Regresar al caso del script</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="codigo" class="aparece">
+      <div class="antetitulo">sesion14_deteccion_alta_impedancia.m</div>
+      <h2>El código, sección por sección</h2>
+      <div class="pestanas" role="tablist" aria-label="Secciones del código">
+        <button role="tab" aria-selected="true" aria-controls="p1" id="b1">1 · Señales</button>
+        <button role="tab" aria-selected="false" aria-controls="p2" id="b2" tabindex="-1">2 · Detector</button>
+        <button role="tab" aria-selected="false" aria-controls="p3" id="b3" tabindex="-1">3 · Correr los casos</button>
+        <button role="tab" aria-selected="false" aria-controls="p4" id="b4" tabindex="-1">4 · COMTRADE</button>
+      </div>
+
+      <div class="panel-cod" role="tabpanel" id="p1" aria-labelledby="b1">
+        <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 1. SEÑALES</span></div>
+<pre><code>f = 60;  w = 2*<span class="k">pi</span>*f;  N = 64;  fs = N*f;  Ts = 1/fs;
+T = 10;  t = (0:<span class="k">round</span>(T*fs)-1)*Ts;  nc = <span class="k">numel</span>(t)/N;
+Vf = 23e3/<span class="k">sqrt</span>(3);  v = <span class="k">sqrt</span>(2)*Vf*sin(w*t);
+<span class="k">rng</span>(11);
+<span class="c">% Desbalance normal: 8 A de fundamental y 1.2 A de 3.er armónico que cambian despacio</span>
+lenta = 1 + 0.05*sin(2*<span class="k">pi</span>*0.1*t);
+i_carga = lenta .* (<span class="k">sqrt</span>(2)*8*sin(w*t - 0.5) + <span class="k">sqrt</span>(2)*1.2*sin(3*w*t + 0.8));
+<span class="c">% Falla de alta impedancia desde t = 2 s; el arco se apaga en 30 % de los ciclos</span>
+Vp = 5000; Vn = 6000; Rp = 450; Rn = 500;
+semi = <span class="k">floor</span>(t*2*f) + 1;   kp = 1 + 0.10*(2*<span class="k">rand</span>(1, <span class="k">max</span>(semi)) - 1);
+ciclo = <span class="k">floor</span>(t*f) + 1;    prende = <span class="k">rand</span>(1, <span class="k">max</span>(ciclo)) &gt; 0.30;
+i_aat = <span class="k">zeros</span>(<span class="k">size</span>(t));    pos = v &gt; Vp;   neg = v &lt; -Vn;
+i_aat(pos) = (v(pos) - Vp)./(Rp*kp(semi(pos)));
+i_aat(neg) = (v(neg) + Vn)./(Rn*kp(semi(neg)));
+i_aat = i_aat .* (t &gt;= 2) .* prende(ciclo);
+<span class="c">% Rectificador de 6 pulsos visto en 3I0: 3.er armónico fijo de 2.5 A desde t = 2 s</span>
+i_rect = (t &gt;= 2) .* <span class="k">sqrt</span>(2)*2.5 .* sin(3*w*t + 1.9);
+
+caso.falla = i_carga + i_aat;
+caso.rectificador = i_carga + i_rect;</code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Arma 10 s de 3I0 con 64 muestras por ciclo. La carga tiene 8 A de desbalance y 1.2 A de 3.er armónico que cambian despacio. Desde t = 2 s se suma la falla de la sesión 13, que se apaga en 30 % de los ciclos. El otro caso suma un rectificador con 2.5 A fijos de 3.er armónico.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>El rectificador es la prueba de seguridad: también mete 3.er armónico de golpe, igual que la falla, pero es estable. Un buen detector no debe dar alarma con él.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p><code>prende(ciclo)</code> le dice a cada muestra si el arco de su ciclo está prendido. Los dos casos se guardan en una estructura <code>caso</code> para recorrerlos con <code>fieldnames</code>.</p></div>
+        </div>
+      </div>
+
+      <div class="panel-cod" role="tabpanel" id="p2" aria-labelledby="b2" hidden>
+        <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>function r = detectorAAT(x, N, p)</span></div>
+<pre><code><span class="k">function</span> r = detectorAAT(x, N, p)
+<span class="c">% Mide fundamental y 3.er armónico de cada ciclo y aplica la lógica de conteo</span>
+    nc = <span class="k">floor</span>(<span class="k">numel</span>(x)/N);  n = 0:N-1;
+    e1 = <span class="k">exp</span>(-1j*2*<span class="k">pi</span>*n/N);  e3 = <span class="k">exp</span>(-1j*2*<span class="k">pi</span>*3*n/N);
+    I1 = <span class="k">zeros</span>(1,nc);  I3 = <span class="k">zeros</span>(1,nc);
+    <span class="k">for</span> k = 1:nc
+        s = x((k-1)*N + (1:N));
+        I1(k) = <span class="k">abs</span>(2/N*<span class="k">sum</span>(s.*e1))/<span class="k">sqrt</span>(2);          <span class="c">% rms de la fundamental</span>
+        I3(k) = 2/N*<span class="k">sum</span>(s.*e3)/<span class="k">sqrt</span>(2);               <span class="c">% fasor rms del 3.er armónico</span>
+    <span class="k">end</span>
+    ref = <span class="k">zeros</span>(1,nc);  dI3 = <span class="k">zeros</span>(1,nc);  ok = <span class="k">false</span>(1,nc);  okE = <span class="k">false</span>(1,nc);
+    ref(1) = I3(1);
+    <span class="k">for</span> k = 2:nc
+        dI3(k) = <span class="k">abs</span>(I3(k) - ref(k-1));                <span class="c">% cambio vectorial contra la referencia</span>
+        energia = dI3(k) &gt; p.umbral;
+        aleat   = <span class="k">abs</span>(dI3(k) - dI3(k-1)) &gt; p.alea;
+        okE(k) = energia;   ok(k) = energia &amp;&amp; aleat;
+        a = 1/p.memoria;                               <span class="c">% la referencia sigue despacio a la carga</span>
+        <span class="k">if</span> ~energia, ref(k) = (1-a)*ref(k-1) + a*I3(k); <span class="k">else</span>, ref(k) = ref(k-1); <span class="k">end</span>
+    <span class="k">end</span>
+    n  = movsum_(ok,  p.ventana);  nE = movsum_(okE, p.ventana);
+    r.I1 = I1;  r.dI3 = dI3;  r.n = n;
+    r.tAlarma      = primerTiempo(n  &gt;= p.cuenta);
+    r.tSoloEnergia = primerTiempo(nE &gt;= p.cuenta);
+<span class="k">end</span></code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Saca de cada ciclo la fundamental y el fasor del 3.er armónico. Calcula el cambio contra la referencia, revisa los dos criterios, actualiza la referencia solo si no hay energía y cuenta los ciclos que cumplen en el último segundo.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Es la lógica de la sección anterior. Devuelve dos tiempos: cuándo daría alarma con solo el criterio de energía y cuándo con los dos criterios. La comparación entre los dos es la lección de la sesión.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>La referencia se actualiza con un promedio exponencial: <code>(1-a)*ref + a*I3</code> con <code>a = 1/180</code>, que equivale a unos 3 s de memoria. <code>movsum_</code> suma los últimos 60 valores con <code>cumsum</code>, para no depender de la versión de MATLAB.</p></div>
+        </div>
+      </div>
+
+      <div class="panel-cod" role="tabpanel" id="p3" aria-labelledby="b3" hidden>
+        <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 2 y 3. DETECTOR CICLO A CICLO</span></div>
+<pre><code>p.umbral   = 1.0;     <span class="c">% A: cambio mínimo del 3.er armónico contra la referencia</span>
+p.alea     = 0.4;     <span class="c">% A: cambio mínimo entre un ciclo y el siguiente</span>
+p.ventana  = 60;      <span class="c">% ciclos (1 s) para contar</span>
+p.cuenta   = 15;      <span class="c">% ciclos que deben cumplir dentro de la ventana</span>
+p.memoria  = 180;     <span class="c">% ciclos (3 s) del promedio de referencia</span>
+p.IpN      = 60;      <span class="c">% arranque del 51N del alimentador, A primarios</span>
+
+nombres = <span class="k">fieldnames</span>(caso);
+<span class="k">for</span> c = 1:<span class="k">numel</span>(nombres)
+    x = caso.(nombres{c});
+    r = detectorAAT(x, N, p);
+    <span class="k">fprintf</span>('=== Caso: %s ===\n', nombres{c});
+    <span class="k">fprintf</span>('3I0 máximo por ciclo: %.1f A rms  (51N arranca en %.0f A: %s)\n', ...
+            <span class="k">max</span>(r.I1), p.IpN, siNo(<span class="k">max</span>(r.I1) &gt; p.IpN));
+    <span class="k">if</span> isnan(r.tSoloEnergia), <span class="k">fprintf</span>('Solo energía:        no da alarma\n');
+    <span class="k">else</span>, <span class="k">fprintf</span>('Solo energía:        alarma en t = %.2f s\n', r.tSoloEnergia); <span class="k">end</span>
+    <span class="k">if</span> isnan(r.tAlarma), <span class="k">fprintf</span>('Energía + aleatorio: no da alarma\n\n');
+    <span class="k">else</span>, <span class="k">fprintf</span>('Energía + aleatorio: alarma en t = %.2f s\n\n', r.tAlarma); <span class="k">end</span>
+    res.(nombres{c}) = r;
+<span class="k">end</span></code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Guarda los ajustes en la estructura <code>p</code>, pasa los dos casos por el detector e imprime si el 51N arranca y cuándo daría alarma con cada criterio.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>El 51N del alimentador sigue en 60 A, como en la sesión 13. Con ninguno de los dos casos arranca, así que todo depende del detector.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p><code>caso.(nombres{c})</code> lee un campo de la estructura con su nombre guardado en texto. <code>isnan</code> revisa si el tiempo de alarma quedó vacío.</p></div>
+        </div>
+      </div>
+
+      <div class="panel-cod" role="tabpanel" id="p4" aria-labelledby="b4" hidden>
+        <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 5. COMTRADE DE LA FALLA</span></div>
+<pre><code>guardarComtrade('aat_23kV', t, [v; caso.falla], {'VA', '3I0'}, {'V', 'A'}, fs);
+<span class="k">fprintf</span>('Se guardaron aat_23kV.cfg y aat_23kV.dat (%d muestras, %d por ciclo)\n', <span class="k">numel</span>(t), N);
+
+<span class="k">function</span> guardarComtrade(nombre, t, datos, canales, unidades, fs)
+<span class="c">% COMTRADE ASCII (IEEE C37.111-1999), la misma estructura del módulo 05</span>
+    nCh = <span class="k">size</span>(datos,1);  ns = <span class="k">numel</span>(t);
+    a = <span class="k">max</span>(<span class="k">abs</span>(datos), [], 2)/32000;  a(a == 0) = 1;   <span class="c">% factor de escala por canal</span>
+    fid = <span class="k">fopen</span>([nombre '.cfg'], 'w');
+    <span class="k">fprintf</span>(fid, 'EPSOL_CURSO_MATLAB,AAT,1999\n%d,%dA,0D\n', nCh, nCh);
+    <span class="k">for</span> k = 1:nCh
+        <span class="k">fprintf</span>(fid, '%d,%s,,,%s,%.9g,0,0,-32767,32767,1,1,P\n', k, canales{k}, unidades{k}, a(k));
+    <span class="k">end</span>
+    <span class="k">fprintf</span>(fid, '60\n1\n%g,%d\n', fs, ns);
+    <span class="k">fprintf</span>(fid, '01/01/2026,00:00:00.000000\n01/01/2026,00:00:02.000000\nASCII\n1\n');
+    <span class="k">fclose</span>(fid);
+    M = [(1:ns)' <span class="k">round</span>(t(:)*1e6) <span class="k">round</span>(datos'./a')];
+    <span class="k">dlmwrite</span>([nombre '.dat'], M, 'precision', '%d');
+<span class="k">end</span></code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Guarda la tensión de fase y 3I0 de la falla en un COMTRADE ASCII: el archivo .cfg con la descripción de los canales y el .dat con las muestras.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Con este archivo se puede inyectar la falla al relevador real con la maleta de pruebas y ver si su función de alta impedancia la detecta. Es la misma estructura del módulo 05.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>Cada canal se escala para que su valor máximo quede en 32 000, dentro del rango de 16 bits. <code>dlmwrite</code> con <code>%d</code> escribe enteros sin decimales.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultados" class="aparece">
+      <div class="antetitulo">Lo que imprime MATLAB</div>
+      <h2>Resultados</h2>
+      
+      <div class="dos">
+        <div class="codigo consola" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Command Window</span></div>
+<pre><code>=== Caso: falla ===
+3I0 máximo por ciclo: 27.1 A rms  (51N arranca en 60 A: no)
+Solo energía:        alarma en t = 2.37 s
+Energía + aleatorio: alarma en t = 2.83 s
+
+=== Caso: rectificador ===
+3I0 máximo por ciclo: 8.4 A rms  (51N arranca en 60 A: no)
+Solo energía:        alarma en t = 2.25 s
+Energía + aleatorio: no da alarma
+
+Se guardaron aat_23kV.cfg y aat_23kV.dat (38400 muestras, 64 por ciclo)</code></pre></div>
+        <div class="claves">
+          <div class="clave"><b>27.1 <small>A rms</small></b><p>Es lo más alto que llega 3I0 en un ciclo con la falla. El 51N de 60 A nunca arranca.</p></div>
+          <div class="clave"><b>2.83 <small>s</small></b><p>Con energía y aleatoriedad, la falla da alarma 0.83 s después de empezar.</p></div>
+          <div class="clave"><b>2.25 <small>s</small></b><p>Con solo energía, el rectificador da alarma. Sería un disparo en falso.</p></div>
+          <div class="clave"><b>no <small>alarma</small></b><p>Con los dos criterios, el rectificador no da alarma: su 3.er armónico es estable.</p></div>
+        </div>
+      </div>
+<p style="margin-top:20px">El script también dibuja tres gráficas: 3I0, el cambio del 3.º de cada ciclo con el umbral, y la cuenta en el último segundo. No se pudieron revisar aquí; al correrlo en MATLAB salen en una sola figura.</p>
+    </section>
+
+    <section id="repaso" class="aparece">
+      <div class="repaso" id="r14">
+        <div class="antetitulo">Retroalimentación</div>
+        <h2>Preguntas de repaso</h2>
+        <p>Intenta contestar antes de abrir cada respuesta. Tu avance se guarda en este navegador.</p>
+        <div class="repaso-cabeza">
+          <div class="filtros" role="group" aria-label="Filtrar por tema">
+            <button type="button" data-tema="todas" aria-pressed="true">Todas</button>
+            <button type="button" data-tema="logica" aria-pressed="false">La lógica</button>
+            <button type="button" data-tema="ajustes" aria-pressed="false">Ajustes</button>
+            <button type="button" data-tema="codigo" aria-pressed="false">El código</button>
+          </div>
+          <div class="avance"><span class="pista"><i></i></span><b>0 de 8</b><button type="button" class="reiniciar-avance boton claro chico" style="min-height:30px;padding:0 12px;font-size:12px">Reiniciar</button></div>
+        </div>
+        <div class="preguntas">
+          <details class="pregunta" data-tema="logica"><summary><span class="num">1</span><span>¿Por qué el detector no usa la magnitud de 3I0?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque la falla y el desbalance normal tienen corrientes del mismo tamaño. En el ejemplo, la falla nunca pasa de 27 A rms y el desbalance ya trae 8 A. El detector usa lo que la carga no tiene: un cambio brusco del 3.er armónico que además es aleatorio.</p></div></details>
+          <details class="pregunta" data-tema="logica"><summary><span class="num">2</span><span>¿Para qué se congela la referencia cuando hay energía?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Para que la falla no se vuelva parte de lo “normal”. Si la referencia siguiera a la falla, a los pocos segundos el cambio sería cero y el detector dejaría de contar.</p></div></details>
+          <details class="pregunta" data-tema="logica"><summary><span class="num">3</span><span>¿Por qué con solo energía el rectificador da alarma?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque al entrar mete 2.5 A de 3.er armónico de golpe. El cambio contra la referencia pasa el umbral en todos los ciclos. Lo que lo distingue de la falla es que ese cambio es igual en cada ciclo, y eso lo detecta el criterio de aleatoriedad.</p></div></details>
+          <details class="pregunta" data-tema="ajustes"><summary><span class="num">4</span><span>¿Qué pasa si el umbral de energía se sube mucho?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Ni la falla ni el rectificador dan alarma: con 3 A no hay alarma en ningún caso. El detector se vuelve seguro pero ya no ve la falla.</p></div></details>
+          <details class="pregunta" data-tema="ajustes"><summary><span class="num">5</span><span>¿Para qué sirve contar ciclos en una ventana en vez de alarmar al primero?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Para no alarmar con un solo ciclo raro, por ejemplo al conectar una carga. Al pedir 15 ciclos dentro de 1 s, solo alarma algo que se repite. A cambio, la alarma tarda más.</p></div></details>
+          <details class="pregunta" data-tema="ajustes"><summary><span class="num">6</span><span>¿Por qué la memoria de la referencia es de 3 s?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque tiene que ser más lenta que la falla y más rápida que los cambios normales de la carga a lo largo del día. Con muy poca memoria la referencia seguiría a la falla; con demasiada, cualquier cambio normal de la carga parecería energía.</p></div></details>
+          <details class="pregunta" data-tema="codigo"><summary><span class="num">7</span><span>¿Qué hace la estructura p?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Guarda todos los ajustes del detector en un solo lugar, igual que los ajustes de un relevador. Así se le pasan a la función con un solo argumento y se cambian sin tocar la lógica.</p></div></details>
+          <details class="pregunta" data-tema="codigo"><summary><span class="num">8</span><span>¿Por qué el COMTRADE se escala a 32 000?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque los valores del .dat son enteros de 16 bits, de −32 767 a 32 767. Con el factor de escala de cada canal, el programa que lo lee recupera los valores en volts y amperes.</p></div></details>
+        </div>
+      </div>
+    </section>
+
+    <section id="ejercicios" class="aparece">
+      <div class="antetitulo">Para practicar</div>
+      <h2>¿Qué pasa si…?</h2>
+      <p>Primero piénsalo, luego abre la respuesta y pruébalo tú en MATLAB.</p>
+      <div class="ejercicios">
+        <details class="ejercicio"><summary><span class="letra">A</span><span>El umbral de energía sube de 1 a 3 A.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>Ninguno de los dos casos da alarma, ni con solo energía ni con los dos criterios. El rectificador ya no molesta, pero la falla tampoco se ve.</p><button type="button" class="boton chico claro" data-caso='{"U":3}' data-ir="simulador">Probar en el simulador</button></div></details>
+        <details class="ejercicio"><summary><span class="letra">B</span><span>Se piden 40 ciclos en 1 s en vez de 15.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>Con los dos criterios la falla ya no da alarma, porque el arco no cumple la aleatoriedad en tantos ciclos. Con solo energía, el rectificador sigue dando alarma, en 2.67 s. Pedir más ciclos no arregla la seguridad y sí quita sensibilidad.</p><button type="button" class="boton chico claro" data-caso='{"C":40}' data-ir="simulador">Probar en el simulador</button></div></details>
+        <details class="ejercicio"><summary><span class="letra">C</span><span>El umbral de aleatoriedad baja de 0.4 a 0.15 A.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>La falla da alarma antes, en 2.50 s en vez de 2.83 s, y el rectificador sigue sin alarma, porque su 3.er armónico no cambia nada de un ciclo a otro.</p><button type="button" class="boton chico claro" data-caso='{"A":0.15}' data-ir="simulador">Probar en el simulador</button></div></details>
+        <details class="ejercicio"><summary><span class="letra">D</span><span>El arco se apaga en 70 % de los ciclos en vez de 30 %.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>La falla da alarma mucho después, en 6.83 s, porque hay menos ciclos con arco para contar. Se prueba cambiando 0.30 por 0.70 en la sección 1.</p></div></details>
+        <details class="ejercicio"><summary><span class="letra">E</span><span>El arco nunca se apaga.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>Con los ajustes del script, la falla ya no da alarma con los dos criterios: sin apagarse, el arco cambia menos de un ciclo a otro. Con el umbral de aleatoriedad en 0.15 A vuelve a dar alarma, en 2.47 s. Se prueba cambiando 0.30 por −1 en la sección 1.</p></div></details>
+      </div>
+    </section>
+
+    <section id="comandos" class="aparece">
+      <div class="antetitulo">Para tener a la mano</div>
+      <h2>Comandos de esta sesión</h2>
+      <div class="glosario">
+        <input class="buscar" type="search" placeholder="Busca un comando o un tema, por ejemplo: movsum" aria-label="Buscar comando">
+        <dl>
+          <div class="g"><dt>exp(-1j*2*pi*3*n/N)</dt><dd>Vector de giro para la DFT. <i>En SEP:</i> el fasor del 3.er armónico de cada ciclo.</dd></div>
+          <div class="g"><dt>abs(I3(k) - ref)</dt><dd>Magnitud de la resta de dos complejos. <i>En SEP:</i> el cambio vectorial del 3.er armónico.</dd></div>
+          <div class="g"><dt>(1-a)*ref + a*I3</dt><dd>Promedio exponencial. <i>En SEP:</i> una referencia que sigue despacio a la carga.</dd></div>
+          <div class="g"><dt>cumsum</dt><dd>Suma acumulada. <i>En SEP:</i> contar ciclos en una ventana sin un for.</dd></div>
+          <div class="g"><dt>find(cond, 1)</dt><dd>Primer índice que cumple. <i>En SEP:</i> el primer ciclo con alarma.</dd></div>
+          <div class="g"><dt>fieldnames(caso)</dt><dd>Nombres de los campos de una estructura. <i>En SEP:</i> recorrer los dos casos.</dd></div>
+          <div class="g"><dt>caso.(nombre)</dt><dd>Campo con nombre dinámico. <i>En SEP:</i> leer el caso que toca en el for.</dd></div>
+          <div class="g"><dt>isnan</dt><dd>Revisa si un valor es NaN. <i>En SEP:</i> saber si hubo alarma.</dd></div>
+          <div class="g"><dt>fopen · fprintf · fclose</dt><dd>Escribir un archivo de texto. <i>En SEP:</i> el .cfg del COMTRADE.</dd></div>
+          <div class="g"><dt>dlmwrite(..., "precision", "%d")</dt><dd>Escribe una matriz en texto. <i>En SEP:</i> el .dat del COMTRADE con enteros.</dd></div>
+        </dl>
+        <p class="vacio" hidden>No encontré ese comando en esta sesión.</p>
+      </div>
+
+      <div class="cierre" style="margin-top:56px">
+        <div class="antetitulo" style="color:var(--naranja)">Para cerrar</div>
+        <h2>Dos criterios mejor que uno</h2>
+        <p>Con solo el criterio de energía, el detector ve la falla pero también dispara con un rectificador. Al agregar la aleatoriedad, la falla sigue dando alarma y el rectificador ya no. Cada ajuste mueve el equilibrio entre ver la falla y no disparar en falso, igual que en cualquier protección. El COMTRADE queda listo para probar un relevador real.</p>
+        <div class="esencial"><span>El 51N no arranca: 27 A</span><span>Energía sola: falso disparo</span><span>Energía + aleatorio: 2.83 s</span><span>La referencia se congela</span><span>COMTRADE para la maleta</span></div>
+      </div>
+      <nav class="vecinos" aria-label="Otras sesiones">
+        <a href="index.html"><small>← Anterior · 13</small><b>La falla que el 51N no ve</b></a>
+        <a class="sig" href="../coordinacion-aislamiento/"><small>Siguiente · 15 →</small><b>Fundamentos de coordinación de aislamiento</b></a>
+      </nav>
+    </section>
+
+  </article>
+</div>
+
+<footer class="pie">
+  <img src="../img/logo-epsol.png" alt="EPSOL">
+  <span>Curso MATLAB para Sistemas Eléctricos de Potencia · 2026</span>
+</footer>
+
+<script src="../assets/sitio.js"></script>
+<script>
+{
+
+const $ = id => document.getElementById(id);
+function curva(svg, op) {
+  // op: {xs, series:[{ys, cls}], xMin, xMax, yMin, yMax, logY, lims:[{y, txt}], pt:{x, y}, xt, yt, xEt, yEt}
+  const W = 640, H = 300, iz = 60, de = 16, ar = 16, ab = 40;
+  const ly = v => op.logY ? Math.log10(Math.max(v, 1e-9)) : v;
+  const y0 = ly(op.yMin), y1 = ly(op.yMax);
+  const X = x => iz + (x - op.xMin) / (op.xMax - op.xMin) * (W - iz - de);
+  const Y = y => ar + (y1 - Math.min(y1, Math.max(y0, ly(y)))) / (y1 - y0) * (H - ar - ab);
+  let s = '';
+  (op.yt || []).forEach(v => { s += `<line class="eje" x1="${iz}" x2="${W - de}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${iz - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`; });
+  (op.xt || []).forEach(v => { s += `<text x="${X(v)}" y="${H - 18}" text-anchor="middle">${v}</text>`; });
+  s += `<text x="${(iz + W - de) / 2}" y="${H - 2}" text-anchor="middle">${op.xEt}</text>`;
+  s += `<text x="14" y="${ar + 4}" transform="rotate(-90 14 ${ar + 4})" text-anchor="end">${op.yEt}</text>`;
+  (op.lims || []).forEach(l => { s += `<line class="lim" x1="${iz}" x2="${W - de}" y1="${Y(l.y)}" y2="${Y(l.y)}"/><text x="${W - de}" y="${Y(l.y) - 6}" text-anchor="end" style="fill:#FFB199">${l.txt}</text>`; });
+  op.series.forEach(se => { s += `<path class="${se.cls}" d="${op.xs.map((x, k) => (k ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(se.ys[k]).toFixed(1)).join(' ')}"/>`; });
+  if (op.pt) s += `<circle class="pt" r="6" cx="${X(op.pt.x)}" cy="${Y(op.pt.y)}"/>`;
+  svg.innerHTML = s;
+}
+function casos(poner) {
+  document.querySelectorAll('[data-caso]').forEach(b => b.addEventListener('click', () => {
+    poner(JSON.parse(b.dataset.caso));
+    $(b.dataset.ir).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
+}
+
+const D = {"f":[[0.8612,0.8617,0.8621,0.8626,0.863,0.8635,0.8639,0.8644,0.8648,0.8653,0.8657,0.8662,0.8666,0.8671,0.8675,0.8679,0.8684,0.8688,0.8693,0.8697,0.8702,0.8706,0.871,0.8715,0.8719,0.8723,0.8728,0.8732,0.8736,0.8741,0.8745,0.8749,0.8753,0.8758,0.8762,0.8766,0.877,0.8774,0.8779,0.8783,0.8787,0.8791,0.8795,0.8799,0.8803,0.8807,0.8811,0.8815,0.8819,0.8823,0.8827,0.8831,0.8835,0.8838,0.8842,0.8846,0.885,0.8853,0.8857,0.8861,0.8864,0.8868,0.8872,0.8875,0.8879,0.8882,0.8886,0.8889,0.8892,0.8896,0.8899,0.8902,0.8906,0.8909,0.8912,0.8915,0.8918,0.8922,0.8925,0.8928,0.8931,0.8934,0.8937,0.8939,0.8942,0.8945,0.8948,0.8951,0.8953,0.8956,0.8959,0.8961,0.8964,0.8966,0.8969,0.8971,0.8974,0.8976,0.8978,0.8981,0.8983,0.8985,0.8987,0.8989,0.8991,0.8994,0.8996,0.8997,0.8999,0.9001,0.9003,0.9005,0.9007,0.9008,0.901,0.9011,0.9013,0.9015,0.9016,0.9017,0.9019,0.902,0.9021,0.9023,0.9024,0.9025,0.9026,0.9027,0.9028,0.9029,0.903,0.9031,0.9032,0.9033,0.9033,0.9034,0.9035,0.9035,0.9036,0.9036,0.9037,0.9037,0.9037,0.9038,0.9038,0.9038,0.9038,0.9039,0.9039,0.9039,0.9039,0.9039,0.9038,0.9038,0.9038,0.9038,0.9038,0.9037,0.9037,0.9036,0.9036,0.9035,0.9035,0.9034,0.9033,0.9033,0.9032,0.9031,0.903,0.9029,0.9028,0.9027,0.9026,0.9025,0.9024,0.9023,0.9022,0.9021,0.9019,0.9018,0.9016,0.9015,0.9013,0.9012,0.901,0.9009,0.9007,0.9005,0.9004,0.9002,0.9,0.8998,0.8996,0.8994,0.8992,0.899,0.8988,0.8986,0.8984,0.8981,0.8979,0.8977,0.8974,0.8972,0.897,0.8967,0.8965,0.8962,0.8959,0.8957,0.8954,0.8952,0.8949,0.8946,0.8943,0.894,0.8937,0.8935,0.8932,0.8929,0.8926,0.8922,0.8919,0.8916,0.8913,0.891,0.8907,0.8903,0.89,0.8897,0.8893,0.889,0.8887,0.8883,0.888,0.8876,0.8873,0.8869,0.8865,0.8862,0.8858,0.8854,0.8851,0.8847,0.8843,0.8839,0.8836,0.8832,0.8828,0.8824,0.882,0.8816,0.8812,0.8808,0.8804,0.88,0.8796,0.8792,0.8788,0.8784,0.878,0.8776,0.8772,0.8767,0.8763,0.8759,0.8755,0.875,0.8746,0.8742,0.8738,0.8733,0.8729,0.8725,0.872,0.8716,0.8712,0.8707,0.8703,0.8698,0.8694,0.869,0.8685,0.8681,0.8676,0.8672,0.8667,0.8663,0.8658,0.8654,0.8649,0.8645,0.864,0.8636,0.8631,0.8627,0.8622,0.8618,0.8613,0.8609,0.8604,0.86,0.8595,0.8591,0.8586,0.8582,0.8577,0.8573,0.8568,0.8564,0.8559,0.8555,0.8551,0.8546,0.8542,0.8537,0.8533,0.8528,0.8524,0.8519,0.8515,0.8511,0.8506,0.8502,0.8498,0.8493,0.8489,0.8484,0.848,0.8476,0.8472,0.8467,0.8463,0.8459,0.8455,0.845,0.8446,0.8442,0.8438,0.8434,0.843,0.8426,0.8422,0.8417,0.8413,0.8409,0.8405,0.8401,0.8398,0.8394,0.839,0.8386,0.8382,0.8378,0.8374,0.8371,0.8367,0.8363,0.8359,0.8356,0.8352,0.8349,0.8345,0.8341,0.8338,0.8334,0.8331,0.8328,0.8324,0.8321,0.8317,0.8314,0.8311,0.8308,0.8304,0.8301,0.8298,0.8295,0.8292,0.8289,0.8286,0.8283,0.828,0.8277,0.8274,0.8271,0.8269,0.8266,0.8263,0.826,0.8258,0.8255,0.8253,0.825,0.8248,0.8245,0.8243,0.824,0.8238,0.8236,0.8234,0.8231,0.8229,0.8227,0.8225,0.8223,0.8221,0.8219,0.8217,0.8215,0.8214,0.8212,0.821,0.8208,0.8207,0.8205,0.8204,0.8202,0.8201,0.8199,0.8198,0.8196,0.8195,0.8194,0.8193,0.8192,0.819,0.8189,0.8188,0.8187,0.8186,0.8186,0.8185,0.8184,0.8183,0.8183,0.8182,0.8181,0.8181,0.818,0.818,0.8179,0.8179,0.8179,0.8178,0.8178,0.8178,0.8178,0.8178,0.8178,0.8178,0.8178,0.8178,0.8178,0.8178,0.8179,0.8179,0.8179,0.818,0.818,0.8181,0.8181,0.8182,0.8182,0.8183,0.8184,0.8185,0.8185,0.8186,0.8187,0.8188,0.8189,0.819,0.8191,0.8192,0.8194,0.8195,0.8196,0.8197,0.8199,0.82,0.8202,0.8203,0.8205,0.8206,0.8208,0.821,0.8211,0.8213,0.8215,0.8217,0.8219,0.822,0.8222,0.8224,0.8227,0.8229,0.8231,0.8233,0.8235,0.8237,0.824,0.8242,0.8245,0.8247,0.8249,0.8252,0.8254,0.8257,0.826,0.8262,0.8265,0.8268,0.8271,0.8273,0.8276,0.8279,0.8282,0.8285,0.8288,0.8291,0.8294,0.8297,0.83,0.8303,0.8307,0.831,0.8313,0.8316,0.832,0.8323,0.8327,0.833,0.8333,0.8337,0.834,0.8344,0.8348,0.8351,0.8355,0.8358,0.8362,0.8366,0.837,0.8373,0.8377,0.8381,0.8385,0.8389,0.8393,0.8396,0.84,0.8404,0.8408,0.8412,0.8416,0.842,0.8424,0.8429,0.8433,0.8437,0.8441,0.8445,0.8449,0.8453,0.8458,0.8462,0.8466,0.847,0.8475,0.8479,0.8483,0.8488,0.8492,0.8496,0.8501,0.8505,0.8509,0.8514,0.8518,0.8523,0.8527,0.8531,0.8536,0.854,0.8545,0.8549,0.8554,0.8558,0.8563,0.8567,0.8572,0.8576,0.8581,0.8585,0.859,0.8594,0.8599,0.8603,0.8608],[-0.8365,-0.8369,-0.8374,-0.8378,-0.8382,-0.8387,-0.8391,-0.8396,-0.84,-0.8404,-0.8409,-0.8413,-0.8417,-0.8422,-0.8426,-0.843,-0.8435,-0.8439,-0.8443,-0.8447,-0.8452,-0.8456,-0.846,-0.8465,-0.8469,-0.8473,-0.8477,-0.8481,-0.8486,-0.849,-0.8494,-0.8498,-0.8502,-0.8506,-0.851,-0.8514,-0.8518,-0.8523,-0.8527,-0.8531,-0.8535,-0.8539,-0.8542,-0.8546,-0.855,-0.8554,-0.8558,-0.8562,-0.8566,-0.857,-0.8573,-0.8577,-0.8581,-0.8585,-0.8588,-0.8592,-0.8596,-0.8599,-0.8603,-0.8606,-0.861,-0.8613,-0.8617,-0.862,-0.8624,-0.8627,-0.863,-0.8634,-0.8637,-0.864,-0.8643,-0.8647,-0.865,-0.8653,-0.8656,-0.8659,-0.8662,-0.8665,-0.8668,-0.8671,-0.8674,-0.8677,-0.868,-0.8683,-0.8685,-0.8688,-0.8691,-0.8693,-0.8696,-0.8699,-0.8701,-0.8704,-0.8706,-0.8709,-0.8711,-0.8713,-0.8716,-0.8718,-0.872,-0.8723,-0.8725,-0.8727,-0.8729,-0.8731,-0.8733,-0.8735,-0.8737,-0.8739,-0.8741,-0.8742,-0.8744,-0.8746,-0.8748,-0.8749,-0.8751,-0.8752,-0.8754,-0.8755,-0.8757,-0.8758,2.0284,-0.8761,2.1955,2.0635,-0.8764,2.4232,2.3184,2.1366,2.4118,-0.8769,2.0601,-0.8771,2.1884,2.256,-0.8773,2.187,2.2632,2.0805,-0.8776,-0.8776,2.1686,1.9592,-0.8777,1.9907,-0.8778,-0.8778,2.0325,2.1951,-0.8778,2.0381,2.1206,1.879,2.0481,-0.8778,2.0917,2.2972,-0.8777,2.3061,-0.8777,2.1658,2.111,2.3745,2.0731,-0.8774,-0.8773,2.1586,2.2236,2.1422,-0.877,2.0299,-0.8768,1.9344,2.1365,2.0091,2.2202,2.133,2.2734,2.0119,2.0884,2.1293,2.2356,2.1607,-0.8754,2.2261,2.2867,1.944,2.2112,-0.8746,-0.8744,2.229,2.3323,2.1496,2.1559,-0.8735,-0.8733,-0.8731,2.1586,-0.8727,-0.8725,2.2033,2.0996,-0.8718,2.1363,1.9916,2.097,2.0882,2.1008,2.1639,2.1666,2.3604,2.0827,2.1933,2.1268,2.4086,1.9836,2.1522,2.0762,2.0976,-0.8674,2.4372,2.1343,2.2504,2.3514,-0.8659,2.1725,2.1723,-0.865,-0.8647,2.1737,-0.864,2.001,-0.8634,-0.863,-0.8627,-0.8623,1.9631,-0.8617,2.1517,2.1294,1.941,-0.8603,2.0109,2.1024,-0.8592,-0.8588,2.1166,2.2428,2.2215,2.3709,-0.8569,2.1239,2.168,2.0979,2.1902,1.9879,2.0325,2.1972,2.0637,2.2745,2.4144,2.3398,2.1322,-0.8518,2.0214,1.9943,-0.8506,-0.8502,-0.8498,2.2891,2.279,2.2879,-0.8481,2.1359,2.2833,2.1108,2.1785,2.4029,2.4093,-0.8452,2.0971,-0.8443,-0.8439,-0.8434,2.2061,2.1319,-0.8421,2.1253,-0.8413,2.2772,2.1579,2.4253,2.2972,2.1494,2.2719,-0.8382,2.0951,1.9215,2.2016,2.198,2.0673,2.3017,2.1129,2.1196,-0.8343,-0.8339,-0.8334,2.4865,-0.8325,2.2849,-0.8317,2.2721,-0.8308,2.2359,-0.8299,2.0248,-0.8291,-0.8286,2.2096,2.2937,-0.8273,-0.8269,-0.8265,2.0061,2.2582,-0.8252,-0.8248,2.1822,2.2076,-0.8235,2.2405,2.3968,2.0772,2.3843,2.177,-0.8211,2.1194,1.9617,2.1063,-0.8194,2.2897,1.971,2.3252,2.2872,2.2704,2.2815,-0.8167,-0.8163,-0.8159,-0.8155,-0.8151,2.1727,2.0343,2.2673,2.1101,-0.8133,-0.8129,2.3036,-0.8122,2.2479,2.2207,2.1265,2.2936,2.0317,2.2014,2.0869,2.1249,2.0711,-0.8087,2.0088,2.0459,2.1444,-0.8074,2.3543,-0.8068,2.3613,-0.8062,2.1485,2.4205,2.2962,2.2426,2.372,2.0761,2.4991,-0.8038,2.237,2.2792,-0.803,2.2478,2.2622,-0.8022,2.1841,2.1548,2.0774,-0.8012,-0.801,-0.8007,2.2073,2.1545,-0.8001,2.3912,2.1749,2.1287,2.4441,2.3543,-0.7988,2.0453,2.2851,2.2563,-0.798,2.0339,2.4329,2.2954,-0.7973,2.0731,2.1868,-0.7969,-0.7967,2.2276,2.2038,2.2391,-0.7962,2.4249,2.1717,-0.7958,2.386,2.1063,2.0874,-0.7953,2.2502,2.2197,2.2509,2.2368,2.259,2.2519,-0.7948,2.2097,2.4002,2.2143,2.0854,2.2157,2.2706,-0.7944,2.1142,2.3591,2.1045,-0.7943,2.4607,2.3978,2.1335,2.1795,2.0588,-0.7943,2.4173,2.1981,2.0117,2.1477,2.439,2.2304,2.3923,2.1402,-0.7945,2.2584,2.1003,-0.7947,2.2787,2.0888,2.0682,2.1972,2.2871,2.4437,2.1452,-0.7954,2.2794,2.2144,-0.7957,2.1939,2.2828,1.9749,2.1052,-0.7963,-0.7964,2.2837,-0.7967,2.3514,2.4824,1.9677,-0.7973,2.1046,2.2318,2.3012,2.3281,2.3729,2.3087,-0.7986,2.2552,-0.799,-0.7992,2.0659,2.2578,2.1292,-0.8001,-0.8003,2.0244,2.2682,2.0858,2.2043,-0.8015,2.4241,-0.802,2.1232,2.2089,2.3346,-0.803,2.249,2.3068,-0.8038,2.3095,2.4441,1.9723,-0.805,2.1515,2.2314,-0.8059,-0.8062,2.3244,2.2602,-0.8071,-0.8074,2.0131,2.2893,2.3401,-0.8087,2.2719,1.9591,2.3147,2.1553,2.1999,2.1616,-0.8111,1.9663,2.2642,2.1988,2.4866,2.2029,1.9918,2.2666,2.0275,2.3636,-0.8148,2.2442,-0.8155,2.0735,-0.8163,2.0706,2.3527,2.0366,2.2311,2.2012,2.2116,2.3456,2.2411,-0.8199,2.4035,-0.8207,2.2542,2.1868,-0.8219,2.1371,2.1125,-0.8231,2.1377,-0.824,2.1114,-0.8248,2.1364,2.1783,2.2255,2.2482,2.1328,2.0285,-0.8278,2.2567,-0.8287,2.1005,2.0639,2.4074,2.351,2.2279,2.1778,2.2135,-0.8321,2.1906,2.3615,2.3967,2.1439,2.2336,2.2279,2.3694,2.238,2.0093]],"r":[[0.8612,0.8617,0.8621,0.8626,0.863,0.8635,0.8639,0.8644,0.8648,0.8653,0.8657,0.8662,0.8666,0.8671,0.8675,0.8679,0.8684,0.8688,0.8693,0.8697,0.8702,0.8706,0.871,0.8715,0.8719,0.8723,0.8728,0.8732,0.8736,0.8741,0.8745,0.8749,0.8753,0.8758,0.8762,0.8766,0.877,0.8774,0.8779,0.8783,0.8787,0.8791,0.8795,0.8799,0.8803,0.8807,0.8811,0.8815,0.8819,0.8823,0.8827,0.8831,0.8835,0.8838,0.8842,0.8846,0.885,0.8853,0.8857,0.8861,0.8864,0.8868,0.8872,0.8875,0.8879,0.8882,0.8886,0.8889,0.8892,0.8896,0.8899,0.8902,0.8906,0.8909,0.8912,0.8915,0.8918,0.8922,0.8925,0.8928,0.8931,0.8934,0.8937,0.8939,0.8942,0.8945,0.8948,0.8951,0.8953,0.8956,0.8959,0.8961,0.8964,0.8966,0.8969,0.8971,0.8974,0.8976,0.8978,0.8981,0.8983,0.8985,0.8987,0.8989,0.8991,0.8994,0.8996,0.8997,0.8999,0.9001,0.9003,0.9005,0.9007,0.9008,0.901,0.9011,0.9013,0.9015,0.9016,0.9017,3.2676,3.2678,3.2679,3.268,3.2681,3.2683,3.2684,3.2685,3.2686,3.2687,3.2688,3.2688,3.2689,3.269,3.2691,3.2691,3.2692,3.2693,3.2693,3.2694,3.2694,3.2695,3.2695,3.2695,3.2696,3.2696,3.2696,3.2696,3.2696,3.2696,3.2696,3.2696,3.2696,3.2696,3.2696,3.2695,3.2695,3.2695,3.2694,3.2694,3.2693,3.2693,3.2692,3.2692,3.2691,3.269,3.269,3.2689,3.2688,3.2687,3.2686,3.2685,3.2684,3.2683,3.2682,3.2681,3.2679,3.2678,3.2677,3.2675,3.2674,3.2672,3.2671,3.2669,3.2668,3.2666,3.2665,3.2663,3.2661,3.2659,3.2657,3.2656,3.2654,3.2652,3.265,3.2648,3.2645,3.2643,3.2641,3.2639,3.2637,3.2634,3.2632,3.263,3.2627,3.2625,3.2622,3.262,3.2617,3.2614,3.2612,3.2609,3.2606,3.2603,3.2601,3.2598,3.2595,3.2592,3.2589,3.2586,3.2583,3.258,3.2577,3.2574,3.2571,3.2567,3.2564,3.2561,3.2558,3.2554,3.2551,3.2548,3.2544,3.2541,3.2537,3.2534,3.253,3.2527,3.2523,3.2519,3.2516,3.2512,3.2508,3.2505,3.2501,3.2497,3.2493,3.2489,3.2485,3.2482,3.2478,3.2474,3.247,3.2466,3.2462,3.2458,3.2454,3.245,3.2446,3.2441,3.2437,3.2433,3.2429,3.2425,3.2421,3.2416,3.2412,3.2408,3.2404,3.2399,3.2395,3.2391,3.2386,3.2382,3.2378,3.2373,3.2369,3.2365,3.236,3.2356,3.2351,3.2347,3.2343,3.2338,3.2334,3.2329,3.2325,3.232,3.2316,3.2311,3.2307,3.2302,3.2298,3.2293,3.2289,3.2284,3.228,3.2275,3.2271,3.2266,3.2262,3.2257,3.2253,3.2248,3.2244,3.2239,3.2235,3.223,3.2226,3.2221,3.2217,3.2212,3.2208,3.2204,3.2199,3.2195,3.219,3.2186,3.2181,3.2177,3.2173,3.2168,3.2164,3.2159,3.2155,3.2151,3.2146,3.2142,3.2138,3.2133,3.2129,3.2125,3.2121,3.2116,3.2112,3.2108,3.2104,3.21,3.2095,3.2091,3.2087,3.2083,3.2079,3.2075,3.2071,3.2067,3.2063,3.2059,3.2055,3.2051,3.2047,3.2043,3.204,3.2036,3.2032,3.2028,3.2024,3.2021,3.2017,3.2013,3.201,3.2006,3.2002,3.1999,3.1995,3.1992,3.1988,3.1985,3.1982,3.1978,3.1975,3.1972,3.1968,3.1965,3.1962,3.1959,3.1956,3.1952,3.1949,3.1946,3.1943,3.194,3.1937,3.1935,3.1932,3.1929,3.1926,3.1923,3.1921,3.1918,3.1915,3.1913,3.191,3.1908,3.1905,3.1903,3.19,3.1898,3.1896,3.1893,3.1891,3.1889,3.1887,3.1885,3.1883,3.1881,3.1879,3.1877,3.1875,3.1873,3.1871,3.1869,3.1868,3.1866,3.1864,3.1863,3.1861,3.186,3.1858,3.1857,3.1855,3.1854,3.1853,3.1851,3.185,3.1849,3.1848,3.1847,3.1846,3.1845,3.1844,3.1843,3.1842,3.1841,3.1841,3.184,3.1839,3.1839,3.1838,3.1838,3.1837,3.1837,3.1837,3.1836,3.1836,3.1836,3.1836,3.1835,3.1835,3.1835,3.1835,3.1835,3.1836,3.1836,3.1836,3.1836,3.1836,3.1837,3.1837,3.1838,3.1838,3.1839,3.1839,3.184,3.1841,3.1841,3.1842,3.1843,3.1844,3.1845,3.1846,3.1847,3.1848,3.1849,3.185,3.1851,3.1852,3.1854,3.1855,3.1856,3.1858,3.1859,3.1861,3.1862,3.1864,3.1865,3.1867,3.1869,3.1871,3.1872,3.1874,3.1876,3.1878,3.188,3.1882,3.1884,3.1886,3.1888,3.189,3.1893,3.1895,3.1897,3.19,3.1902,3.1904,3.1907,3.1909,3.1912,3.1915,3.1917,3.192,3.1923,3.1925,3.1928,3.1931,3.1934,3.1937,3.194,3.1942,3.1945,3.1949,3.1952,3.1955,3.1958,3.1961,3.1964,3.1967,3.1971,3.1974,3.1977,3.1981,3.1984,3.1987,3.1991,3.1994,3.1998,3.2001,3.2005,3.2009,3.2012,3.2016,3.202,3.2023,3.2027,3.2031,3.2035,3.2038,3.2042,3.2046,3.205,3.2054,3.2058,3.2062,3.2066,3.207,3.2074,3.2078,3.2082,3.2086,3.209,3.2094,3.2098,3.2103,3.2107,3.2111,3.2115,3.2119,3.2124,3.2128,3.2132,3.2136,3.2141,3.2145,3.2149,3.2154,3.2158,3.2162,3.2167,3.2171,3.2176,3.218,3.2184,3.2189,3.2193,3.2198,3.2202,3.2207,3.2211,3.2216,3.222,3.2225,3.2229,3.2234,3.2238,3.2243,3.2247,3.2252,3.2256,3.2261,3.2265],[-0.8365,-0.8369,-0.8374,-0.8378,-0.8382,-0.8387,-0.8391,-0.8396,-0.84,-0.8404,-0.8409,-0.8413,-0.8417,-0.8422,-0.8426,-0.843,-0.8435,-0.8439,-0.8443,-0.8447,-0.8452,-0.8456,-0.846,-0.8465,-0.8469,-0.8473,-0.8477,-0.8481,-0.8486,-0.849,-0.8494,-0.8498,-0.8502,-0.8506,-0.851,-0.8514,-0.8518,-0.8523,-0.8527,-0.8531,-0.8535,-0.8539,-0.8542,-0.8546,-0.855,-0.8554,-0.8558,-0.8562,-0.8566,-0.857,-0.8573,-0.8577,-0.8581,-0.8585,-0.8588,-0.8592,-0.8596,-0.8599,-0.8603,-0.8606,-0.861,-0.8613,-0.8617,-0.862,-0.8624,-0.8627,-0.863,-0.8634,-0.8637,-0.864,-0.8643,-0.8647,-0.865,-0.8653,-0.8656,-0.8659,-0.8662,-0.8665,-0.8668,-0.8671,-0.8674,-0.8677,-0.868,-0.8683,-0.8685,-0.8688,-0.8691,-0.8693,-0.8696,-0.8699,-0.8701,-0.8704,-0.8706,-0.8709,-0.8711,-0.8713,-0.8716,-0.8718,-0.872,-0.8723,-0.8725,-0.8727,-0.8729,-0.8731,-0.8733,-0.8735,-0.8737,-0.8739,-0.8741,-0.8742,-0.8744,-0.8746,-0.8748,-0.8749,-0.8751,-0.8752,-0.8754,-0.8755,-0.8757,-0.8758,-0.0677,-0.0678,-0.068,-0.0681,-0.0682,-0.0683,-0.0684,-0.0685,-0.0686,-0.0687,-0.0688,-0.0689,-0.069,-0.069,-0.0691,-0.0692,-0.0692,-0.0693,-0.0694,-0.0694,-0.0694,-0.0695,-0.0695,-0.0695,-0.0696,-0.0696,-0.0696,-0.0696,-0.0696,-0.0696,-0.0696,-0.0696,-0.0696,-0.0696,-0.0696,-0.0695,-0.0695,-0.0695,-0.0694,-0.0694,-0.0693,-0.0693,-0.0692,-0.0692,-0.0691,-0.069,-0.069,-0.0689,-0.0688,-0.0687,-0.0686,-0.0685,-0.0684,-0.0683,-0.0682,-0.0681,-0.068,-0.0678,-0.0677,-0.0676,-0.0674,-0.0673,-0.0672,-0.067,-0.0668,-0.0667,-0.0665,-0.0664,-0.0662,-0.066,-0.0658,-0.0656,-0.0655,-0.0653,-0.0651,-0.0649,-0.0647,-0.0645,-0.0642,-0.064,-0.0638,-0.0636,-0.0633,-0.0631,-0.0629,-0.0626,-0.0624,-0.0621,-0.0619,-0.0616,-0.0614,-0.0611,-0.0608,-0.0606,-0.0603,-0.06,-0.0597,-0.0595,-0.0592,-0.0589,-0.0586,-0.0583,-0.058,-0.0577,-0.0574,-0.0571,-0.0568,-0.0564,-0.0561,-0.0558,-0.0555,-0.0551,-0.0548,-0.0545,-0.0541,-0.0538,-0.0534,-0.0531,-0.0527,-0.0524,-0.052,-0.0517,-0.0513,-0.051,-0.0506,-0.0502,-0.0498,-0.0495,-0.0491,-0.0487,-0.0483,-0.048,-0.0476,-0.0472,-0.0468,-0.0464,-0.046,-0.0456,-0.0452,-0.0448,-0.0444,-0.044,-0.0436,-0.0432,-0.0428,-0.0424,-0.042,-0.0416,-0.0412,-0.0407,-0.0403,-0.0399,-0.0395,-0.0391,-0.0386,-0.0382,-0.0378,-0.0374,-0.0369,-0.0365,-0.0361,-0.0356,-0.0352,-0.0348,-0.0344,-0.0339,-0.0335,-0.0331,-0.0326,-0.0322,-0.0318,-0.0313,-0.0309,-0.0304,-0.03,-0.0296,-0.0291,-0.0287,-0.0283,-0.0278,-0.0274,-0.0269,-0.0265,-0.0261,-0.0256,-0.0252,-0.0248,-0.0243,-0.0239,-0.0234,-0.023,-0.0226,-0.0221,-0.0217,-0.0213,-0.0208,-0.0204,-0.02,-0.0196,-0.0191,-0.0187,-0.0183,-0.0178,-0.0174,-0.017,-0.0166,-0.0162,-0.0157,-0.0153,-0.0149,-0.0145,-0.0141,-0.0137,-0.0132,-0.0128,-0.0124,-0.012,-0.0116,-0.0112,-0.0108,-0.0104,-0.01,-0.0096,-0.0092,-0.0088,-0.0085,-0.0081,-0.0077,-0.0073,-0.0069,-0.0065,-0.0062,-0.0058,-0.0054,-0.0051,-0.0047,-0.0043,-0.004,-0.0036,-0.0032,-0.0029,-0.0025,-0.0022,-0.0019,-0.0015,-0.0012,-0.0008,-0.0005,-0.0002,0.0002,0.0005,0.0008,0.0011,0.0014,0.0017,0.002,0.0024,0.0027,0.003,0.0032,0.0035,0.0038,0.0041,0.0044,0.0047,0.0049,0.0052,0.0055,0.0057,0.006,0.0063,0.0065,0.0068,0.007,0.0072,0.0075,0.0077,0.0079,0.0082,0.0084,0.0086,0.0088,0.009,0.0092,0.0094,0.0096,0.0098,0.01,0.0102,0.0104,0.0105,0.0107,0.0109,0.011,0.0112,0.0114,0.0115,0.0117,0.0118,0.0119,0.0121,0.0122,0.0123,0.0124,0.0126,0.0127,0.0128,0.0129,0.013,0.0131,0.0132,0.0132,0.0133,0.0134,0.0135,0.0135,0.0136,0.0136,0.0137,0.0138,0.0138,0.0138,0.0139,0.0139,0.0139,0.0139,0.014,0.014,0.014,0.014,0.014,0.014,0.014,0.0139,0.0139,0.0139,0.0139,0.0138,0.0138,0.0137,0.0137,0.0136,0.0136,0.0135,0.0135,0.0134,0.0133,0.0132,0.0132,0.0131,0.013,0.0129,0.0128,0.0127,0.0126,0.0124,0.0123,0.0122,0.0121,0.0119,0.0118,0.0117,0.0115,0.0114,0.0112,0.011,0.0109,0.0107,0.0105,0.0104,0.0102,0.01,0.0098,0.0096,0.0094,0.0092,0.009,0.0088,0.0086,0.0084,0.0082,0.0079,0.0077,0.0075,0.0072,0.007,0.0067,0.0065,0.0062,0.006,0.0057,0.0055,0.0052,0.0049,0.0047,0.0044,0.0041,0.0038,0.0035,0.0032,0.0029,0.0026,0.0023,0.002,0.0017,0.0014,0.0011,0.0008,0.0005,0.0001,-0.0002,-0.0005,-0.0008,-0.0012,-0.0015,-0.0019,-0.0022,-0.0026,-0.0029,-0.0033,-0.0036,-0.004,-0.0043,-0.0047,-0.0051,-0.0054,-0.0058,-0.0062,-0.0066,-0.0069,-0.0073,-0.0077,-0.0081,-0.0085,-0.0089,-0.0092,-0.0096,-0.01,-0.0104,-0.0108,-0.0112,-0.0116,-0.012,-0.0124,-0.0129,-0.0133,-0.0137,-0.0141,-0.0145,-0.0149,-0.0153,-0.0157,-0.0162,-0.0166,-0.017,-0.0174,-0.0179,-0.0183,-0.0187,-0.0191,-0.0196,-0.02,-0.0204,-0.0209,-0.0213,-0.0217,-0.0222,-0.0226,-0.023,-0.0235,-0.0239,-0.0243,-0.0248,-0.0252,-0.0256,-0.0261,-0.0265,-0.027,-0.0274,-0.0278]]};
+const base = { U: 1, A: 0.4, C: 15 };
+let d = { ...base };
+function detector(re, im) {
+  const nc = re.length, dI = new Array(nc).fill(0), ok = new Array(nc).fill(0), okE = new Array(nc).fill(0);
+  let rr = re[0], ri = im[0];
+  for (let k = 1; k < nc; k++) {
+    dI[k] = Math.hypot(re[k] - rr, im[k] - ri);
+    const e = dI[k] > d.U, a = Math.abs(dI[k] - dI[k - 1]) > d.A;
+    okE[k] = e ? 1 : 0; ok[k] = e && a ? 1 : 0;
+    if (!e) { rr = (1 - 1 / 180) * rr + re[k] / 180; ri = (1 - 1 / 180) * ri + im[k] / 180; }
+  }
+  const t = o => { let s = 0; for (let k = 0; k < nc; k++) { s += o[k] - (k >= 60 ? o[k - 60] : 0); if (s >= d.C) return (k + 1) / 60; } return null; };
+  return { dI, tE: t(okE), tA: t(ok) };
+}
+const txt = v => v === null ? 'no da alarma' : `${v.toFixed(2)}<small>s</small>`;
+function calcular() {
+  $('oU').textContent = `${d.U.toFixed(1)} A`; $('oA').textContent = `${d.A.toFixed(2)} A`; $('oC').textContent = `${d.C}`;
+  const f = detector(D.f[0], D.f[1]), r = detector(D.r[0], D.r[1]);
+  $('rFE').innerHTML = txt(f.tE); $('rFA').innerHTML = txt(f.tA); $('rRE').innerHTML = txt(r.tE); $('rRA').innerHTML = txt(r.tA);
+  $('lF').classList.toggle('alerta', f.tA === null);
+  $('lRE').classList.toggle('alerta', r.tE !== null);
+  $('lR').classList.toggle('alerta', r.tA !== null);
+  $('aviso').textContent = r.tA !== null ? 'El rectificador da alarma: el detector dispararía sin falla.' : f.tA === null ? 'La falla no da alarma: el conductor se queda energizado.' : '';
+  const xs = f.dI.map((_, k) => (k + 1) / 60);
+  curva($('graf'), { xs, series: [{ ys: r.dI, cls: 'tr2' }, { ys: f.dI, cls: 'tr' }], xMin: 0, xMax: 10, yMin: 0, yMax: 6,
+    yt: [0, 2, 4, 6], xt: [0, 2, 4, 6, 8, 10], xEt: 't (s) · azul: falla · naranja: rectificador', yEt: '|ΔI3| (A)', lims: [{ y: d.U, txt: `umbral ${d.U.toFixed(1)} A` }] });
+}
+const ctl = { cU: 'U', cA: 'A', cC: 'C' };
+Object.entries(ctl).forEach(([id, k]) => $(id).addEventListener('input', e => { d[k] = +e.target.value; calcular(); }));
+function poner(c) { d = { ...base, ...c }; Object.entries(ctl).forEach(([id, k]) => { $(id).value = d[k]; window.llenarRango($(id)); }); calcular(); }
+$('reiniciar').addEventListener('click', () => poner({}));
+casos(poner);
+calcular();
+
+}
+</script>
+</body>
+</html>

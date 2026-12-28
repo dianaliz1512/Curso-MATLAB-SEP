@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fallas de alta impedancia · Curso MATLAB para SEP</title>
+<meta name="description" content="Sesión 13 del curso de MATLAB para SEP: por qué el 51N no ve una falla de alta impedancia, barrido de la resistencia de falla y modelo de arco de dos diodos con su 3.er armónico.">
+<meta name="theme-color" content="#F7F5F0">
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/estilo.css">
+<link rel="stylesheet" href="../assets/modulo.css">
+<style>.curva svg{width:100%;height:auto;display:block}.curva text{font:12px var(--mono);fill:#9DB3CC}.curva .eje{stroke:rgba(255,255,255,.14)}.curva .lim{stroke:#FF8A65;stroke-dasharray:6 5;stroke-width:1.5}.curva .tr{fill:none;stroke:var(--cian);stroke-width:2.6}.curva .tr2{fill:none;stroke:var(--naranja);stroke-width:2.2}.curva .pt{fill:var(--naranja);stroke:#fff;stroke-width:2}.nota{background:#FFF6EC;border-left:4px solid var(--naranja);border-radius:12px;padding:14px 18px;margin:18px 0;font-size:15px}.nota b{color:var(--naranja-2)}</style>
+</head>
+<body>
+<div class="progreso" aria-hidden="true"></div>
+
+<header class="barra">
+  <a class="marca" href="../inicio/"><img src="../img/logo-epsol.png" alt="EPSOL"><span>Curso MATLAB para SEP</span></a>
+  <nav aria-label="Navegación del curso">
+    <a href="../ia-claude/" class="opc">← 12</a>
+    <a href="../inicio/">Todos los temas</a>
+  </nav>
+</header>
+
+<div class="cabeza-mod">
+  <div class="numero" aria-hidden="true">13</div>
+  <div class="antetitulo aparece">Sesión 13 · Fallas de alta impedancia</div>
+  <h1 class="aparece" style="--retraso:.05s">La falla que el 51N <span>no ve</span></h1>
+  <p class="bajada aparece" style="--retraso:.1s">Un conductor de 23 kV que cae sobre asfalto, pasto seco o arena casi no hace corriente: unas decenas de amperes, menos que la carga de un alimentador. El 51N no arranca, el conductor sigue energizado y es un riesgo para las personas. Aquí vemos por qué pasa y cómo se ve esa corriente.</p>
+  <div class="fichas aparece" style="--retraso:.15s">
+    <a class="ficha" href="sesion13_alta_impedancia.m" download><small>CÓDIGO</small> sesion13_alta_impedancia.m</a>
+    <a class="ficha" href="#simulador"><small>PRUEBA</small> Simulador del 51N</a>
+    <a class="ficha" href="sesion-14.html"><small>SIGUE</small> Sesión 14: el detector</a>
+  </div>
+</div>
+
+<div class="cuerpo">
+  <aside class="indice" aria-label="En esta página">
+    <b>EN ESTA PÁGINA</b>
+    <ol>
+      <li><a href="#que-es">Qué es</a></li>
+      <li><a href="#por-que">Por qué no la ve el 51N</a></li>
+      <li><a href="#arco">El modelo de arco</a></li>
+      <li><a href="#simulador">Simulador</a></li>
+      <li><a href="#codigo">El código</a></li>
+      <li><a href="#resultados">Resultados</a></li>
+      <li><a href="#repaso">Repaso</a></li>
+      <li><a href="#ejercicios">¿Qué pasa si…?</a></li>
+      <li><a href="#comandos">Comandos</a></li>
+    </ol>
+  </aside>
+
+  <article>
+    <section id="que-es" class="aparece">
+      <div class="antetitulo">La idea</div>
+      <h2>¿Qué es una falla de alta impedancia?</h2>
+      <p>Es una falla a tierra donde el camino de la corriente tiene mucha resistencia: un conductor roto sobre una superficie seca, una rama que toca la línea o un aislador sucio. La corriente se queda entre unos cuantos amperes y unas decenas, y casi siempre viene con un <b>arco</b> que se prende y se apaga.</p>
+      <div class="tipos">
+        <div class="tipo"><div class="eti" style="color:var(--cian)">FALLA FRANCA</div><h4>Pocos ohms</h4><p>El conductor toca un objeto aterrizado o la falla es entre fases.</p><dl><dt>3I0</dt><dd>cientos o miles de A</dd><dt>51N</dt><dd>opera</dd></dl></div>
+        <div class="tipo"><div class="eti" style="color:var(--naranja-2)">ALTA IMPEDANCIA</div><h4>Cientos de ohms</h4><p>Conductor sobre asfalto, arena, pasto o concreto seco.</p><dl><dt>3I0</dt><dd>5 a 50 A</dd><dt>51N</dt><dd>no arranca</dd></dl></div>
+        <div class="tipo"><div class="eti" style="color:var(--verde)">CARGA NORMAL</div><h4>Desbalance</h4><p>Las cargas monofásicas nunca están perfectamente repartidas.</p><dl><dt>3I0</dt><dd>unos 5 a 20 A</dd><dt>51N</dt><dd>no debe operar</dd></dl></div>
+      </div>
+      <p>El problema es que la falla de alta impedancia y el desbalance normal tienen corrientes parecidas. Por eso no se puede bajar el arranque del 51N hasta verla: dispararía con la carga.</p>
+    </section>
+
+    <section id="por-que" class="aparece">
+      <div class="antetitulo">Con componentes simétricas</div>
+      <h2>Por qué el 51N no la ve</h2>
+      <p>En una falla de fase a tierra las tres redes de secuencia quedan en serie con 3R<sub>f</sub> (módulo 04). Cuando R<sub>f</sub> es grande, la impedancia de la red ya no importa: la corriente la fija la resistencia de falla.</p>
+      <div class="formula">3I<sub>0</sub> = 3V<sub>f</sub> / | Z<sub>1</sub> + Z<sub>2</sub> + Z<sub>0</sub> + 3R<sub>f</sub> |<small>Con 10 km de alimentador, Z1 + Z2 + Z0 vale como 25 Ω. Con R<sub>f</sub> = 300 Ω, el término 3R<sub>f</sub> vale 900 Ω.</small></div>
+      <p>El alimentador del ejemplo sale del bus de 23 kV del curso, tiene 10 km de ACSR 336 y su 51N tiene un TC 400/5 con arranque de 0.75 A secundarios, o sea 60 A primarios. Con esos datos el 51N deja de arrancar arriba de <b>218 Ω</b>, y un conductor sobre asfalto seco puede tener mucho más que eso.</p>
+    </section>
+
+    <section id="arco" class="aparece">
+      <div class="antetitulo">Cómo se ve la corriente</div>
+      <h2>El modelo de arco de dos diodos</h2>
+      <p>La corriente de un conductor caído no es una senoidal. El arco solo conduce cuando la tensión supera cierto valor, y se apaga cerca del cruce por cero. Un modelo clásico (Emanuel y otros, 1990) lo representa con dos ramas, una para cada semiciclo:</p>
+      <div class="metodos">
+        <div class="metodo"><h3>Semiciclo positivo</h3><div class="formula">v &gt; V<sub>p</sub> → i = (v − V<sub>p</sub>) / R<sub>p</sub></div><p>V<sub>p</sub> = 5 kV y R<sub>p</sub> = 450 Ω en el ejemplo.</p></div>
+        <div class="metodo"><h3>Semiciclo negativo</h3><div class="formula">v &lt; −V<sub>n</sub> → i = (v + V<sub>n</sub>) / R<sub>n</sub></div><p>V<sub>n</sub> = 6 kV y R<sub>n</sub> = 500 Ω: un poco distintos para dar la asimetría.</p></div>
+      </div>
+      <p>Al cortar la senoidal arriba y abajo aparecen armónicos impares, sobre todo el <b>3.º</b>. Como V<sub>p</sub> y V<sub>n</sub> son distintos, también aparecen armónicos pares. Y como R<sub>p</sub> y R<sub>n</sub> cambian un poco en cada semiciclo, la corriente nunca es igual de un ciclo al siguiente. Esas tres cosas son las huellas que usan los detectores de la sesión 14.</p>
+    </section>
+
+    <section id="simulador">
+      <div class="simulador aparece">
+        <div class="antetitulo" style="color:var(--naranja)">Pruébalo</div>
+        <h2>¿Hasta qué resistencia ve la falla el 51N?</h2>
+        <p>Es el barrido de la sección 2 del script, corriendo aquí. Mueve la resistencia de falla, la distancia y el arranque del 51N, y fíjate dónde la curva cruza la línea del arranque.</p>
+        <div class="sim-rejilla">
+          <div class="curva"><svg id="graf" viewBox="0 0 640 300" role="img" aria-label="Corriente 3I0 contra la resistencia de falla, en escala logarítmica, con la línea del arranque del 51N"></svg></div>
+          <div class="mandos-sim">
+            <div class="control"><label for="cRf">Resistencia de falla <output id="oRf"></output></label><input type="range" id="cRf" min="0" max="1000" step="5" value="100"></div>
+            <div class="control"><label for="cL">Distancia a la falla <output id="oL"></output></label><input type="range" id="cL" min="1" max="30" step="1" value="10"></div>
+            <div class="control"><label for="cIp">Arranque del 51N <output id="oIp"></output></label><input type="range" id="cIp" min="20" max="160" step="5" value="60"></div>
+            <div class="lecturas">
+              <div class="lectura"><span>Corriente 3I0</span><b id="rI"></b></div>
+              <div class="lectura" id="lM"><span>Múltiplo del arranque</span><b id="rM"></b></div>
+              <div class="lectura"><span>Rf máxima que ve</span><b id="rLim"></b></div>
+              <div class="lectura"><span>Falla franca</span><b id="rI0"></b></div>
+            </div>
+          </div>
+        </div>
+        <div class="sim-pie">
+          <span class="aviso" id="aviso" aria-live="polite"></span>
+          <button type="button" class="boton chico" id="reiniciar">Regresar al caso del script</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="codigo" class="aparece">
+      <div class="antetitulo">sesion13_alta_impedancia.m</div>
+      <h2>El código, sección por sección</h2>
+      <div class="pestanas" role="tablist" aria-label="Secciones del código">
+        <button role="tab" aria-selected="true" aria-controls="p1" id="b1">1 · Datos</button>
+        <button role="tab" aria-selected="false" aria-controls="p2" id="b2" tabindex="-1">2 · Barrido de Rf</button>
+        <button role="tab" aria-selected="false" aria-controls="p3" id="b3" tabindex="-1">3 · Arco</button>
+        <button role="tab" aria-selected="false" aria-controls="p4" id="b4" tabindex="-1">4 · Armónicos</button>
+      </div>
+
+      <div class="panel-cod" role="tabpanel" id="p1" aria-labelledby="b1">
+        <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 1. DATOS</span></div>
+<pre><code>f = 60;  w = 2*<span class="k">pi</span>*f;
+kV = 23;  Vf = kV*1e3/<span class="k">sqrt</span>(3);                <span class="c">% tensión de fase [V]</span>
+Zb = kV^2/100;                                <span class="c">% ohms base en 23 kV (100 MVA)</span>
+Zred1 = 0.1i*Zb;   Zred0 = Zred1;              <span class="c">% red de 1000 MVA, X0 = X1</span>
+L  = 10;                                       <span class="c">% km hasta el punto de falla</span>
+z1 = (0.19 + 0.39i)*L;   z0 = (0.44 + 1.48i)*L;   <span class="c">% ohms del alimentador</span>
+Z1 = Zred1 + z1;  Z2 = Z1;  Z0 = Zred0 + z0;  <span class="c">% Thévenin al final del alimentador</span>
+RTC = 400/5;   IsN = 0.75;                     <span class="c">% 51N: TC 400/5, arranque 0.75 A sec</span>
+IpN = IsN*RTC;                                 <span class="c">% = 60 A primarios</span>
+<span class="k">fprintf</span>('Thévenin al final de %d km: Z1 = %.2f%+.2fj Ω, Z0 = %.2f%+.2fj Ω\n', L, ...
+        <span class="k">real</span>(Z1), <span class="k">imag</span>(Z1), <span class="k">real</span>(Z0), <span class="k">imag</span>(Z0));
+<span class="k">fprintf</span>('Arranque del 51N: %.0f A primarios\n\n', IpN);</code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Arma el equivalente de Thévenin al final de 10 km de alimentador: la red de 1000 MVA del curso más la impedancia de la línea, en secuencia positiva y cero. Calcula el arranque del 51N en amperes primarios.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Son los mismos 1000 MVA del bus de 23 kV del módulo 03, ahora en ohms: la base en 23 kV es 5.29 Ω. Las impedancias del alimentador son valores típicos de un ACSR 336; en un estudio real se usan las del circuito.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>Todo en ohms y volts, sin pasar a pu, porque el arranque del relevador y la resistencia de falla se piensan en esas unidades. <code>IpN = IsN*RTC</code> pasa los 0.75 A secundarios a 60 A primarios.</p></div>
+        </div>
+      </div>
+
+      <div class="panel-cod" role="tabpanel" id="p2" aria-labelledby="b2" hidden>
+        <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 2. BARRIDO DE LA RESISTENCIA DE FALLA</span></div>
+<pre><code>Rf  = [0 10 50 100 200 300 500 1000];
+I3I0 = 3*Vf ./ <span class="k">abs</span>(Z1 + Z2 + Z0 + 3*Rf);       <span class="c">% 3I0 = Ia en una falla 1F</span>
+<span class="k">fprintf</span>(' Rf (Ω)   3I0 (A)   Múltiplo del arranque   ¿Arranca el 51N?\n');
+<span class="k">for</span> k = 1:<span class="k">numel</span>(Rf)
+    m = I3I0(k)/IpN;
+    <span class="k">if</span> m &gt; 1, t = 'sí'; <span class="k">else</span>, t = 'NO'; <span class="k">end</span>
+    <span class="k">fprintf</span>('  %5.0f   %7.1f        %6.2f                %s\n', Rf(k), I3I0(k), m, t);
+<span class="k">end</span>
+RfLim = <span class="k">fzero</span>(@(R) 3*Vf/<span class="k">abs</span>(Z1 + Z2 + Z0 + 3*R) - IpN, [0 2000]);
+<span class="k">fprintf</span>('El 51N deja de arrancar arriba de Rf = %.0f Ω\n\n', RfLim);
+
+<span class="k">figure</span>('Name', 'Barrido de Rf', 'Color', 'w');
+R = <span class="k">linspace</span>(0, 1000, 400);
+<span class="k">semilogy</span>(R, 3*Vf./<span class="k">abs</span>(Z1 + Z2 + Z0 + 3*R), 'LineWidth', 2); hold on;
+<span class="k">yline</span>(IpN, 'r--', 'Arranque 51N (60 A)');
+<span class="k">xline</span>(RfLim, ':', sprintf('%.0f Ω', RfLim));
+<span class="k">xlabel</span>('Resistencia de falla R_f (Ω)'); <span class="k">ylabel</span>('3I_0 (A)'); <span class="k">grid</span> on;
+<span class="k">title</span>('Corriente de falla a tierra contra R_f');</code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Calcula 3I0 para varias resistencias de falla, dice si el 51N arranca y busca con <code>fzero</code> la resistencia exacta donde la corriente iguala el arranque.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Es la falla monofásica del módulo 04 con R<sub>f</sub>. El resultado es un número muy útil: la resistencia de falla máxima que cubre el 51N. Todo lo que esté arriba se queda sin protección.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>La fórmula trabaja con el vector <code>Rf</code> completo gracias a <code>./</code>. <code>fzero</code> busca el cero de una función anónima dentro del intervalo [0, 2000]; en ese intervalo la función cambia de signo una sola vez.</p></div>
+        </div>
+      </div>
+
+      <div class="panel-cod" role="tabpanel" id="p3" aria-labelledby="b3" hidden>
+        <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 3. MODELO DE ARCO DE DOS DIODOS</span></div>
+<pre><code><span class="c">% Semiciclo positivo: conduce cuando v &gt; Vp, con i = (v - Vp)/Rp</span>
+<span class="c">% Semiciclo negativo: conduce cuando v &lt; -Vn, con i = (v + Vn)/Rn</span>
+<span class="c">% Vp ≠ Vn y Rp ≠ Rn dan la asimetría; variar Rp y Rn cada semiciclo da</span>
+<span class="c">% la aleatoriedad del arco sobre el suelo.</span>
+Vp = 5000;  Vn = 6000;  Rp = 450;  Rn = 500;  dR = 0.10;   <span class="c">% ±10 % por semiciclo</span>
+fs = 64*f;  Ts = 1/fs;  nc = 10;  t = (0:nc*64-1)*Ts;
+v  = <span class="k">sqrt</span>(2)*Vf*sin(w*t);                       <span class="c">% tensión en el punto de falla</span>
+<span class="k">rng</span>(7);                                          <span class="c">% misma secuencia aleatoria cada corrida</span>
+semi = <span class="k">floor</span>(t*2*f) + 1;                         <span class="c">% número de semiciclo de cada muestra</span>
+kp = 1 + dR*(2*<span class="k">rand</span>(1, <span class="k">max</span>(semi)) - 1);         <span class="c">% factor aleatorio por semiciclo</span>
+i_arco = <span class="k">zeros</span>(<span class="k">size</span>(t));
+pos = v &gt; Vp;   neg = v &lt; -Vn;
+i_arco(pos) = (v(pos) - Vp) ./ (Rp*kp(semi(pos)));
+i_arco(neg) = (v(neg) + Vn) ./ (Rn*kp(semi(neg)));</code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Genera 10 ciclos de la tensión de fase con 64 muestras por ciclo y calcula la corriente del arco: solo conduce arriba de V<sub>p</sub> o abajo de −V<sub>n</sub>, con una resistencia que cambia ±10 % cada semiciclo.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>64 muestras por ciclo es lo mismo que usan muchos relevadores y el COMTRADE del módulo 05. La variación aleatoria representa que el arco sobre el suelo nunca se comporta igual dos veces.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p><code>semi</code> numera los semiciclos y <code>kp(semi(pos))</code> le da a cada muestra el factor de su semiciclo. Los índices lógicos <code>pos</code> y <code>neg</code> evitan un <code>for</code>. <code>rng(7)</code> hace que la secuencia aleatoria sea la misma en cada corrida.</p></div>
+        </div>
+      </div>
+
+      <div class="panel-cod" role="tabpanel" id="p4" aria-labelledby="b4" hidden>
+        <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 4. ARMÓNICOS DE CADA CICLO</span></div>
+<pre><code>N = 64;  n = 0:N-1;
+<span class="k">fprintf</span>(' Ciclo  I1 (A rms)  I3/I1 (%%)  I2/I1 (%%)  ∠I3 − 3∠V1 (°)\n');
+H = <span class="k">zeros</span>(nc, 4);
+<span class="k">for</span> c = 1:nc
+    idx = (c-1)*N + (1:N);
+    x = i_arco(idx);  vv = v(idx);
+    F  = @(h, s) 2/N*<span class="k">sum</span>(s .* <span class="k">exp</span>(-1j*2*<span class="k">pi</span>*h*n/N));
+    I1 = F(1,x); I2 = F(2,x); I3 = F(3,x); V1 = F(1,vv);
+    ang = wrapTo180_(<span class="k">rad2deg</span>(<span class="k">angle</span>(I3) - 3*<span class="k">angle</span>(V1)));   <span class="c">% 3.er armónico referido a V</span>
+    H(c,:) = [<span class="k">abs</span>(I1)/<span class="k">sqrt</span>(2), 100*<span class="k">abs</span>(I3)/<span class="k">abs</span>(I1), 100*<span class="k">abs</span>(I2)/<span class="k">abs</span>(I1), ang];
+    <span class="k">fprintf</span>('  %2d     %6.2f      %5.1f      %5.1f      %7.1f\n', c, H(c,:));
+<span class="k">end</span>
+<span class="k">fprintf</span>('Promedio: I1 = %.1f A rms, I3/I1 = %.1f %%  (la falla franca da 0 %% de 3.er armónico)\n', ...
+        <span class="k">mean</span>(H(:,1)), <span class="k">mean</span>(H(:,2)));
+<span class="k">fprintf</span>('Con Rf equivalente = %.0f Ω, la falla queda %.1f veces abajo del arranque del 51N\n', ...
+        Vf/<span class="k">mean</span>(H(:,1)), IpN/(<span class="k">mean</span>(H(:,1))));</code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Saca de cada ciclo la fundamental, el 2.º y el 3.er armónico con la DFT, y el ángulo del 3.er armónico referido a la tensión.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Es el mismo filtro de Fourier de un ciclo del módulo 08, aplicado a 1, 2 y 3 veces la frecuencia. Un relevador hace este cálculo continuamente.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p><code>F = @(h, s) ...</code> es una función anónima que calcula la DFT del armónico h de la señal s. El ángulo del 3.º se compara contra 3 veces el de la tensión, porque gira tres veces más rápido. <code>wrapTo180_</code> está escrita al final porque la original es de otro toolbox.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultados" class="aparece">
+      <div class="antetitulo">Lo que imprime MATLAB</div>
+      <h2>Resultados</h2>
+      
+      <div class="dos">
+        <div class="codigo consola" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Command Window</span></div>
+<pre><code>Thévenin al final de 10 km: Z1 = 1.90+4.43j Ω, Z0 = 4.40+15.33j Ω
+Arranque del 51N: 60 A primarios
+
+ Rf (Ω)   3I0 (A)   Múltiplo del arranque   ¿Arranca el 51N?
+      0    1559.8         26.00                sí
+     10     881.1         14.68                sí
+     50     248.9          4.15                sí
+    100     128.9          2.15                sí
+    200      65.4          1.09                sí
+    300      43.8          0.73                NO
+    500      26.4          0.44                NO
+   1000      13.2          0.22                NO
+El 51N deja de arrancar arriba de Rf = 218 Ω
+
+ Ciclo  I1 (A rms)  I3/I1 (%)  I2/I1 (%)  ∠I3 − 3∠V1 (°)
+   1      18.74       17.0        3.5          0.0
+   2      18.24       17.1        1.1          0.0
+   3      17.93       17.0        3.6          0.0
+   4      18.72       16.9        7.3         -0.0
+   5      18.89       16.9        7.0          0.0
+   6      19.42       17.0        4.7          0.0
+   7      17.45       16.9        6.8         -0.0
+   8      19.05       17.0        5.2         -0.0
+   9      16.89       16.9        6.3         -0.0
+  10      17.80       17.0        3.5          0.0
+Promedio: I1 = 18.3 A rms, I3/I1 = 17.0 %  (la falla franca da 0 % de 3.er armónico)
+Con Rf equivalente = 725 Ω, la falla queda 3.3 veces abajo del arranque del 51N</code></pre></div>
+        <div class="claves">
+          <div class="clave"><b>218 <small>Ω</small></b><p>Arriba de esta resistencia de falla, el 51N con arranque de 60 A ya no ve la falla.</p></div>
+          <div class="clave"><b>18.3 <small>A rms</small></b><p>Es la fundamental del arco. Equivale a una resistencia de falla de 725 Ω, más de tres veces lo que cubre el 51N.</p></div>
+          <div class="clave"><b>17.0 <small>%</small></b><p>Es el 3.er armónico contra la fundamental. Una falla franca o una carga lineal casi no tienen 3.º en 3I0.</p></div>
+          <div class="clave"><b>1.1 a 7.3 <small>%</small></b><p>El 2.º armónico cambia de un ciclo a otro porque el arco es aleatorio. Esa variación es la otra huella del arco.</p></div>
+        </div>
+      </div>
+<p style="margin-top:20px">El ángulo del 3.er armónico sale 0° en todos los ciclos porque el modelo es puramente resistivo: el arco conduce en fase con la tensión. En un arco real el ángulo también es bastante estable, y algunos detectores lo usan para distinguirlo de las cargas no lineales. El script no grafica en esta página; al correrlo en MATLAB salen la forma de onda y su espectro.</p>
+    </section>
+
+    <section id="repaso" class="aparece">
+      <div class="repaso" id="r13">
+        <div class="antetitulo">Retroalimentación</div>
+        <h2>Preguntas de repaso</h2>
+        <p>Intenta contestar antes de abrir cada respuesta. Tu avance se guarda en este navegador.</p>
+        <div class="repaso-cabeza">
+          <div class="filtros" role="group" aria-label="Filtrar por tema">
+            <button type="button" data-tema="todas" aria-pressed="true">Todas</button>
+            <button type="button" data-tema="falla" aria-pressed="false">La falla</button>
+            <button type="button" data-tema="arco" aria-pressed="false">El arco</button>
+            <button type="button" data-tema="codigo" aria-pressed="false">El código</button>
+          </div>
+          <div class="avance"><span class="pista"><i></i></span><b>0 de 8</b><button type="button" class="reiniciar-avance boton claro chico" style="min-height:30px;padding:0 12px;font-size:12px">Reiniciar</button></div>
+        </div>
+        <div class="preguntas">
+          <details class="pregunta" data-tema="falla"><summary><span class="num">1</span><span>¿Por qué no basta con bajar el arranque del 51N?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque el desbalance normal de la carga ya hace circular de 5 a 20 A por el neutro. Si el arranque baja a 20 A, el 51N dispararía con la carga de un día normal. La falla y la carga tienen corrientes del mismo tamaño, así que la magnitud sola no sirve para separarlas.</p></div></details>
+          <details class="pregunta" data-tema="falla"><summary><span class="num">2</span><span>¿Por qué con R<sub>f</sub> grande ya casi no importa la distancia a la falla?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque 3R<sub>f</sub> se vuelve mucho mayor que Z1 + Z2 + Z0. Con 300 Ω de R<sub>f</sub> son 900 Ω contra unos 25 Ω de la red. Cambiar la distancia cambia la red un poco, pero la corriente la sigue fijando la resistencia de falla.</p></div></details>
+          <details class="pregunta" data-tema="falla"><summary><span class="num">3</span><span>¿Por qué una falla de alta impedancia es peligrosa si la corriente es tan baja?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque el conductor sigue energizado a 13 kV de fase sobre el suelo. Una persona o un animal que se acerque puede recibir una tensión de paso o de contacto peligrosa, y el arco puede provocar un incendio. El riesgo no es para el equipo, es para la gente.</p></div></details>
+          <details class="pregunta" data-tema="arco"><summary><span class="num">4</span><span>¿De dónde sale el 3.er armónico?</span><span class="mas">+</span></summary><div class="resp">
+            <p>De que el arco solo conduce cuando la tensión pasa de V<sub>p</sub> o de −V<sub>n</sub>. La corriente queda como una senoidal recortada, y una onda con esa forma tiene armónicos impares, sobre todo el 3.º.</p></div></details>
+          <details class="pregunta" data-tema="arco"><summary><span class="num">5</span><span>¿Por qué aparecen armónicos pares?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque el arco no es igual en los dos semiciclos: V<sub>p</sub> es 5 kV y V<sub>n</sub> es 6 kV. Una onda con el semiciclo positivo distinto del negativo tiene armónicos pares y también un poco de CD.</p></div></details>
+          <details class="pregunta" data-tema="arco"><summary><span class="num">6</span><span>¿Para qué sirve que R<sub>p</sub> y R<sub>n</sub> cambien en cada semiciclo?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Para representar que el arco sobre el suelo es aleatorio: se mueve, se apaga y se vuelve a prender. Esa variación de un ciclo a otro es lo que distingue a una falla de alta impedancia de una carga no lineal, que es muy estable.</p></div></details>
+          <details class="pregunta" data-tema="codigo"><summary><span class="num">7</span><span>¿Por qué se usa fzero para el límite y no se despeja?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Sí se puede despejar, porque es una magnitud de un complejo igual a un número. Pero <code>fzero</code> sirve igual si mañana el modelo cambia, por ejemplo si se agrega la impedancia de la carga, y evita errores al despejar.</p></div></details>
+          <details class="pregunta" data-tema="codigo"><summary><span class="num">8</span><span>¿Por qué se compara el ángulo del 3.º contra 3 veces el ángulo de la tensión?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque el 3.er armónico gira a 180 Hz, tres veces más rápido que la fundamental. Si la ventana empieza en otro instante, el ángulo de V1 cambia en φ y el del 3.º en 3φ. Restar 3∠V1 deja un ángulo que no depende de dónde empieza la ventana.</p></div></details>
+        </div>
+      </div>
+    </section>
+
+    <section id="ejercicios" class="aparece">
+      <div class="antetitulo">Para practicar</div>
+      <h2>¿Qué pasa si…?</h2>
+      <p>Primero piénsalo, luego abre la respuesta y pruébalo tú en MATLAB.</p>
+      <div class="ejercicios">
+        <details class="ejercicio"><summary><span class="letra">A</span><span>El arranque del 51N baja de 60 a 30 A.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>La resistencia que cubre sube de 218 a 440 Ω. Ayuda, pero el arco del ejemplo, de 725 Ω, sigue sin verse, y un arranque tan bajo se acerca al desbalance normal de la carga.</p><button type="button" class="boton chico claro" data-caso='{"Ip":30}' data-ir="simulador">Probar en el simulador</button></div></details>
+        <details class="ejercicio"><summary><span class="letra">B</span><span>La falla está a 2 km de la subestación en vez de 10.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>La falla franca sube mucho, de 1560 a 6300 A. Pero con 300 Ω de R<sub>f</sub> la corriente casi no cambia: pasa de 43.8 a 44.2 A. La resistencia de falla manda.</p><button type="button" class="boton chico claro" data-caso='{"L":2,"Rf":300}' data-ir="simulador">Probar en el simulador</button></div></details>
+        <details class="ejercicio"><summary><span class="letra">C</span><span>Se hace V<sub>p</sub> igual a V<sub>n</sub> y R<sub>p</sub> igual a R<sub>n</sub> en el modelo de arco.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>Los dos semiciclos quedan simétricos y el 2.º armónico baja a entre 0.1 y 3.4 %: solo queda el que viene de la variación aleatoria. El 3.º sigue ahí, en 15.2 %, porque viene del recorte. Pruébalo cambiando <code>Vn</code> y <code>Rn</code> en la sección 3.</p></div></details>
+        <details class="ejercicio"><summary><span class="letra">D</span><span>Se quita la variación aleatoria (dR = 0).</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>Todos los ciclos salen iguales: 17.78 A de fundamental, 17.0 % de 3.º y 4.6 % de 2.º en cada uno. Sin esa variación, el arco se parecería a una carga no lineal estable, que es justo lo que el detector de la sesión 14 no debe confundir.</p></div></details>
+      </div>
+    </section>
+
+    <section id="comandos" class="aparece">
+      <div class="antetitulo">Para tener a la mano</div>
+      <h2>Comandos de esta sesión</h2>
+      <div class="glosario">
+        <input class="buscar" type="search" placeholder="Busca un comando o un tema, por ejemplo: fzero" aria-label="Buscar comando">
+        <dl>
+          <div class="g"><dt>3*Vf ./ abs(Z1 + Z2 + Z0 + 3*Rf)</dt><dd>Operación elemento por elemento con un vector. <i>En SEP:</i> la corriente para todas las Rf de un jalón.</dd></div>
+          <div class="g"><dt>fzero(@(R) ..., [0 2000])</dt><dd>Busca dónde una función vale cero. <i>En SEP:</i> la Rf máxima que cubre el 51N.</dd></div>
+          <div class="g"><dt>rng(7)</dt><dd>Fija la semilla de los números aleatorios. <i>En SEP:</i> que la simulación salga igual cada vez.</dd></div>
+          <div class="g"><dt>rand(1, n)</dt><dd>n números aleatorios entre 0 y 1. <i>En SEP:</i> la variación del arco en cada semiciclo.</dd></div>
+          <div class="g"><dt>i(pos) = ...</dt><dd>Asignación con índices lógicos. <i>En SEP:</i> calcular la corriente solo donde conduce el arco.</dd></div>
+          <div class="g"><dt>floor(t*2*f) + 1</dt><dd>Redondea hacia abajo. <i>En SEP:</i> numerar los semiciclos.</dd></div>
+          <div class="g"><dt>@(h, s) 2/N*sum(...)</dt><dd>Función anónima de dos entradas. <i>En SEP:</i> la DFT de cualquier armónico.</dd></div>
+          <div class="g"><dt>mod(a + 180, 360) - 180</dt><dd>Residuo de una división. <i>En SEP:</i> llevar un ángulo al rango de −180 a 180°.</dd></div>
+          <div class="g"><dt>semilogy</dt><dd>Gráfica con el eje y logarítmico. <i>En SEP:</i> ver de 10 a 1000 A en la misma gráfica.</dd></div>
+          <div class="g"><dt>yyaxis left · right</dt><dd>Dos ejes y en la misma gráfica. <i>En SEP:</i> tensión en kV y corriente en A juntas.</dd></div>
+        </dl>
+        <p class="vacio" hidden>No encontré ese comando en esta sesión.</p>
+      </div>
+
+      <div class="cierre" style="margin-top:56px">
+        <div class="antetitulo" style="color:var(--naranja)">Para cerrar</div>
+        <h2>Poca corriente, mucha información</h2>
+        <p>Una falla de alta impedancia hace tan poca corriente que el 51N no la ve, y no se le puede bajar el arranque sin que dispare con la carga. Pero la corriente del arco tiene huellas: 3.er armónico, armónicos pares y una variación de ciclo a ciclo que la carga normal no tiene. En la sesión 14 armamos un detector con esas huellas.</p>
+        <div class="esencial"><span>El 51N cubre hasta 218 Ω</span><span>El arco del ejemplo: 725 Ω</span><span>3.er armónico: 17 %</span><span>El arco cambia en cada ciclo</span><span>Riesgo para personas</span></div>
+      </div>
+      <nav class="vecinos" aria-label="Otras sesiones">
+        <a href="../ia-claude/"><small>← Anterior · 12</small><b>IA para programar y revisar</b></a>
+        <a class="sig" href="sesion-14.html"><small>Siguiente · 14 →</small><b>Un detector por 3.er armónico</b></a>
+      </nav>
+    </section>
+
+  </article>
+</div>
+
+<footer class="pie">
+  <img src="../img/logo-epsol.png" alt="EPSOL">
+  <span>Curso MATLAB para Sistemas Eléctricos de Potencia · 2026</span>
+</footer>
+
+<script src="../assets/sitio.js"></script>
+<script>
+{
+
+const $ = id => document.getElementById(id);
+function curva(svg, op) {
+  // op: {xs, series:[{ys, cls}], xMin, xMax, yMin, yMax, logY, lims:[{y, txt}], pt:{x, y}, xt, yt, xEt, yEt}
+  const W = 640, H = 300, iz = 60, de = 16, ar = 16, ab = 40;
+  const ly = v => op.logY ? Math.log10(Math.max(v, 1e-9)) : v;
+  const y0 = ly(op.yMin), y1 = ly(op.yMax);
+  const X = x => iz + (x - op.xMin) / (op.xMax - op.xMin) * (W - iz - de);
+  const Y = y => ar + (y1 - Math.min(y1, Math.max(y0, ly(y)))) / (y1 - y0) * (H - ar - ab);
+  let s = '';
+  (op.yt || []).forEach(v => { s += `<line class="eje" x1="${iz}" x2="${W - de}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${iz - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`; });
+  (op.xt || []).forEach(v => { s += `<text x="${X(v)}" y="${H - 18}" text-anchor="middle">${v}</text>`; });
+  s += `<text x="${(iz + W - de) / 2}" y="${H - 2}" text-anchor="middle">${op.xEt}</text>`;
+  s += `<text x="14" y="${ar + 4}" transform="rotate(-90 14 ${ar + 4})" text-anchor="end">${op.yEt}</text>`;
+  (op.lims || []).forEach(l => { s += `<line class="lim" x1="${iz}" x2="${W - de}" y1="${Y(l.y)}" y2="${Y(l.y)}"/><text x="${W - de}" y="${Y(l.y) - 6}" text-anchor="end" style="fill:#FFB199">${l.txt}</text>`; });
+  op.series.forEach(se => { s += `<path class="${se.cls}" d="${op.xs.map((x, k) => (k ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(se.ys[k]).toFixed(1)).join(' ')}"/>`; });
+  if (op.pt) s += `<circle class="pt" r="6" cx="${X(op.pt.x)}" cy="${Y(op.pt.y)}"/>`;
+  svg.innerHTML = s;
+}
+function casos(poner) {
+  document.querySelectorAll('[data-caso]').forEach(b => b.addEventListener('click', () => {
+    poner(JSON.parse(b.dataset.caso));
+    $(b.dataset.ir).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
+}
+
+const Vf = 23000 / Math.sqrt(3), Zb = 23 * 23 / 100;
+const base = { Rf: 100, L: 10, Ip: 60 };
+let d = { ...base };
+function suma(L) { return { re: 2 * 0.19 * L + 0.44 * L, im: 2 * (0.1 * Zb + 0.39 * L) + (0.1 * Zb + 1.48 * L) }; }
+function I3I0(L, Rf) { const s = suma(L); return 3 * Vf / Math.hypot(s.re + 3 * Rf, s.im); }
+function rfLim(L, Ip) { const s = suma(L), K = 3 * Vf / Ip; return K <= Math.abs(s.im) ? 0 : Math.max(0, (Math.sqrt(K * K - s.im * s.im) - s.re) / 3); }
+function calcular() {
+  $('oRf').textContent = `${d.Rf} Ω`; $('oL').textContent = `${d.L} km`; $('oIp').textContent = `${d.Ip} A`;
+  const I = I3I0(d.L, d.Rf), m = I / d.Ip, lim = rfLim(d.L, d.Ip);
+  $('rI').innerHTML = `${I.toFixed(1)}<small>A</small>`;
+  $('rM').innerHTML = `${m.toFixed(2)}<small>${m > 1 ? 'arranca' : 'no arranca'}</small>`;
+  $('lM').classList.toggle('alerta', m <= 1);
+  $('rLim').innerHTML = `${lim.toFixed(0)}<small>Ω</small>`;
+  $('rI0').innerHTML = `${I3I0(d.L, 0).toFixed(0)}<small>A</small>`;
+  $('aviso').textContent = m <= 1 ? 'El 51N no arranca: esta falla se queda energizada.' : '';
+  const xs = []; for (let r = 0; r <= 1000; r += 10) xs.push(r);
+  curva($('graf'), { xs, series: [{ ys: xs.map(r => I3I0(d.L, r)), cls: 'tr' }], xMin: 0, xMax: 1000, yMin: 5, yMax: 3000, logY: true,
+    yt: [10, 100, 1000], xt: [0, 200, 400, 600, 800, 1000], xEt: 'Rf (Ω)', yEt: '3I0 (A)', lims: [{ y: d.Ip, txt: `arranque ${d.Ip} A` }], pt: { x: d.Rf, y: I } });
+}
+const ctl = { cRf: 'Rf', cL: 'L', cIp: 'Ip' };
+Object.entries(ctl).forEach(([id, k]) => $(id).addEventListener('input', e => { d[k] = +e.target.value; calcular(); }));
+function poner(c) { d = { ...base, ...c }; Object.entries(ctl).forEach(([id, k]) => { $(id).value = d[k]; window.llenarRango($(id)); }); calcular(); }
+$('reiniciar').addEventListener('click', () => poner({}));
+casos(poner);
+calcular();
+
+}
+</script>
+</body>
+</html>

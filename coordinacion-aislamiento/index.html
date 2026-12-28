@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fundamentos de coordinación de aislamiento · Curso MATLAB para SEP</title>
+<meta name="description" content="Sesión 15 del curso de MATLAB para SEP: ondas normalizadas de rayo y maniobra, factor de falla a tierra, corrección por altitud para Puebla y distancia de fuga, con el método IEC 60071 que sigue la CFE L0000-06.">
+<meta name="theme-color" content="#F7F5F0">
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/estilo.css">
+<link rel="stylesheet" href="../assets/modulo.css">
+<style>.curva svg{width:100%;height:auto;display:block}.curva text{font:12px var(--mono);fill:#9DB3CC}.curva .eje{stroke:rgba(255,255,255,.14)}.curva .lim{stroke:#FF8A65;stroke-dasharray:6 5;stroke-width:1.5}.curva .tr{fill:none;stroke:var(--cian);stroke-width:2.6}.curva .tr2{fill:none;stroke:var(--naranja);stroke-width:2.2}.curva .pt{fill:var(--naranja);stroke:#fff;stroke-width:2}.nota{background:#FFF6EC;border-left:4px solid var(--naranja);border-radius:12px;padding:14px 18px;margin:18px 0;font-size:15px}.nota b{color:var(--naranja-2)}</style>
+</head>
+<body>
+<div class="progreso" aria-hidden="true"></div>
+
+<header class="barra">
+  <a class="marca" href="../inicio/"><img src="../img/logo-epsol.png" alt="EPSOL"><span>Curso MATLAB para SEP</span></a>
+  <nav aria-label="Navegación del curso">
+    <a href="../alta-impedancia/sesion-14.html" class="opc">← 14</a>
+    <a href="../inicio/">Todos los temas</a>
+  </nav>
+</header>
+
+<div class="cabeza-mod">
+  <div class="numero" aria-hidden="true">15</div>
+  <div class="antetitulo aparece">Sesión 15 · Coordinación de aislamiento</div>
+  <h1 class="aparece" style="--retraso:.05s">Las piezas del <span>cálculo</span></h1>
+  <p class="bajada aparece" style="--retraso:.1s">Coordinar el aislamiento es escoger qué tan fuerte tiene que ser el aislamiento del equipo para las sobretensiones que va a ver, con el apartarrayos que lo protege. Antes de la memoria de cálculo de la sesión 16 armamos sus piezas: las ondas de prueba, el factor de falla a tierra, la altitud y la contaminación.</p>
+  <div class="fichas aparece" style="--retraso:.15s">
+    <a class="ficha" href="sesion15_fundamentos_aislamiento.m" download><small>CÓDIGO</small> sesion15_fundamentos_aislamiento.m</a>
+    <a class="ficha" href="#simulador"><small>PRUEBA</small> Factor k y altitud</a>
+    <a class="ficha" href="sesion-16.html"><small>SIGUE</small> Sesión 16: la memoria</a>
+  </div>
+</div>
+
+<div class="cuerpo">
+  <aside class="indice" aria-label="En esta página">
+    <b>EN ESTA PÁGINA</b>
+    <ol>
+      <li><a href="#que-es">Qué es</a></li>
+      <li><a href="#ondas">Las ondas</a></li>
+      <li><a href="#factor-k">Factor k</a></li>
+      <li><a href="#altitud">Altitud</a></li>
+      <li><a href="#fuga">Distancia de fuga</a></li>
+      <li><a href="#simulador">Simulador</a></li>
+      <li><a href="#codigo">El código</a></li>
+      <li><a href="#resultados">Resultados</a></li>
+      <li><a href="#repaso">Repaso</a></li>
+      <li><a href="#ejercicios">¿Qué pasa si…?</a></li>
+      <li><a href="#comandos">Comandos</a></li>
+    </ol>
+  </aside>
+
+  <article>
+    <section id="que-es" class="aparece">
+      <div class="antetitulo">La idea</div>
+      <h2>¿Qué es coordinar el aislamiento?</h2>
+      <p>Un equipo de 115 kV no solo ve sus 115 kV. Ve sobretensiones de tres tipos, cada una con su forma y su duración, y el aislamiento tiene que aguantarlas todas con cierto margen. La norma de referencia es la IEC 60071 (partes 1 y 2), y la especificación <b>CFE L0000-06</b> sigue el mismo método para las subestaciones de CFE.</p>
+      <div class="tipos">
+        <div class="tipo"><div class="eti" style="color:var(--verde)">TEMPORAL</div><h4>Frecuencia industrial</h4><p>Fallas a tierra, rechazo de carga, ferroresonancia.</p><dl><dt>Duración</dt><dd>ms a segundos</dd><dt>Depende de</dt><dd>el factor k</dd></dl></div>
+        <div class="tipo"><div class="eti" style="color:var(--cian)">MANIOBRA</div><h4>Frente lento</h4><p>Energizar o recerrar líneas, abrir cargas inductivas.</p><dl><dt>Onda</dt><dd>250/2500 µs</dd><dt>Importa en</dt><dd>230 kV y más</dd></dl></div>
+        <div class="tipo"><div class="eti" style="color:var(--naranja-2)">RAYO</div><h4>Frente rápido</h4><p>Descargas sobre la línea o el blindaje.</p><dl><dt>Onda</dt><dd>1.2/50 µs</dd><dt>Manda en</dt><dd>115 kV</dd></dl></div>
+      </div>
+      <p>El resultado de la coordinación es el <b>nivel de aislamiento normalizado</b> del equipo: la tensión que aguanta a frecuencia industrial y al impulso de rayo, por ejemplo 230/550 kV. Eso es lo que se pide en la especificación de compra del transformador, los interruptores y los aisladores.</p>
+    </section>
+
+    <section id="ondas" class="aparece">
+      <div class="antetitulo">Sección 1</div>
+      <h2>Las ondas de prueba</h2>
+      <p>En el laboratorio, el aislamiento se prueba con impulsos de forma normalizada. Las dos formas se representan con una doble exponencial:</p>
+      <div class="formula">v(t) = A · ( e<sup>−a·t</sup> − e<sup>−b·t</sup> )<small>a es la constante lenta (la cola) y b la rápida (el frente). A hace que la cresta valga 1 pu.</small></div>
+      <div class="metodos">
+        <div class="metodo"><h3>Rayo 1.2/50 µs</h3><p>El frente se mide entre el 30 % y el 90 % de la cresta y se extrapola: T1 = 1.67·(t90 − t30). La cola, desde el origen virtual hasta que baja al 50 %.</p></div>
+        <div class="metodo"><h3>Maniobra 250/2500 µs</h3><p>Aquí T1 es el tiempo hasta la cresta, y T2 el tiempo hasta que baja al 50 % en la cola.</p></div>
+      </div>
+      <p>El script busca a y b con <code>fminsearch</code> para que la onda dé exactamente esos tiempos. Es un buen ejemplo de un ajuste con dos funciones de MATLAB base.</p>
+    </section>
+
+    <section id="factor-k" class="aparece">
+      <div class="antetitulo">Sección 2</div>
+      <h2>El factor de falla a tierra</h2>
+      <p>Cuando la fase A se va a tierra, las fases B y C suben de tensión. Cuánto suben depende de qué tan bien aterrizado está el sistema en ese punto, y se calcula con componentes simétricas, igual que en el módulo 04:</p>
+      <div class="formula">k = máx( |V<sub>b</sub>|, |V<sub>c</sub>| ) / V<sub>fase</sub><small>con I<sub>0</sub> = E / (2Z<sub>1</sub> + Z<sub>0</sub>), V<sub>1</sub> = E − Z<sub>1</sub>I, V<sub>2</sub> = −Z<sub>1</sub>I, V<sub>0</sub> = −Z<sub>0</sub>I</small></div>
+      <p>Con k ≤ 1.4 el sistema se considera <b>efectivamente aterrizado</b>, que en la práctica pide X0/X1 ≤ 3 y R0/X1 ≤ 1. Las redes de 115 kV de CFE suelen cumplirlo, pero conviene sacar Z0 y Z1 del estudio de cortocircuito del punto (módulos 03 y 04) en vez de suponerlo.</p>
+    </section>
+
+    <section id="altitud" class="aparece">
+      <div class="antetitulo">Sección 3</div>
+      <h2>Puebla está a 2135 m</h2>
+      <p>El aire de arriba es menos denso y aísla menos. Por eso el aislamiento <b>externo</b> (aisladores, boquillas, distancias en aire) se pide más alto según la altitud del sitio. El interno, en aceite, papel o SF6, no se corrige.</p>
+      <div class="formula">K<sub>a</sub> = e<sup>m · H / 8150</sup><small>H en metros. m = 1 para rayo y frecuencia industrial; para maniobra en tensiones altas la IEC 60071-2 da m menor que 1.</small></div>
+      <p>En Puebla, K<sub>a</sub> = 1.299: el aislamiento externo debe ser 30 % más fuerte que al nivel del mar. Es lo que hace que una subestación de 115 kV en el altiplano termine con un nivel de aislamiento mayor que la misma subestación en la costa, como veremos en la sesión 16.</p>
+      <div class="nota"><b>Compara con la L0000-06:</b> la especificación fija la altitud de diseño y la forma de aplicar la corrección para los proyectos de CFE. Revisa en tu copia si pide la fórmula exponencial, una tabla por altitud o una altitud mínima de diseño, y ajusta el parámetro del script.</div>
+    </section>
+
+    <section id="fuga" class="aparece">
+      <div class="antetitulo">Sección 4</div>
+      <h2>Distancia de fuga</h2>
+      <p>Es el camino por la superficie del aislador, de un extremo al otro. Con polvo, sal o contaminación industrial, la superficie se vuelve conductora con la humedad, y un camino corto puede flamear aun a tensión normal.</p>
+      <div class="formula">d<sub>f</sub> = (mm/kV) · V<sub>d</sub> · K<sub>d</sub><small>V<sub>d</sub> = 123 kV, la tensión máxima de diseño entre fases para 115 kV. K<sub>d</sub> corrige por el diámetro del aislador.</small></div>
+      <p>Los valores de 16, 20, 25 y 31 mm/kV por nivel de contaminación son los de la tabla clásica de la IEC 60071-2; la IEC 60815 y la L0000-06 tienen su propia forma de clasificar el sitio. Una zona urbana con industria, como parte de Puebla, puede caer en nivel medio o alto.</p>
+    </section>
+
+    <section id="simulador">
+      <div class="simulador aparece">
+        <div class="antetitulo" style="color:var(--naranja)">Pruébalo</div>
+        <h2>Factor k, altitud y fuga para tu subestación</h2>
+        <p>Son las secciones 2, 3 y 4 del script. Cambia la relación Z0/Z1 del punto de la red, la altitud del sitio y el nivel de contaminación.</p>
+        <div class="sim-rejilla">
+          <div class="curva"><svg id="graf" viewBox="0 0 640 300" role="img" aria-label="Factor de falla a tierra k contra X0/X1, con la línea de 1.4"></svg></div>
+          <div class="mandos-sim">
+            <div class="control"><label for="cX">X0/X1 <output id="oX"></output></label><input type="range" id="cX" min="0.5" max="8" step="0.1" value="3"></div>
+            <div class="control"><label for="cR">R0/X1 <output id="oR"></output></label><input type="range" id="cR" min="0" max="3" step="0.1" value="0"></div>
+            <div class="control"><label for="cH">Altitud del sitio <output id="oH"></output></label><input type="range" id="cH" min="0" max="3000" step="5" value="2135"></div>
+            <div class="control"><label for="cF">Distancia específica de fuga <output id="oF"></output></label><input type="range" id="cF" min="16" max="31" step="1" value="20"></div>
+            <div class="lecturas">
+              <div class="lectura" id="lK"><span>Factor k</span><b id="rK"></b></div>
+              <div class="lectura"><span>Sobretensión temporal (115 kV)</span><b id="rU"></b></div>
+              <div class="lectura"><span>Ka por altitud</span><b id="rKa"></b></div>
+              <div class="lectura"><span>Fuga mínima (Kd = 1.1)</span><b id="rF"></b></div>
+            </div>
+          </div>
+        </div>
+        <div class="sim-pie">
+          <span class="aviso" id="aviso" aria-live="polite"></span>
+          <button type="button" class="boton chico" id="reiniciar">Regresar al caso del script</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="codigo" class="aparece">
+      <div class="antetitulo">sesion15_fundamentos_aislamiento.m</div>
+      <h2>El código, sección por sección</h2>
+      <div class="pestanas" role="tablist" aria-label="Secciones del código">
+        <button role="tab" aria-selected="true" aria-controls="p1" id="b1">1 · Ondas</button>
+        <button role="tab" aria-selected="false" aria-controls="p2" id="b2" tabindex="-1">2 · Factor k</button>
+        <button role="tab" aria-selected="false" aria-controls="p3" id="b3" tabindex="-1">3 · Altitud</button>
+        <button role="tab" aria-selected="false" aria-controls="p4" id="b4" tabindex="-1">4 · Fuga</button>
+      </div>
+
+      <div class="panel-cod" role="tabpanel" id="p1" aria-labelledby="b1">
+        <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 1. ONDAS NORMALIZADAS</span></div>
+<pre><code><span class="c">%  v(t) = A·(e^(-a·t) - e^(-b·t)). Buscamos a y b para que el frente y la</span>
+<span class="c">%  cola den los tiempos de la norma. fzero halla los cruces y fminsearch</span>
+<span class="c">%  ajusta a y b (las dos vienen en MATLAB base).</span>
+ondas = <span class="k">struct</span>('nombre', {'Rayo 1.2/50 µs', 'Maniobra 250/2500 µs'}, ...
+               'T1', {1.2e-6, 250e-6}, 'T2', {50e-6, 2500e-6});
+<span class="k">for</span> k = 1:2
+    o = ondas(k);
+    <span class="k">if</span> k == 1   <span class="c">% rayo: el frente se mide con 30 % y 90 % (T1 = 1.67·(t90 - t30))</span>
+        tiempos = @(ab) tiemposRayo(ab(1), ab(2));
+    <span class="k">else</span>        <span class="c">% maniobra: tiempo a la cresta y tiempo al 50 % de la cola</span>
+        tiempos = @(ab) tiemposManiobra(ab(1), ab(2));
+    <span class="k">end</span>
+    error_ = @(x) <span class="k">sum</span>((<span class="k">log</span>(tiempos(<span class="k">sort</span>(<span class="k">exp</span>(x)))./[o.T1 o.T2])).^2);
+    x0 = <span class="k">log</span>([0.7/o.T2, 2.5/o.T1]);                     <span class="c">% arranque razonable</span>
+    x = <span class="k">fminsearch</span>(error_, x0, <span class="k">optimset</span>('TolX', 1e-10, 'TolFun', 1e-14, 'MaxFunEvals', 4000));
+    ab = <span class="k">sort</span>(<span class="k">exp</span>(x));  tt = tiempos(ab);               <span class="c">% a es la constante lenta</span>
+    A = 1/picoDobleExp(ab(1), ab(2));                    <span class="c">% para que la cresta valga 1</span>
+    ondas(k).a = ab(1);  ondas(k).b = ab(2);  ondas(k).A = A;
+    <span class="k">fprintf</span>('%-22s a = %.4g 1/s   b = %.4g 1/s   A = %.4f\n', o.nombre, ab(1), ab(2), A);
+    <span class="k">fprintf</span>('%-22s frente %.3g µs, cola %.4g µs\n', '', tt(1)*1e6, tt(2)*1e6);
+<span class="k">end</span>
+
+<span class="k">function</span> tt = tiemposRayo(a, b)
+    t30 = cruce(a, b, 0.3, 'frente');  t90 = cruce(a, b, 0.9, 'frente');
+    t0 = t30 - (t90 - t30)*0.3/0.6;                      <span class="c">% origen virtual</span>
+    tt = [1.67*(t90 - t30), cruce(a, b, 0.5, 'cola') - t0];
+<span class="k">end</span>
+
+<span class="k">function</span> t = cruce(a, b, nivel, lado)
+<span class="c">% Instante en que la onda (normalizada a 1) cruza 'nivel' antes o después de la cresta</span>
+    tp = tPico(a, b);  vp = picoDobleExp(a, b);
+    f = @(t) (<span class="k">exp</span>(-a*t) - <span class="k">exp</span>(-b*t))/vp - nivel;
+    <span class="k">if</span> <span class="k">strcmp</span>(lado, 'frente'), t = <span class="k">fzero</span>(f, [0 tp]);
+    <span class="k">else</span>, t = <span class="k">fzero</span>(f, [tp tp + 50/<span class="k">min</span>(a, b)]); <span class="k">end</span>
+<span class="k">end</span></code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Para cada onda, define una función de error que compara los tiempos de frente y cola con los de la norma, y deja que <code>fminsearch</code> ajuste a y b. Luego calcula A para que la cresta valga 1.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Son las ondas con las que se prueba el aislamiento en el laboratorio y con las que se especifica el equipo. Saber de dónde salen ayuda a leer un reporte de pruebas de impulso.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>Se ajusta el logaritmo de a y b para que nunca salgan negativos, y <code>sort</code> garantiza que a sea la lenta. <code>cruce</code> usa <code>fzero</code> dentro de un intervalo que encierra el cruce, antes o después de la cresta.</p></div>
+        </div>
+      </div>
+
+      <div class="panel-cod" role="tabpanel" id="p2" aria-labelledby="b2" hidden>
+        <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 2. FACTOR DE FALLA A TIERRA k</span></div>
+<pre><code><span class="c">%  Falla de fase A a tierra (Rf = 0): la tensión que sube es la de las</span>
+<span class="c">%  fases sanas B y C. Es el mismo álgebra de componentes simétricas del módulo 04.</span>
+<span class="k">fprintf</span>('\nFactor de falla a tierra (R1 = R2 = 0, X2 = X1):\n');
+<span class="k">for</span> X0X1 = [1 2 3 5]
+    <span class="k">fprintf</span>('  X0/X1 = %d, R0/X1 = 0   -&gt;  k = %.3f\n', X0X1, factorK(1j, 1j*X0X1));
+<span class="k">end</span>
+<span class="k">fprintf</span>('  X0/X1 = 3, R0/X1 = 1   -&gt;  k = %.3f\n', factorK(1j, 1 + 3j));
+<span class="c">% Barrido para la gráfica</span>
+r0 = [0 1 2];  x0 = <span class="k">linspace</span>(0.5, 8, 80);  K = <span class="k">zeros</span>(<span class="k">numel</span>(r0), <span class="k">numel</span>(x0));
+<span class="k">for</span> i = 1:<span class="k">numel</span>(r0)
+    <span class="k">for</span> j = 1:<span class="k">numel</span>(x0), K(i,j) = factorK(1j, r0(i) + 1j*x0(j)); <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="k">function</span> k = factorK(Z1, Z0)
+<span class="c">% Sobretensión de las fases sanas en pu de la tensión de fase (Z2 = Z1, E = 1)</span>
+    a = <span class="k">exp</span>(1j*2*<span class="k">pi</span>/3);  I = 1/(2*Z1 + Z0);
+    V1 = 1 - Z1*I;  V2 = -Z1*I;  V0 = -Z0*I;
+    Vb = V0 + a^2*V1 + a*V2;  Vc = V0 + a*V1 + a^2*V2;
+    k = <span class="k">max</span>(<span class="k">abs</span>([Vb Vc]));
+<span class="k">end</span></code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Calcula k para varias relaciones X0/X1 y R0/X1, con las redes de secuencia en serie de una falla monofásica franca.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>k multiplica la tensión de fase para dar la sobretensión temporal, que define la MCOV del apartarrayos y la prueba a frecuencia industrial del equipo.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>La función recibe Z1 y Z0 como complejos en pu de X1. <code>a = exp(1j*2*pi/3)</code> es el operador de 120° del módulo 04, y <code>max(abs([Vb Vc]))</code> toma la fase sana que más sube.</p></div>
+        </div>
+      </div>
+
+      <div class="panel-cod" role="tabpanel" id="p3" aria-labelledby="b3" hidden>
+        <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 3. CORRECCIÓN POR ALTITUD</span></div>
+<pre><code><span class="c">%  Ka = e^(m·H/8150). El aire de arriba aísla menos, así que el</span>
+<span class="c">%  aislamiento externo se pide más alto. m = 1 para rayo y para tensión</span>
+<span class="c">%  a frecuencia industrial (la IEC 60071-2 da m &lt; 1 para maniobra en</span>
+<span class="c">%  tensiones altas). El interno (aceite, papel, SF6) no se corrige.</span>
+ciudades = {'Veracruz', 10; 'Monterrey', 540; 'Guadalajara', 1566; ...
+            'Puebla', 2135; 'CDMX', 2240; 'Toluca', 2660};
+<span class="k">fprintf</span>('\nCorrección por altitud (m = 1):\n');
+<span class="k">for</span> c = 1:<span class="k">size</span>(ciudades,1)
+    H = ciudades{c,2};  Ka = <span class="k">exp</span>(H/8150);
+    <span class="k">fprintf</span>('  %-17s %5d m   Ka = %.3f   (+%.0f %% de aislamiento externo)\n', ...
+            ciudades{c,1}, H, Ka, (Ka-1)*100);
+<span class="k">end</span></code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Calcula K<sub>a</sub> para seis ciudades de México, desde la costa hasta Toluca.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Puebla (2135 m) pide 30 % más de aislamiento externo que Veracruz. Toluca, 39 %.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>Una celda <code>ciudades</code> guarda nombre y altitud en dos columnas. <code>ciudades{c,1}</code> saca el texto y <code>ciudades{c,2}</code> el número.</p></div>
+        </div>
+      </div>
+
+      <div class="panel-cod" role="tabpanel" id="p4" aria-labelledby="b4" hidden>
+        <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 4. DISTANCIA DE FUGA</span></div>
+<pre><code><span class="c">%  df = distancia específica (mm/kV) · Vd · Kd. Vd es la tensión máxima</span>
+<span class="c">%  de diseño entre fases y Kd corrige por el diámetro del aislador.</span>
+Vd = 123;                         <span class="c">% kV, tensión máxima para un sistema de 115 kV</span>
+nivel = {'Ligera', 16; 'Media', 20; 'Alta', 25; 'Muy alta', 31};
+Kd = 1.1;                         <span class="c">% aislador de 300 a 500 mm de diámetro medio</span>
+<span class="k">fprintf</span>('\nDistancia de fuga para Vd = %d kV, Kd = %.1f:\n', Vd, Kd);
+<span class="k">for</span> c = 1:<span class="k">size</span>(nivel,1)
+    <span class="k">fprintf</span>('  %-9s %2d mm/kV  -&gt;  %5.0f mm\n', nivel{c,1}, nivel{c,2}, nivel{c,2}*Vd*Kd);
+<span class="k">end</span></code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Multiplica la distancia específica de cada nivel de contaminación por 123 kV y por K<sub>d</sub>.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>El resultado es la distancia de fuga mínima que se pide al proveedor de aisladores y boquillas. Se compara contra la hoja de datos del aislador.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>Otra celda de dos columnas. <code>%-9s</code> deja el nombre alineado a la izquierda en 9 espacios.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultados" class="aparece">
+      <div class="antetitulo">Lo que imprime MATLAB</div>
+      <h2>Resultados</h2>
+      
+      <div class="dos">
+        <div class="codigo consola" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Command Window</span></div>
+<pre><code>Rayo 1.2/50 µs        a = 1.466e+04 1/s   b = 2.474e+06 1/s   A = 1.0372
+                       frente 1.2 µs, cola 50 µs
+Maniobra 250/2500 µs  a = 317 1/s   b = 1.6e+04 1/s   A = 1.1043
+                       frente 250 µs, cola 2500 µs
+
+Factor de falla a tierra (R1 = R2 = 0, X2 = X1):
+  X0/X1 = 1, R0/X1 = 0   -&gt;  k = 1.000
+  X0/X1 = 2, R0/X1 = 0   -&gt;  k = 1.146
+  X0/X1 = 3, R0/X1 = 0   -&gt;  k = 1.249
+  X0/X1 = 5, R0/X1 = 0   -&gt;  k = 1.378
+  X0/X1 = 3, R0/X1 = 1   -&gt;  k = 1.347
+
+Corrección por altitud (m = 1):
+  Veracruz             10 m   Ka = 1.001   (+0 % de aislamiento externo)
+  Monterrey           540 m   Ka = 1.069   (+7 % de aislamiento externo)
+  Guadalajara        1566 m   Ka = 1.212   (+21 % de aislamiento externo)
+  Puebla             2135 m   Ka = 1.299   (+30 % de aislamiento externo)
+  CDMX               2240 m   Ka = 1.316   (+32 % de aislamiento externo)
+  Toluca             2660 m   Ka = 1.386   (+39 % de aislamiento externo)
+
+Distancia de fuga para Vd = 123 kV, Kd = 1.1:
+  Ligera    16 mm/kV  -&gt;   2165 mm
+  Media     20 mm/kV  -&gt;   2706 mm
+  Alta      25 mm/kV  -&gt;   3383 mm
+  Muy alta  31 mm/kV  -&gt;   4194 mm</code></pre></div>
+        <div class="claves">
+          <div class="clave"><b>1.249 <small></small></b><p>Es k con X0/X1 = 3 y R0 = 0: el límite de un sistema efectivamente aterrizado queda abajo de 1.4.</p></div>
+          <div class="clave"><b>1.299 <small></small></b><p>Es K<sub>a</sub> en Puebla: el aislamiento externo debe ser 30 % más fuerte que al nivel del mar.</p></div>
+          <div class="clave"><b>2706 <small>mm</small></b><p>Es la fuga mínima con contaminación media para 115 kV.</p></div>
+          <div class="clave"><b>1.0372 <small></small></b><p>Es A del rayo: la doble exponencial no llega sola a 1 pu y hay que escalarla.</p></div>
+        </div>
+      </div>
+<p style="margin-top:20px">El script también dibuja las dos ondas y el barrido de k. Las gráficas no se pudieron revisar aquí; al correrlo en MATLAB salen en dos figuras.</p>
+    </section>
+
+    <section id="repaso" class="aparece">
+      <div class="repaso" id="r15">
+        <div class="antetitulo">Retroalimentación</div>
+        <h2>Preguntas de repaso</h2>
+        <p>Intenta contestar antes de abrir cada respuesta. Tu avance se guarda en este navegador.</p>
+        <div class="repaso-cabeza">
+          <div class="filtros" role="group" aria-label="Filtrar por tema">
+            <button type="button" data-tema="todas" aria-pressed="true">Todas</button>
+            <button type="button" data-tema="sobretensiones" aria-pressed="false">Sobretensiones</button>
+            <button type="button" data-tema="sitio" aria-pressed="false">El sitio</button>
+            <button type="button" data-tema="codigo" aria-pressed="false">El código</button>
+          </div>
+          <div class="avance"><span class="pista"><i></i></span><b>0 de 7</b><button type="button" class="reiniciar-avance boton claro chico" style="min-height:30px;padding:0 12px;font-size:12px">Reiniciar</button></div>
+        </div>
+        <div class="preguntas">
+          <details class="pregunta" data-tema="sobretensiones"><summary><span class="num">1</span><span>¿Por qué en 115 kV manda el rayo y no la maniobra?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque en tensiones de hasta 245 kV las sobretensiones de maniobra quedan bajas comparadas con lo que el equipo ya aguanta por rayo. La IEC 60071 por eso especifica el equipo de este rango con la prueba a frecuencia industrial y el impulso de rayo, y la maniobra se convierte a esas dos.</p></div></details>
+          <details class="pregunta" data-tema="sobretensiones"><summary><span class="num">2</span><span>¿Qué pasa con las fases sanas en un sistema con neutro aislado?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Suben hasta casi la tensión de línea: k tiende a √3, o sea 1.73. Con X0/X1 = 100 el script da 1.707. Por eso un sistema aislado necesita apartarrayos con más MCOV.</p></div></details>
+          <details class="pregunta" data-tema="sobretensiones"><summary><span class="num">3</span><span>¿Por qué R0 hace que k suba?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque cambia el ángulo de Z0 contra Z1, y las tensiones de las fases sanas ya no se compensan igual. Con X0/X1 = 3, pasar R0/X1 de 0 a 1 sube k de 1.249 a 1.347.</p></div></details>
+          <details class="pregunta" data-tema="sitio"><summary><span class="num">4</span><span>¿Por qué no se corrige por altitud el aislamiento del transformador?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque su aislamiento interno está en aceite y papel, que no dependen de la densidad del aire. Sí se corrigen sus boquillas, porque su parte de afuera trabaja en aire.</p></div></details>
+          <details class="pregunta" data-tema="sitio"><summary><span class="num">5</span><span>¿Por qué la fuga se calcula con la tensión entre fases si el aislador está entre fase y tierra?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Es la convención de la tabla de la IEC 60071-2: las distancias específicas de 16 a 31 mm/kV están referidas a la tensión máxima entre fases. La IEC 60815 más nueva usa la tensión de fase a tierra con otros valores. Lo importante es no mezclar las dos.</p></div></details>
+          <details class="pregunta" data-tema="codigo"><summary><span class="num">6</span><span>¿Por qué se ajusta log(a) en vez de a?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque <code>fminsearch</code> no sabe que a y b deben ser positivos. Al ajustar su logaritmo, <code>exp(x)</code> siempre da un número positivo y el ajuste nunca se va a una zona sin sentido.</p></div></details>
+          <details class="pregunta" data-tema="codigo"><summary><span class="num">7</span><span>¿Qué es el origen virtual del rayo?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Es el punto donde la recta que pasa por el 30 % y el 90 % del frente cruza el cero. La cola de 50 µs se mide desde ahí y no desde t = 0, porque el inicio real de la onda es difícil de ver en un registro de laboratorio.</p></div></details>
+        </div>
+      </div>
+    </section>
+
+    <section id="ejercicios" class="aparece">
+      <div class="antetitulo">Para practicar</div>
+      <h2>¿Qué pasa si…?</h2>
+      <p>Primero piénsalo, luego abre la respuesta y pruébalo tú en MATLAB.</p>
+      <div class="ejercicios">
+        <details class="ejercicio"><summary><span class="letra">A</span><span>El punto de la red tiene X0/X1 = 8.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>k sube a 1.48, arriba de 1.4: ese punto ya no se considera efectivamente aterrizado. La sobretensión temporal pasa de 88.7 a 105.1 kV y el apartarrayos necesita más MCOV.</p><button type="button" class="boton chico claro" data-caso='{"X":8}' data-ir="simulador">Probar en el simulador</button></div></details>
+        <details class="ejercicio"><summary><span class="letra">B</span><span>El mismo punto tiene además R0/X1 = 2 con X0/X1 = 3.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>k sale 1.455, también arriba de 1.4, aunque X0/X1 cumple. Por eso se revisan las dos relaciones.</p><button type="button" class="boton chico claro" data-caso='{"X":3,"R":2}' data-ir="simulador">Probar en el simulador</button></div></details>
+        <details class="ejercicio"><summary><span class="letra">C</span><span>La subestación está en Toluca en vez de Puebla.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>K<sub>a</sub> sube a 1.386: el aislamiento externo debe ser 39 % más fuerte que al nivel del mar, contra 30 % en Puebla.</p><button type="button" class="boton chico claro" data-caso='{"H":2660}' data-ir="simulador">Probar en el simulador</button></div></details>
+        <details class="ejercicio"><summary><span class="letra">D</span><span>El sitio se clasifica con contaminación alta.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>La fuga mínima sube de 2706 a 3383 mm. Con un aislador de 25 mm/kV de catálogo hay que revisar que su fuga real pase de ese valor.</p><button type="button" class="boton chico claro" data-caso='{"F":25}' data-ir="simulador">Probar en el simulador</button></div></details>
+      </div>
+    </section>
+
+    <section id="comandos" class="aparece">
+      <div class="antetitulo">Para tener a la mano</div>
+      <h2>Comandos de esta sesión</h2>
+      <div class="glosario">
+        <input class="buscar" type="search" placeholder="Busca un comando o un tema, por ejemplo: fminsearch" aria-label="Buscar comando">
+        <dl>
+          <div class="g"><dt>fminsearch(f, x0, optimset(...))</dt><dd>Busca el mínimo de una función sin derivadas. <i>En SEP:</i> ajustar a y b de la doble exponencial.</dd></div>
+          <div class="g"><dt>fzero(f, [t1 t2])</dt><dd>Busca un cero dentro de un intervalo. <i>En SEP:</i> el cruce del 30 %, 90 % o 50 %.</dd></div>
+          <div class="g"><dt>struct("nombre", {...}, ...)</dt><dd>Arreglo de estructuras. <i>En SEP:</i> guardar las dos ondas con sus datos.</dd></div>
+          <div class="g"><dt>exp(1j*2*pi/3)</dt><dd>El operador a de 120°. <i>En SEP:</i> pasar de secuencias a fases.</dd></div>
+          <div class="g"><dt>max(abs([Vb Vc]))</dt><dd>El mayor de los dos módulos. <i>En SEP:</i> la fase sana que más sube.</dd></div>
+          <div class="g"><dt>exp(H/8150)</dt><dd>Exponencial. <i>En SEP:</i> el factor de altitud K<sub>a</sub>.</dd></div>
+          <div class="g"><dt>ciudades{c,2}</dt><dd>Leer una celda. <i>En SEP:</i> la altitud de cada ciudad.</dd></div>
+          <div class="g"><dt>linspace(0.5, 8, 80)</dt><dd>Vector de puntos igualmente espaciados. <i>En SEP:</i> el barrido de X0/X1.</dd></div>
+          <div class="g"><dt>yline(1.4, "r--")</dt><dd>Línea horizontal en la gráfica. <i>En SEP:</i> marcar el límite de 1.4.</dd></div>
+        </dl>
+        <p class="vacio" hidden>No encontré ese comando en esta sesión.</p>
+      </div>
+
+      <div class="cierre" style="margin-top:56px">
+        <div class="antetitulo" style="color:var(--naranja)">Para cerrar</div>
+        <h2>Las piezas, listas</h2>
+        <p>Ya tenemos todo lo que lleva la memoria de cálculo: las ondas con las que se prueba el equipo, el factor k que fija la sobretensión temporal, la corrección por altitud que en Puebla sube 30 % el aislamiento externo y la distancia de fuga. En la sesión 16 las juntamos con el apartarrayos para escoger el nivel de aislamiento de una subestación de 115 kV.</p>
+        <div class="esencial"><span>Rayo 1.2/50 · maniobra 250/2500</span><span>k ≤ 1.4: efectivamente aterrizado</span><span>Puebla: Ka = 1.299</span><span>Fuga media: 2706 mm</span><span>Factores por revisar en la L0000-06</span></div>
+      </div>
+      <nav class="vecinos" aria-label="Otras sesiones">
+        <a href="../alta-impedancia/sesion-14.html"><small>← Anterior · 14</small><b>Un detector por 3.er armónico</b></a>
+        <a class="sig" href="sesion-16.html"><small>Siguiente · 16 →</small><b>Memoria de cálculo de 115 kV</b></a>
+      </nav>
+    </section>
+
+  </article>
+</div>
+
+<footer class="pie">
+  <img src="../img/logo-epsol.png" alt="EPSOL">
+  <span>Curso MATLAB para Sistemas Eléctricos de Potencia · 2026</span>
+</footer>
+
+<script src="../assets/sitio.js"></script>
+<script>
+{
+
+const $ = id => document.getElementById(id);
+function curva(svg, op) {
+  // op: {xs, series:[{ys, cls}], xMin, xMax, yMin, yMax, logY, lims:[{y, txt}], pt:{x, y}, xt, yt, xEt, yEt}
+  const W = 640, H = 300, iz = 60, de = 16, ar = 16, ab = 40;
+  const ly = v => op.logY ? Math.log10(Math.max(v, 1e-9)) : v;
+  const y0 = ly(op.yMin), y1 = ly(op.yMax);
+  const X = x => iz + (x - op.xMin) / (op.xMax - op.xMin) * (W - iz - de);
+  const Y = y => ar + (y1 - Math.min(y1, Math.max(y0, ly(y)))) / (y1 - y0) * (H - ar - ab);
+  let s = '';
+  (op.yt || []).forEach(v => { s += `<line class="eje" x1="${iz}" x2="${W - de}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${iz - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`; });
+  (op.xt || []).forEach(v => { s += `<text x="${X(v)}" y="${H - 18}" text-anchor="middle">${v}</text>`; });
+  s += `<text x="${(iz + W - de) / 2}" y="${H - 2}" text-anchor="middle">${op.xEt}</text>`;
+  s += `<text x="14" y="${ar + 4}" transform="rotate(-90 14 ${ar + 4})" text-anchor="end">${op.yEt}</text>`;
+  (op.lims || []).forEach(l => { s += `<line class="lim" x1="${iz}" x2="${W - de}" y1="${Y(l.y)}" y2="${Y(l.y)}"/><text x="${W - de}" y="${Y(l.y) - 6}" text-anchor="end" style="fill:#FFB199">${l.txt}</text>`; });
+  op.series.forEach(se => { s += `<path class="${se.cls}" d="${op.xs.map((x, k) => (k ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(se.ys[k]).toFixed(1)).join(' ')}"/>`; });
+  if (op.pt) s += `<circle class="pt" r="6" cx="${X(op.pt.x)}" cy="${Y(op.pt.y)}"/>`;
+  svg.innerHTML = s;
+}
+function casos(poner) {
+  document.querySelectorAll('[data-caso]').forEach(b => b.addEventListener('click', () => {
+    poner(JSON.parse(b.dataset.caso));
+    $(b.dataset.ir).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
+}
+
+const base = { X: 3, R: 0, H: 2135, F: 20 };
+let d = { ...base };
+function factorK(r, x) {
+  const a = [-0.5, Math.sqrt(3) / 2], a2 = [-0.5, -Math.sqrt(3) / 2];
+  const m = (p, q) => [p[0] * q[0] - p[1] * q[1], p[0] * q[1] + p[1] * q[0]], s = (p, q) => [p[0] + q[0], p[1] + q[1]];
+  const n = r * r + (2 + x) * (2 + x), I = [r / n, -(2 + x) / n], jI = m([0, 1], I);
+  const V1 = [1 - jI[0], -jI[1]], V2 = [-jI[0], -jI[1]], V0 = m([-1, 0], m([r, x], I));
+  const Vb = s(V0, s(m(a2, V1), m(a, V2))), Vc = s(V0, s(m(a, V1), m(a2, V2)));
+  return Math.max(Math.hypot(...Vb), Math.hypot(...Vc));
+}
+function calcular() {
+  $('oX').textContent = d.X.toFixed(1); $('oR').textContent = d.R.toFixed(1); $('oH').textContent = `${d.H} m`; $('oF').textContent = `${d.F} mm/kV`;
+  const k = factorK(d.R, d.X), Ka = Math.exp(d.H / 8150);
+  $('rK').innerHTML = `${k.toFixed(3)}<small>${k <= 1.4 ? 'efectivamente aterrizado' : 'arriba de 1.4'}</small>`;
+  $('lK').classList.toggle('alerta', k > 1.4);
+  $('rU').innerHTML = `${(k * 123 / Math.sqrt(3)).toFixed(1)}<small>kV</small>`;
+  $('rKa').innerHTML = `${Ka.toFixed(3)}<small>+${((Ka - 1) * 100).toFixed(0)} %</small>`;
+  $('rF').innerHTML = `${(d.F * 123 * 1.1).toFixed(0)}<small>mm</small>`;
+  $('aviso').textContent = k > 1.4 ? 'Con k arriba de 1.4 el sistema ya no se considera efectivamente aterrizado: el apartarrayos necesita más MCOV.' : '';
+  const xs = []; for (let v = 0.5; v <= 8.001; v += 0.1) xs.push(v);
+  curva($('graf'), { xs, series: [{ ys: xs.map(v => factorK(d.R, v)), cls: 'tr' }], xMin: 0.5, xMax: 8, yMin: 0.9, yMax: 1.8,
+    yt: [1, 1.2, 1.4, 1.6, 1.8], xt: [1, 2, 3, 4, 5, 6, 7, 8], xEt: 'X0/X1', yEt: 'k', lims: [{ y: 1.4, txt: 'k = 1.4' }], pt: { x: d.X, y: k } });
+}
+const ctl = { cX: 'X', cR: 'R', cH: 'H', cF: 'F' };
+Object.entries(ctl).forEach(([id, k]) => $(id).addEventListener('input', e => { d[k] = +e.target.value; calcular(); }));
+function poner(c) { d = { ...base, ...c }; Object.entries(ctl).forEach(([id, k]) => { $(id).value = d[k]; window.llenarRango($(id)); }); calcular(); }
+$('reiniciar').addEventListener('click', () => poner({}));
+casos(poner);
+calcular();
+
+}
+</script>
+</body>
+</html>

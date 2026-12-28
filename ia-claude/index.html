@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IA para programar y revisar · Curso MATLAB para SEP</title>
+<meta name="description" content="Sesión 12 del curso de MATLAB para SEP: cómo usar un asistente de IA como Claude para escribir y explicar código, qué datos no se le dan y cómo revisar lo que entrega con pruebas.">
+<meta name="theme-color" content="#F7F5F0">
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/estilo.css">
+<link rel="stylesheet" href="../assets/modulo.css">
+<style>.curva svg{width:100%;height:auto;display:block}.curva text{font:12px var(--mono);fill:#9DB3CC}.curva .eje{stroke:rgba(255,255,255,.14)}.curva .lim{stroke:#FF8A65;stroke-dasharray:6 5;stroke-width:1.5}.curva .tr{fill:none;stroke:var(--cian);stroke-width:2.6}.curva .tr2{fill:none;stroke:var(--naranja);stroke-width:2.2}.curva .pt{fill:var(--naranja);stroke:#fff;stroke-width:2}.nota{background:#FFF6EC;border-left:4px solid var(--naranja);border-radius:12px;padding:14px 18px;margin:18px 0;font-size:15px}.nota b{color:var(--naranja-2)}</style>
+</head>
+<body>
+<div class="progreso" aria-hidden="true"></div>
+
+<header class="barra">
+  <a class="marca" href="../inicio/"><img src="../img/logo-epsol.png" alt="EPSOL"><span>Curso MATLAB para SEP</span></a>
+  <nav aria-label="Navegación del curso">
+    <a href="../powerworld/" class="opc">← 11</a>
+    <a href="../inicio/">Todos los temas</a>
+  </nav>
+</header>
+
+<div class="cabeza-mod">
+  <div class="numero" aria-hidden="true">12</div>
+  <div class="antetitulo aparece">Sesión 12 · IA con Claude</div>
+  <h1 class="aparece" style="--retraso:.05s">La IA escribe rápido. <span>Tú revisas.</span></h1>
+  <p class="bajada aparece" style="--retraso:.1s">Un asistente de IA como Claude puede escribir un script en segundos, explicar código ajeno o encontrar un error. También puede equivocarse con toda seguridad. En esta sesión vemos cómo pedirle las cosas, qué datos nunca se le dan y cómo revisar su trabajo con las herramientas que ya tenemos.</p>
+  <div class="fichas aparece" style="--retraso:.15s">
+    <a class="ficha" href="sesion12_revisar_codigo_ia.m" download><small>CÓDIGO</small> sesion12_revisar_codigo_ia.m</a>
+    <a class="ficha" href="#reglas"><small>REGLAS</small> Qué no se le da a la IA</a>
+    <a class="ficha" href="#pedir"><small>PLANTILLA</small> Cómo pedirle código</a>
+  </div>
+</div>
+
+<div class="cuerpo">
+  <aside class="indice" aria-label="En esta página">
+    <b>EN ESTA PÁGINA</b>
+    <ol>
+      <li><a href="#para-que">Para qué sirve</a></li>
+      <li><a href="#reglas">Qué no se le da</a></li>
+      <li><a href="#pedir">Cómo pedirle código</a></li>
+      <li><a href="#revisar">Cómo revisar</a></li>
+      <li><a href="#codigo">El código</a></li>
+      <li><a href="#resultados">Resultados</a></li>
+      <li><a href="#repaso">Repaso</a></li>
+      <li><a href="#ejercicios">¿Qué pasa si…?</a></li>
+      <li><a href="#comandos">Comandos</a></li>
+    </ol>
+  </aside>
+
+  <article>
+    <section id="para-que" class="aparece">
+      <div class="antetitulo">La idea</div>
+      <h2>¿Para qué sirve una IA en este trabajo?</h2>
+      <p>Un asistente como Claude es muy bueno para el trabajo de escribir: armar el esqueleto de un script, explicar línea por línea un código que heredaste, pasar una fórmula de la norma a MATLAB, comentar un archivo o sugerir por qué algo no converge. Le ahorra mucho tiempo a quien ya sabe qué quiere.</p>
+      <div class="metodos">
+        <div class="metodo">
+          <h3>Donde ayuda</h3>
+          <p class="pro"><b>Escribir:</b> el primer borrador de un script, funciones repetitivas, gráficas, lectura de archivos.</p>
+          <p class="pro"><b>Explicar:</b> qué hace un código ajeno, un mensaje de error o una función que no conoces.</p>
+          <p class="pro"><b>Revisar:</b> buscar errores comunes, proponer pruebas, ordenar y comentar.</p>
+        </div>
+        <div class="metodo">
+          <h3>Donde se equivoca</h3>
+          <p class="contra"><b>Bases y unidades:</b> mezcla kV con pu, o la corriente base de otro nivel de tensión.</p>
+          <p class="contra"><b>Lo que no le dijiste:</b> deja fuera a los motores, la B de las líneas o la conexión del transformador.</p>
+          <p class="contra"><b>Datos inventados:</b> puede dar un valor de tabla o de norma que suena bien y no existe.</p>
+        </div>
+      </div>
+      <p>La regla de esta sesión es sencilla: <b>la IA propone y tú compruebas</b>. Todo lo que entrega se revisa contra un caso conocido antes de usarlo en un estudio.</p>
+    </section>
+
+    <section id="reglas" class="aparece">
+      <div class="antetitulo">Antes de escribir nada</div>
+      <h2>Lo que no se le da a la IA</h2>
+      <p>Lo que escribes en un chat de IA sale de tu computadora. Por eso hay datos que no se suben, aunque sea para un cálculo rápido:</p>
+      <div class="tipos">
+        <div class="tipo"><div class="eti" style="color:#C0392B">NUNCA</div><h4>Datos de CENACE</h4><p>Modelos de la red, casos de PSS®E, nombres de subestaciones, flujos reales ni nada de los proyectos.</p></div>
+        <div class="tipo"><div class="eti" style="color:#C0392B">NUNCA</div><h4>Datos de clientes</h4><p>Diagramas, memorias, ajustes de relevadores, planos, reportes o nombres de los proyectos de EPSOL.</p></div>
+        <div class="tipo"><div class="eti" style="color:var(--verde)">SÍ</div><h4>Un sistema de ejemplo</h4><p>Los casos del curso, el IEEE 9 buses o datos inventados con la misma forma que los reales.</p></div>
+      </div>
+      <p>La forma de trabajar es: le pides el código con un sistema de ejemplo, lo revisas, y ya revisado lo corres tú con los datos reales en tu computadora. La IA nunca ve los datos reales y el resultado es el mismo.</p>
+    </section>
+
+    <section id="pedir" class="aparece">
+      <div class="antetitulo">Cómo pedirlo</div>
+      <h2>Una buena petición de código</h2>
+      <p>La IA llena con suposiciones todo lo que no le dices. Entre más claro el pedido, menos errores. Esta plantilla funciona bien:</p>
+      <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Plantilla para pedir un script</span></div>
+<pre><code>Escribe un script de MATLAB que calcule la falla trifásica en el bus 2.
+Sistema de ejemplo: base 100 MVA. Red de 23 kV con 0.1j pu,
+transformador de 23/0.48 kV con 10j pu, y dos motores de 0.48 kV
+de 250j pu cada uno, conectados con un cable de 7.68+7.42j pu.
+Quiero la corriente en kA en el lado de 0.48 kV.
+Usa la Ybus y la Zbus, comenta cada sección y no uses toolboxes.
+Al final compara contra 12.84 kA e imprime el error en %.</code></pre></div>
+      <div class="ruta-pasos" style="--n:4">
+        <div><b>Qué calcular</b><span>El resultado que quieres, en qué unidades y en qué punto.</span></div>
+        <div><b>Con qué datos</b><span>El sistema de ejemplo completo, con bases y conexiones.</span></div>
+        <div><b>Cómo</b><span>El método, si va sin toolboxes y que comente cada parte.</span></div>
+        <div><b>Contra qué</b><span>Un valor de referencia para que el propio script se revise.</span></div>
+      </div>
+    </section>
+
+    <section id="revisar" class="aparece">
+      <div class="antetitulo">Cómo revisar</div>
+      <h2>Tres pruebas que no dependen de cómo lo escribió</h2>
+      <p>No hace falta leer cada línea del código para saber si está bien. Basta con revisar cosas que siempre se cumplen:</p>
+      <div class="tipos">
+        <div class="tipo"><div class="eti" style="color:var(--cian)">PRUEBA 1</div><h4>Propiedades</h4><p>Una Ybus sin desfasadores es simétrica, y la suma de cada renglón da lo que el nodo tiene a tierra.</p></div>
+        <div class="tipo"><div class="eti" style="color:var(--verde)">PRUEBA 2</div><h4>Caso conocido</h4><p>Correrlo con el sistema del módulo 03 y comparar contra 12.84 kA.</p></div>
+        <div class="tipo"><div class="eti" style="color:var(--naranja-2)">PRUEBA 3</div><h4>Orden de magnitud</h4><p>¿Tiene sentido? 0.27 kA en un bus de 0.48 kV con un transformador de 500 kVA no lo tiene.</p></div>
+      </div>
+    </section>
+
+    <section id="codigo" class="aparece">
+      <div class="antetitulo">sesion12_revisar_codigo_ia.m</div>
+      <h2>El código, sección por sección</h2>
+      <div class="pestanas" role="tablist" aria-label="Secciones del código">
+        <button role="tab" aria-selected="true" aria-controls="p1" id="b1">1 · Datos</button>
+        <button role="tab" aria-selected="false" aria-controls="p2" id="b2" tabindex="-1">2 · Probar la Ybus</button>
+        <button role="tab" aria-selected="false" aria-controls="p3" id="b3" tabindex="-1">3 · Lo que dio la IA</button>
+        <button role="tab" aria-selected="false" aria-controls="p4" id="b4" tabindex="-1">4 · verificar()</button>
+      </div>
+
+      <div class="panel-cod" role="tabpanel" id="p1" aria-labelledby="b1">
+        <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 1. DATOS DEL SISTEMA DE EJEMPLO</span></div>
+<pre><code>Ib   = 100/(<span class="k">sqrt</span>(3)*0.48);        <span class="c">% corriente base en 0.48 kV [kA]</span>
+zred = 0.1i;  zT = 10i;  zmot = 250i;  zcab = 7.6823 + 7.4219i;
+<span class="c">% Nodos: 1 = 23 kV | 2 = 0.48 kV | 3 y 4 = terminales de los motores</span>
+ramas = [1 0 zred; 1 2 zT; 2 3 zcab; 2 4 zcab; 3 0 zmot; 4 0 zmot];
+Iref  = 12.84;                    <span class="c">% kA, resultado del módulo 03</span></code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Guarda el sistema del módulo 03 en una tabla de ramas: desde, hacia (0 es tierra) e impedancia en pu. También deja la referencia de 12.84 kA.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Es justo el tipo de sistema que sí se le puede dar a la IA: es de ejemplo y ya conocemos la respuesta. Con eso cualquier código que entregue se puede revisar.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>Una sola tabla con números complejos. Los nodos van en la parte real de las dos primeras columnas, por eso las funciones usan <code>real(ramas(r,1))</code> para leerlos.</p></div>
+        </div>
+      </div>
+
+      <div class="panel-cod" role="tabpanel" id="p2" aria-labelledby="b2" hidden>
+        <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>function pruebasYbus(Y, ramas, nombre)</span></div>
+<pre><code><span class="k">function</span> pruebasYbus(Y, ramas, nombre)
+<span class="c">% 1) Y debe ser simétrica (sin transformadores desfasadores)</span>
+<span class="c">% 2) La suma de cada renglón debe dar las admitancias a tierra de ese nodo</span>
+<span class="c">% 3) Con Y*V = I: si todos los nodos están a 1 pu, solo circula corriente a tierra</span>
+    n = <span class="k">size</span>(Y,1);  aTierra = <span class="k">zeros</span>(n,1);
+    <span class="k">for</span> r = 1:<span class="k">size</span>(ramas,1)
+        <span class="k">if</span> <span class="k">real</span>(ramas(r,2)) == 0
+            k = <span class="k">real</span>(ramas(r,1));  aTierra(k) = aTierra(k) + 1/ramas(r,3);
+        <span class="k">end</span>
+    <span class="k">end</span>
+    simetrica = <span class="k">max</span>(<span class="k">abs</span>(Y(:) - <span class="k">reshape</span>(Y.', [], 1))) &lt; 1e-12;
+    sumaOK    = <span class="k">max</span>(<span class="k">abs</span>(<span class="k">sum</span>(Y,2) - aTierra)) &lt; 1e-9;
+    <span class="k">fprintf</span>('%-22s  simétrica: %-3s   suma de renglones = tierra: %s\n', nombre, ...
+            siNo(simetrica), siNo(sumaOK));
+<span class="k">end</span></code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Revisa dos propiedades de cualquier Ybus: que sea simétrica y que la suma de cada renglón sea igual a lo que ese nodo tiene conectado a tierra.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Si un nodo no tiene nada a tierra, la corriente que entra por una rama sale por otra, así que su renglón suma cero. Esto se cumple en cualquier red sin desfasadores, sin importar cómo se haya escrito el código.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p><code>Y(:)</code> pone la matriz en una columna y <code>reshape(Y.', [], 1)</code> pone la transpuesta igual; si son iguales, Y es simétrica. <code>sum(Y, 2)</code> suma por renglones.</p></div>
+        </div>
+      </div>
+
+      <div class="panel-cod" role="tabpanel" id="p3" aria-labelledby="b3" hidden>
+        <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Las dos versiones de la IA</span></div>
+<pre><code><span class="k">function</span> Y = ybusIA(ramas, n)
+<span class="c">% Así la entregó la IA: se ve bien, pero suma la impedancia z y no la admitancia 1/z</span>
+    Y = <span class="k">zeros</span>(n);
+    <span class="k">for</span> r = 1:<span class="k">size</span>(ramas, 1)
+        i = <span class="k">real</span>(ramas(r,1));  j = <span class="k">real</span>(ramas(r,2));  y = ramas(r,3);   <span class="c">% &lt;-- error</span>
+        Y(i,i) = Y(i,i) + y;
+        <span class="k">if</span> j &gt; 0
+            Y(j,j) = Y(j,j) + y;  Y(i,j) = Y(i,j) - y;  Y(j,i) = Y(j,i) - y;
+        <span class="k">end</span>
+    <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="k">function</span> I = fallaIA(zred, zT)
+<span class="c">% Versión 1 de la IA: solo la red y el transformador. Olvidó a los motores.</span>
+    Ib = 100/(<span class="k">sqrt</span>(3)*0.48);
+    I  = <span class="k">abs</span>(1/(zred + zT))*Ib;
+<span class="k">end</span>
+
+<span class="k">function</span> I = fallaIA_kV(ramas)
+<span class="c">% Versión 2 de la IA: la red completa, pero la corriente base con 23 kV</span>
+    Y  = <span class="k">zeros</span>(4);
+    <span class="k">for</span> r = 1:<span class="k">size</span>(ramas,1)
+        i = <span class="k">real</span>(ramas(r,1)); j = <span class="k">real</span>(ramas(r,2)); y = 1/ramas(r,3);
+        Y(i,i) = Y(i,i) + y;
+        <span class="k">if</span> j &gt; 0, Y(j,j) = Y(j,j) + y; Y(i,j) = Y(i,j) - y; Y(j,i) = Y(j,i) - y; <span class="k">end</span>
+    <span class="k">end</span>
+    Z  = <span class="k">inv</span>(Y);
+    Ib = 100/(<span class="k">sqrt</span>(3)*23);                         <span class="c">% &lt;-- error: el bus fallado es de 0.48 kV</span>
+    I  = <span class="k">abs</span>(1/Z(2,2))*Ib;
+<span class="k">end</span></code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Son tres funciones escritas como las entregaría una IA. Se ven bien, corren sin errores y dan un número. Las tres están mal.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Son errores típicos: sumar z en vez de 1/z, dejar fuera a los motores y usar la corriente base de 23 kV para una falla en 0.48 kV. Ninguno da un mensaje de error; solo se notan al comparar contra un caso conocido.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>MATLAB no tiene forma de saber que una impedancia no es una admitancia: las dos son números complejos. Por eso las pruebas tienen que ser de ingeniería, no de sintaxis.</p></div>
+        </div>
+      </div>
+
+      <div class="panel-cod" role="tabpanel" id="p4" aria-labelledby="b4" hidden>
+        <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 3. FALLA TRIFÁSICA Y verificar()</span></div>
+<pre><code><span class="k">fprintf</span>('\n=== Falla trifásica en el bus de 0.48 kV ===\n');
+Ia1 = fallaIA(zred, zT);                           <span class="c">% versión 1 de la IA</span>
+verificar(Ia1, Iref, 0.01, 'IA versión 1 (sin motores)');
+Ia2 = fallaIA_kV(ramas);                           <span class="c">% versión 2 de la IA</span>
+verificar(Ia2, Iref, 0.01, 'IA versión 2 (base en 23 kV)');
+Z   = <span class="k">inv</span>(Yok);                                    <span class="c">% versión corregida</span>
+Iok = <span class="k">abs</span>(1/Z(2,2))*Ib;
+verificar(Iok, Iref, 0.01, 'versión corregida');
+
+<span class="k">function</span> verificar(valor, ref, tol, nombre)
+<span class="c">% Compara un resultado contra una referencia con tolerancia relativa</span>
+    err = <span class="k">abs</span>(valor - ref)/<span class="k">abs</span>(ref);
+    <span class="k">if</span> err &lt;= tol
+        <span class="k">fprintf</span>('  OK     %-30s %8.3f kA  (error %.2f %%)\n', nombre, valor, 100*err);
+    <span class="k">else</span>
+        <span class="k">fprintf</span>('  REVISA %-30s %8.3f kA  (error %.1f %% contra %.2f kA)\n', nombre, valor, 100*err, ref);
+    <span class="k">end</span>
+<span class="k">end</span></code></pre></div>
+        <div class="porque">
+          <div class="que"><b>Qué hace</b><p>Corre las dos versiones de la IA y la corregida, y cada una pasa por <code>verificar</code>, que imprime OK o REVISA según el error contra 12.84 kA.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Deja la prueba dentro del script. Si mañana alguien cambia el código, al correrlo verá de inmediato si el resultado se movió.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p>Una función que recibe el valor, la referencia, la tolerancia y un nombre. La tolerancia es relativa: 0.01 es 1 %. Es una versión sencilla de lo que en MATLAB hacen las pruebas con <code>assert</code>.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultados" class="aparece">
+      <div class="antetitulo">Lo que imprime MATLAB</div>
+      <h2>Resultados</h2>
+      
+      <div class="dos">
+        <div class="codigo consola" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Command Window</span></div>
+<pre><code>=== Pruebas a la Ybus ===
+armarYbus del curso     simétrica: sí   suma de renglones = tierra: sí
+versión de la IA       simétrica: sí   suma de renglones = tierra: no
+
+=== Falla trifásica en el bus de 0.48 kV ===
+  REVISA IA versión 1 (sin motores)      11.909 kA  (error 7.3 % contra 12.84 kA)
+  REVISA IA versión 2 (base en 23 kV)     0.268 kA  (error 97.9 % contra 12.84 kA)
+  OK     versión corregida               12.843 kA  (error 0.02 %)</code></pre></div>
+        <div class="claves">
+          <div class="clave"><b>no <small>suma = tierra</small></b><p>La Ybus de la IA es simétrica, así que esa prueba sola no basta. La suma de renglones sí la atrapa: al sumar z en vez de 1/z, los renglones no dan lo que hay a tierra.</p></div>
+          <div class="clave"><b>7.3 <small>%</small></b><p>La versión sin motores da 11.91 kA, que es lo que ve R1 en el módulo 06. El número existe, pero no es la falla total en el bus.</p></div>
+          <div class="clave"><b>97.9 <small>%</small></b><p>La versión con base en 23 kV da 0.268 kA. Es un error de 48 veces, la relación entre 23 y 0.48 kV.</p></div>
+          <div class="clave"><b>12.843 <small>kA</small></b><p>La versión corregida coincide con el módulo 03, con un error de 0.02 %.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="repaso" class="aparece">
+      <div class="repaso" id="r12">
+        <div class="antetitulo">Retroalimentación</div>
+        <h2>Preguntas de repaso</h2>
+        <p>Intenta contestar antes de abrir cada respuesta. Tu avance se guarda en este navegador.</p>
+        <div class="repaso-cabeza">
+          <div class="filtros" role="group" aria-label="Filtrar por tema">
+            <button type="button" data-tema="todas" aria-pressed="true">Todas</button>
+            <button type="button" data-tema="reglas" aria-pressed="false">Reglas</button>
+            <button type="button" data-tema="pedir" aria-pressed="false">Pedirle</button>
+            <button type="button" data-tema="revisar" aria-pressed="false">Revisar</button>
+          </div>
+          <div class="avance"><span class="pista"><i></i></span><b>0 de 8</b><button type="button" class="reiniciar-avance boton claro chico" style="min-height:30px;padding:0 12px;font-size:12px">Reiniciar</button></div>
+        </div>
+        <div class="preguntas">
+          <details class="pregunta" data-tema="reglas"><summary><span class="num">1</span><span>¿Por qué no se le dan datos de CENACE a la IA aunque sea para un cálculo rápido?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque lo que se escribe en el chat sale de tu computadora y queda guardado fuera de la empresa. Los datos de CENACE y de los clientes son confidenciales por contrato. La forma correcta es pedir el código con un sistema de ejemplo y correrlo tú con los datos reales.</p></div></details>
+          <details class="pregunta" data-tema="reglas"><summary><span class="num">2</span><span>Si la IA da un valor de una norma, ¿se puede usar directo en una memoria de cálculo?</span><span class="mas">+</span></summary><div class="resp">
+            <p>No. Puede dar un valor que suena bien y no existe, o que es de otra edición. Todo valor de norma se revisa en la norma misma antes de ponerlo en un documento.</p></div></details>
+          <details class="pregunta" data-tema="pedir"><summary><span class="num">3</span><span>¿Por qué conviene darle un valor de referencia en la petición?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque así el script que entregue ya trae su propia prueba: al correrlo imprime si coincide o no. Además la IA tiende a revisar su trabajo cuando sabe contra qué compararlo.</p></div></details>
+          <details class="pregunta" data-tema="pedir"><summary><span class="num">4</span><span>¿Qué pasa si no le dices que hay motores?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Los deja fuera, como la versión 1 de esta sesión. La IA no conoce tu sistema: todo lo que no le dices lo llena con suposiciones. En este caso la falla sale 7.3 % abajo.</p></div></details>
+          <details class="pregunta" data-tema="pedir"><summary><span class="num">5</span><span>¿Para qué otras cosas sirve además de escribir código?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Para explicar un código que heredaste, entender un mensaje de error, pasar una fórmula a MATLAB, comentar un script o proponer pruebas. En todos los casos lo que entrega se revisa.</p></div></details>
+          <details class="pregunta" data-tema="revisar"><summary><span class="num">6</span><span>¿Por qué la prueba de simetría no atrapó el error de la Ybus?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque sumar z en vez de 1/z sigue dando una matriz simétrica: el mismo valor va en (i,j) y en (j,i). Por eso se usan varias pruebas: cada una atrapa errores distintos.</p></div></details>
+          <details class="pregunta" data-tema="revisar"><summary><span class="num">7</span><span>¿Cómo se nota el error de la base en 23 kV sin tener la referencia?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Por orden de magnitud. Un transformador de 500 kVA a 0.48 kV tiene una corriente nominal de unos 600 A. Una falla de 268 A sería menor que su nominal, y eso no puede ser. Siempre conviene preguntarse si el número tiene sentido.</p></div></details>
+          <details class="pregunta" data-tema="revisar"><summary><span class="num">8</span><span>¿Qué ventaja tiene dejar verificar() dentro del script?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Que la prueba se corre cada vez. Si alguien cambia el código después, por ejemplo la IA en otra versión, el script dice de inmediato si el resultado se movió.</p></div></details>
+        </div>
+      </div>
+    </section>
+
+    <section id="ejercicios" class="aparece">
+      <div class="antetitulo">Para practicar</div>
+      <h2>¿Qué pasa si…?</h2>
+      <p>Primero piénsalo, luego abre la respuesta y pruébalo tú en MATLAB.</p>
+      <div class="ejercicios">
+        <details class="ejercicio"><summary><span class="letra">A</span><span>Pídele a la IA que agregue un tercer motor igual a los otros dos.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>Antes de correrlo, piensa cuánto debe subir la falla: cada motor aporta como 0.47 kA. Si la IA entrega un número muy distinto de unos 13.3 kA, revisa qué cambió. Después pasa su Ybus por <code>pruebasYbus</code>.</p></div></details>
+        <details class="ejercicio"><summary><span class="letra">B</span><span>La IA entrega una Ybus que pasa las dos pruebas, pero la falla da 12.84 kA en el bus 1.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>El código puede estar bien y el error estar en el índice: calculó Z(1,1) en vez de Z(2,2). La prueba de caso conocido funciona solo si compara el mismo punto. Por eso en la petición se dice en qué bus se quiere la falla.</p></div></details>
+        <details class="ejercicio"><summary><span class="letra">C</span><span>Se cambia la tolerancia de verificar a 0.10.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>La versión sin motores pasa como OK, porque su error es 7.3 %. La tolerancia tiene que ser más chica que los errores que quieres atrapar. Para comparar contra un caso del curso, 1 % es razonable.</p></div></details>
+        <details class="ejercicio"><summary><span class="letra">D</span><span>¿Cómo le pedirías a la IA el código del módulo 06 sin darle los ajustes reales de un cliente?</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>Con ajustes inventados del mismo tipo: un TC 400/5, un arranque de 1.2 veces la nominal y una curva IEC muy inversa con dial 0.1. Ya revisado el código, cambias esos números por los reales en tu computadora.</p></div></details>
+      </div>
+    </section>
+
+    <section id="comandos" class="aparece">
+      <div class="antetitulo">Para tener a la mano</div>
+      <h2>Comandos de esta sesión</h2>
+      <div class="glosario">
+        <input class="buscar" type="search" placeholder="Busca un comando o un tema, por ejemplo: simétrica" aria-label="Buscar comando">
+        <dl>
+          <div class="g"><dt>Y(:)</dt><dd>Pone toda la matriz en una columna. <i>En SEP:</i> comparar la Ybus contra su transpuesta.</dd></div>
+          <div class="g"><dt>reshape(Y.', [], 1)</dt><dd>Transpuesta en una columna. <i>En SEP:</i> la prueba de simetría.</dd></div>
+          <div class="g"><dt>sum(Y, 2)</dt><dd>Suma por renglones. <i>En SEP:</i> revisar lo que cada nodo tiene a tierra.</dd></div>
+          <div class="g"><dt>abs(a - b)/abs(b)</dt><dd>Error relativo. <i>En SEP:</i> comparar contra 12.84 kA en porcentaje.</dd></div>
+          <div class="g"><dt>fprintf('%-30s', ...)</dt><dd>Texto alineado a la izquierda en 30 espacios. <i>En SEP:</i> tablas de resultados que se leen fácil.</dd></div>
+          <div class="g"><dt>function verificar(...)</dt><dd>Una función sin salida que solo imprime. <i>En SEP:</i> dejar la prueba dentro del script.</dd></div>
+          <div class="g"><dt>assert(cond, msg)</dt><dd>Detiene el script si la condición es falsa. <i>En SEP:</i> una prueba que no se puede ignorar.</dd></div>
+          <div class="g"><dt>inv(Y)</dt><dd>Matriz inversa. <i>En SEP:</i> la Zbus para la falla del bus 2.</dd></div>
+        </dl>
+        <p class="vacio" hidden>No encontré ese comando en esta sesión.</p>
+      </div>
+
+      <div class="cierre" style="margin-top:56px">
+        <div class="antetitulo" style="color:var(--naranja)">Para cerrar</div>
+        <h2>Rápido, pero revisado</h2>
+        <p>La IA ahorra tiempo en escribir, explicar y ordenar código, siempre que le demos un sistema de ejemplo y nunca datos de CENACE ni de clientes. Lo que entrega se revisa con propiedades, con un caso conocido y con orden de magnitud. En las siguientes sesiones entramos a las fallas de alta impedancia, donde estas mismas pruebas nos van a servir.</p>
+        <div class="esencial"><span>Nada de CENACE ni de clientes</span><span>Sistema de ejemplo, luego datos reales</span><span>Suma de renglones = tierra</span><span>Comparar contra 12.84 kA</span><span>¿El número tiene sentido?</span></div>
+      </div>
+      <nav class="vecinos" aria-label="Otras sesiones">
+        <a href="../powerworld/"><small>← Anterior · 11</small><b>PowerWorld contra MATLAB</b></a>
+        <a class="sig" href="../alta-impedancia/"><small>Siguiente · 13 →</small><b>Fallas de alta impedancia</b></a>
+      </nav>
+    </section>
+
+  </article>
+</div>
+
+<footer class="pie">
+  <img src="../img/logo-epsol.png" alt="EPSOL">
+  <span>Curso MATLAB para Sistemas Eléctricos de Potencia · 2026</span>
+</footer>
+
+<script src="../assets/sitio.js"></script>
+</body>
+</html>
