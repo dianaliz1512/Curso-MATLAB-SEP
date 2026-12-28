@@ -110,7 +110,7 @@ body[data-tono="claro"] .boton:hover { color: #F1EDE5; }
 .boton:hover::before { transform: scaleY(1); }
 
 /* Texto con eco: al aparecer, una copia tenue sube y se desvanece */
-.eco { position: relative; }
+.eco { position: relative; display: inline-block; }
 .eco::after { content: attr(data-eco); position: absolute; left: 0; top: 0; width: 100%; color: var(--tinta); opacity: 0; pointer-events: none; }
 .revela { opacity: 0; transform: translateY(26px); transition: opacity 1.2s var(--curva), transform 1.4s var(--curva); transition-delay: var(--d, 0s); }
 .revela.visto { opacity: 1; transform: none; }

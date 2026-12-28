@@ -12,7 +12,7 @@ const N_TORRES = 6;
 // pos y mira: cámara; cielo: [arriba, horizonte, resplandor]; niebla: [color, cerca, lejos]
 const TOMAS = [
   { // 0 · Portada: amanecer azul, la cumbre encendida y rayos de luz
-    pos: [-26, 13, 130], mira: [16, 78, -900], fov: 40,
+    pos: [-18, 12, 125], mira: [-250, 80, -900], fov: 40,
     cielo: ['#08101F', '#2E3F60', '#F2C9A0'], niebla: ['#2E3F60', 160, 2500],
     sol: ['#FFD4A8', 2.3], hemi: ['#9FB3D9', '#141A26', .55], rayos: .95, nubes: 0, bruma: .45, polvo: .35, pulsos: .25 },
   { // 1 · El sistema: niebla crema, todo se vuelve suave
