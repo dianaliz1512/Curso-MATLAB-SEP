@@ -16,11 +16,11 @@ const TOMAS = [
     cielo: ['#08101F', '#2E3F60', '#F2C9A0'], niebla: ['#2E3F60', 160, 2500],
     sol: ['#FFD4A8', 2.3], hemi: ['#9FB3D9', '#141A26', .55], rayos: .95, nubes: 0, bruma: .45, polvo: .35, pulsos: .25 },
   { // 1 · El sistema: niebla crema, todo se vuelve suave
-    pos: [34, 26, 70], mira: [-12, 36, -700], fov: 42,
+    pos: [-10, 26, 70], mira: [-200, 36, -700], fov: 42,
     cielo: ['#DCD8CF', '#F1EDE5', '#FFFFFF'], niebla: ['#ECE8E0', 30, 1250],
     sol: ['#FFFFFF', 1.5], hemi: ['#FFFFFF', '#B8B2A6', 1.15], rayos: 0, nubes: 0, bruma: 1, polvo: .15, pulsos: 0 },
   { // 2 · Generación: al pie de la primera torre, mirando hacia arriba
-    pos: [16, 3.5, 24], mira: [-3, 30, -12], fov: 52,
+    pos: [-16, 3.5, 24], mira: [3, 30, -12], fov: 52,
     cielo: ['#9DA6B2', '#CBD0D6', '#FFFFFF'], niebla: ['#C9CED4', 25, 900],
     sol: ['#FFFFFF', 1.7], hemi: ['#E8EDF3', '#7E858F', 1], rayos: 0, nubes: 0, bruma: .8, polvo: .25, pulsos: 0 },
   { // 3 · Transmisión: sobre un mar de nubes, solo asoman las puntas de las torres
