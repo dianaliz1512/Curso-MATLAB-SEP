@@ -473,6 +473,7 @@ export function montarPaisaje(lienzo, capa) {
     }
     pinos.count = n;
     pinos.castShadow = pinos.receiveShadow = true;
+    pinos.name = 'pinos';
     escena.add(pinos);
   }
 
@@ -696,6 +697,7 @@ export function montarPaisaje(lienzo, capa) {
     matCono.opacity = lz * .07;
     for (const l of luces) l.intensity = lz * 200;
 
+    if (directo && window.__sin) { for (const [nombre, obj] of Object.entries({ bruma: brumas.map(b => b.s), nubes: nubes.map(n => n.s), sol: [discoSol], polvo: [polvo], rayos: rayos.map(r => r.m), pinos: [escena.getObjectByName('pinos')], suelo: [suelo] })) for (const o of obj) if (o) o.visible = !window.__sin.includes(nombre); }
     if (directo) window.__estado = { actual, obra, cortes: torres.map(x => x.corte.constant), tend: corteTendido.constant };
     if (visible) renderer.render(escena, camara);
     for (const et of etiquetas) {
