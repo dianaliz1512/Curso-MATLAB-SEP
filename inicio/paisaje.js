@@ -50,7 +50,7 @@ const ETIQUETAS = [
   [2, [0, 36.4, 0], 'Torre de suspensión', 'Celosía de acero'],
   [2, [-8.4, 22.4, 0], 'Cadena de aisladores', 'Vidrio templado'],
   [3, [8.4, 16.4, -105], 'Conductor de fase', 'Z = R + jX'],
-  [4, [8.4, 22.6, -70], 'Aislamiento', 'Nivel básico al impulso'],
+  [4, [8.4, 22.6, -70], 'Aislamiento', 'Nivel básico al impulso', 'izq'],
   [5, [-7.2, 11.4, -35], 'Flujo de potencia', 'S = P + jQ']
 ];
 export const NUM_TOMAS = TOMAS.length;
@@ -314,7 +314,7 @@ export function montarPaisaje(lienzo, capa) {
   });
 
   // ---------- Sol ----------
-  const POS_SOL = new THREE.Vector3(-470, 330, -2900);
+  const POS_SOL = new THREE.Vector3(-470, 250, -2900);
   uCielo.dirBrillo.value.copy(POS_SOL).normalize();
   const texSol = (() => {
     const c = document.createElement('canvas'); c.width = c.height = 512;
@@ -362,9 +362,9 @@ export function montarPaisaje(lienzo, capa) {
 
   // ---------- Etiquetas ----------
   const vEt = new THREE.Vector3();
-  const etiquetas = capa ? ETIQUETAS.map(([toma, p, titulo, dato]) => {
+  const etiquetas = capa ? ETIQUETAS.map(([toma, p, titulo, dato, lado]) => {
     const el = document.createElement('div');
-    el.className = 'etiqueta';
+    el.className = 'etiqueta' + (lado ? ' ' + lado : '');
     el.innerHTML = `<i></i><span><b>${titulo}</b><em>${dato}</em></span>`;
     capa.appendChild(el);
     return { toma, p: new THREE.Vector3(...p), el, vis: false };
