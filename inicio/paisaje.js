@@ -16,7 +16,7 @@ const TOMAS = [
     cielo: ['#08101F', '#2E3F60', '#F2C9A0'], niebla: ['#2E3F60', 160, 2500],
     sol: ['#FFD4A8', 2.3], hemi: ['#9FB3D9', '#141A26', .55], rayos: .95, nubes: 0, bruma: .45, polvo: .35, pulsos: .25 },
   { // 1 · El sistema: niebla crema, todo se vuelve suave
-    pos: [-10, 26, 70], mira: [-200, 36, -700], fov: 42,
+    pos: [-8, 64, 190], mira: [-190, 24, -760], fov: 42,
     cielo: ['#DCD8CF', '#F1EDE5', '#FFFFFF'], niebla: ['#ECE8E0', 30, 1250],
     sol: ['#FFFFFF', 1.5], hemi: ['#FFFFFF', '#B8B2A6', 1.15], rayos: 0, nubes: 0, bruma: 1, polvo: .15, pulsos: 0 },
   { // 2 · Generación: al pie de la primera torre, mirando hacia arriba

@@ -143,6 +143,8 @@ body[data-tono="claro"] .boton:hover { color: #F1EDE5; }
 .paso .dentro { justify-content: flex-end; }
 .paso.arriba .dentro { justify-content: flex-start; padding-top: 6vh; }
 .paso.derecha .dentro { align-items: flex-end; }
+.cap > .dentro { position: relative; z-index: 1; }
+.paso.derecha::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(270deg, rgba(14, 20, 34, .8) 0%, rgba(14, 20, 34, .5) 38%, transparent 68%); }
 .bloque { max-width: 560px; }
 .bloque .num { display: block; font: 300 clamp(70px, 9vw, 140px)/.9 var(--sans); letter-spacing: .02em; color: transparent; -webkit-text-stroke: 1px var(--tinta-2); margin-bottom: 26px; }
 .bloque .antetitulo { margin-bottom: 22px; }
@@ -209,6 +211,7 @@ footer a:hover { color: var(--tinta); }
   .lista.dos { grid-template-columns: 1fr; }
   .esquina.der { display: none; }
   .paso.derecha .dentro { align-items: flex-start; }
+  .paso.derecha::before { background: linear-gradient(90deg, rgba(14, 20, 34, .8) 0%, rgba(14, 20, 34, .45) 55%, transparent 90%); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -281,7 +284,7 @@ footer a:hover { color: var(--tinta); }
     </div>
   </section>
 
-  <section class="cap paso arriba" data-tono="oscuro" data-nombre="Transmisión" aria-labelledby="p2">
+  <section class="cap paso arriba" data-tono="claro" data-nombre="Transmisión" aria-labelledby="p2">
     <div class="dentro">
       <div class="bloque">
         <span class="num revela" aria-hidden="true">02</span>
@@ -334,7 +337,7 @@ footer a:hover { color: var(--tinta); }
     </div>
   </section>
 
-  <section class="cap cierre" data-tono="oscuro" data-nombre="MATLAB" aria-labelledby="cierre-titulo">
+  <section class="cap cierre" data-tono="claro" data-nombre="MATLAB" aria-labelledby="cierre-titulo">
     <div class="dentro">
       <span class="antetitulo revela">Por dónde empezar</span>
       <h2 id="cierre-titulo" class="revela" style="--d:.1s"><span class="eco" data-eco="Empezamos con MATLAB.">Empezamos con MATLAB.</span></h2>
