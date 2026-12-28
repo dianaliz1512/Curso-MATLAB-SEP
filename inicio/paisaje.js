@@ -30,7 +30,7 @@ const TOMAS = [
   { // 3 · Transmisión: las torres ya están arriba y se tiende el conductor
     pos: [46, 46, 80], mira: [-14, 20, -420], fov: 40,
     cielo: ['#141B40', '#545A8C', '#F5A673'], niebla: ['#4C507F', 170, 2100],
-    sol: ['#FFC08A', 1.5], hemi: ['#A7AEDA', '#1E2030', .7], rayos: .15, nubes: .3, bruma: 0, polvo: 0, pulsos: 0, disco: .7, obra: .85, luces: .7 },
+    sol: ['#FFC08A', 1.5], hemi: ['#A7AEDA', '#1E2030', .7], rayos: .15, nubes: .15, bruma: 0, polvo: 0, pulsos: 0, disco: .7, obra: .85, luces: .7 },
   { // 4 · Subestación: hora azul, el transformador y el pórtico de llegada
     pos: [40, 15, -438], mira: [-14, 6, -545], fov: 40,
     cielo: ['#0B1230', '#2F3B6B', '#E8955A'], niebla: ['#2F3B6B', 60, 1100],
@@ -46,7 +46,7 @@ const TOMAS = [
   { // 7 · Cierre: amanece, dorado, desde lo alto
     pos: [6, 44, 220], mira: [36, 96, -1000], fov: 40,
     cielo: ['#E9C49C', '#FBE2C2', '#FFF4E2'], niebla: ['#F4D5B2', 180, 2600],
-    sol: ['#FFD9A6', 2.2], hemi: ['#FFEEDA', '#9A7B66', .9], rayos: .6, nubes: .35, bruma: .3, polvo: .3, pulsos: .3, disco: .9, obra: 1, luces: 0 }
+    sol: ['#FFD9A6', 2.2], hemi: ['#FFEEDA', '#9A7B66', .9], rayos: .6, nubes: .2, bruma: .12, polvo: .3, pulsos: .3, disco: .9, obra: 1, luces: 0 }
 ];
 // Etiquetas sobre la escena: [toma, punto en la escena, título, dato, lado]
 const ETIQUETAS = [
