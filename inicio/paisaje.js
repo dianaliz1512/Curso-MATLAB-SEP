@@ -1,0 +1,758 @@
+// Fondo de la portada: la construcción de una línea de 115 kV que cruza un valle
+// con bosque y llega a una subestación al pie de la montaña. Al bajar, la cámara
+// baja entre nubes, ve el trazo desde arriba, sigue el montaje de las torres y el
+// tendido del conductor, y termina de noche con la energía corriendo por la línea.
+import * as THREE from './vendor/three.module.min.js';
+import { RoomEnvironment } from './vendor/RoomEnvironment.js';
+import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
+
+const CLARO = 70;
+const N_TORRES = 6;
+const Z_FIN = -(N_TORRES - 1) * CLARO - CLARO * 1.6;   // pórtico de llegada a la subestación
+const Z_SUB = -535;                                    // centro de la subestación
+
+// ---------- Tomas: una por capítulo ----------
+// pos y mira: cámara; cielo: [arriba, horizonte, resplandor]; niebla: [color, cerca, lejos]
+// obra: avance de la construcción (0 = solo cimentaciones, 1 = línea terminada); luces: reflectores de obra
+// dx: cuánto se recorre la escena a la derecha para librar la ficha de texto (fracción del ancho);
+// dy: lo mismo hacia arriba en el celular (fracción del alto)
+const TOMAS = [
+  { // 0 · Portada: desde el aire, al atardecer, la línea ya terminada
+    pos: [120, 88, 240], mira: [-6, 58, -300], fov: 46, dx: .17, dy: .1,
+    cielo: ['#1B3A7A', '#8088BC', '#D98A4C'], niebla: ['#7C86B8', 420, 3600],
+    sol: ['#FFC48A', 2.3], hemi: ['#BFD0F5', '#3A4636', 1.25], rayos: 0, nubes: 0, bruma: 0, polvo: .1, pulsos: .5, disco: .6, obra: 1, luces: .5 },
+  { // 1 · El curso: vista de dron, el trazo de la línea visto desde arriba
+    pos: [70, 400, -210], mira: [10, 0, -262], fov: 62, dx: .2, dy: .24,
+    cielo: ['#1B3A7A', '#7F8CC0', '#FFB066'], niebla: ['#7C8CB4', 700, 3600],
+    sol: ['#FFD3A2', 1.9], hemi: ['#DCE6FF', '#4A5644', 1], rayos: 0, nubes: 0, bruma: 0, polvo: 0, pulsos: 0, disco: 0, obra: .45, luces: .3 },
+  { // 2 · La torre: a ras de suelo, la grúa arma la primera
+    pos: [-34, 8, 62], mira: [2, 20.5, 0], fov: 44, dx: .2, dy: .23,
+    cielo: ['#20458C', '#8FA0D2', '#FFB879'], niebla: ['#8A98C6', 110, 1500],
+    sol: ['#FFCB96', 2.3], hemi: ['#C9D6F7', '#46503E', 1.5], rayos: .1, nubes: 0, bruma: .15, polvo: .3, pulsos: 0, disco: .5, obra: .3, luces: .6 },
+  { // 3 · La línea: las torres ya están arriba y se tiende el conductor
+    pos: [40, 40, 74], mira: [-4, 20, -230], fov: 42, dx: .2, dy: .23,
+    cielo: ['#24407F', '#A39BC8', '#FFAF74'], niebla: ['#968FBC', 260, 2700],
+    sol: ['#FFC48A', 2.4], hemi: ['#C4CBF0', '#424A3C', 1.35], rayos: .12, nubes: 0, bruma: 0, polvo: 0, pulsos: 0, disco: .7, obra: .93, luces: .6 },
+  { // 4 · La subestación: hora azul, el patio y los transformadores
+    pos: [46, 17, -590], mira: [2, 9, -500], fov: 46, dx: .2, dy: .23,
+    cielo: ['#152C62', '#5468A8', '#FF9F62'], niebla: ['#4E609C', 160, 1700],
+    sol: ['#FFB988', 1.7], hemi: ['#AFC0F2', '#30364A', 1.3], rayos: 0, nubes: 0, bruma: 0, polvo: .2, pulsos: .8, disco: .3, obra: 1, luces: 1 },
+  { // 5 · El cálculo: de noche, la energía corre por los conductores
+    pos: [-34, 19, 34], mira: [2, 20, -200], fov: 44, dx: .2, dy: .23,
+    cielo: ['#070C22', '#22305F', '#D98A55'], niebla: ['#1D2A55', 90, 1500],
+    sol: ['#A9B8F0', .9], hemi: ['#7D8CCB', '#10142A', .75], rayos: .1, nubes: 0, bruma: .1, polvo: .5, pulsos: 1, disco: 0, obra: 1, luces: 1 },
+  { // 6 · Las sesiones: sección opaca; la escena se detiene detrás
+    pos: [-46, 95, 170], mira: [4, 22, -420], fov: 44, dx: 0, dy: 0,
+    cielo: ['#5A78B8', '#F0C9A8', '#FFE2B8'], niebla: ['#D9BFB4', 200, 2600],
+    sol: ['#FFD9A6', 2.2], hemi: ['#FFEEDA', '#5A5A4C', 1.2], rayos: 0, nubes: 0, bruma: 0, polvo: 0, pulsos: .5, disco: .5, obra: 1, luces: 0 },
+  { // 7 · Cierre: amanece
+    pos: [70, 52, 190], mira: [0, 62, -420], fov: 48, dx: .12, dy: .12,
+    cielo: ['#4F7AC2', '#EDBE92', '#C08A4E'], niebla: ['#E3C3AE', 300, 3000],
+    sol: ['#FFD9A6', 2.8], hemi: ['#FFF0DE', '#5E6450', 1.2], rayos: 0, nubes: 0, bruma: .1, polvo: .1, pulsos: .4, disco: .5, obra: 1, luces: 0 }
+];
+// Etiquetas sobre la escena: [toma, punto en la escena, nombre, qué hace, lado, altura de obra a la que aparece]
+const ETIQUETAS = [
+  [1, [0, 4, Z_SUB + 20], 'Subestación', 'Protege y baja la tensión'],
+  [1, [0, 20, -210], 'Torres', 'Una cada 70 m'],
+  [1, [0, 0, 0], 'Inicio de la obra', 'Aquí trabaja la grúa'],
+  [2, [-4.6, -.6, 4.6], 'Zapata', 'Fija la torre al suelo', 'izq', 0],
+  [2, [3, 11, 3], 'Celosía', 'Carga el peso y el viento', '', 11],
+  [2, [8.4, 23, 0], 'Cadena de aisladores', 'Separa la fase de la torre', '', 25],
+  [2, [-2.4, 36, 0], 'Hilo de guarda', 'Recibe el rayo', 'izq', 36],
+  [3, [7.2, 11.6, -35], 'Conductor', 'Tiene R y X', ''],
+  [3, [-2.4, 36, -70], 'Hilo de guarda', 'Blinda contra rayos', 'izq'],
+  [4, [16, 5, Z_SUB - 15], 'Transformador', 'Cambia la tensión', 'izq'],
+  [4, [-9, 5.6, Z_FIN - 12], 'Apartarrayos', 'Recorta la sobretensión'],
+  [4, [-11.5, 28, Z_FIN], 'Pórtico', 'Aquí llega la línea'],
+  [5, [-7.2, 11.4, -105], 'Flujo de potencia', 'S = P + jQ', 'izq']
+];
+export const NUM_TOMAS = TOMAS.length;
+
+// ---------- Ruido para el terreno ----------
+function hash(x, y) {
+  const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+  return s - Math.floor(s);
+}
+function ruido(x, y) {
+  const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+  const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+  const a = hash(ix, iy), b = hash(ix + 1, iy), c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+function fbm(x, y, oct = 5) {
+  let s = 0, a = .5, f = 1;
+  for (let i = 0; i < oct; i++) { s += a * ruido(x * f, y * f); f *= 2.03; a *= .5; }
+  return s;
+}
+function cresta(x, y, oct = 5) {
+  let s = 0, a = .5, f = 1;
+  for (let i = 0; i < oct; i++) { s += a * (1 - Math.abs(ruido(x * f, y * f) * 2 - 1)); f *= 2.1; a *= .5; }
+  return s;
+}
+
+function texturaNube(semilla) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d');
+  let r = semilla;
+  const azar = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 46; i++) {
+    const ang = azar() * Math.PI * 2, dist = Math.pow(azar(), .7) * 70;
+    const x = 128 + Math.cos(ang) * dist * 1.25, y = 136 + Math.sin(ang) * dist * .62;
+    const rad = 26 + azar() * 46;
+    const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+    gr.addColorStop(0, 'rgba(255,255,255,.34)');
+    gr.addColorStop(.6, 'rgba(255,255,255,.12)');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr;
+    g.beginPath(); g.arc(x, y, rad, 0, Math.PI * 2); g.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+function texturaRayo() {
+  const c = document.createElement('canvas');
+  c.width = 64; c.height = 512;
+  const g = c.getContext('2d');
+  const v = g.createLinearGradient(0, 0, 0, 512);
+  v.addColorStop(0, 'rgba(255,255,255,0)');
+  v.addColorStop(.55, 'rgba(255,255,255,.35)');
+  v.addColorStop(.92, 'rgba(255,255,255,1)');
+  v.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = v; g.fillRect(0, 0, 64, 512);
+  g.globalCompositeOperation = 'destination-in';
+  const h = g.createLinearGradient(0, 0, 64, 0);
+  h.addColorStop(0, 'rgba(0,0,0,0)'); h.addColorStop(.5, 'rgba(0,0,0,1)'); h.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = h; g.fillRect(0, 0, 64, 512);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+const hex3 = h => { const n = parseInt(h.slice(1), 16); return new THREE.Vector3((n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255); };
+const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const suave = (a, b, v) => { const t = lim((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+
+// Altura del terreno: el corredor de la línea y la subestación quedan planos
+function alturaSuelo(x, z) {
+  const lejos = Math.min(1, Math.abs(x) / 900);
+  const y = (fbm(x * .008, z * .008) - .45) * 10 + lejos * lejos * 60 * fbm(x * .003 + 9, z * .003);
+  const dz = z > 260 ? z - 260 : z < -650 ? -650 - z : 0;
+  const d = Math.hypot(Math.max(0, Math.abs(x) - (z < -430 ? 70 : 22)), dz);
+  return y * suave(0, 90, d) - 1.5;
+}
+
+function texturaHalo(r0, r1) {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(r0, 'rgba(255,214,160,.7)'); r.addColorStop(r1, 'rgba(255,170,90,.12)'); r.addColorStop(1, 'rgba(255,150,80,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+export function montarPaisaje(lienzo, capa) {
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: 'high-performance' });
+  } catch (e) { return null; }
+  if (!renderer.getContext()) return null;
+  renderer.toneMapping = THREE.NoToneMapping;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.localClippingEnabled = true;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false;   // las sombras solo se recalculan cuando avanza la obra
+
+  const escena = new THREE.Scene();
+  escena.fog = new THREE.Fog('#2E3F60', 160, 2500);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  escena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  const camara = new THREE.PerspectiveCamera(40, 1, 0.4, 7000);
+
+  const hemi = new THREE.HemisphereLight('#9FB3D9', '#141A26', .55);
+  // El sol queda bajo, detrás de la cordillera: las sombras largas vienen hacia la cámara
+  const sol = new THREE.DirectionalLight('#FFD4A8', 1.5);
+  sol.position.set(-300, 150, -900);
+  sol.target.position.set(-20, 0, -230);
+  sol.castShadow = true;
+  sol.shadow.mapSize.set(2048, 2048);
+  Object.assign(sol.shadow.camera, { left: -380, right: 380, top: 420, bottom: -420, near: 20, far: 1800 });
+  sol.shadow.bias = -.0004; sol.shadow.normalBias = .6;
+  const relleno = new THREE.DirectionalLight('#DCE6FF', .5);
+  relleno.position.set(200, 260, 500);
+  escena.add(hemi, sol, sol.target, relleno);
+
+  // ---------- Cielo ----------
+  const uCielo = { arriba: { value: hex3('#08101F') }, horizonte: { value: hex3('#2E3F60') }, brillo: { value: hex3('#F2C9A0') }, dirBrillo: { value: new THREE.Vector3(.35, .12, -1).normalize() } };
+  const cielo = new THREE.Mesh(new THREE.SphereGeometry(5000, 48, 24), new THREE.ShaderMaterial({
+    uniforms: uCielo, side: THREE.BackSide, depthWrite: false, fog: false,
+    vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: `varying vec3 vDir; uniform vec3 arriba; uniform vec3 horizonte; uniform vec3 brillo; uniform vec3 dirBrillo;
+      void main(){ float h = clamp(vDir.y, -0.2, 1.0);
+        vec3 c = mix(horizonte, arriba, smoothstep(-0.02, 0.55, h));
+        float g = max(dot(normalize(vDir), dirBrillo), 0.0);
+        c += brillo * (pow(g, 18.0) * 0.55 + pow(g, 3.0) * 0.14 + pow(1.0 - abs(h), 9.0) * 0.08) * smoothstep(-0.1, 0.25, h + 0.1);
+        gl_FragColor = vec4(c, 1.0); }`
+  }));
+  cielo.renderOrder = -10;
+  escena.add(cielo);
+
+  // ---------- Montañas ----------
+  function cordillera(anchoM, prof, cx, cz, alto, semilla, pico) {
+    const g = new THREE.PlaneGeometry(anchoM, prof, 260, 90);
+    g.rotateX(-Math.PI / 2);
+    const p = g.attributes.position, col = [];
+    const roca = new THREE.Color('#2B2C3A'), roca2 = new THREE.Color('#474456'), pino = new THREE.Color('#1D2A2C'), nieve = new THREE.Color('#C3CCE2');
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i) + cx, z = p.getZ(i) + cz;
+      let y = (cresta(x * .0028 + semilla, z * .0028) * .75 + fbm(x * .006, z * .006 + semilla) * .4) * alto;
+      if (pico) {
+        const dx = (x - pico[0]) / pico[2], dz = (z - pico[1]) / (pico[2] * .9);
+        y += pico[3] * Math.exp(-(dx * dx + dz * dz)) * (.75 + .35 * cresta(x * .012, z * .012));
+      }
+      y *= Math.pow(Math.min(1, Math.max(0, (prof / 2 - p.getZ(i)) / (prof * .35))), 1.4);
+      y += fbm(x * .05, z * .05) * 6;
+      p.setY(i, y);
+      const n = fbm(x * .02, z * .02);
+      const limite = alto * .95 + (pico ? 40 : 0) + n * 60;
+      let c;
+      if (y > limite) c = nieve.clone().lerp(roca2, Math.max(0, .35 - (y - limite) / 120));
+      else if (y < alto * .45 + n * 40) c = pino.clone().lerp(roca, suave(alto * .3, alto * .55, y + n * 30));
+      else c = roca.clone().lerp(roca2, n);
+      col.push(c.r, c.g, c.b);
+    }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    g.computeVertexNormals();
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, metalness: 0 }));
+    m.position.set(cx, 0, cz);
+    escena.add(m);
+  }
+  cordillera(4200, 900, 0, -1250, 170, 3.1, [60, -1250, 190, 360]);
+  cordillera(5200, 700, -300, -1900, 260, 7.7, null);
+
+  // ---------- Suelo del valle ----------
+  const geoSuelo = new THREE.PlaneGeometry(5000, 1700, 250, 110);
+  geoSuelo.rotateX(-Math.PI / 2);
+  { const p = geoSuelo.attributes.position, col = [];
+    const pasto = new THREE.Color('#41614A'), pasto2 = new THREE.Color('#66784C'), tierra = new THREE.Color('#7A6A4C');
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), z = p.getZ(i) - 250;
+      p.setY(i, alturaSuelo(x, z) + 1.5);
+      const c = pasto.clone().lerp(pasto2, fbm(x * .01 + 4, z * .01)).lerp(tierra, Math.max(0, fbm(x * .004, z * .004 + 7) - .55) * 1.6);
+      col.push(c.r, c.g, c.b);
+    }
+    geoSuelo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    geoSuelo.computeVertexNormals(); }
+  const suelo = new THREE.Mesh(geoSuelo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 }));
+  suelo.position.set(0, -1.5, -250);
+  suelo.receiveShadow = true;
+  escena.add(suelo);
+
+  // Camino de terracería a lo largo de la línea y explanadas al pie de cada torre
+  const tierraM = new THREE.MeshStandardMaterial({ color: '#8A7153', roughness: 1, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const camino = new THREE.Mesh(new THREE.PlaneGeometry(9, 720).rotateX(-Math.PI / 2), tierraM);
+  camino.position.set(-14, -1.48, -170);
+  camino.receiveShadow = true;
+  escena.add(camino);
+
+  // ---------- Torres de celosía (doble circuito) ----------
+  const eje = new THREE.Vector3(0, 0, 1);
+  function viga(lista, a, b, grueso) {
+    const dir = new THREE.Vector3().subVectors(b, a);
+    const g = new THREE.BoxGeometry(grueso, grueso, dir.length());
+    g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3().addVectors(a, b).multiplyScalar(.5),
+      new THREE.Quaternion().setFromUnitVectors(eje, dir.normalize()), new THREE.Vector3(1, 1, 1)));
+    lista.push(g);
+  }
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const piezas = [];
+  const ancho = y => y <= 30 ? 4.6 - (4.6 - 1.25) * (y / 30) : 1.25;
+  const niveles = [0, 4.5, 9, 13, 16.5, 19.5, 22, 24.5, 27, 30, 33];
+  const esquinas = y => { const w = ancho(y); return [V(-w, y, -w), V(w, y, -w), V(w, y, w), V(-w, y, w)]; };
+  for (let i = 0; i < niveles.length - 1; i++) {
+    const a = esquinas(niveles[i]), b = esquinas(niveles[i + 1]);
+    for (let k = 0; k < 4; k++) {
+      const k2 = (k + 1) % 4;
+      viga(piezas, a[k], b[k], .34); viga(piezas, b[k], b[k2], .16); viga(piezas, a[k], b[k2], .12); viga(piezas, a[k2], b[k], .12);
+    }
+  }
+  const puntas = [];
+  for (const [y, L] of [[19.5, 7.2], [24.5, 8.4], [30, 7.2]]) {
+    const w = ancho(y);
+    for (const s of [-1, 1]) {
+      const punta = V(s * L, y, 0);
+      viga(piezas, V(s * w, y, -w), punta, .2); viga(piezas, V(s * w, y, w), punta, .2);
+      viga(piezas, V(s * w, y + 2.6, 0), punta, .16); viga(piezas, V(s * w, y + 2.6, -w * .9), V(s * w, y, w), .1);
+      for (let f = .33; f < .9; f += .33) viga(piezas, V(s * (w + (L - w) * f), y, 0), V(s * (w + (L - w) * f), y + 2.6 * (1 - f), 0), .1);
+      puntas.push(punta);
+    }
+  }
+  const guardas = [V(-2.4, 36, 0), V(2.4, 36, 0)];
+  const tope = esquinas(33);
+  for (const g of guardas) {
+    const s = Math.sign(g.x);
+    viga(piezas, tope.find(p => Math.sign(p.x) === s && p.z < 0), g, .18);
+    viga(piezas, tope.find(p => Math.sign(p.x) === s && p.z > 0), g, .18);
+  }
+  const geoTorre = mergeGeometries(piezas);
+  const ALTO_TORRE = 36.4;
+
+  const perfil = [[.06, .07], [.2, .05], [.38, -.02], [.42, -.07], [.3, -.1], [.14, -.12], [.06, -.1]].map(([x, y]) => new THREE.Vector2(x, y));
+  const LARGO_CADENA = 2.9, discos = [], herrajes = [];
+  for (const p of puntas) {
+    for (let d = 0; d < 5; d++) { const g = new THREE.LatheGeometry(perfil, 24); g.translate(p.x, p.y - .55 - d * .42, p.z); discos.push(g); }
+    const v = new THREE.CylinderGeometry(.05, .05, LARGO_CADENA, 8); v.translate(p.x, p.y - LARGO_CADENA / 2, p.z); herrajes.push(v);
+  }
+  const geoDiscos = mergeGeometries(discos), geoHerrajes = mergeGeometries(herrajes);
+  // Zapatas de concreto en las cuatro patas
+  const geoZapatas = mergeGeometries([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => new THREE.BoxGeometry(1.7, 1, 1.7).translate(a * 4.6, -1.2, b * 4.6)));
+  const concreto = new THREE.MeshStandardMaterial({ color: '#8E8A84', roughness: .9 });
+  const geoExplanada = new THREE.CircleGeometry(11, 28).rotateX(-Math.PI / 2);
+
+  const torres = [];
+  for (let i = 0; i < N_TORRES; i++) {
+    // Cada torre tiene su propio plano de corte: así se ve crecer nivel por nivel
+    const corte = new THREE.Plane(new THREE.Vector3(0, -1, 0), ALTO_TORRE);
+    const acero = new THREE.MeshStandardMaterial({ color: '#B9C0C8', metalness: .55, roughness: .42, clippingPlanes: [corte], clipShadows: true });
+    const vidrio = new THREE.MeshPhysicalMaterial({ color: '#A9D8E6', metalness: 0, roughness: .05, clearcoat: 1, clearcoatRoughness: .03, transparent: true, opacity: .9, envMapIntensity: 1.8, clippingPlanes: [corte] });
+    const t = new THREE.Group();
+    const cuerpo = new THREE.Mesh(geoTorre, acero);
+    cuerpo.castShadow = true;
+    const zap = new THREE.Mesh(geoZapatas, concreto); zap.castShadow = zap.receiveShadow = true;
+    const expl = new THREE.Mesh(geoExplanada, tierraM); expl.position.y = -1.47; expl.receiveShadow = true;
+    t.add(cuerpo, new THREE.Mesh(geoDiscos, vidrio), new THREE.Mesh(geoHerrajes, acero), zap, expl);
+    t.position.set(0, -1.5 + 1.5, -i * CLARO);
+    escena.add(t);
+    torres.push({ t, corte, acero, vidrio });
+  }
+
+  // ---------- Grúa que arma la primera torre ----------
+  const grua = new THREE.Group();
+  { const pz = [];
+    const base = V(14, 3.2, -6), punta = V(3.2, 47, -1.5);
+    const dirB = new THREE.Vector3().subVectors(punta, base);
+    const lado = new THREE.Vector3().crossVectors(dirB, V(0, 1, 0)).normalize().multiplyScalar(.7);
+    const arriba = new THREE.Vector3().crossVectors(lado, dirB).normalize().multiplyScalar(.7);
+    const c = [lado.clone().add(arriba), lado.clone().sub(arriba), lado.clone().negate().sub(arriba), lado.clone().negate().add(arriba)];
+    const N = 22;
+    for (let s = 0; s < N; s++) {
+      const a = base.clone().addScaledVector(dirB, s / N), b = base.clone().addScaledVector(dirB, (s + 1) / N);
+      const ang = 1 - s / N * .6;
+      for (let k = 0; k < 4; k++) {
+        const k2 = (k + 1) % 4;
+        viga(pz, a.clone().addScaledVector(c[k], ang), b.clone().addScaledVector(c[k], ang - .6 / N), .16);
+        viga(pz, b.clone().addScaledVector(c[k], ang - .6 / N), b.clone().addScaledVector(c[k2], ang - .6 / N), .08);
+        viga(pz, a.clone().addScaledVector(c[k], ang), b.clone().addScaledVector(c[k2], ang - .6 / N), .07);
+      }
+    }
+    const geoPluma = mergeGeometries(pz);
+    const amarillo = new THREE.MeshStandardMaterial({ color: '#E0A02C', metalness: .1, roughness: .62 });
+    const oscuro = new THREE.MeshStandardMaterial({ color: '#2A2B2F', metalness: .4, roughness: .7 });
+    const pluma = new THREE.Mesh(geoPluma, amarillo); pluma.castShadow = true;
+    const orugas = new THREE.Mesh(new THREE.BoxGeometry(7, 1.6, 9).translate(15.5, -.6, -7), oscuro); orugas.castShadow = true;
+    const cabina = new THREE.Mesh(new THREE.BoxGeometry(5, 3.2, 6.5).translate(15.5, 1.8, -7), amarillo); cabina.castShadow = true;
+    const cable = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 1, 4).translate(0, -.5, 0), oscuro);
+    cable.position.copy(punta);
+    const gancho = new THREE.Mesh(new THREE.BoxGeometry(.7, 1, .7), amarillo);
+    // Tramo de celosía colgando del gancho
+    const carga = new THREE.Mesh(new THREE.BoxGeometry(5.4, .3, .3), new THREE.MeshStandardMaterial({ color: '#B9C0C8', metalness: .55, roughness: .42 }));
+    grua.add(pluma, orugas, cabina, cable, gancho, carga);
+    grua.userData.subir = altura => {
+      const y = Math.min(punta.y - 3, altura + 4);
+      cable.scale.y = punta.y - y; gancho.position.set(punta.x, y, punta.z); carga.position.set(punta.x, y - 1, punta.z);
+    };
+    grua.userData.subir(0);
+  }
+  escena.add(grua);
+
+  // ---------- Conductores ----------
+  const amarres = puntas.map(p => V(p.x, p.y - LARGO_CADENA, 0));
+  const tubos = [], rutas = amarres.map(() => []);
+  const catenaria = (a, b, fl, m = 24) => Array.from({ length: m + 1 }, (_, s) => { const t = s / m; return new THREE.Vector3().lerpVectors(a, b, t).add(V(0, -fl * 4 * t * (1 - t), 0)); });
+  const Z_INI = CLARO * 2.2;
+  const paradas = [Z_INI, ...torres.map(t => t.t.position.z), Z_FIN];
+  for (let i = 0; i < paradas.length - 1; i++) {
+    amarres.forEach((a, k) => {
+      const pts = catenaria(V(a.x, a.y, paradas[i]), V(a.x, a.y, paradas[i + 1]), i === paradas.length - 2 ? 3 : 5.2);
+      tubos.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, .09, 6));
+      rutas[k].push(...(i ? pts.slice(1) : pts));
+    });
+    guardas.forEach(g => tubos.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(catenaria(V(g.x, g.y, paradas[i]), V(g.x, g.y, paradas[i + 1]), 3.6)), 40, .06, 6)));
+  }
+  // El tendido avanza de la cámara hacia la subestación
+  const corteTendido = new THREE.Plane(new THREE.Vector3(0, 0, 1), -Z_FIN + 10);
+  const aluminio = new THREE.MeshStandardMaterial({ color: '#8C949E', metalness: .6, roughness: .45, clippingPlanes: [corteTendido] });
+  escena.add(new THREE.Mesh(mergeGeometries(tubos), aluminio));
+
+  // Pulsos de energía en las seis fases
+  const matPulso = new THREE.MeshBasicMaterial({ color: '#FFE2B0', transparent: true, opacity: 0, fog: false });
+  const matHalo = new THREE.SpriteMaterial({ map: texturaHalo(.3, .6), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+  const pulsos = rutas.flatMap((ruta, k) => [0, .5].map(f => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(.22, 12, 8), matPulso);
+    const h = new THREE.Sprite(matHalo); h.scale.set(3.2, 3.2, 1); m.add(h);
+    escena.add(m);
+    return { ruta, m, fase: (k * .17 + f) % 1 };
+  }));
+  const enRuta = (ruta, u) => { const f = u * (ruta.length - 1), i = Math.floor(f); return new THREE.Vector3().lerpVectors(ruta[i], ruta[Math.min(i + 1, ruta.length - 1)], f - i); };
+
+  // ---------- Subestación ----------
+  const sub = new THREE.Group();
+  { const pzAcero = [], pzPorc = [], pzGris = [];
+    const porcelana = new THREE.MeshStandardMaterial({ color: '#D9D4C8', roughness: .3, metalness: 0 });
+    const aceroG = new THREE.MeshStandardMaterial({ color: '#9EA4AB', metalness: .55, roughness: .45 });
+    const gris = new THREE.MeshStandardMaterial({ color: '#5E6670', metalness: .35, roughness: .6 });
+    // Patio de grava
+    const grava = new THREE.Mesh(new THREE.PlaneGeometry(96, 130).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#8B8D94', roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    grava.position.set(0, -1.47, Z_SUB - 5); grava.receiveShadow = true; sub.add(grava);
+    // Aislador de columna con faldones
+    const faldon = [[.18, 0], [.34, .08], [.2, .16], [.32, .26], [.2, .34], [.32, .44], [.2, .52], [.32, .62], [.2, .7], [.3, .8], [.18, .9], [.18, 1]].map(([x, y]) => new THREE.Vector2(x, y * 2.4));
+    const columna = (x, y, z, alto = 2.4) => { const g = new THREE.LatheGeometry(faldon, 14); g.scale(1, alto / 2.4, 1); g.translate(x, y, z); pzPorc.push(g); };
+    const poste = (x, z, alto) => { viga(pzAcero, V(x, -1.5, z), V(x, alto, z), .5); };
+    // Pórtico de llegada de la línea
+    for (const x of [-11.5, 11.5]) {
+      for (const [dx, dz] of [[-.8, -.8], [.8, -.8], [.8, .8], [-.8, .8]]) viga(pzAcero, V(x + dx * 1.4, -1.5, Z_FIN + dz * 1.4), V(x + dx * .6, 30, Z_FIN + dz * .6), .22);
+      for (let y = 2; y < 30; y += 3) { viga(pzAcero, V(x - 1.2, y, Z_FIN - 1.2), V(x + 1.2, y + 3, Z_FIN - 1.2), .1); viga(pzAcero, V(x - 1.2, y, Z_FIN + 1.2), V(x + 1.2, y + 3, Z_FIN + 1.2), .1); }
+    }
+    for (const y of [16.6, 21.6, 27.1]) { viga(pzAcero, V(-11.5, y + .4, Z_FIN), V(11.5, y + .4, Z_FIN), .45); viga(pzAcero, V(-11.5, y + 1.6, Z_FIN), V(11.5, y + 1.6, Z_FIN), .2); }
+    // Bajantes del pórtico al equipo
+    for (const x of [-7.2, -8.4, -7.2, 7.2, 8.4, 7.2]) pzGris.push(new THREE.CylinderGeometry(.06, .06, 12, 5).translate(x, 12, Z_FIN - 6));
+    // Apartarrayos, interruptores y cuchillas en tres filas
+    for (const x of [-9, -6, -3, 3, 6, 9]) {
+      poste(x, Z_FIN - 12, 3); columna(x, 3, Z_FIN - 12, 2.6);
+      poste(x, Z_FIN - 22, 2.6); pzGris.push(new THREE.BoxGeometry(1.2, 1.4, 1.2).translate(x, 3.3, Z_FIN - 22)); columna(x, 4, Z_FIN - 22, 3.2);
+      poste(x, Z_FIN - 32, 3.4); columna(x, 3.4, Z_FIN - 32); columna(x, 3.4, Z_FIN - 34);
+    }
+    // Barras de 115 kV
+    for (const y of [8.5, 9.8]) for (const z of [Z_FIN - 40, Z_FIN - 46]) viga(pzGris, V(-26, y, z), V(26, y, z), .18);
+    for (const x of [-26, -13, 0, 13, 26]) for (const z of [Z_FIN - 40, Z_FIN - 46]) { poste(x, z, 6); columna(x, 6, z); }
+    // Transformadores de potencia
+    const tanque = new THREE.MeshStandardMaterial({ color: '#6E7782', metalness: .4, roughness: .55 });
+    for (const x of [-16, 16]) {
+      const z = Z_SUB - 15;
+      const tr = new THREE.Group();
+      const cuba = new THREE.Mesh(new THREE.BoxGeometry(7, 5.5, 5).translate(0, 1.25, 0), tanque);
+      const rad = []; for (let r = -2.6; r <= 2.6; r += .65) { rad.push(new THREE.BoxGeometry(.12, 4.2, 2).translate(r, .9, 3.6), new THREE.BoxGeometry(.12, 4.2, 2).translate(r, .9, -3.6)); }
+      const radiadores = new THREE.Mesh(mergeGeometries(rad), tanque);
+      const conserv = new THREE.Mesh(new THREE.CylinderGeometry(.8, .8, 5.5, 16).rotateZ(Math.PI / 2).translate(0, 5.2, -1.8), tanque);
+      const boq = []; for (const bx of [-2, 0, 2]) { const g = new THREE.LatheGeometry(faldon, 14); g.scale(.8, 1.4, .8); g.translate(bx, 4, .9); boq.push(g); }
+      const boquillas = new THREE.Mesh(mergeGeometries(boq), porcelana);
+      tr.add(cuba, radiadores, conserv, boquillas);
+      tr.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
+      tr.position.set(x, -1.5, z);
+      sub.add(tr);
+      // Muro cortafuego entre transformadores
+    }
+    pzGris.push(new THREE.BoxGeometry(.6, 7, 9).translate(0, 2, Z_SUB - 15));
+    // Caseta de control con las ventanas encendidas
+    const caseta = new THREE.Mesh(new THREE.BoxGeometry(16, 5, 8).translate(-28, 1, Z_SUB - 48), new THREE.MeshStandardMaterial({ color: '#B8B2A7', roughness: .85 }));
+    caseta.castShadow = caseta.receiveShadow = true; sub.add(caseta);
+    const ventanas = []; for (const vx of [-33, -29.5, -26, -22.5]) ventanas.push(new THREE.PlaneGeometry(2, 1.4).translate(vx, 1.4, Z_SUB - 43.95));
+    sub.add(new THREE.Mesh(mergeGeometries(ventanas), new THREE.MeshBasicMaterial({ color: '#FFC27A' })));
+    // Cerca perimetral
+    const cerca = [];
+    const esq = [[-46, Z_FIN + 4], [46, Z_FIN + 4], [46, Z_SUB - 70], [-46, Z_SUB - 70]];
+    for (let k = 0; k < 4; k++) {
+      const [x1, z1] = esq[k], [x2, z2] = esq[(k + 1) % 4], L = Math.hypot(x2 - x1, z2 - z1);
+      for (let s = 0; s <= L; s += 5) { const x = x1 + (x2 - x1) * s / L, z = z1 + (z2 - z1) * s / L; cerca.push(new THREE.CylinderGeometry(.06, .06, 2.6, 4).translate(x, -.2, z)); }
+      for (const y of [-.4, .9]) viga(cerca, V(x1, y, z1), V(x2, y, z2), .03);
+    }
+    sub.add(new THREE.Mesh(mergeGeometries(cerca), gris));
+    const mA = new THREE.Mesh(mergeGeometries(pzAcero), aceroG), mP = new THREE.Mesh(mergeGeometries(pzPorc), porcelana), mG = new THREE.Mesh(mergeGeometries(pzGris), gris);
+    for (const m of [mA, mP, mG]) { m.castShadow = true; m.receiveShadow = true; sub.add(m); }
+  }
+  escena.add(sub);
+
+  // ---------- Bosque de pinos ----------
+  let semilla = 11;
+  const azar = () => (semilla = (semilla * 9301 + 49297) % 233280) / 233280;
+  { const partes = [new THREE.CylinderGeometry(.22, .3, 2.2, 5).translate(0, 1.1, 0),
+      new THREE.ConeGeometry(2.3, 5, 7).translate(0, 4.2, 0), new THREE.ConeGeometry(1.8, 4.2, 7).translate(0, 6.6, 0), new THREE.ConeGeometry(1.15, 3.4, 7).translate(0, 8.9, 0)];
+    const geoPino = mergeGeometries(partes);
+    const matPino = new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: .95, metalness: 0 });
+    const N = 3400;
+    const pinos = new THREE.InstancedMesh(geoPino, matPino, N);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s3 = new THREE.Vector3(), p3 = new THREE.Vector3(), col = new THREE.Color();
+    const tonos = ['#2F5A46', '#3B6A4C', '#28503F', '#4A7550'];
+    let n = 0, intentos = 0;
+    while (n < N && intentos < 60000) {
+      intentos++;
+      const x = (azar() - .5) * 1700, z = 330 - azar() * 1120;
+      if (Math.abs(x) < 26 && z > Z_FIN - 10 && z < Z_INI + 120) continue;
+      if (Math.abs(x) < 62 && z < Z_FIN + 14 && z > Z_SUB - 80) continue;
+      if (fbm(x * .012 + 3, z * .012) < .46 + Math.abs(x) * .00004) continue;
+      const e = .75 + azar() * .8;
+      p3.set(x, alturaSuelo(x, z), z); q.setFromAxisAngle(V(0, 1, 0), azar() * 6.28); s3.set(e, e * (.85 + azar() * .4), e);
+      pinos.setMatrixAt(n, m4.compose(p3, q, s3));
+      pinos.setColorAt(n, col.set(tonos[n % 4]));
+      n++;
+    }
+    pinos.count = n;
+    pinos.castShadow = pinos.receiveShadow = true;
+    pinos.name = 'pinos';
+    escena.add(pinos);
+  }
+
+  // ---------- Reflectores de obra y de la subestación ----------
+  const texFaro = texturaHalo(.12, .35);
+  const matFaro = new THREE.SpriteMaterial({ map: texFaro, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, color: '#FFE3BE' });
+  const matCono = new THREE.MeshBasicMaterial({ color: '#FFD9A8', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: true });
+  const geoCono = new THREE.ConeGeometry(7, 14, 24, 1, true).translate(0, -7, 0);
+  { const u = geoCono.attributes.position, c = [];
+    for (let i = 0; i < u.count; i++) { const k = 1 - Math.min(1, -u.getY(i) / 14); c.push(k, k, k); }
+    geoCono.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); matCono.vertexColors = true; }
+  const postes = [], focos = [], luces = [];
+  const FAROS = [[13, 12, 0, 0, 1], [-12, -10, 0, 0, 1], [12, -60, 0, -CLARO, 1], [-13, -82, 0, -CLARO, 0],
+    [-44, Z_FIN, -20, Z_SUB, 1], [44, Z_FIN - 2, 20, Z_SUB, 0], [-44, Z_SUB - 66, -16, Z_SUB - 20, 0], [44, Z_SUB - 66, 16, Z_SUB - 20, 1]];
+  const grisP = new THREE.MeshStandardMaterial({ color: '#3A3E45', metalness: .5, roughness: .6 });
+  for (const [x, z, tx, tz, conLuz] of FAROS) {
+    const alto = 11;
+    const y0 = alturaSuelo(x, z);
+    const poste = new THREE.Mesh(new THREE.CylinderGeometry(.14, .2, alto, 6).translate(x, y0 + alto / 2, z), grisP);
+    poste.castShadow = true; escena.add(poste); postes.push(poste);
+    const cabeza = new THREE.Mesh(new THREE.BoxGeometry(1.4, .9, .6).translate(x, y0 + alto, z), grisP); escena.add(cabeza);
+    const foco = new THREE.Sprite(matFaro); foco.scale.set(7, 7, 1); foco.position.set(x, y0 + alto - .1, z);
+    escena.add(foco); focos.push(foco);
+    const cono = new THREE.Mesh(geoCono, matCono);
+    cono.position.set(x, y0 + alto, z);
+    const destino = V(tx, -1.5, tz), dir = new THREE.Vector3().subVectors(destino, cono.position).normalize();
+    cono.quaternion.setFromUnitVectors(V(0, -1, 0), dir);
+    cono.scale.set(1, Math.min(2.2, cono.position.distanceTo(destino) / 14), 1);
+    escena.add(cono);
+    if (conLuz) {
+      const l = new THREE.PointLight('#FFC98E', 0, 90, 1.6);
+      l.position.set(x + dir.x * 4, y0 + alto - 2, z + dir.z * 4);
+      escena.add(l); luces.push(l);
+    }
+  }
+
+  // ---------- Nubes y bruma ----------
+  const texNubes = [1, 2, 3, 4].map(n => texturaNube(n * 977));
+  const matNubes = texNubes.map(t => new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, opacity: 0, color: '#FFFFFF' }));
+  const matBruma = texNubes.map(t => new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, opacity: 0, color: '#FFFFFF' }));
+  const matAlta = texNubes.map(t => new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, opacity: 0, color: '#FFFFFF', fog: false }));
+  const nubes = [], brumas = [], altas = [], velo = [];
+  for (let i = 0; i < 150; i++) {
+    const s = new THREE.Sprite(matNubes[i % 4]);
+    const sc = 110 + azar() * 190;
+    s.scale.set(sc * 1.6, sc * .7, 1);
+    s.position.set((azar() - .5) * 1500, 14 + azar() * 12, 240 - azar() * 1150);
+    escena.add(s); nubes.push({ s, x: s.position.x, v: 2 + azar() * 3 });
+  }
+  for (let i = 0; i < 80; i++) {
+    const s = new THREE.Sprite(matBruma[i % 4]);
+    const sc = 70 + azar() * 130;
+    s.scale.set(sc * 1.8, sc * .5, 1);
+    s.position.set((azar() - .5) * 1100, 1 + azar() * 9, 200 - azar() * 1000);
+    escena.add(s); brumas.push({ s, x: s.position.x, v: 1 + azar() * 2 });
+  }
+  // Capa alta de nubes que la cámara atraviesa al llegar a la página
+  const INI_INTRO = new THREE.Vector3(260, 560, 620);
+  const FIN_INTRO = new THREE.Vector3(...TOMAS[0].pos);
+  for (let i = 0; i < 70; i++) {
+    const s = new THREE.Sprite(matAlta[i % 4]);
+    const sc = 120 + azar() * 200;
+    s.scale.set(sc * 1.5, sc * .8, 1);
+    const u = .2 + azar() * .55;
+    s.position.lerpVectors(INI_INTRO, FIN_INTRO, u).add(V((azar() - .5) * 320, (azar() - .5) * 60, (azar() - .5) * 260));
+    escena.add(s); altas.push(s);
+  }
+  // Velo que cubre la cámara en el paso de la portada a la vista de dron
+  for (let i = 0; i < 26; i++) {
+    const s = new THREE.Sprite(matAlta[i % 4]);
+    const sc = 50 + azar() * 70;
+    s.scale.set(sc * 1.5, sc * .9, 1);
+    velo.push({ s, local: V((azar() - .5) * 110, (azar() - .5) * 60, -25 - azar() * 70), v: (azar() - .5) * 8 });
+    escena.add(s);
+  }
+
+  // ---------- Rayos de luz sobre la cumbre ----------
+  const texR = texturaRayo();
+  const rayos = [[-40, 26, 1], [42, 40, .8], [10, 14, 1.15], [96, 22, .55], [-110, 18, .5]].map(([x, w, f]) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 1700), new THREE.MeshBasicMaterial({ map: texR, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, color: '#FFD6A8' }));
+    m.position.set(x + 60, 700, -1500);
+    escena.add(m);
+    return { m, f, fase: azar() * 6 };
+  });
+
+  // ---------- Sol ----------
+  const POS_SOL = new THREE.Vector3(-470, 200, -2900);
+  uCielo.dirBrillo.value.copy(POS_SOL).normalize();
+  const texSol = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 512;
+    const g = c.getContext('2d');
+    const r = g.createRadialGradient(256, 256, 0, 256, 256, 256);
+    r.addColorStop(0, 'rgba(255,250,235,1)'); r.addColorStop(.16, 'rgba(255,236,190,1)'); r.addColorStop(.19, 'rgba(255,190,110,.62)');
+    r.addColorStop(.4, 'rgba(255,140,80,.2)'); r.addColorStop(1, 'rgba(255,120,70,0)');
+    g.fillStyle = r; g.fillRect(0, 0, 512, 512);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const matSol = new THREE.SpriteMaterial({ map: texSol, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+  const discoSol = new THREE.Sprite(matSol);
+  discoSol.scale.set(1300, 1300, 1); discoSol.position.copy(POS_SOL); discoSol.renderOrder = -5;
+  escena.add(discoSol);
+
+  // ---------- Partículas finas en el aire ----------
+  const N_POLVO = 900, pos = new Float32Array(N_POLVO * 3);
+  for (let i = 0; i < N_POLVO; i++) { pos[i * 3] = (azar() - .5) * 260; pos[i * 3 + 1] = azar() * 90; pos[i * 3 + 2] = 200 - azar() * 520; }
+  const geoPolvo = new THREE.BufferGeometry();
+  geoPolvo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const matPolvo = new THREE.PointsMaterial({ color: '#FFE6C4', size: .3, transparent: true, opacity: 0, depthWrite: false, sizeAttenuation: true });
+  const polvo = new THREE.Points(geoPolvo, matPolvo);
+  escena.add(polvo);
+
+  // ---------- Interpolar entre tomas ----------
+  const cA = new THREE.Color(), cB = new THREE.Color();
+  const mezclaHex = (a, b, t) => cA.set(a).lerp(cB.set(b), t).getHexString();
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const lerp3 = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
+  function toma(f) {
+    const i = Math.max(0, Math.min(TOMAS.length - 1, Math.floor(f)));
+    const j = Math.min(TOMAS.length - 1, i + 1);
+    const t0 = Math.max(0, Math.min(1, f - i)), t = t0 * t0 * (3 - 2 * t0);
+    const A = TOMAS[i], B = TOMAS[j];
+    // De la portada a la vista de dron: las nubes tapan la cámara y la obra vuelve a empezar
+    const paso = i === 0 && j === 1;
+    // Hacia la subestación y de regreso, la cámara pasa por arriba de las torres
+    const pos = lerp3(A.pos, B.pos, t);
+    if (i === 3 || i === 4) pos[1] += Math.sin(Math.PI * t0) * 55;
+    return {
+      pos, mira: lerp3(A.mira, B.mira, t), fov: lerp(A.fov, B.fov, t), dx: lerp(A.dx, B.dx, t), dy: lerp(A.dy, B.dy, t),
+      cielo: [0, 1, 2].map(k => '#' + mezclaHex(A.cielo[k], B.cielo[k], t)),
+      niebla: ['#' + mezclaHex(A.niebla[0], B.niebla[0], t), lerp(A.niebla[1], B.niebla[1], t), lerp(A.niebla[2], B.niebla[2], t)],
+      sol: ['#' + mezclaHex(A.sol[0], B.sol[0], t), lerp(A.sol[1], B.sol[1], t)],
+      hemi: ['#' + mezclaHex(A.hemi[0], B.hemi[0], t), '#' + mezclaHex(A.hemi[1], B.hemi[1], t), lerp(A.hemi[2], B.hemi[2], t)],
+      rayos: lerp(A.rayos, B.rayos, t), nubes: lerp(A.nubes, B.nubes, t), bruma: lerp(A.bruma, B.bruma, t),
+      polvo: lerp(A.polvo, B.polvo, t), pulsos: lerp(A.pulsos, B.pulsos, t), disco: lerp(A.disco, B.disco, t),
+      obra: paso ? (t0 < .5 ? A.obra : B.obra) : lerp(A.obra, B.obra, t), luces: lerp(A.luces, B.luces, t),
+      velo: paso ? Math.pow(Math.sin(Math.PI * t0), .7) : 0
+    };
+  }
+
+  // ---------- Etiquetas ----------
+  const vEt = new THREE.Vector3();
+  const etiquetas = capa ? ETIQUETAS.map(([toma, p, titulo, dato, lado, desde]) => {
+    const el = document.createElement('div');
+    el.className = 'etiqueta' + (lado ? ' ' + lado : '');
+    el.innerHTML = `<i></i><span><b>${titulo}</b><em>${dato}</em></span>`;
+    capa.appendChild(el);
+    return { toma, p: new THREE.Vector3(...p), el, vis: false, izq: lado === 'izq', desde };
+  }) : [];
+
+  // ---------- Bucle ----------
+  let montaje = 1, enPausa = false, firma = '';
+  let anchoL = 1, altoL = 1, objetivo = 0, actual = 0, t = 0, visible = true;
+  const mover = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reloj = new THREE.Clock();
+  const mira = new THREE.Vector3(), vTmp = new THREE.Vector3();
+  let ratonX = 0, ratonY = 0, rx = 0, ry = 0;
+  const directo = /[?&]directo/.test(location.search);   // para revisar cada toma sin transiciones
+  let intro = mover && !directo && scrollY < 40 ? 0 : 1;   // 0 → 1: llegada entre nubes
+  if (mover) addEventListener('pointermove', e => { ratonX = e.clientX / innerWidth - .5; ratonY = e.clientY / innerHeight - .5; }, { passive: true });
+
+  function medir() {
+    anchoL = Math.max(1, innerWidth); altoL = Math.max(1, innerHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+    renderer.setSize(anchoL, altoL, false);
+    camara.aspect = anchoL / altoL;
+  }
+
+  function cuadro() {
+    requestAnimationFrame(cuadro);
+    const dt = Math.min(reloj.getDelta(), .05);
+    if (!visible || enPausa) return;
+    if (mover) t += dt;
+    if (intro < 1) intro = Math.min(1, intro + dt / 4.2);
+    const e = 1 - Math.pow(1 - intro, 3);
+    actual += (objetivo - actual) * (mover && !directo ? Math.min(1, dt * 3.2) : 1);
+    rx += (ratonX - rx) * Math.min(1, dt * 2); ry += (ratonY - ry) * Math.min(1, dt * 2);
+    const k = toma(actual);
+    const estrecho = camara.aspect < .85;
+
+    camara.fov = k.fov * (estrecho ? 1.45 : 1);
+    const ancha = anchoL > 900;
+    camara.setViewOffset(anchoL, altoL, ancha ? -k.dx * anchoL : 0, ancha ? 0 : k.dy * altoL, anchoL, altoL);
+    camara.position.set(k.pos[0] + Math.sin(t * .18) * .8 + rx * 2.5, k.pos[1] + Math.sin(t * .27) * .35 - ry * 1.2, k.pos[2]);
+    if (e < 1) camara.position.lerpVectors(INI_INTRO, camara.position, e);
+    mira.set(k.mira[0] + rx * 6, k.mira[1] - ry * 3, k.mira[2]);
+    if (e < 1) mira.y -= (1 - e) * 260;
+    camara.lookAt(mira);
+    camara.updateProjectionMatrix();
+    camara.updateMatrixWorld();
+
+    uCielo.arriba.value.copy(hex3(k.cielo[0])); uCielo.horizonte.value.copy(hex3(k.cielo[1])); uCielo.brillo.value.copy(hex3(k.cielo[2]));
+    escena.fog.color.set(k.niebla[0]); escena.fog.near = k.niebla[1]; escena.fog.far = k.niebla[2];
+    sol.color.set(k.sol[0]); sol.intensity = k.sol[1];
+    hemi.color.set(k.hemi[0]); hemi.groundColor.set(k.hemi[1]); hemi.intensity = k.hemi[2];
+
+    // Obra: las torres suben una tras otra y luego avanza el tendido
+    const obra = k.obra;
+    let alto0 = 1;
+    torres.forEach((tr, i) => {
+      let p = lim((obra / .7 - i * .08) / .6);
+      // En la parada de la torre, la primera sigue el control de la página
+      if (i === 0) { p += (montaje - p) * suave(1, .45, Math.abs(actual - 2)); alto0 = p; }
+      tr.corte.constant = p >= 1 ? ALTO_TORRE + 5 : p * ALTO_TORRE;
+    });
+    const tend = suave(.7, 1, obra);
+    corteTendido.constant = -(Z_INI + 2 - (Z_INI - Z_FIN + 12) * tend);
+    grua.visible = obra < .9;
+    grua.userData.subir(alto0 * ALTO_TORRE);
+    const nueva = `${obra.toFixed(3)}|${alto0.toFixed(3)}`;
+    if (nueva !== firma) { firma = nueva; renderer.shadowMap.needsUpdate = true; }
+
+    matNubes.forEach(m => { m.opacity = k.nubes * .5; m.color.set(k.niebla[0]).lerp(cB.set('#FFFFFF'), .55); });
+    const bajo = lim(1 - (camara.position.y - 18) / 50);
+    matBruma.forEach(m => { m.opacity = k.bruma * .4 * bajo; m.color.set(k.niebla[0]).lerp(cB.set('#FFFFFF'), .35); });
+    const alta = e < 1 ? Math.min(1, (1 - e) * 2.2) : 0;
+    const veloO = Math.max(k.velo, 0);
+    matAlta.forEach(m => { m.opacity = Math.max(alta, veloO) * .9; m.color.set(k.niebla[0]).lerp(cB.set('#E9E2EA'), .6); });
+    for (const s of altas) s.visible = alta > .01;
+    for (const v of velo) {
+      v.s.visible = veloO > .01;
+      if (v.s.visible) { vTmp.copy(v.local); vTmp.x += Math.sin(t * .2) * v.v; v.s.position.copy(vTmp.applyMatrix4(camara.matrixWorld)); }
+    }
+    for (const n of nubes) n.s.position.x = n.x + ((t * n.v) % 300) - 150;
+    for (const n of brumas) n.s.position.x = n.x + Math.sin(t * .05 * n.v) * 40;
+    for (const r of rayos) r.m.material.opacity = k.rayos * r.f * (.34 + .12 * Math.sin(t * .5 + r.fase));
+    matPolvo.opacity = k.polvo * .55;
+    matSol.opacity = k.disco * (.92 + .05 * Math.sin(t * .6));
+    polvo.position.y = -((t * 1.2) % 30);
+    polvo.position.z = camara.position.z - 40;
+    const pul = k.pulsos * suave(.97, 1, obra);
+    matPulso.opacity = pul; matHalo.opacity = pul * .9;
+    for (const p of pulsos) { p.m.visible = pul > .01; if (p.m.visible) p.m.position.copy(enRuta(p.ruta, (t * .03 + p.fase) % 1)); }
+    // Reflectores: parpadeo leve, como lámparas de descarga
+    const lz = k.luces;
+    matFaro.opacity = lz * (.95 + .04 * Math.sin(t * 13));
+    matCono.opacity = lz * .07;
+    for (const l of luces) l.intensity = lz * 200;
+
+    if (directo && window.__sin) { for (const [nombre, obj] of Object.entries({ bruma: brumas.map(b => b.s), nubes: nubes.map(n => n.s), sol: [discoSol], polvo: [polvo], rayos: rayos.map(r => r.m), pinos: [escena.getObjectByName('pinos')], suelo: [suelo] })) for (const o of obj) if (o) o.visible = !window.__sin.includes(nombre); }
+    if (directo) window.__estado = { actual, obra, cortes: torres.map(x => x.corte.constant), tend: corteTendido.constant };
+    renderer.render(escena, camara);
+    for (const et of etiquetas) {
+      const o = Math.max(0, 1 - Math.abs(actual - et.toma) * 2.4) * e;
+      if (o < .01) { if (et.vis) { et.el.style.opacity = 0; et.vis = false; } continue; }
+      vEt.copy(et.p).project(camara);
+      const x = (vEt.x + 1) / 2 * anchoL, y = (1 - vEt.y) / 2 * altoL;
+      const libre = ancha ? anchoL * .4 : 8, ocupa = ancha ? 230 : 150;   // la ficha tapa la izquierda
+      const dentro = vEt.z < 1 && y > 120 && y < (ancha ? altoL - 30 : altoL * .5)
+        && (et.izq ? x - ocupa > libre && x < anchoL - 10 : x > libre && x + ocupa < anchoL)
+        && !(et.desde > alto0 * ALTO_TORRE + .1);
+      et.el.style.opacity = dentro ? o : 0; et.vis = dentro;
+      if (dentro) et.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+    }
+  }
+
+  medir();
+  addEventListener('resize', medir);
+  document.addEventListener('visibilitychange', () => { visible = !document.hidden; });
+  requestAnimationFrame(cuadro);
+  return {
+    fijar(f) { objetivo = f; },
+    montar(v) { montaje = v; },          // 0 a 1: avance de la primera torre
+    pausar(p) { enPausa = p; }
+  };
+}
