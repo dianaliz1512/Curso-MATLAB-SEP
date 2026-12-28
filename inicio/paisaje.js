@@ -626,7 +626,8 @@ export function montarPaisaje(lienzo, capa) {
   const reloj = new THREE.Clock();
   const mira = new THREE.Vector3(), vTmp = new THREE.Vector3();
   let ratonX = 0, ratonY = 0, rx = 0, ry = 0;
-  let intro = mover && scrollY < 40 ? 0 : 1;          // 0 → 1: llegada entre nubes
+  const directo = /[?&]directo/.test(location.search);   // para revisar cada toma sin transiciones
+  let intro = mover && !directo && scrollY < 40 ? 0 : 1;   // 0 → 1: llegada entre nubes
   if (mover) addEventListener('pointermove', e => { ratonX = e.clientX / innerWidth - .5; ratonY = e.clientY / innerHeight - .5; }, { passive: true });
 
   function medir() {
@@ -641,7 +642,7 @@ export function montarPaisaje(lienzo, capa) {
     if (mover) t += dt;
     if (intro < 1) intro = Math.min(1, intro + dt / 4.2);
     const e = 1 - Math.pow(1 - intro, 3);
-    actual += (objetivo - actual) * (mover ? Math.min(1, dt * 3.2) : 1);
+    actual += (objetivo - actual) * (mover && !directo ? Math.min(1, dt * 3.2) : 1);
     rx += (ratonX - rx) * Math.min(1, dt * 2); ry += (ratonY - ry) * Math.min(1, dt * 2);
     const k = toma(actual);
     const estrecho = camara.aspect < .85;
@@ -696,6 +697,7 @@ export function montarPaisaje(lienzo, capa) {
     matCono.opacity = lz * .07;
     for (const l of luces) l.intensity = lz * 260;
 
+    if (directo) window.__estado = { actual, obra, cortes: torres.map(x => x.corte.constant), tend: corteTendido.constant };
     if (visible) renderer.render(escena, camara);
     for (const et of etiquetas) {
       const o = Math.max(0, 1 - Math.abs(actual - et.toma) * 2.4) * e;
