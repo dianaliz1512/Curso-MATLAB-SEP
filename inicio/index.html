@@ -408,8 +408,8 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
         </dl>
         <p class="dice" id="altitud-t"></p>
       </div>
-      <code class="codigo">n = ceil(max(20*Vmax/292, aire/0.146))</code>
-      <details class="hip"><summary>Manda el mayor: fuga o distancia en aire</summary><dl><div><dt>Unidades</dt><dd>Vmax en kV entre fases, aire en m, n en piezas.</dd></div><div><dt>Fuga</dt><dd>El camino por la superficie del aislador. df&nbsp;=&nbsp;Kfe·Vd·Kd, con Kfe&nbsp;=&nbsp;20&nbsp;mm/kV entre fases (contaminación media), Vd&nbsp;=&nbsp;Vmax y Kd&nbsp;=&nbsp;1 en este ejemplo. 292&nbsp;mm es la fuga de cada pieza.</dd></div><div><dt>Aire</dt><dd>La distancia recta de la fase al acero. Cada pieza mide 0.146&nbsp;m. La altitud solo corrige esta parte.</dd></div><div><dt>Fuente</dt><dd>CFE L0000-06, octubre de 2019, Tabla 7 (Kfe) y Tabla 8 (Kd); <a href="../coordinacion-aislamiento/">sesión 15</a>. Distancias en aire: manual de líneas de CFE.</dd></div></dl></details>
+      <code class="codigo">n = ceil(max(20*Vmax*1.1/292, aire/0.146))</code>
+      <details class="hip"><summary>Manda el mayor: fuga o distancia en aire</summary><dl><div><dt>Unidades</dt><dd>Vmax en kV entre fases, aire en m, n en piezas.</dd></div><div><dt>Fuga</dt><dd>El camino por la superficie del aislador. df&nbsp;=&nbsp;Kfe·Vd·Kd, con Kfe&nbsp;=&nbsp;20&nbsp;mm/kV entre fases (contaminación media), Vd&nbsp;=&nbsp;Vmax y Kd&nbsp;=&nbsp;1.1, como en la sesión 15. 292&nbsp;mm es la fuga de cada pieza.</dd></div><div><dt>Aire</dt><dd>La distancia recta de la fase al acero. Cada pieza mide 0.146&nbsp;m. La altitud solo corrige esta parte.</dd></div><div><dt>Fuente</dt><dd>CFE L0000-06, octubre de 2019, Tabla 7 (Kfe) y Tabla 8 (Kd); <a href="../coordinacion-aislamiento/">sesión 15</a>. Distancias en aire: manual de líneas de CFE.</dd></div></dl></details>
       <div class="ligas"><a href="../coordinacion-aislamiento/">Sesión 15 · Altitud y fuga</a><a href="../coordinacion-aislamiento/sesion-16.html">Sesión 16 · Memoria</a></div>
     </div>
   </section>
@@ -845,7 +845,7 @@ const FASES = {
 const pintaFases = elegir('fases', v => { $('fases-t').innerHTML = FASES[v]; if (paisaje) paisaje.acomodar(v); });
 
 // Aislamiento: distancia mínima en aire por altitud (m). Entre renglones se interpola.
-// Las piezas salen de dos cuentas y manda la mayor: la fuga (20 mm/kV, como en la sesión 15) y el largo que pide el aire
+// Las piezas salen de dos cuentas y manda la mayor: la fuga (20 mm/kV y Kd = 1.1, como en la sesión 15) y el largo que pide el aire
 const ALTITUDES = [1000, 2000, 2500, 3000];
 const AIRE = { 115: [1.25, 1.40, 1.50, 1.60], 230: [2.40, 2.70, 2.85, 3.05], 400: [3.25, 3.65, 3.90, 4.15] };
 const VMAX = { 115: 123, 230: 245, 400: 420 };
@@ -853,7 +853,7 @@ const aireA = (kV, h) => { const i = h < 2000 ? 0 : h < 2500 ? 1 : 2, t = (h - A
 let kV = 115, pintaAltitud = () => {};
 elegir('tension', v => { kV = +v; pintaAltitud(); });
 pintaAltitud = alMover('altitud', h => {
-  const d = aireA(kV, h), fuga = Math.ceil(20 * VMAX[kV] / 292), porAire = Math.ceil(+(d / .146).toFixed(6)), n = Math.max(fuga, porAire);
+  const d = aireA(kV, h), fuga = 20 * VMAX[kV] * 1.1 / 292, porAire = d / .146, n = Math.ceil(+Math.max(fuga, porAire).toFixed(6));
   $('altitud-v').textContent = `${h} m${h === 2135 ? ', Puebla' : ''}`;
   $('aire').textContent = `${d.toFixed(2)} m`;
   $('piezas').textContent = `${n} piezas`;
