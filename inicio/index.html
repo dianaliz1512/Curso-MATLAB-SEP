@@ -7,6 +7,15 @@
 <meta name="description" content="Seis temas sobre un mismo sistema de ejemplo: MATLAB, MATPOWER, PowerWorld, IA con Claude, fallas de alta impedancia y coordinación de aislamiento.">
 <meta property="og:title" content="Curso de Sistemas Eléctricos de Potencia · EPSOL">
 <meta property="og:description" content="Seis temas sobre un mismo sistema de ejemplo, de MATLAB a la coordinación de aislamiento.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_MX">
+<meta property="og:url" content="https://dianaliz1512.github.io/Curso-MATLAB-SEP/inicio/">
+<meta property="og:image" content="https://dianaliz1512.github.io/Curso-MATLAB-SEP/inicio/compartir.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Línea de transmisión que llega a una subestación, con el título Sistemas eléctricos de potencia">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0D1838">
 <link rel="icon" href="../img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -407,7 +416,7 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
         <ul class="cifras" aria-label="El curso en cifras">
           <li><b>16</b><span>sesiones</span></li>
           <li><b>9</b><span>módulos de MATLAB</span></li>
-          <li><b id="listos">6</b><span id="listos-txt">temas listos</span></li>
+          <li><b id="listos">6</b><span id="listos-txt">temas</span></li>
         </ul>
       </div>
     </div>
@@ -772,7 +781,7 @@ $('temario-t').innerHTML = TEMARIO.map(([n, titulo, href, d, archivos, sin]) => 
   return `<div class="arch"><a class="bajar" href="../${ruta}" download>${esc(ruta.split('/').pop()).replace(/_/g, '_<wbr>')}</a><span>${esc(req[0].toUpperCase() + req.slice(1))}</span></div>`; }).join('') || `<div class="arch"><a href="${sin[0]}">${sin[1]}</a><span>No lleva script</span></div>`}</td></tr>`).join('');
 const nListos = TEMAS.filter(t => t.estado === 'listo').length;
 $('listos').textContent = nListos;
-$('listos-txt').textContent = nListos === 1 ? 'tema listo' : 'temas listos';
+$('listos-txt').textContent = nListos === 1 ? 'tema' : 'temas';
 
 // ---------- Controles de cada parada ----------
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1023,7 +1032,7 @@ alMover('scc', v => {
   const kA = Sistema.falla(Sistema.modelo({ Scc: v }), '3F', 2).If;
   $('scc-v').textContent = `${v} MVA`;
   $('zred').textContent = `j${(100 / v).toFixed(v > 1000 ? 3 : 2).replace(/0+$/, '').replace(/\.$/, '')} pu`;
-  $('scc-t').innerHTML = `Falla trifásica: <strong>${kA.toFixed(2)} kA</strong>. ${v === 1000 ? 'Es el resultado de la lámina.' : 'La red cambia y la falla casi no: la limita T1.'}`;
+  $('scc-t').innerHTML = `Falla trifásica: <strong>${kA.toFixed(2)} kA</strong>. ${v === 1000 ? 'Es el resultado del módulo 03.' : 'La red cambia y la falla casi no: la limita T1.'}`;
 });
 
 // ---------- Capítulos: menú y toma de la escena ----------
