@@ -113,6 +113,20 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .cifras b { display: block; font: 600 38px/1 var(--sans); color: var(--oro); }
 .cifras span { font-size: 15px; line-height: 1.25; display: block; margin-top: 4px; }
 
+.opciones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 0; padding: 0; border: 0; }
+.opciones legend { padding: 0; margin-bottom: 8px; font-weight: 500; }
+.opciones label { display: block; font-weight: 500; cursor: pointer; position: relative; }
+.opciones input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.opciones span { display: grid; place-items: center; min-height: 44px; border-radius: 6px; background: var(--noche-2); color: var(--suave-noche); }
+.opciones label:hover span { color: #fff; }
+.opciones input:checked + span { background: var(--oro); color: var(--tinta); font-weight: 600; }
+.opciones input:focus-visible + span { outline: 3px solid #fff; outline-offset: 2px; }
+.opciones + .dice { margin-top: 10px; }
+.nota { font-size: 14.5px; line-height: 1.4; color: var(--suave-noche); }
+.datos { display: flex; justify-content: space-between; gap: 14px; margin: 0 0 8px; }
+.datos dt { font-size: 14.5px; color: var(--suave-noche); }
+.datos dd { margin: 0; font-size: 21px; font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; }
+
 /* ---------- Las sesiones ---------- */
 .sesiones { background: var(--claro); color: var(--tinta); padding: clamp(56px, 8vw, 110px) var(--margen); }
 .sesiones > div { max-width: 1240px; margin: 0 auto; }
@@ -140,12 +154,27 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .partes a b { width: fit-content; color: var(--oro-osc); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 .pie { color: var(--tinta-2); }
 
+/* ---------- Diseño de la línea ---------- */
+.diseno { background: #E3E9F6; }
+.pasos { counter-reset: paso; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 34px 30px; margin-top: 40px; }
+.pasos li { counter-increment: paso; color: var(--tinta-2); font-size: 16px; line-height: 1.45; }
+.pasos li::before { content: counter(paso); display: block; font: 600 34px/1 var(--sans); color: var(--oro-osc); margin-bottom: 8px; }
+.pasos li:last-child { grid-column: auto / span 2; max-width: 26em; }
+.pasos b { display: block; font-weight: 600; font-size: 19px; line-height: 1.3; color: var(--tinta); }
+.pasos a { color: var(--oro-osc); font-weight: 500; text-underline-offset: 4px; display: inline-block; padding: 4px 0; }
+.diseno h3 { font: 600 clamp(28px, 2.8vw, 38px)/1.08 var(--serif); margin-top: clamp(46px, 6vw, 76px); }
+.rayos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 28px; }
+.rayos svg { display: block; width: 100%; height: auto; border-radius: 12px; background: var(--noche); }
+.rayos b { display: block; color: var(--tinta); font-weight: 600; font-size: 19px; margin-top: 14px; }
+.rayos li { color: var(--tinta-2); font-size: 16px; line-height: 1.45; }
+.fuente { flex: 1 0 100%; max-width: 62em; margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--linea-noche); font-size: 14.5px; line-height: 1.5; }
+
 /* ---------- Cierre ---------- */
 .cierre { min-height: 88svh; padding-bottom: clamp(36px, 8vh, 84px); }
 .cierre .ficha p { margin-bottom: 22px; }
 footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; padding: 20px var(--margen); background: var(--noche); color: var(--suave-noche); font-size: 16px; }
 
-@media (max-width: 1080px) { .barra nav a:not(.boton):not(.fija) { display: none; } }
+@media (max-width: 1220px) { .barra nav a:not(.boton):not(.fija) { display: none; } }
 @media (max-width: 900px) {
   /* En el celular la escena queda arriba y la ficha abajo */
   .cap { padding: 50svh 12px 12px; }
@@ -157,10 +186,14 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
   .etiqueta em { display: none; }
   .modulos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fila { grid-template-columns: 1fr; }
+  .pasos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rayos { grid-template-columns: 1fr; max-width: 460px; }
 }
 @media (max-width: 600px) {
   .marca span, .barra nav a.fija { display: none; }
-  .modulos { grid-template-columns: 1fr; }
+  .modulos, .pasos { grid-template-columns: 1fr; }
+  .pasos li:last-child { grid-column: auto; }
+  .datos { flex-wrap: wrap; }
   .cifras b { font-size: 32px; }
   .acciones .boton { flex: 1 1 100%; }
 }
@@ -175,11 +208,14 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
 <header class="barra">
   <a class="marca" href="#inicio" aria-label="EPSOL, ir al inicio"><img src="../img/logo-epsol.png" alt="EPSOL"><span>Sistemas Eléctricos de Potencia</span></a>
   <nav aria-label="Principal">
-    <a href="#recorrido">El curso</a>
-    <a href="#torre">La torre</a>
-    <a href="#linea">La línea</a>
-    <a href="#subestacion">La subestación</a>
-    <a href="#calculo">El cálculo</a>
+    <a href="#recorrido">Curso</a>
+    <a href="#torre">Torre</a>
+    <a href="#aislamiento">Aislamiento</a>
+    <a href="#flecha">Flecha</a>
+    <a href="#linea">Línea</a>
+    <a href="#subestacion">Subestación</a>
+    <a href="#calculo">Cálculo</a>
+    <a href="#diseno">Diseño</a>
     <a class="fija" href="#temas">Sesiones</a>
     <a class="boton" href="../">Entrar a MATLAB</a>
   </nav>
@@ -222,9 +258,60 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
         <input type="range" id="avance" min="0" max="100" value="100">
         <p class="dice" id="avance-t"></p>
       </div>
-      <p>En Puebla, a 2135 m, el aire aísla menos: el aislamiento externo se pide <strong>30 % más fuerte</strong> que al nivel del mar.</p>
-      <code class="codigo" style="margin-top:12px">Ka = exp(2135/8150)  % 1.299</code>
-      <div class="ligas"><a href="../coordinacion-aislamiento/">Sesión 15 · Aislamiento</a></div>
+      <fieldset class="opciones" id="fases">
+        <legend>Acomodo de las fases</legend>
+        <label><input type="radio" name="fases" value="vertical" checked><span>Vertical</span></label>
+        <label><input type="radio" name="fases" value="horizontal"><span>Horizontal</span></label>
+        <label><input type="radio" name="fases" value="delta"><span>Delta</span></label>
+      </fieldset>
+      <p class="dice" id="fases-t" aria-live="polite"></p>
+      <div class="ligas"><a href="#diseno">Pasos del diseño</a></div>
+    </div>
+  </section>
+
+  <section class="cap" id="aislamiento" aria-labelledby="h-ais">
+    <div class="ficha">
+      <h2 id="h-ais">Más tensión y más altura piden más aire</h2>
+      <p>La burbuja es la distancia mínima entre la fase y la torre. Arriba el aire aísla menos y la burbuja crece.</p>
+      <div class="prueba">
+        <fieldset class="opciones" id="tension">
+          <legend>Tensión nominal, a 60 Hz</legend>
+          <label><input type="radio" name="tension" value="115" checked><span>115 kV</span></label>
+          <label><input type="radio" name="tension" value="230"><span>230 kV</span></label>
+          <label><input type="radio" name="tension" value="400"><span>400 kV</span></label>
+        </fieldset>
+        <label for="altitud" style="margin-top:12px">Altitud del sitio <output id="altitud-v" for="altitud"></output></label>
+        <input type="range" id="altitud" min="1000" max="3000" step="5" value="2135">
+        <dl class="datos">
+          <div><dt>Aire</dt><dd id="aire"></dd></div>
+          <div><dt>Cadena en I</dt><dd id="piezas"></dd></div>
+          <div><dt>De tensión</dt><dd id="piezas-t"></dd></div>
+        </dl>
+        <p class="dice" id="altitud-t"></p>
+      </div>
+      <code class="codigo">n = ceil(max(20*Vmax/292, aire/0.146))</code>
+      <div class="ligas"><a href="../coordinacion-aislamiento/">Sesión 15 · Altitud y fuga</a><a href="../coordinacion-aislamiento/sesion-16.html">Sesión 16 · Memoria</a></div>
+    </div>
+  </section>
+
+  <section class="cap" id="flecha" aria-labelledby="h-flecha">
+    <div class="ficha">
+      <h2 id="h-flecha">El cable cuelga, y con calor cuelga más</h2>
+      <p>Esa caída es la <strong>flecha</strong>. El cable forma una catenaria y su punto más bajo decide qué tan alta debe ser la torre.</p>
+      <div class="prueba">
+        <label for="claro">Claro entre torres <output id="claro-v" for="claro"></output></label>
+        <input type="range" id="claro" min="200" max="400" step="10" value="300">
+        <label for="temp">Temperatura del conductor <output id="temp-v" for="temp"></output></label>
+        <input type="range" id="temp" min="0" max="75" step="1" value="25">
+        <dl class="datos">
+          <div><dt>Flecha</dt><dd id="flecha-v"></dd></div>
+          <div><dt>Tensión del cable</dt><dd id="tiro"></dd></div>
+        </dl>
+        <p class="dice" id="flecha-t"></p>
+        <p class="nota">Ejemplo con ACSR 336, tendido a 20 % de su ruptura a 25 °C y sin viento. La escena no está a escala.</p>
+      </div>
+      <code class="codigo">f = C*(cosh(L/(2*C)) - 1)  % C = H/w</code>
+      <div class="ligas"><a href="../alta-impedancia/">Sesión 13 · Si el conductor cae</a></div>
     </div>
   </section>
 
@@ -286,6 +373,25 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
     </div>
   </section>
 
+  <section class="sesiones diseno" id="diseno" aria-labelledby="h-diseno">
+    <div>
+      <h2 id="h-diseno">Cómo se diseña una línea</h2>
+      <p class="intro">Primero se escoge por dónde pasa y al final se aterriza cada torre. Si un paso cambia, hay que revisar los que siguen.</p>
+      <ol class="pasos">
+        <li><b>Trayectoria</b>Se busca la ruta más corta que evite poblados, barrancas y zonas protegidas.</li>
+        <li><b>Topografía</b>Se levanta el perfil del terreno: de ahí salen los claros y las alturas.</li>
+        <li><b>Estructuras</b>Celosía autosoportada, torre con retenidas, marco de remate, poste troncocónico, o postes de madera o concreto. <a href="#torre">Ver la torre</a></li>
+        <li><b>Aislamiento</b>Cuántas piezas lleva la cadena y cuánto aire necesita. <a href="#aislamiento">Ver la burbuja</a></li>
+        <li><b>Cálculo de cables</b>Flecha y tensión con frío, calor y viento. <a href="#flecha">Ver la flecha</a></li>
+        <li><b>Localización</b>Se acomodan las torres sobre el perfil, cuidando la altura libre al suelo.</li>
+        <li><b>Tierras</b>Se mide el suelo y se baja la resistencia al pie de cada torre.</li>
+      </ol>
+      <h3 id="h-rayo">Y cuando cae un rayo</h3>
+      <p class="intro">El nivel ceráunico dice cuántos días al año hay tormenta en la zona. Con ese dato se decide qué tanto blindar la línea.</p>
+      <ul class="rayos" id="rayos"></ul>
+    </div>
+  </section>
+
   <section class="sesiones" id="temas" aria-labelledby="temas-titulo">
     <div>
       <h2 id="temas-titulo">Seis temas, 16 sesiones</h2>
@@ -306,6 +412,7 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
 <footer>
   <span>Curso de Sistemas Eléctricos de Potencia · EPSOL · Puebla, 2026</span>
   <a href="../">Ir al curso de MATLAB</a>
+  <p class="fuente">Conceptos y valores de diseño de líneas consultados en: Comisión Federal de Electricidad, <cite>Manual para diseño electromecánico de líneas de transmisión aéreas</cite>, 2012. Los textos y dibujos de esta página son propios. Es material de clase: para un proyecto usa la edición vigente del manual y la norma que aplique.</p>
 </footer>
 
 <script src="../assets/matriz.js"></script>
@@ -378,8 +485,8 @@ const alMover = (id, f) => {
 const ETAPAS = [
   [1, 'Cimentación.', 'Cuatro zapatas de concreto reciben el peso y evitan que el viento arranque la torre.'],
   [19.5, 'Cuerpo.', 'Celosía de acero: mucha altura con poco material. La grúa sube tramo por tramo.'],
-  [33, 'Crucetas y aisladores.', 'Llevan tres fases de cada lado. Las cadenas separan el conductor del acero.'],
-  [99, 'Hilos de guarda.', 'Van hasta arriba para que el rayo les pegue a ellos y no a las fases.']
+  [33, 'Crucetas y aisladores.', 'Los brazos sostienen las fases y las cadenas separan el conductor del acero.'],
+  [99, 'Cables de guarda.', 'Van hasta arriba para que el rayo les pegue a ellos y no a las fases.']
 ];
 const pintaTorre = alMover('avance', v => {
   $('avance-v').textContent = v + ' %';
@@ -395,6 +502,70 @@ function armar() {           // la primera vez que llegas, la torre se arma sola
 }
 const soltar = () => { cancelAnimationFrame(armando); armando = 0; armada = true; };
 for (const ev of ['pointerdown', 'keydown']) $('avance').addEventListener(ev, soltar);
+
+const elegir = (nombre, f) => {
+  const ops = [...document.getElementsByName(nombre)];
+  const pinta = () => f(ops.find(o => o.checked).value);
+  ops.forEach(o => o.addEventListener('change', pinta)); pinta();
+  return pinta;
+};
+const FASES = {
+  vertical: 'Una fase sobre otra: ocupa <strong>menos derecho de vía</strong> y permite dos circuitos. La torre es más alta.',
+  horizontal: 'Las tres a la misma altura: torre más baja y <strong>ligera</strong>, pero ocupa más terreno. Aquí, un portal con retenidas.',
+  delta: 'En triángulo: las distancias entre fases son más parejas y hay <strong>menos pérdidas</strong>.'
+};
+const pintaFases = elegir('fases', v => { $('fases-t').innerHTML = FASES[v]; if (paisaje) paisaje.acomodar(v); });
+
+// Aislamiento: distancia mínima en aire por altitud (m). Entre renglones se interpola.
+// Las piezas salen de dos cuentas y manda la mayor: la fuga (20 mm/kV, como en la sesión 15) y el largo que pide el aire
+const ALTITUDES = [1000, 2000, 2500, 3000];
+const AIRE = { 115: [1.25, 1.40, 1.50, 1.60], 230: [2.40, 2.70, 2.85, 3.05], 400: [3.25, 3.65, 3.90, 4.15] };
+const VMAX = { 115: 123, 230: 245, 400: 420 };
+const aireA = (kV, h) => { const i = h < 2000 ? 0 : h < 2500 ? 1 : 2, t = (h - ALTITUDES[i]) / (ALTITUDES[i + 1] - ALTITUDES[i]); return AIRE[kV][i] + (AIRE[kV][i + 1] - AIRE[kV][i]) * t; };
+let kV = 115, pintaAltitud = () => {};
+elegir('tension', v => { kV = +v; pintaAltitud(); });
+pintaAltitud = alMover('altitud', h => {
+  const d = aireA(kV, h), fuga = Math.ceil(20 * VMAX[kV] / 292), porAire = Math.ceil(+(d / .146).toFixed(6)), n = Math.max(fuga, porAire);
+  $('altitud-v').textContent = `${h} m${h === 2135 ? ', Puebla' : ''}`;
+  $('aire').textContent = `${d.toFixed(2)} m`;
+  $('piezas').textContent = `${n} piezas`;
+  $('piezas-t').textContent = `${n + 1} piezas`;
+  const cabe = paisaje ? paisaje.aislar(n, d) : true;
+  $('altitud-t').innerHTML = `Máxima de diseño: <strong>${VMAX[kV]}&nbsp;kV</strong>. ` + (!cabe ? 'La burbuja ya toca el acero: hace falta una torre más grande.'
+    : porAire > fuga ? 'Aquí el largo de la cadena lo decide el aire.' : 'Aquí el largo de la cadena lo decide la fuga.');
+});
+
+// Flecha: ACSR 336.4 kcmil 26/7 (el calibre del alimentador de la sesión 13), tendido a 20 % de su carga de ruptura a 25 °C.
+// Datos típicos de tabla. Primero la ecuación de cambio de estado y después la catenaria.
+{ const w = .689, EA = 7700 * 198.3, alfa = 18.9e-6, H0 = .2 * 6396;    // kg/m, kg, 1/°C, kg
+  const calcula = (L, T) => {
+    const k = EA * (w * L) ** 2 / 24, c = k / H0 ** 2 + EA * alfa * (T - 25) - H0;
+    let H = H0; for (let i = 0; i < 40; i++) H -= (H ** 3 + c * H * H - k) / (3 * H * H + 2 * c * H);
+    const C = H / w; return { H, f: C * (Math.cosh(L / (2 * C)) - 1) };
+  };
+  const base = calcula(300, 25).f;
+  const pinta = () => {
+    const L = +$('claro').value, T = +$('temp').value, { H, f } = calcula(L, T), d = f - calcula(L, 25).f;
+    $('claro-v').textContent = `${L} m`; $('temp-v').textContent = `${T} °C`;
+    $('flecha-v').textContent = `${f.toFixed(2)} m`; $('tiro').textContent = `${Math.round(H)} kgf`;
+    $('flecha-t').innerHTML = T === 25 ? 'A 25 °C es como se tendió. Mueve la temperatura y compara.'
+      : `Con ${T} °C ${d > 0 ? 'baja' : 'sube'} <strong>${Math.abs(d).toFixed(2)}&nbsp;m</strong> respecto a 25 °C, y el cable queda más ${d > 0 ? 'flojo' : 'tenso'}.`;
+    if (paisaje) paisaje.colgarMas(5.2 * (f / base - 1));   // la escena tiene claros de 70 m: muestra la proporción, no la medida
+  };
+  alMover('claro', pinta); alMover('temp', pinta); var pintaFlecha = pinta;
+}
+
+// Rayo: tres dibujos propios
+{ const torre = '<g stroke="#C5CDE6" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M134 176L152 70V34M178 176L160 70V34M141 136l30-30M171 136l-30-30M134 176l40-40M178 176l-40-40M152 70h8M152 34l4-12 4 12M118 78h76"/></g><path d="M0 176H320" stroke="#5E7FA0" stroke-width="3"/>'
+    + '<path d="M122 78v22M190 78v22" stroke="#9FD6EA" stroke-width="6" stroke-dasharray="4 2"/><g fill="#fff"><circle cx="122" cy="105" r="5"/><circle cx="190" cy="105" r="5"/><circle cx="156" cy="21" r="5"/></g>'
+    + '<g fill="#C5CDE6" font-family="Jost, sans-serif" font-size="14"><text x="143" y="22" text-anchor="end">Guarda</text><text x="214" y="112">Fase</text></g>';
+  const RAYOS = [
+    ['Blindaje', 'El rayo pega en el cable de guarda, baja por la torre y se va a tierra. Las fases ni se enteran.', '<path d="M196 0l-22 9 8 3-24 8" stroke-width="4"/><path d="M147 34v36l-14 98" stroke-dasharray="7 5"/>'],
+    ['Falla de blindaje', 'El rayo se cuela por un lado y pega directo en la fase. Se corrige acomodando mejor el cable de guarda.', '<path d="M34 0l24 34-12 4 38 32-10 5 44 28" stroke-width="4"/>'],
+    ['Flameo inverso', 'Pega arriba, pero la tierra tiene mucha resistencia. La torre sube de tensión y el arco salta del acero a la fase.', '<path d="M196 0l-22 9 8 3-24 8" stroke-width="4"/><path d="M147 34v36" stroke-dasharray="7 5"/><path d="M196 80l9 7-9 5 8 5-9 6" stroke="#FF7A66" stroke-width="3.5"/>']
+  ];
+  $('rayos').innerHTML = RAYOS.map(([t, d, r]) => `<li><svg viewBox="0 0 320 190" role="img" aria-label="${t}">${torre}<g fill="none" stroke="#F4BC64" stroke-width="3" stroke-linejoin="round">${r}</g></svg><b>${t}</b>${d}</li>`).join('');
+}
 
 // Línea: mismo Newton-Raphson que el módulo 07; la Q crece en la misma proporción que en el script
 alMover('carga', P => {
@@ -453,8 +624,7 @@ function alBajar() {
   });
   if (paisaje) {
     paisaje.fijar(f);
-    const s = $('temas').getBoundingClientRect();
-    paisaje.pausar(s.top <= 0 && s.bottom >= H);     // la sección clara tapa la escena: no hace falta dibujarla
+    paisaje.pausar($('diseno').getBoundingClientRect().top <= 0 && $('temas').getBoundingClientRect().bottom >= H);     // las secciones claras tapan la escena: no hace falta dibujarla
   }
   if (k !== capActual) {
     capActual = k;
@@ -472,7 +642,7 @@ try {
   const { montarPaisaje } = await import('./paisaje.js');
   const p = montarPaisaje(lienzo, document.getElementById('etiquetas'));
   if (!p) throw new Error('Sin WebGL');
-  paisaje = p; pintaTorre(); alBajar();
+  paisaje = p; pintaTorre(); pintaFases(); pintaAltitud(); pintaFlecha(); alBajar();
 } catch (e) { console.warn(e); lienzo.remove(); fondo.classList.add('sin-3d'); }
 </script>
 </body>

@@ -29,42 +29,63 @@ const TOMAS = [
     pos: [-34, 8, 62], mira: [2, 20.5, 0], fov: 44, dx: .2, dy: .23,
     cielo: ['#20458C', '#8FA0D2', '#FFB879'], niebla: ['#8A98C6', 110, 1500],
     sol: ['#FFCB96', 2.3], hemi: ['#C9D6F7', '#46503E', 1.5], rayos: .1, nubes: 0, bruma: .15, polvo: .3, pulsos: 0, disco: .5, obra: .3, luces: .6 },
-  { // 3 · La línea: las torres ya están arriba y se tiende el conductor
+  { // 3 · El aislamiento: de cerca, una cadena y el aire que necesita
+    pos: [17.5, 24.5, 16], mira: [6.8, 22.4, 0], fov: 42, dx: .2, dy: .23,
+    cielo: ['#24508F', '#93A6D6', '#FFB879'], niebla: ['#8A9CCA', 110, 1700],
+    sol: ['#FFCB96', 2.1], hemi: ['#CEDAF8', '#4A5442', 1.5], rayos: 0, nubes: 0, bruma: 0, polvo: .1, pulsos: 0, disco: 0, obra: .62, luces: .3 },
+  { // 4 · La flecha: la línea de costado
+    pos: [122, 25, -72], mira: [0, 19, -70], fov: 47, dx: .2, dy: .23,
+    cielo: ['#24508F', '#A6B4DC', '#FFB879'], niebla: ['#98A6D0', 170, 1900],
+    sol: ['#FFCB96', 2.2], hemi: ['#CEDAF8', '#4A5442', 1.5], rayos: 0, nubes: 0, bruma: 0, polvo: 0, pulsos: 0, disco: 0, obra: 1, luces: .3 },
+  { // 5 · La línea: las torres ya están arriba y se tiende el conductor
     pos: [40, 40, 74], mira: [-4, 20, -230], fov: 42, dx: .2, dy: .23,
     cielo: ['#24407F', '#A39BC8', '#FFAF74'], niebla: ['#968FBC', 260, 2700],
-    sol: ['#FFC48A', 2.4], hemi: ['#C4CBF0', '#424A3C', 1.35], rayos: .12, nubes: 0, bruma: 0, polvo: 0, pulsos: 0, disco: .7, obra: .93, luces: .6 },
-  { // 4 · La subestación: hora azul, el patio y los transformadores
+    sol: ['#FFC48A', 2.4], hemi: ['#C4CBF0', '#424A3C', 1.35], rayos: .12, nubes: 0, bruma: 0, polvo: 0, pulsos: 0, disco: .7, obra: 1, luces: .6 },
+  { // 6 · La subestación: hora azul, el patio y los transformadores
     pos: [46, 17, -590], mira: [2, 9, -500], fov: 46, dx: .2, dy: .23,
     cielo: ['#152C62', '#5468A8', '#FF9F62'], niebla: ['#4E609C', 160, 1700],
     sol: ['#FFB988', 1.7], hemi: ['#AFC0F2', '#30364A', 1.3], rayos: 0, nubes: 0, bruma: 0, polvo: .2, pulsos: .8, disco: .3, obra: 1, luces: 1 },
-  { // 5 · El cálculo: de noche, la energía corre por los conductores
+  { // 7 · El cálculo: de noche, la energía corre por los conductores
     pos: [-34, 19, 34], mira: [2, 20, -200], fov: 44, dx: .2, dy: .23,
     cielo: ['#070C22', '#22305F', '#D98A55'], niebla: ['#1D2A55', 90, 1500],
     sol: ['#A9B8F0', .9], hemi: ['#7D8CCB', '#10142A', .75], rayos: .1, nubes: 0, bruma: .1, polvo: .5, pulsos: 1, disco: 0, obra: 1, luces: 1 },
-  { // 6 · Las sesiones: sección opaca; la escena se detiene detrás
+  { // 8 · El diseño: sección opaca; la escena se detiene detrás
+    pos: [-40, 60, 100], mira: [3, 21, -310], fov: 44, dx: 0, dy: 0,
+    cielo: ['#2B4078', '#7D82AE', '#C08A5A'], niebla: ['#7A7CA6', 150, 2100],
+    sol: ['#D9C4C0', 1.6], hemi: ['#BFC0DC', '#363A3C', 1], rayos: 0, nubes: 0, bruma: 0, polvo: 0, pulsos: .5, disco: .2, obra: 1, luces: .4 },
+  { // 9 · Las sesiones: sección opaca; la escena se detiene detrás
     pos: [-46, 95, 170], mira: [4, 22, -420], fov: 44, dx: 0, dy: 0,
     cielo: ['#5A78B8', '#F0C9A8', '#FFE2B8'], niebla: ['#D9BFB4', 200, 2600],
     sol: ['#FFD9A6', 2.2], hemi: ['#FFEEDA', '#5A5A4C', 1.2], rayos: 0, nubes: 0, bruma: 0, polvo: 0, pulsos: .5, disco: .5, obra: 1, luces: 0 },
-  { // 7 · Cierre: amanece
+  { // 10 · Cierre: amanece
     pos: [70, 52, 190], mira: [0, 62, -420], fov: 48, dx: .12, dy: .12,
     cielo: ['#4F7AC2', '#EDBE92', '#C08A4E'], niebla: ['#E3C3AE', 300, 3000],
     sol: ['#FFD9A6', 2.8], hemi: ['#FFF0DE', '#5E6450', 1.2], rayos: 0, nubes: 0, bruma: .1, polvo: .1, pulsos: .4, disco: .5, obra: 1, luces: 0 }
 ];
-// Etiquetas sobre la escena: [toma, punto en la escena, nombre, qué hace, lado, altura de obra a la que aparece]
+// Etiquetas sobre la escena: [toma, punto en la escena, nombre, qué hace, lado, altura de obra a la que aparece, acomodo de fases]
 const ETIQUETAS = [
   [1, [0, 4, Z_SUB + 20], 'Subestación', 'Protege y baja la tensión'],
   [1, [0, 20, -210], 'Torres', 'Una cada 70 m'],
   [1, [0, 0, 0], 'Inicio de la obra', 'Aquí trabaja la grúa'],
-  [2, [-4.6, -.6, 4.6], 'Zapata', 'Fija la torre al suelo', 'izq', 0],
-  [2, [3, 11, 3], 'Celosía', 'Carga el peso y el viento', '', 11],
-  [2, [8.4, 23, 0], 'Cadena de aisladores', 'Separa la fase de la torre', '', 25],
-  [2, [-2.4, 36, 0], 'Hilo de guarda', 'Recibe el rayo', 'izq', 36],
-  [3, [7.2, 11.6, -35], 'Conductor', 'Tiene R y X', ''],
-  [3, [-2.4, 36, -70], 'Hilo de guarda', 'Blinda contra rayos', 'izq'],
-  [4, [16, 5, Z_SUB - 15], 'Transformador', 'Cambia la tensión', 'izq'],
-  [4, [-9, 5.6, Z_FIN - 12], 'Apartarrayos', 'Recorta la sobretensión'],
-  [4, [-11.5, 28, Z_FIN], 'Pórtico', 'Aquí llega la línea'],
-  [5, [-7.2, 11.4, -105], 'Flujo de potencia', 'S = P + jQ', 'izq']
+  [2, [4.6, -.6, 4.6], 'Puesta a tierra', 'Lleva el rayo al suelo', '', 0, 'vertical delta'],
+  [2, [4.6, -.6, .9], 'Puesta a tierra', 'Lleva el rayo al suelo', '', 0, 'horizontal'],
+  [2, [-3, 11, 3], 'Celosía', 'Carga el peso y el viento', 'izq', 11, 'vertical delta'],
+  [2, [-5.5, 11, .9], 'Celosía', 'Carga el peso y el viento', 'izq', 11, 'horizontal'],
+  [2, [8.4, 23, 0], 'Cadena de aisladores', 'Separa la fase del acero', '', 25, 'vertical'],
+  [2, [9, 22.6, 0], 'Cadena de aisladores', 'Separa la fase del acero', '', 25, 'horizontal'],
+  [2, [7, 26, 0], 'Cadena de aisladores', 'Separa la fase del acero', '', 28, 'delta'],
+  [2, [-2.4, 36, 0], 'Cable de guarda', 'Recibe el rayo; puede llevar fibra óptica', 'izq', 36, 'vertical'],
+  [2, [-4.6, 28.5, 0], 'Cable de guarda', 'Recibe el rayo; puede llevar fibra óptica', 'izq', 28.5, 'horizontal'],
+  [2, [0, 36, 0], 'Cable de guarda', 'Recibe el rayo; puede llevar fibra óptica', 'izq', 36, 'delta'],
+  [3, [8.4, 24.5, 0], 'Herraje', 'Une la cadena a la cruceta'],
+  [4, [7.2, 16.35, -72], 'Amortiguador Stockbridge', 'Calma la vibración del viento'],
+  [4, [2.4, 32.4, -105], 'Boya de aviso', 'La ven las aeronaves', 'izq'],
+  [5, [7.2, 11.6, -35], 'Conductor', 'Tiene R y X', ''],
+  [5, [-2.4, 36, -70], 'Cable de guarda', 'Blinda contra rayos', 'izq'],
+  [6, [16, 5, Z_SUB - 15], 'Transformador', 'Cambia la tensión', 'izq'],
+  [6, [-9, 5.6, Z_FIN - 12], 'Apartarrayos', 'Recorta la sobretensión'],
+  [6, [-11.5, 28, Z_FIN], 'Pórtico', 'Aquí llega la línea'],
+  [7, [-7.2, 11.4, -105], 'Flujo de potencia', 'S = P + jQ', 'izq']
 ];
 export const NUM_TOMAS = TOMAS.length;
 
@@ -298,6 +319,41 @@ export function montarPaisaje(lienzo, capa) {
   }
   const geoTorre = mergeGeometries(piezas);
   const ALTO_TORRE = 36.4;
+  // Mástil de celosía entre dos alturas; a0 y a1 son los medios anchos abajo y arriba
+  function mastil(lista, cx, y0, y1, a0, a1, tramos) {
+    const esq = k => { const f = k / tramos, w = a0 + (a1 - a0) * f, y = y0 + (y1 - y0) * f; return [V(cx - w, y, -w), V(cx + w, y, -w), V(cx + w, y, w), V(cx - w, y, w)]; };
+    for (let k = 0; k < tramos; k++) {
+      const a = esq(k), b = esq(k + 1);
+      for (let c = 0; c < 4; c++) { const d = (c + 1) % 4; viga(lista, a[c], b[c], .26); viga(lista, b[c], b[d], .13); viga(lista, a[c], b[d], .1); viga(lista, a[d], b[c], .1); }
+    }
+  }
+  const FORMAS = {};
+  { // Horizontal: portal con las tres fases a la misma altura
+    const pz = [];
+    for (const x of [-4.6, 4.6]) { mastil(pz, x, 0, 24, .9, .9, 13); viga(pz, V(x - .9, 25.5, 0), V(x, 28.5, 0), .16); viga(pz, V(x + .9, 25.5, 0), V(x, 28.5, 0), .16); }
+    for (const z of [-.8, .8]) {
+      viga(pz, V(-9.6, 24, z), V(9.6, 24, z), .2); viga(pz, V(-8.4, 25.5, z), V(8.4, 25.5, z), .2);
+      for (let k = 0; k < 12; k++) { const x = -8.4 + k * 1.4; viga(pz, V(x, k % 2 ? 24 : 25.5, z), V(x + 1.4, k % 2 ? 25.5 : 24, z), .1); }
+      viga(pz, V(-9.6, 24, z), V(-8.4, 25.5, z), .16); viga(pz, V(9.6, 24, z), V(8.4, 25.5, z), .16);
+    }
+    for (const x of [-9, 0, 9]) viga(pz, V(x, 24, -.8), V(x, 24, .8), .2);
+    for (const [x, d] of [[-4.6, -1], [4.6, 1]]) for (const z of [-9, 9]) viga(pz, V(x, 23, 0), V(x + d * 6, -1, z), .07);   // retenidas
+    FORMAS.horizontal = [pz, [V(-9, 24, 0), V(0, 24, 0), V(9, 24, 0)]];
+  }
+  { // Delta: las tres fases en los vértices de un triángulo
+    const pz = [], pts = [];
+    for (let i = 0; i < niveles.length - 1; i++) {
+      const a = esquinas(niveles[i]), b = esquinas(niveles[i + 1]);
+      for (let k = 0; k < 4; k++) { const d = (k + 1) % 4; viga(pz, a[k], b[k], .3); viga(pz, b[k], b[d], .14); viga(pz, a[k], b[d], .11); viga(pz, a[d], b[k], .11); }
+    }
+    for (const [s, y] of [[1, 19.5], [-1, 23.5], [1, 27.5]]) {
+      const w = ancho(y), punta = V(s * 7, y, 0);
+      viga(pz, V(s * w, y, -w), punta, .2); viga(pz, V(s * w, y, w), punta, .2); viga(pz, V(s * w, y + 2.6, 0), punta, .16);
+      pts.push(punta);
+    }
+    for (const p of esquinas(33)) viga(pz, p, V(0, 36, 0), .16);
+    FORMAS.delta = [pz, pts];
+  }
 
   const perfil = [[.06, .07], [.2, .05], [.38, -.02], [.42, -.07], [.3, -.1], [.14, -.12], [.06, -.1]].map(([x, y]) => new THREE.Vector2(x, y));
   const LARGO_CADENA = 2.9, discos = [], herrajes = [];
@@ -306,6 +362,14 @@ export function montarPaisaje(lienzo, capa) {
     const v = new THREE.CylinderGeometry(.05, .05, LARGO_CADENA, 8); v.translate(p.x, p.y - LARGO_CADENA / 2, p.z); herrajes.push(v);
   }
   const geoDiscos = mergeGeometries(discos), geoHerrajes = mergeGeometries(herrajes);
+  function cadenas(pts) {
+    const d = [], h = [];
+    for (const p of pts) {
+      for (let k = 0; k < 5; k++) d.push(new THREE.LatheGeometry(perfil, 24).translate(p.x, p.y - .55 - k * .42, p.z));
+      h.push(new THREE.CylinderGeometry(.05, .05, LARGO_CADENA, 8).translate(p.x, p.y - LARGO_CADENA / 2, p.z));
+    }
+    return [mergeGeometries(d), mergeGeometries(h)];
+  }
   // Zapatas de concreto en las cuatro patas
   const geoZapatas = mergeGeometries([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => new THREE.BoxGeometry(1.7, 1, 1.7).translate(a * 4.6, -1.2, b * 4.6)));
   const concreto = new THREE.MeshStandardMaterial({ color: '#8E8A84', roughness: .9 });
@@ -322,10 +386,53 @@ export function montarPaisaje(lienzo, capa) {
     cuerpo.castShadow = true;
     const zap = new THREE.Mesh(geoZapatas, concreto); zap.castShadow = zap.receiveShadow = true;
     const expl = new THREE.Mesh(geoExplanada, tierraM); expl.position.y = -1.47; expl.receiveShadow = true;
-    t.add(cuerpo, new THREE.Mesh(geoDiscos, vidrio), new THREE.Mesh(geoHerrajes, acero), zap, expl);
+    const aislan = new THREE.Group(); aislan.add(new THREE.Mesh(geoDiscos, vidrio), new THREE.Mesh(geoHerrajes, acero));
+    const completa = new THREE.Group(); completa.add(cuerpo, aislan, zap);
+    t.add(completa, expl);
     t.position.set(0, -1.5 + 1.5, -i * CLARO);
     escena.add(t);
-    torres.push({ t, corte, acero, vidrio });
+    torres.push({ t, corte, acero, vidrio, completa, aislan });
+  }
+
+  // Las otras formas de la primera torre, para el selector de fases
+  const formas = { vertical: torres[0].completa };
+  for (const [nombre, [pz, pts]] of Object.entries(FORMAS)) {
+    const g = new THREE.Group(), [d, h] = cadenas(pts), { acero, vidrio, t } = torres[0];
+    const cuerpo = new THREE.Mesh(mergeGeometries(pz), acero); cuerpo.castShadow = true;
+    g.add(cuerpo, new THREE.Mesh(d, vidrio), new THREE.Mesh(h, acero));
+    for (const [x, z] of nombre === 'delta' ? [[-4.6, -4.6], [4.6, -4.6], [4.6, 4.6], [-4.6, 4.6]] : [[-4.6, 0], [4.6, 0], [-10.6, -9], [-10.6, 9], [10.6, -9], [10.6, 9]]) {
+      const zap = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1, 1.7).translate(x, -1.2, z), concreto); zap.castShadow = true; g.add(zap);
+    }
+    g.visible = false; t.add(g); formas[nombre] = g;
+  }
+
+  // ---------- Muestra de aislamiento: cadenas a escala real y la burbuja de aire ----------
+  const PASO = .146, muestra = new THREE.Group(); muestra.visible = false; escena.add(muestra);
+  const MAX_PIEZAS = 40;
+  const matMuestra = new THREE.MeshPhysicalMaterial({ color: '#1C7FA6', roughness: .12, clearcoat: 1, envMapIntensity: 1.6 });
+  const plato = new THREE.LatheGeometry([[.03, .07], [.05, .06], [.07, .02], [.127, -.02], [.12, -.045], [.05, -.03], [.03, -.07]].map(([x, y]) => new THREE.Vector2(x, y)), 28);
+  const platos = new THREE.InstancedMesh(plato, matMuestra, MAX_PIEZAS * puntas.length);
+  platos.frustumCulled = false;
+  const matBurbuja = new THREE.MeshBasicMaterial({ color: '#F4BC64', transparent: true, opacity: .2, depthWrite: false });
+  const burbuja = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), matBurbuja);
+  const aro = new THREE.Mesh(new THREE.TorusGeometry(1, .012, 8, 90), new THREE.MeshBasicMaterial({ color: '#FFE3B4' }));
+  const tramos = puntas.map(() => new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 30, 8).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#C9D0D8', metalness: .5, roughness: .4 })));
+  muestra.add(platos, burbuja, aro, ...tramos);
+  // Tramos de acero cercanos a la fase de en medio, para saber si la burbuja los toca
+  const aceros = [[V(ancho(19.5), 22.1, 0), V(7.2, 19.5, 0)], [V(ancho(24.5), 24.5, 0), V(ancho(19.5), 19.5, 0)]];
+  const seg = new THREE.Line3(), cerca3 = new THREE.Vector3();
+  function aislar(piezas, aire) {
+    const n = Math.min(MAX_PIEZAS, piezas), largo = n * PASO + .3, m = new THREE.Matrix4();
+    puntas.forEach((p, k) => {
+      for (let i = 0; i < n; i++) platos.setMatrixAt(k * n + i, m.makeTranslation(p.x, p.y - .22 - i * PASO, 0));
+      tramos[k].position.set(p.x, p.y - largo, 0);
+    });
+    platos.count = n * puntas.length; platos.instanceMatrix.needsUpdate = true;
+    const c = V(8.4, 24.5 - largo, 0);
+    burbuja.position.copy(c); burbuja.scale.setScalar(aire); aro.position.copy(c); aro.scale.setScalar(aire);
+    const cabe = aceros.every(([a, b]) => { seg.set(a, b).closestPointToPoint(c, true, cerca3); return cerca3.distanceTo(c) >= aire; });
+    matBurbuja.color.set(cabe ? '#F4BC64' : '#FF5A4A');
+    return cabe;
   }
 
   // ---------- Grúa que arma la primera torre ----------
@@ -384,7 +491,33 @@ export function montarPaisaje(lienzo, capa) {
   // El tendido avanza de la cámara hacia la subestación
   const corteTendido = new THREE.Plane(new THREE.Vector3(0, 0, 1), -Z_FIN + 10);
   const aluminio = new THREE.MeshStandardMaterial({ color: '#8C949E', metalness: .6, roughness: .45, clippingPlanes: [corteTendido] });
-  escena.add(new THREE.Mesh(mergeGeometries(tubos), aluminio));
+  // Amortiguadores Stockbridge: dos pesas en un cablecito, a un lado y otro de cada torre
+  for (const { t } of torres) for (const c of amarres) for (const l of [-1.9, 1.9]) {
+    const f = 1.9 / CLARO, y = c.y - 5.2 * 4 * f * (1 - f) - .32, z = t.position.z + l;
+    tubos.push(new THREE.CylinderGeometry(.03, .03, .34, 5).translate(c.x, y + .17, z), new THREE.CylinderGeometry(.03, .03, 1, 5).rotateX(Math.PI / 2).translate(c.x, y, z));
+    for (const e of [-.5, .5]) tubos.push(new THREE.CylinderGeometry(.12, .12, .3, 8).rotateX(Math.PI / 2).translate(c.x, y, z + e));
+  }
+  const cables = new THREE.Mesh(mergeGeometries(tubos), aluminio);
+  const boyas = new THREE.Mesh(mergeGeometries([-35, -105, -175].flatMap((z, i) => [new THREE.SphereGeometry(.75, 18, 12).translate(i % 2 ? 2.4 : -2.4, 36 - 3.6, z)])),
+    new THREE.MeshStandardMaterial({ color: '#F0642C', roughness: .5, clippingPlanes: [corteTendido] }));
+  escena.add(cables, boyas);
+  // Para cambiar la flecha se baja cada vértice según su lugar en el claro
+  const colgados = [cables, boyas].map(m => {
+    const p = m.geometry.attributes.position, y0 = Float32Array.from({ length: p.count }, (_, i) => p.getY(i));
+    const forma = Float32Array.from({ length: p.count }, (_, i) => {
+      const z = p.getZ(i), k = paradas.findIndex((q, j) => j < paradas.length - 1 && z <= q + .01 && z >= paradas[j + 1] - .01);
+      if (k < 0) return 0;
+      const u = (paradas[k] - z) / (paradas[k] - paradas[k + 1]); return 4 * u * (1 - u);
+    });
+    m.frustumCulled = false;
+    return { p, y0, forma };
+  });
+  let bajaActual = 0;
+  function colgar(baja) {           // metros extra de flecha a mitad del claro
+    if (Math.abs(baja - bajaActual) < .01) return;
+    bajaActual = baja;
+    for (const { p, y0, forma } of colgados) { for (let i = 0; i < p.count; i++) p.setY(i, y0[i] - baja * forma[i]); p.needsUpdate = true; }
+  }
 
   // Pulsos de energía en las seis fases
   const matPulso = new THREE.MeshBasicMaterial({ color: '#FFE2B0', transparent: true, opacity: 0, fog: false });
@@ -616,7 +749,7 @@ export function montarPaisaje(lienzo, capa) {
     const paso = i === 0 && j === 1;
     // Hacia la subestación y de regreso, la cámara pasa por arriba de las torres
     const pos = lerp3(A.pos, B.pos, t);
-    if (i === 3 || i === 4) pos[1] += Math.sin(Math.PI * t0) * 55;
+    if (i === 5 || i === 6) pos[1] += Math.sin(Math.PI * t0) * 55;
     return {
       pos, mira: lerp3(A.mira, B.mira, t), fov: lerp(A.fov, B.fov, t), dx: lerp(A.dx, B.dx, t), dy: lerp(A.dy, B.dy, t),
       cielo: [0, 1, 2].map(k => '#' + mezclaHex(A.cielo[k], B.cielo[k], t)),
@@ -632,16 +765,16 @@ export function montarPaisaje(lienzo, capa) {
 
   // ---------- Etiquetas ----------
   const vEt = new THREE.Vector3();
-  const etiquetas = capa ? ETIQUETAS.map(([toma, p, titulo, dato, lado, desde]) => {
+  const etiquetas = capa ? ETIQUETAS.map(([toma, p, titulo, dato, lado, desde, forma]) => {
     const el = document.createElement('div');
     el.className = 'etiqueta' + (lado ? ' ' + lado : '');
     el.innerHTML = `<i></i><span><b>${titulo}</b><em>${dato}</em></span>`;
     capa.appendChild(el);
-    return { toma, p: new THREE.Vector3(...p), el, vis: false, izq: lado === 'izq', desde };
+    return { toma, p: new THREE.Vector3(...p), el, vis: false, izq: lado === 'izq', desde, forma, ancho: el.lastChild.offsetWidth + 40, cuelga: titulo === 'Boya de aviso' };
   }) : [];
 
   // ---------- Bucle ----------
-  let montaje = 1, enPausa = false, firma = '';
+  let montaje = 1, enPausa = false, firma = '', fases = 'vertical', extra = 0, extraVista = 0;
   let anchoL = 1, altoL = 1, objetivo = 0, actual = 0, t = 0, visible = true;
   const mover = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const reloj = new THREE.Clock();
@@ -660,12 +793,12 @@ export function montarPaisaje(lienzo, capa) {
 
   function cuadro() {
     requestAnimationFrame(cuadro);
-    const dt = Math.min(reloj.getDelta(), .05);
+    const real = Math.min(reloj.getDelta(), .5), dt = Math.min(real, .05);   // la cámara avanza con tiempo real aunque el equipo sea lento
     if (!visible || enPausa) return;
     if (mover) t += dt;
-    if (intro < 1) intro = Math.min(1, intro + dt / 4.2);
+    if (intro < 1) intro = Math.min(1, intro + real / (objetivo > .6 ? 1 : 4.2));
     const e = 1 - Math.pow(1 - intro, 3);
-    actual += (objetivo - actual) * (mover && !directo ? Math.min(1, dt * 3.2) : 1);
+    actual += (objetivo - actual) * (mover && !directo ? 1 - Math.exp(-real * 3.2) : 1);
     rx += (ratonX - rx) * Math.min(1, dt * 2); ry += (ratonY - ry) * Math.min(1, dt * 2);
     const k = toma(actual);
     const estrecho = camara.aspect < .85;
@@ -697,9 +830,17 @@ export function montarPaisaje(lienzo, capa) {
     });
     const tend = suave(.7, 1, obra);
     corteTendido.constant = -(Z_INI + 2 - (Z_INI - Z_FIN + 12) * tend);
-    grua.visible = obra < .9;
+    const cercaDe = n => suave(1, .4, Math.abs(actual - n));
+    // Muestra de aislamiento y forma de la torre
+    const conMuestra = Math.abs(actual - 3) < .5, forma = Math.abs(actual - 2) < .5 ? fases : 'vertical';
+    muestra.visible = conMuestra; torres[0].aislan.visible = !conMuestra;
+    torres.forEach((tr, i) => { if (i) tr.t.visible = !conMuestra; });   // sin torres detrás de la burbuja
+    for (const [n, g] of Object.entries(formas)) g.visible = n === forma;
+    extraVista += (extra - extraVista) * (mover && !directo ? Math.min(1, dt * 5) : 1);
+    colgar(extraVista * cercaDe(4));
+    grua.visible = obra < .9 && !conMuestra;
     grua.userData.subir(alto0 * ALTO_TORRE);
-    const nueva = `${obra.toFixed(3)}|${alto0.toFixed(3)}`;
+    const nueva = `${obra.toFixed(3)}|${alto0.toFixed(3)}|${forma}|${conMuestra}`;
     if (nueva !== firma) { firma = nueva; renderer.shadowMap.needsUpdate = true; }
 
     matNubes.forEach(m => { m.opacity = k.nubes * .5; m.color.set(k.niebla[0]).lerp(cB.set('#FFFFFF'), .55); });
@@ -735,11 +876,13 @@ export function montarPaisaje(lienzo, capa) {
     for (const et of etiquetas) {
       const o = Math.max(0, 1 - Math.abs(actual - et.toma) * 2.4) * e;
       if (o < .01) { if (et.vis) { et.el.style.opacity = 0; et.vis = false; } continue; }
-      vEt.copy(et.p).project(camara);
+      vEt.copy(et.p); if (et.cuelga) vEt.y -= bajaActual;
+      vEt.project(camara);
       const x = (vEt.x + 1) / 2 * anchoL, y = (1 - vEt.y) / 2 * altoL;
-      const libre = ancha ? anchoL * .4 : 8, ocupa = ancha ? 230 : 150;   // la ficha tapa la izquierda
+      const libre = ancha ? anchoL * .4 : 8, ocupa = et.ancho;   // la ficha tapa la izquierda
       const dentro = vEt.z < 1 && y > 120 && y < (ancha ? altoL - 30 : altoL * .5)
         && (et.izq ? x - ocupa > libre && x < anchoL - 10 : x > libre && x + ocupa < anchoL)
+        && (!et.forma || et.forma.includes(forma))
         && !(et.desde > alto0 * ALTO_TORRE + .1);
       et.el.style.opacity = dentro ? o : 0; et.vis = dentro;
       if (dentro) et.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
@@ -753,6 +896,9 @@ export function montarPaisaje(lienzo, capa) {
   return {
     fijar(f) { objetivo = f; },
     montar(v) { montaje = v; },          // 0 a 1: avance de la primera torre
+    acomodar(f) { fases = f; },          // 'vertical', 'horizontal' o 'delta'
+    aislar,                              // (piezas, aire en m) → true si la distancia cabe en la torre
+    colgarMas(m) { extra = m; },         // metros de flecha de más en la parada de la flecha
     pausar(p) { enPausa = p; }
   };
 }
