@@ -6,9 +6,10 @@ import * as THREE from './vendor/three.module.min.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 
-const CLARO = 70;
-const N_TORRES = 6;
-const Z_FIN = -(N_TORRES - 1) * CLARO - CLARO * 1.6;   // pórtico de llegada a la subestación
+const CLARO = 115;
+const N_TORRES = 4;
+const FLECHA = 6;                                      // flecha dibujada a mitad del claro
+const Z_FIN = -462;   // pórtico de llegada a la subestación
 const Z_SUB = -535;                                    // centro de la subestación
 
 // ---------- Tomas: una por capítulo, en el orden de las secciones de index.html ----------
@@ -39,31 +40,31 @@ const TOMAS = [
     cielo: ['#24508F', '#93A6D6', '#FFB879'], niebla: ['#8A9CCA', 110, 1700],
     sol: ['#FFCB96', 2.1], hemi: ['#CEDAF8', '#4A5442', 1.5], rayos: 0, nubes: 0, bruma: 0, polvo: .1, pulsos: 0, disco: 0, obra: .62, luces: .3 },
   { // La flecha: la línea de costado
-    pos: [122, 25, -72], mira: [0, 19, -70], fov: 47, dx: .2, dy: .23,
+    pos: [158, 24, -57], mira: [0, 17, -57], movil: [205, 27, -57], fov: 47, dx: .2, dy: .23,
     cielo: ['#24508F', '#A6B4DC', '#FFB879'], niebla: ['#98A6D0', 170, 1900],
     sol: ['#FFCB96', 2.2], hemi: ['#CEDAF8', '#4A5442', 1.5], rayos: 0, nubes: 0, bruma: 0, polvo: 0, pulsos: 0, disco: 0, obra: 1, luces: .3 },
   { // La línea: las torres ya están arriba y se tiende el conductor
-    pos: [40, 40, 74], mira: [-4, 20, -230], fov: 42, dx: .2, dy: .23,
+    pos: [104, 44, 58], mira: [-4, 12, -168], movil: [92, 50, 92], fov: 42, dx: .2, dy: .23,
     cielo: ['#24407F', '#A39BC8', '#FFAF74'], niebla: ['#968FBC', 260, 2700],
-    sol: ['#FFC48A', 2.4], hemi: ['#C4CBF0', '#424A3C', 1.35], rayos: .12, nubes: 0, bruma: 0, polvo: 0, pulsos: 0, disco: .7, obra: 1, luces: .6 },
+    sol: ['#FFC48A', 2.4], hemi: ['#C4CBF0', '#424A3C', 1.35], rayos: .12, nubes: 0, bruma: 0, polvo: 0, pulsos: 0, disco: .7, obra: 1, luces: .25 },
   { // La subestación: el equipo, con la línea que llega al fondo
-    pos: [46, 24, -592], mira: [3, 6, -508], fov: 46, dx: .2, dy: .23,
-    cielo: ['#234A8E', '#8797CC', '#FF9F62'], niebla: ['#7484B8', 190, 1800],
-    sol: ['#FFC79A', 1.9], hemi: ['#C4D2F6', '#40465A', 1.45], rayos: 0, nubes: 0, bruma: 0, polvo: .1, pulsos: .6, disco: 0, obra: 1, luces: .7 },
+    pos: [58, 27, -584], mira: [9, 7, -506], fov: 46, dx: .2, dy: .23,
+    cielo: ['#234A8E', '#8797CC', '#FF9F62'], niebla: ['#8493C6', 120, 620],
+    sol: ['#FFC79A', 1.9], hemi: ['#C4D2F6', '#40465A', 1.45], rayos: 0, nubes: 0, bruma: 0, polvo: .1, pulsos: 0, disco: 0, obra: 1, luces: .5 },
   { // Las barras, de cerca
     pos: [37, 25, -541], mira: [2, 6, -508], fov: 46, dx: .2, dy: .23,
-    cielo: ['#234A8E', '#8797CC', '#FF9F62'], niebla: ['#7484B8', 190, 1800],
-    sol: ['#FFC79A', 1.9], hemi: ['#C4D2F6', '#40465A', 1.45], rayos: 0, nubes: 0, bruma: 0, polvo: .1, pulsos: .6, disco: 0, obra: 1, luces: .7 },
+    cielo: ['#234A8E', '#8797CC', '#FF9F62'], niebla: ['#8493C6', 120, 620],
+    sol: ['#FFC79A', 1.9], hemi: ['#C4D2F6', '#40465A', 1.45], rayos: 0, nubes: 0, bruma: 0, polvo: .1, pulsos: 0, disco: 0, obra: 1, luces: .5 },
   { // La esfera rodante sobre los transformadores
-    pos: [10, 27, -662], mira: [0, 24, -550], fov: 50, dx: .2, dy: .23,
-    cielo: ['#234A8E', '#8797CC', '#FF9F62'], niebla: ['#7484B8', 190, 1800],
-    sol: ['#FFC79A', 1.9], hemi: ['#C4D2F6', '#40465A', 1.45], rayos: 0, nubes: 0, bruma: 0, polvo: .1, pulsos: .6, disco: 0, obra: 1, luces: .7 },
+    pos: [-40, 30, -656], mira: [0, 22, -550], fov: 50, dx: .2, dy: .23,
+    cielo: ['#234A8E', '#8797CC', '#FF9F62'], niebla: ['#8493C6', 120, 620],
+    sol: ['#FFC79A', 1.9], hemi: ['#C4D2F6', '#40465A', 1.45], rayos: 0, nubes: 0, bruma: 0, polvo: .1, pulsos: 0, disco: 0, obra: 1, luces: .5 },
   { // La protección: hora azul, del TC a la caseta y al interruptor
     pos: [-47, 18, -500], mira: [-20, 3, -543], fov: 50, dx: .2, dy: .23,
     cielo: ['#152C62', '#5468A8', '#FF9F62'], niebla: ['#4E609C', 160, 1700],
-    sol: ['#FFB988', 1.6], hemi: ['#AFC0F2', '#30364A', 1.35], rayos: 0, nubes: 0, bruma: 0, polvo: .2, pulsos: .8, disco: 0, obra: 1, luces: 1 },
+    sol: ['#FFB988', 1.6], hemi: ['#AFC0F2', '#30364A', 1.35], rayos: 0, nubes: 0, bruma: 0, polvo: .2, pulsos: 0, disco: 0, obra: 1, luces: 1 },
   { // El cálculo: de noche, la energía corre por los conductores
-    pos: [-34, 19, 34], mira: [2, 20, -200], fov: 44, dx: .2, dy: .23,
+    pos: [-60, 22, 44], mira: [4, 17, -150], fov: 44, dx: .2, dy: .23,
     cielo: ['#070C22', '#22305F', '#D98A55'], niebla: ['#1D2A55', 90, 1500],
     sol: ['#A9B8F0', .9], hemi: ['#7D8CCB', '#10142A', .75], rayos: .1, nubes: 0, bruma: .1, polvo: .5, pulsos: 1, disco: 0, obra: 1, luces: 1 },
   { // El diseño: sección opaca; la escena se detiene detrás
@@ -95,11 +96,11 @@ const ETIQUETAS = [
   [T.torre, [-4.6, 28.5, 0], 'Cable de guarda', 'Recibe el rayo; puede llevar fibra óptica', 'izq', 28.5, 'horizontal'],
   [T.torre, [0, 36, 0], 'Cable de guarda', 'Recibe el rayo; puede llevar fibra óptica', 'izq', 36, 'delta'],
   [T.aislamiento, [8.4, 24.5, 0], 'Herraje', 'Une la cadena a la cruceta'],
-  [T.flecha, [7.2, 16.35, -72], 'Amortiguador Stockbridge', 'Calma la vibración del viento'],
-  [T.flecha, [2.4, 32.4, -105], 'Boya de aviso', 'La ven las aeronaves', 'izq'],
-  [T.linea, [7.2, 11.6, -35], 'Conductor', 'Tiene R y X', ''],
-  [T.linea, [-2.4, 36, -70], 'Cable de guarda', 'Blinda contra rayos', 'izq'],
-  [T.subestacion, [-11.5, 28, Z_FIN], 'Pórtico', 'Aquí llega la línea', '', 0, 'conjunto'],
+  [T.flecha, [7.2, 15.9, -CLARO + 1.9], 'Amortiguador Stockbridge', 'Calma la vibración del viento'],
+  [T.flecha, [-2.4, 32.4, -CLARO / 2], 'Boya de aviso', 'La ven las aeronaves', ''],
+  [T.linea, [7.2, 10.6, -CLARO / 2], 'Conductor', 'Tiene R y X', ''],
+  [T.linea, [2.4, 36, -CLARO], 'Cable de guarda', 'Blinda contra rayos', 'izq'],
+  [T.subestacion, [-13, 21, Z_FIN], 'Pórtico', 'Aquí llega la línea', '', 0, 'conjunto'],
   [T.subestacion, [20, 8.6, -506], 'Barras', 'Reparten la energía', '', 0, 'conjunto'],
   [T.subestacion, [13, 5, -550], 'Transformador', 'Cambia la tensión', 'izq', 0, 'conjunto'],
   [T.subestacion, [34, 5, -520], 'Banco de capacitores', 'Ayuda a sostener la tensión', 'izq', 0, 'conjunto'],
@@ -121,7 +122,7 @@ const ETIQUETAS = [
   [T.proteccion, [-36, 3.6, -562], '2. Relevador', 'En la caseta: decide si es falla', ''],
   [T.proteccion, [-18.6, 5.8, -533], '1. TC', 'Le dice cuánta corriente pasa', ''],
   [T.proteccion, [-13.4, 3, -526], '3. Interruptor', 'Recibe la orden y abre', 'izq'],
-  [T.calculo, [-7.2, 11.4, -105], 'Flujo de potencia', 'S = P + jQ', 'izq']
+  [T.calculo, [-7.2, 10.6, -CLARO / 2], 'Flujo de potencia', 'S = P + jQ', 'izq']
 ];
 export const NUM_TOMAS = TOMAS.length;
 
@@ -309,8 +310,8 @@ export function montarPaisaje(lienzo, capa) {
 
   // Camino de terracería a lo largo de la línea y explanadas al pie de cada torre
   const tierraM = new THREE.MeshStandardMaterial({ color: '#8A7153', roughness: 1, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-  const camino = new THREE.Mesh(new THREE.PlaneGeometry(9, 720).rotateX(-Math.PI / 2), tierraM);
-  camino.position.set(-14, -1.48, -170);
+  const camino = new THREE.Mesh(new THREE.PlaneGeometry(9, 790).rotateX(-Math.PI / 2), tierraM);
+  camino.position.set(-14, -1.48, -135);
   camino.receiveShadow = true;
   escena.add(camino);
 
@@ -392,20 +393,17 @@ export function montarPaisaje(lienzo, capa) {
   }
 
   const perfil = [[.06, .07], [.2, .05], [.38, -.02], [.42, -.07], [.3, -.1], [.14, -.12], [.06, -.1]].map(([x, y]) => new THREE.Vector2(x, y));
-  const LARGO_CADENA = 2.9, discos = [], herrajes = [];
-  for (const p of puntas) {
-    for (let d = 0; d < 5; d++) { const g = new THREE.LatheGeometry(perfil, 24); g.translate(p.x, p.y - .55 - d * .42, p.z); discos.push(g); }
-    const v = new THREE.CylinderGeometry(.05, .05, LARGO_CADENA, 8); v.translate(p.x, p.y - LARGO_CADENA / 2, p.z); herrajes.push(v);
-  }
-  const geoDiscos = mergeGeometries(discos), geoHerrajes = mergeGeometries(herrajes);
+  const LARGO_CADENA = 2.9;
   function cadenas(pts) {
     const d = [], h = [];
     for (const p of pts) {
-      for (let k = 0; k < 5; k++) d.push(new THREE.LatheGeometry(perfil, 24).translate(p.x, p.y - .55 - k * .42, p.z));
-      h.push(new THREE.CylinderGeometry(.05, .05, LARGO_CADENA, 8).translate(p.x, p.y - LARGO_CADENA / 2, p.z));
+      for (let k = 0; k < 6; k++) d.push(new THREE.LatheGeometry(perfil, 24).translate(p.x, p.y - .42 - k * .42, p.z));
+      h.push(new THREE.CylinderGeometry(.07, .07, LARGO_CADENA, 8).translate(p.x, p.y - LARGO_CADENA / 2, p.z),
+        new THREE.CylinderGeometry(.17, .17, .9, 10).rotateX(Math.PI / 2).translate(p.x, p.y - LARGO_CADENA, p.z));   // grapa
     }
     return [mergeGeometries(d), mergeGeometries(h)];
   }
+  const [geoDiscos, geoHerrajes] = cadenas(puntas);
   // Zapatas de concreto en las cuatro patas
   const geoZapatas = mergeGeometries([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => new THREE.BoxGeometry(1.7, 1, 1.7).translate(a * 4.6, -1.2, b * 4.6)));
   const concreto = new THREE.MeshStandardMaterial({ color: '#8E8A84', roughness: .9 });
@@ -514,27 +512,36 @@ export function montarPaisaje(lienzo, capa) {
   const amarres = puntas.map(p => V(p.x, p.y - LARGO_CADENA, 0));
   const tubos = [], rutas = amarres.map(() => []);
   const catenaria = (a, b, fl, m = 24) => Array.from({ length: m + 1 }, (_, s) => { const t = s / m; return new THREE.Vector3().lerpVectors(a, b, t).add(V(0, -fl * 4 * t * (1 - t), 0)); });
-  const Z_INI = CLARO * 2.2;
+  const Z_INI = CLARO * 2;
   const paradas = [Z_INI, ...torres.map(t => t.t.position.z), Z_FIN];
+  // En el pórtico las tres fases de cada circuito quedan a la misma altura y rematan en una cadena de tensión
+  const Y_VIGA = 17, X_COL = 13, Y_PUNTA = 24, remates = [];
   for (let i = 0; i < paradas.length - 1; i++) {
+    const ultimo = i === paradas.length - 2;
     amarres.forEach((a, k) => {
-      const pts = catenaria(V(a.x, a.y, paradas[i]), V(a.x, a.y, paradas[i + 1]), i === paradas.length - 2 ? 3 : 5.2);
-      tubos.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, .09, 6));
+      const A = V(a.x, a.y, paradas[i]), B = V(a.x, a.y, paradas[i + 1]);
+      if (ultimo) {
+        B.set(Math.sign(a.x) * 3 * (Math.floor(k / 2) + 1), Y_VIGA, Z_FIN);
+        const c = catenaria(A, B, FLECHA), d = new THREE.Vector3().subVectors(c.at(-2), c.at(-1)).normalize();
+        const viga0 = B.clone(); B.addScaledVector(d, 3.1); remates.push([viga0, B.clone(), d]);
+      }
+      const pts = catenaria(A, B, FLECHA);
+      tubos.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, .15, 6));
       rutas[k].push(...(i ? pts.slice(1) : pts));
     });
-    guardas.forEach(g => tubos.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(catenaria(V(g.x, g.y, paradas[i]), V(g.x, g.y, paradas[i + 1]), 3.6)), 40, .06, 6)));
+    guardas.forEach(g => tubos.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(catenaria(V(g.x, g.y, paradas[i]), ultimo ? V(Math.sign(g.x) * X_COL, Y_PUNTA, Z_FIN) : V(g.x, g.y, paradas[i + 1]), 3.6)), 40, .1, 6)));
   }
   // El tendido avanza de la cámara hacia la subestación
   const corteTendido = new THREE.Plane(new THREE.Vector3(0, 0, 1), -Z_FIN + 10);
   const aluminio = new THREE.MeshStandardMaterial({ color: '#8C949E', metalness: .6, roughness: .45, clippingPlanes: [corteTendido] });
   // Amortiguadores Stockbridge: dos pesas en un cablecito, a un lado y otro de cada torre
   for (const { t } of torres) for (const c of amarres) for (const l of [-1.9, 1.9]) {
-    const f = 1.9 / CLARO, y = c.y - 5.2 * 4 * f * (1 - f) - .32, z = t.position.z + l;
+    const f = 1.9 / CLARO, y = c.y - FLECHA * 4 * f * (1 - f) - .32, z = t.position.z + l;
     tubos.push(new THREE.CylinderGeometry(.03, .03, .34, 5).translate(c.x, y + .17, z), new THREE.CylinderGeometry(.03, .03, 1, 5).rotateX(Math.PI / 2).translate(c.x, y, z));
     for (const e of [-.5, .5]) tubos.push(new THREE.CylinderGeometry(.12, .12, .3, 8).rotateX(Math.PI / 2).translate(c.x, y, z + e));
   }
   const cables = new THREE.Mesh(mergeGeometries(tubos), aluminio);
-  const boyas = new THREE.Mesh(mergeGeometries([-35, -105, -175].flatMap((z, i) => [new THREE.SphereGeometry(.75, 18, 12).translate(i % 2 ? 2.4 : -2.4, 36 - 3.6, z)])),
+  const boyas = new THREE.Mesh(mergeGeometries([-.5, -1.5, -2.5].map(n => n * CLARO).flatMap((z, i) => [new THREE.SphereGeometry(.75, 18, 12).translate(i % 2 ? 2.4 : -2.4, 36 - 3.6, z)])),
     new THREE.MeshStandardMaterial({ color: '#F0642C', roughness: .5, clippingPlanes: [corteTendido] }));
   escena.add(cables, boyas);
   // Para cambiar la flecha se baja cada vértice según su lugar en el claro
@@ -580,11 +587,28 @@ export function montarPaisaje(lienzo, capa) {
     const columna = (x, y, z, alto = 2.4) => { const g = new THREE.LatheGeometry(faldon, 14); g.scale(1, alto / 2.4, 1); g.translate(x, y, z); pzPorc.push(g); };
     const poste = (x, z, alto) => { viga(pzAcero, V(x, -1.5, z), V(x, alto, z), .5); };
     // Pórtico de llegada de la línea
-    for (const x of [-11.5, 11.5]) {
-      for (const [dx, dz] of [[-.8, -.8], [.8, -.8], [.8, .8], [-.8, .8]]) viga(pzAcero, V(x + dx * 1.4, -1.5, Z_FIN + dz * 1.4), V(x + dx * .6, 30, Z_FIN + dz * .6), .22);
-      for (let y = 2; y < 30; y += 3) { viga(pzAcero, V(x - 1.2, y, Z_FIN - 1.2), V(x + 1.2, y + 3, Z_FIN - 1.2), .1); viga(pzAcero, V(x - 1.2, y, Z_FIN + 1.2), V(x + 1.2, y + 3, Z_FIN + 1.2), .1); }
+    { const pt = [], h = 1.6, f = .7;
+      for (const x of [-X_COL, 0, X_COL]) {
+        mastil(pt, x, -1.5, Y_VIGA + h, 1.25, f, 9);
+        if (x) for (const [a, b] of [[-f, -f], [f, -f], [f, f], [-f, f]]) viga(pt, V(x + a, Y_VIGA + h, b), V(x, Y_PUNTA, 0), .16);
+      }
+      // Viga de celosía de columna a columna
+      const n = 16, paso = 2 * X_COL / n;
+      for (const z of [-f, f]) for (const y of [0, h]) viga(pt, V(-X_COL, Y_VIGA + y, z), V(X_COL, Y_VIGA + y, z), .2);
+      for (let k = 0; k < n; k++) {
+        const a = -X_COL + k * paso, b = a + paso, u = k % 2;
+        for (const z of [-f, f]) viga(pt, V(a, Y_VIGA + (u ? h : 0), z), V(b, Y_VIGA + (u ? 0 : h), z), .11);
+        for (const y of [0, h]) viga(pt, V(a, Y_VIGA + y, u ? f : -f), V(b, Y_VIGA + y, u ? -f : f), .1);
+      }
+      for (const g of pt) pzAcero.push(g.translate(0, 0, Z_FIN));
+      // Cadenas de tensión: quedan alineadas con el conductor
+      for (const [a, b, d] of remates) {
+        const q = new THREE.Quaternion().setFromUnitVectors(V(0, -1, 0), d), largo = a.distanceTo(b);
+        const pon = (g, l) => g.applyQuaternion(q).translate(a.x + d.x * l, a.y + d.y * l, a.z + d.z * l);
+        for (let k = 0; k < 6; k++) pzPorc.push(pon(new THREE.LatheGeometry(perfil, 18), .5 + k * .42));
+        pzAcero.push(pon(new THREE.BoxGeometry(.13, largo, .13), largo / 2)); pzGris.push(pon(new THREE.BoxGeometry(.32, .7, .32), largo));
+      }
     }
-    for (const y of [16.6, 21.6, 27.1]) { viga(pzAcero, V(-11.5, y + .4, Z_FIN), V(11.5, y + .4, Z_FIN), .45); viga(pzAcero, V(-11.5, y + 1.6, Z_FIN), V(11.5, y + 1.6, Z_FIN), .2); }
     // ----- Equipo primario. z: distancia a lo largo de la bahía -----
     const pzCable = [], pzTanque = [];
     const cil = (lista, r, largo, x, y, z, eje = 'y', r2 = r) => { const g = new THREE.CylinderGeometry(r, r2, largo, 18); if (eje === 'z') g.rotateX(Math.PI / 2); if (eje === 'x') g.rotateZ(Math.PI / 2); lista.push(g.translate(x, y, z)); };
@@ -613,9 +637,9 @@ export function montarPaisaje(lienzo, capa) {
     };
     const FASES_Z = { 1: [-504, -506, -508], 2: [-513, -515, -517] };
     // Dos bahías de línea: la izquierda va a la barra 1 y la derecha a la 2
-    [[-9, -6, -3], [3, 6, 9]].forEach((xs, bahia) => xs.forEach((x, k) => {
-      const s = bahia ? 1 : -1, izq = !bahia, y = [16.6, 21.6, 27.1][k], zb = FASES_Z[bahia + 1][k];
-      cable([s * [7.2, 8.4, 7.2][k], y, Z_FIN], [x, 6.3, -470], [x, 5.8, -474], [x, 5.35, -478.8]);
+    [[-3, -6, -9], [3, 6, 9]].forEach((xs, bahia) => xs.forEach((x, k) => {
+      const izq = !bahia, fin = remates.find(m => m[0].x === x)[1], zb = FASES_Z[bahia + 1][k];
+      cable([fin.x, fin.y, fin.z], [x, fin.y - 1.7, fin.z - .5], [x, 13.4, Z_FIN - .6], [x, 11.2, Z_FIN - 2.6], [x, 6.3, -470], [x, 5.8, -474], [x, 5.35, -478.8]);
       tp(x, -470); apartarrayos(x, -474); cuchilla(x, -480); tc(x, -493); cuchilla(x, -499, bahia === 1);
       if (izq) tanqueMuerto(x, -487); else tanqueVivo(x, -487);
       const h = izq ? 5.7 : 5.6, d = izq ? 1.45 : 1.75;
@@ -730,7 +754,8 @@ export function montarPaisaje(lienzo, capa) {
       intentos++;
       const x = (azar() - .5) * 1700, z = 330 - azar() * 1120;
       if (Math.abs(x) < 26 && z > Z_FIN - 10 && z < Z_INI + 120) continue;
-      if (Math.abs(x) < 62 && z < Z_FIN + 14 && z > Z_SUB - 80) continue;
+      if (Math.abs(x) < 62 && z < Z_FIN + 14 && z > Z_SUB - 165) continue;
+      if (x > 0 && x < 215 && Math.abs(z + CLARO / 2) < 30 + x * .42) continue;   // se despeja la vista de costado del claro
       if (fbm(x * .012 + 3, z * .012) < .46 + Math.abs(x) * .00004) continue;
       const e = .75 + azar() * .8;
       p3.set(x, alturaSuelo(x, z), z); q.setFromAxisAngle(V(0, 1, 0), azar() * 6.28); s3.set(e, e * (.85 + azar() * .4), e);
@@ -753,7 +778,7 @@ export function montarPaisaje(lienzo, capa) {
     for (let i = 0; i < u.count; i++) { const k = 1 - Math.min(1, -u.getY(i) / 14); c.push(k, k, k); }
     geoCono.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); matCono.vertexColors = true; }
   const postes = [], focos = [], luces = [];
-  const FAROS = [[13, 12, 0, 0, 1], [-12, -10, 0, 0, 1], [12, -60, 0, -CLARO, 1], [-13, -82, 0, -CLARO, 0],
+  const FAROS = [[13, 12, 0, 0, 1], [-12, -10, 0, 0, 1], [12, 10 - CLARO, 0, -CLARO, 1], [-13, -12 - CLARO, 0, -CLARO, 0],
     [-44, Z_FIN, -20, Z_SUB, 1], [44, Z_FIN - 2, 20, Z_SUB, 0], [-44, Z_SUB - 66, -16, Z_SUB - 20, 0], [44, Z_SUB - 66, 16, Z_SUB - 20, 1]];
   const grisP = new THREE.MeshStandardMaterial({ color: '#3A3E45', metalness: .5, roughness: .6 });
   for (const [x, z, tx, tz, conLuz] of FAROS) {
@@ -861,11 +886,11 @@ export function montarPaisaje(lienzo, capa) {
     const i = Math.max(0, Math.min(TOMAS.length - 1, Math.floor(f)));
     const j = Math.min(TOMAS.length - 1, i + 1);
     const t0 = Math.max(0, Math.min(1, f - i)), t = t0 * t0 * (3 - 2 * t0);
-    const A = TOMAS[i], B = TOMAS[j];
+    const A = TOMAS[i], B = TOMAS[j], de = o => camara.aspect < .85 && o.movil || o.pos;
     // De la portada a la vista de dron: las nubes tapan la cámara y la obra vuelve a empezar
     const paso = i === T.inicio;
     // Hacia la subestación y de regreso, la cámara pasa por arriba de las torres
-    const pos = lerp3(A.pos, B.pos, t);
+    const pos = lerp3(de(A), de(B), t);
     if (i === T.linea || i === T.proteccion) pos[1] += Math.sin(Math.PI * t0) * 55;
     return {
       pos, mira: lerp3(A.mira, B.mira, t), fov: lerp(A.fov, B.fov, t), dx: lerp(A.dx, B.dx, t), dy: lerp(A.dy, B.dy, t),
@@ -989,7 +1014,7 @@ export function montarPaisaje(lienzo, capa) {
     polvo.position.z = camara.position.z - 40;
     const pul = k.pulsos * suave(.97, 1, obra);
     matPulso.opacity = pul; matHalo.opacity = pul * .9;
-    for (const p of pulsos) { p.m.visible = pul > .01; if (p.m.visible) p.m.position.copy(enRuta(p.ruta, (t * .03 + p.fase) % 1)); }
+    for (const p of pulsos) { p.m.visible = pul > .01; if (p.m.visible) { p.m.position.copy(enRuta(p.ruta, (t * .03 + p.fase) % 1)); p.m.visible = p.m.position.distanceTo(camara.position) < 260; } }
     // Reflectores: parpadeo leve, como lámparas de descarga
     const lz = k.luces;
     matFaro.opacity = lz * (.95 + .04 * Math.sin(t * 13));

@@ -90,7 +90,7 @@ main { position: relative; z-index: 5; }
 .ficha > p { margin-top: 12px; color: var(--suave-noche); }
 .ficha strong { color: #fff; font-weight: 600; }
 .prueba { margin: 18px 0 16px; padding-top: 16px; border-top: 1px solid var(--linea-noche); }
-.prueba label { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-weight: 500; }
+.prueba label { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; min-width: 0; font-weight: 500; }
 .prueba output { font-weight: 600; color: var(--oro); white-space: nowrap; font-variant-numeric: tabular-nums; }
 input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer; --p: 50%; }
 input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--oro) var(--p), #44527F var(--p)); }
@@ -957,7 +957,7 @@ pintaAltitud = alMover('altitud', h => {
     $('flecha-v').textContent = `${f.toFixed(2)} m`; $('tiro').textContent = `${Math.round(H)} kgf`;
     $('flecha-t').innerHTML = T === 25 ? 'A 25 °C es como se tendió. Mueve la temperatura y compara.'
       : `Con ${T} °C ${d > 0 ? 'baja' : 'sube'} <strong>${Math.abs(d).toFixed(2)}&nbsp;m</strong> respecto a 25 °C, y el cable queda más ${d > 0 ? 'flojo' : 'tenso'}.`;
-    if (paisaje) paisaje.colgarMas(5.2 * (f / base - 1));   // la escena tiene claros de 70 m: muestra la proporción, no la medida
+    if (paisaje) paisaje.colgarMas(6 * (f / base - 1));   // la escena tiene claros de 115 m: muestra la proporción, no la medida
   };
   alMover('claro', pinta); alMover('temp', pinta); var pintaFlecha = pinta;
 }
