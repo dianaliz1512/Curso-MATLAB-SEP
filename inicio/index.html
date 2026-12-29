@@ -160,6 +160,28 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .partes a b { width: fit-content; color: var(--oro-osc); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 .pie { color: var(--tinta-2); }
 
+/* ---------- Unidades, hipótesis y fuente ---------- */
+.hip { margin-top: 8px; font-size: 14.5px; line-height: 1.42; color: var(--suave-noche); }
+.hip summary { cursor: pointer; color: #fff; padding: 3px 0; }
+.hip summary::marker { color: var(--oro); }
+.hip summary::after { content: " · unidades y fuente"; color: var(--suave-noche); }
+.hip[open] summary::after { content: none; }
+.hip summary:focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; }
+.hip dl { margin: 6px 0 2px; display: grid; gap: 5px; }
+.hip dl div { display: grid; grid-template-columns: 74px 1fr; gap: 10px; }
+.hip dt { color: var(--oro); font-size: inherit; } .hip dd { margin: 0; }
+.hip a { color: inherit; }
+.sesiones .hip { color: var(--tinta-2); font-size: 16px; } .sesiones .hip summary { color: var(--tinta); } .sesiones .hip summary::after { color: var(--tinta-2); } .sesiones .hip dt, .sesiones .hip summary::marker { color: var(--oro-osc); }
+.sub { margin-top: 46px; font: 600 clamp(26px, 2.6vw, 34px)/1.15 var(--serif); scroll-margin-top: 90px; }
+.sub + .contra { margin-top: 18px; }
+.contra.cuatro { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.contra.previo { margin: 24px 0 26px; } .contra.previo li:last-child b, .contra.cuatro li:last-child b { color: var(--tinta); }
+.donde { width: 100%; max-width: 900px; margin-top: 18px; border-collapse: collapse; font-size: 17px; line-height: 1.4; }
+.donde th, .donde td { padding: 10px 16px 10px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--linea); }
+.donde tbody th { font-weight: 500; } .donde td { color: var(--tinta-2); } .donde thead th { font-weight: 600; color: var(--oro-osc); }
+.donde .solo th { color: var(--tinta-2); font-weight: 400; }
+.portada .aviso { margin: 18px 0 0; font-size: 16px; color: #E4E9F7; }
+
 /* ---------- Por qué MATLAB ---------- */
 .porque { padding-top: max(118px, 9vw); }
 .porque .intro { max-width: 46em; }
@@ -219,7 +241,7 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
   .pasos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rayos { grid-template-columns: 1fr; max-width: 460px; }
   .ficha .opciones span { font-size: 14.5px; }
-  .red-matriz, .contra, .curso ol { grid-template-columns: minmax(0, 1fr); }
+  .red-matriz, .contra, .contra.cuatro, .curso ol { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
   .marca span, .barra nav a.fija { display: none; }
@@ -229,6 +251,7 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
   .cifras b { font-size: 32px; }
   .acciones .boton { flex: 1 1 100%; }
 }
+@media (max-width: 600px) { .codigo { white-space: normal; } }
 @media (max-width: 370px) { .ficha .opciones span { font-size: 12px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .portada > div, .hilo { animation: none; } }
 </style>
@@ -263,6 +286,7 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
         <a class="boton" href="#recorrido">Empezar el recorrido</a>
         <a class="boton hueco" href="#temas">Ver las 16 sesiones</a>
       </div>
+      <p class="aviso">Los simuladores son modelos de clase, no herramientas de diseño.</p>
     </div>
   </section>
 
@@ -294,7 +318,7 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
   <section class="sesiones porque" id="matlab-porque" data-nav="recorrido" aria-labelledby="h-porque">
     <div>
       <h2 id="h-porque">Para la computadora, la red es una matriz</h2>
-      <p class="intro">Flujos, fallas y ajustes de protección parten de lo mismo: la <strong>Ybus</strong>, una tabla que dice quién está conectado con quién. MATLAB viene de <em>MATrix LABoratory</em>: nació para trabajar con matrices.</p>
+      <p class="intro">La <strong>Ybus</strong> es una tabla que dice quién está conectado con quién. MATLAB viene de <em>MATrix LABoratory</em>: nació para trabajar con matrices.</p>
       <div class="red-matriz">
         <div>
           <svg viewBox="0 0 400 236" role="img" aria-label="Red de 3 buses">
@@ -313,8 +337,17 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
           <table class="ybus" id="ybus" aria-label="Matriz Ybus en por unidad"></table>
           <p class="pie" id="ybus-t" aria-live="polite"></p>
           <code class="codigo">Y = armarYbus(linea, n);<br>S = V .* conj(Y*V)</code>
+          <details class="hip"><summary>En por unidad, potencia neta de cada bus</summary><dl><div><dt>Unidades</dt><dd>Y, V y S en pu. V es un vector de fasores.</dd></div><div><dt>Vale si</dt><dd>La red es balanceada y está en régimen permanente. S es lo que se genera menos lo que se consume en cada bus.</dd></div><div><dt>Fuente</dt><dd><a href="../02-matrices-ybus-zbus/retro-diapos-42-61.html">Módulo 02</a> y <a href="../07-flujos-de-carga/flujos-de-carga-explicacion.html">módulo 07</a></dd></div></dl></details>
         </div>
       </div>
+      <h3 class="sub">Qué usa cada estudio</h3>
+      <ul class="contra cuatro">
+        <li><b>Flujos de carga</b>La Ybus, con la potencia y la tensión de cada bus.</li>
+        <li><b>Falla trifásica</b>La Zbus, que es la inversa de la Ybus con las reactancias de falla.</li>
+        <li><b>Fallas a tierra</b>Tres redes de secuencia: positiva, negativa y cero, cada una con su Zbus.</li>
+        <li><b>Protección</b>Las corrientes de falla, más la curva y los ajustes de cada relevador.</li>
+      </ul>
+      <h3 class="sub">Con qué conviene calcularlo</h3>
       <ul class="contra">
         <li><b>Con calculadora</b>Sale un caso. Si cambia una línea, hay que empezar otra vez.</li>
         <li><b>Con Excel</b>Sirve para tablas. Los números complejos y las matrices grandes se vuelven fórmulas difíciles de revisar.</li>
@@ -323,8 +356,8 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
       <div class="curso">
         <ol>
           <li><b>Un mismo sistema, de principio a fin</b>Lo que sale en un tema lo volvemos a usar en el siguiente.</li>
-          <li><b>Lo que ETAP y PSS®E hacen por dentro</b>Por unidad, Ybus, cortocircuito, protección 51 y flujos de carga en MATLAB, y luego en MATPOWER y PowerWorld.</li>
-          <li><b>Hasta el aislamiento de una subestación</b>Cerramos eligiendo el nivel de aislamiento de una de 115&nbsp;kV con la especificación CFE L0000-06.</li>
+          <li><b>Primero el método, luego el programa</b>Lo programamos en MATLAB y lo comparamos en MATPOWER y PowerWorld. ETAP y PSS®E se mencionan como referencia; no hay prácticas con ellos.</li>
+          <li><b>Hasta el aislamiento de una subestación</b>Cerramos eligiendo el nivel de aislamiento de una de 115&nbsp;kV con el método de la IEC 60071-2, que es el que sigue la CFE L0000-06.</li>
         </ol>
         <ul class="cifras" aria-label="El curso en cifras">
           <li><b>16</b><span>sesiones</span></li>
@@ -376,6 +409,7 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
         <p class="dice" id="altitud-t"></p>
       </div>
       <code class="codigo">n = ceil(max(20*Vmax/292, aire/0.146))</code>
+      <details class="hip"><summary>Manda el mayor: fuga o distancia en aire</summary><dl><div><dt>Unidades</dt><dd>Vmax en kV entre fases, aire en m, n en piezas.</dd></div><div><dt>Fuga</dt><dd>El camino por la superficie del aislador. 20&nbsp;mm/kV es contaminación media y 292&nbsp;mm es la fuga de cada pieza.</dd></div><div><dt>Aire</dt><dd>La distancia recta de la fase al acero. Cada pieza mide 0.146&nbsp;m. La altitud solo corrige esta parte.</dd></div><div><dt>Fuente</dt><dd>Tabla clásica de la IEC 60071-2 (<a href="../coordinacion-aislamiento/">sesión 15</a>). Distancias en aire: manual de líneas de CFE.</dd></div></dl></details>
       <div class="ligas"><a href="../coordinacion-aislamiento/">Sesión 15 · Altitud y fuga</a><a href="../coordinacion-aislamiento/sesion-16.html">Sesión 16 · Memoria</a></div>
     </div>
   </section>
@@ -394,10 +428,11 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
           <div><dt>Tensión del cable</dt><dd id="tiro"></dd></div>
         </dl>
         <p class="dice" id="flecha-t"></p>
-        <p class="nota">Ejemplo con ACSR 336, tendido a 20 % de su ruptura a 25 °C y sin viento. La escena no está a escala.</p>
+        <p class="nota">Ejemplo con ACSR 336, tendido a 20 % de su ruptura a 25 °C. La escena no está a escala.</p>
       </div>
       <code class="codigo">f = C*(cosh(L/(2*C)) - 1)  % C = H/w</code>
-      <div class="ligas"><a href="../alta-impedancia/">Sesión 13 · Si el conductor cae</a></div>
+      <details class="hip"><summary>Claro a nivel, sin viento ni hielo</summary><dl><div><dt>Unidades</dt><dd>H en kgf, w en kgf/m; L, C y f en m.</dd></div><div><dt>Vale si</dt><dd>Los dos apoyos están a la misma altura y el cable solo carga su peso. H cambia con la temperatura.</dd></div><div><dt>Fuente</dt><dd>Catenaria y ecuación de cambio de estado. Datos típicos de tabla del ACSR 336.</dd></div></dl></details>
+      <div class="ligas"><a href="#diseno">Pasos del diseño</a><a href="#donde">Dónde se ve cada tema</a></div>
     </div>
   </section>
 
@@ -419,6 +454,7 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
         <p class="dice" id="carga-t"></p>
       </div>
       <code class="codigo">S = V .* conj(Y*V)</code>
+      <details class="hip"><summary>En por unidad, sistema balanceado</summary><dl><div><dt>Unidades</dt><dd>Y, V y S en pu, con base de 100&nbsp;MVA.</dd></div><div><dt>Vale si</dt><dd>S es la potencia neta que entra en cada bus: generación menos carga.</dd></div><div><dt>Fuente</dt><dd>Newton-Raphson del módulo 07.</dd></div></dl></details>
       <div class="ligas"><a href="../02-matrices-ybus-zbus/retro-diapos-42-61.html">Módulo 02 · Ybus</a><a href="../07-flujos-de-carga/flujos-de-carga-explicacion.html">Módulo 07 · Flujos</a></div>
     </div>
   </section>
@@ -440,6 +476,7 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
         <p class="dice alta" id="equipo-t" aria-live="polite"></p>
       </div>
       <code class="codigo" id="equipo-c"></code>
+      <div id="equipo-h"></div>
       <div class="ligas" id="equipo-l"></div>
     </div>
   </section>
@@ -473,7 +510,7 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
   <section class="cap" id="esfera" data-nav="subestacion" aria-labelledby="h-esf">
     <div class="ficha">
       <h2 id="h-esf">Una esfera para buscar por dónde entra el rayo</h2>
-      <p>Imagina que la esfera rueda sobre la subestación. <strong>Lo que toca puede recibir el rayo</strong>; lo que queda debajo está cubierto.</p>
+      <p>Imagina que la esfera rueda sobre la subestación. <strong>Lo que toca puede recibir el rayo</strong>; lo que queda debajo está cubierto según el modelo.</p>
       <div class="prueba">
         <label for="rueda">Mueve la esfera <output id="rueda-v" for="rueda"></output></label>
         <input type="range" id="rueda" min="-46" max="46" value="-16">
@@ -487,7 +524,8 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
         <p class="dice" id="rueda-t" style="margin-top:10px"></p>
       </div>
       <code class="codigo">R = 8 * I^0.65   % m, con I en kA</code>
-      <div class="ligas"><a href="../coordinacion-aislamiento/">Sesión 15 · La onda de rayo</a></div>
+      <details class="hip"><summary>Es un modelo, no todo el blindaje</summary><dl><div><dt>Unidades</dt><dd>R en m, I en kA (corriente pico).</dd></div><div><dt>Vale si</dt><dd>Usa el modelo electrogeométrico con k&nbsp;=&nbsp;1. Un rayo de menor corriente tiene menor radio y puede colarse.</dd></div><div><dt>Falta</dt><dd>La corriente que aguanta el equipo, la densidad de rayos y el riesgo aceptable.</dd></div><div><dt>Fuente</dt><dd>IEEE 998</dd></div></dl></details>
+      <div class="ligas"><a href="../coordinacion-aislamiento/">Sesión 15 · Formas de onda</a></div>
     </div>
   </section>
 
@@ -502,7 +540,8 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
         <p class="dice" id="falla-t"></p>
       </div>
       <code class="codigo">t = TMS * 13.5/(I/Is - 1)</code>
-      <div class="ligas"><a href="../06-proteccion-51/proteccion-51-explicacion.html">Módulo 06 · Protección 51</a><a href="../coordinacion-aislamiento/sesion-16.html">Sesión 16 · 115 kV</a></div>
+      <details class="hip"><summary>Curva IEC muy inversa: hay otras</summary><dl><div><dt>Unidades</dt><dd>t en s; I e Is en A del mismo lado del TC; TMS sin unidades.</dd></div><div><dt>Vale si</dt><dd>I es mayor que Is. No incluye el tiempo que tarda en abrir el interruptor.</dd></div><div><dt>Otras</dt><dd>IEC normal y extremadamente inversa, y las tres de la IEEE C37.112.</dd></div><div><dt>Fuente</dt><dd>IEC 60255-151, módulo 06</dd></div></dl></details>
+      <div class="ligas"><a href="../06-proteccion-51/proteccion-51-explicacion.html">Módulo 06 · Protección 51</a></div>
     </div>
   </section>
 
@@ -523,6 +562,7 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
         <p class="dice" id="scc-t"></p>
       </div>
       <code class="codigo">Icc = 1/abs(Zth) * I_base</code>
+      <details class="hip"><summary>Solo falla trifásica franca</summary><dl><div><dt>Unidades</dt><dd>Zth en pu, I_base e Icc en kA. I_base = S_base/(√3·V_base).</dd></div><div><dt>Vale si</dt><dd>La tensión antes de la falla es 1&nbsp;pu y la falla no tiene impedancia.</dd></div><div><dt>Otras</dt><dd>Las fallas a tierra necesitan las redes de secuencia: <a href="../04-fallas-asimetricas/retro-fallas-asimetricas.html">módulo 04</a>.</dd></div><div><dt>Fuente</dt><dd>Módulo 03</dd></div></dl></details>
       <div class="ligas"><a href="../03-cortocircuito-pu/retro-cortocircuito.html">Módulo 03 · Cortocircuito</a><a href="../">Curso de MATLAB</a></div>
     </div>
   </section>
@@ -541,7 +581,14 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
         <li><b>Tierras</b>Se mide el suelo y se baja la resistencia al pie de cada torre.</li>
       </ol>
       <h3 id="h-rayo">Y cuando cae un rayo</h3>
-      <p class="intro">El nivel ceráunico dice cuántos días al año hay tormenta en la zona. Con ese dato se decide qué tanto blindar la línea.</p>
+      <p class="intro">El nivel ceráunico dice cuántos días al año hay tormenta en la zona. Es el punto de partida, pero por sí solo no alcanza para decidir el blindaje.</p>
+      <ul class="contra previo">
+        <li><b>Cuántos rayos caen</b>La densidad de rayos a tierra, en rayos por km² al año. Mejor medida; si no hay, se estima con los días de tormenta.</li>
+        <li><b>Qué tan expuesta está</b>La altura de la torre, el lugar de los cables de guarda, el ángulo de blindaje y la resistencia a tierra.</li>
+        <li><b>Cuántas salidas se aceptan</b>El desempeño esperado, en salidas por cada 100&nbsp;km al año. Contra ese número se revisa el diseño.</li>
+      </ul>
+      <code class="codigo">Ng = 0.04*Td^1.25</code>
+      <details class="hip"><summary>Estimación cuando no hay mediciones</summary><dl><div><dt>Unidades</dt><dd>Td en días de tormenta al año, Ng en rayos/km² al año.</dd></div><div><dt>Vale si</dt><dd>No hay datos medidos de la zona. Es un promedio: el valor local puede ser distinto.</dd></div><div><dt>Fuente</dt><dd>IEEE 1243</dd></div></dl></details>
       <ul class="rayos" id="rayos"></ul>
     </div>
   </section>
@@ -551,6 +598,25 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
       <h2 id="temas-titulo">Seis temas, 16 sesiones</h2>
       <p class="intro">Van en el orden en que los vamos a ver. El sistema de los módulos de MATLAB se vuelve a resolver en MATPOWER y en PowerWorld, y la falla del módulo 03 regresa en alta impedancia.</p>
       <div id="paradas"></div>
+      <h3 class="sub" id="donde">Dónde se ve cada tema</h3>
+      <table class="donde"><thead><tr><th scope="col">Tema</th><th scope="col">Dónde</th></tr></thead><tbody>
+        <tr><th scope="row">Por unidad y fasores</th><td>Módulo 01</td></tr>
+        <tr><th scope="row">Ybus y Zbus</th><td>Módulo 02</td></tr>
+        <tr><th scope="row">Cortocircuito trifásico</th><td>Módulo 03</td></tr>
+        <tr><th scope="row">Fallas a tierra y entre fases</th><td>Módulo 04</td></tr>
+        <tr><th scope="row">Registros COMTRADE</th><td>Módulo 05 y sesión 14</td></tr>
+        <tr><th scope="row">Protección 51 y 51N</th><td>Módulo 06</td></tr>
+        <tr><th scope="row">Flujos de carga</th><td>Módulo 07, sesiones 10 y 11</td></tr>
+        <tr><th scope="row">Simulación en el tiempo</th><td>Módulo 08</td></tr>
+        <tr><th scope="row">Tiempo real y prueba HIL</th><td>Módulo 09</td></tr>
+        <tr><th scope="row">IA para programar y revisar</th><td>Sesión 12</td></tr>
+        <tr><th scope="row">Fallas de alta impedancia</th><td>Sesiones 13 y 14</td></tr>
+        <tr><th scope="row">Altitud, fuga y formas de onda</th><td>Sesión 15</td></tr>
+        <tr><th scope="row">Apartarrayos y nivel de aislamiento</th><td>Sesión 16</td></tr>
+        <tr class="solo"><th scope="row">Torre, flecha y diseño de líneas</th><td>Solo en esta portada, como contexto</td></tr>
+        <tr class="solo"><th scope="row">Equipo, barras y blindaje de la subestación</th><td>Solo en esta portada, como contexto</td></tr>
+        <tr class="solo"><th scope="row">ETAP y PSS®E</th><td>Solo como referencia, sin prácticas</td></tr>
+      </tbody></table>
     </div>
   </section>
 
@@ -566,7 +632,7 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
 <footer>
   <span>Curso de Sistemas Eléctricos de Potencia · EPSOL · Puebla, 2026</span>
   <a href="../">Ir al curso de MATLAB</a>
-  <p class="fuente">Conceptos y valores de diseño de líneas consultados en: Comisión Federal de Electricidad, <cite>Manual para diseño electromecánico de líneas de transmisión aéreas</cite>, 2012. Los temas de la subestación siguen el <cite>Manual de diseño electromecánico para subestaciones de transmisión</cite>, de la misma comisión. El radio de la esfera usa la fórmula de la guía IEEE 998. Los textos y dibujos de esta página son propios. Es material de clase: para un proyecto usa la edición vigente de los manuales y la norma que aplique.</p>
+  <p class="fuente">Conceptos y valores de diseño de líneas consultados en: Comisión Federal de Electricidad, <cite>Manual para diseño electromecánico de líneas de transmisión aéreas</cite>, 2012. Los temas de la subestación siguen el <cite>Manual de diseño electromecánico para subestaciones de transmisión</cite>, de la misma comisión. El radio de la esfera usa la fórmula de la guía IEEE 998. Los textos y dibujos de esta página son propios. <strong>Los simuladores son modelos de clase, no herramientas de diseño.</strong> Para un proyecto usa la edición vigente de los manuales, de la CFE L0000-06 y de la norma que aplique.</p>
 </footer>
 
 <script src="../assets/matriz.js"></script>
@@ -601,7 +667,7 @@ const TEMAS = [
       ['Sesión 13', 'La falla que el 51N no ve y el modelo de arco', '../alta-impedancia/'],
       ['Sesión 14', 'Un detector por 3.er armónico y su COMTRADE', '../alta-impedancia/sesion-14.html'] ] },
   { id: 'coordinacion', sesion: 'Sesiones 15 y 16', titulo: 'Coordinación de aislamiento', estado: 'listo', href: '../coordinacion-aislamiento/', pie: '2 sesiones con simuladores',
-    texto: 'Elegir el nivel de aislamiento de una subestación de 115 kV en Puebla con la especificación CFE L0000-06, y comprobar el margen del apartarrayos.',
+    texto: 'Elegir el nivel de aislamiento de una subestación de 115 kV en Puebla con el método de la IEC 60071-2, que sigue la CFE L0000-06, y comprobar el margen del apartarrayos. Para un proyecto, revisa los factores en la edición vigente.',
     partes: [
       ['Sesión 15', 'Formas de onda, factor de falla a tierra, altitud y distancia de fuga', '../coordinacion-aislamiento/'],
       ['Sesión 16', 'Memoria de cálculo completa y onda viajera hasta el transformador', '../coordinacion-aislamiento/sesion-16.html'] ] }
@@ -702,9 +768,15 @@ const EQUIPOS = {
   medicion: ['Llevan la corriente y la tensión a valores que un relevador puede medir. Con un TC 800/5, 720&nbsp;A se vuelven <strong>4.5&nbsp;A</strong>.', 'Isec = 720 / (800/5)  % 4.5 A', [PROT]],
   apartarrayos: ['Con tensión normal casi no conduce; con un rayo, lo manda a tierra. <strong>Más lejos protege menos</strong>: a 15&nbsp;m, el transformador ya ve 290&nbsp;kV.', 'UT = 240 + 2*500*15/300  % kV', [S16]]
 };
+const HIP = {
+  transformador: '<details class="hip"><summary>Pasa el dato de placa a la base del sistema</summary><dl><div><dt>Unidades</dt><dd>Z en %, S_base y S_T1 en MVA, Zpu en pu.</dd></div><div><dt>Vale si</dt><dd>La tensión base es la nominal del transformador.</dd></div><div><dt>Fuente</dt><dd>Módulo 03</dd></div></dl></details>',
+  medicion: '<details class="hip"><summary>Relación nominal, sin saturación</summary><dl><div><dt>Unidades</dt><dd>Amperes primarios y secundarios.</dd></div><div><dt>Vale si</dt><dd>El TC no se satura y su error es despreciable.</dd></div><div><dt>Fuente</dt><dd>Módulo 06</dd></div></dl></details>',
+  apartarrayos: '<details class="hip"><summary>Fórmula simplificada de onda viajera</summary><dl><div><dt>Unidades</dt><dd>240 y UT en kV, 500 en kV/µs, 15 en m, 300 en m/µs.</dd></div><div><dt>Vale si</dt><dd>La onda llega por una sola línea y UT no pasa del doble del nivel del apartarrayos.</dd></div><div><dt>Fuente</dt><dd>IEC 60071-2, sesión 16</dd></div></dl></details>'
+};
 const pintaEquipo = elegir('equipo', v => {
   const [t, c, l] = EQUIPOS[v];
   $('equipo-t').innerHTML = t; $('equipo-c').textContent = c;
+  $('equipo-h').innerHTML = HIP[v] || '';
   $('equipo-l').innerHTML = l.map(([h, n]) => `<a href="${h}">${n}</a>`).join('');
   if (paisaje) paisaje.ver(v);
 });
@@ -760,7 +832,7 @@ const pintarEsfera = () => {
   $('rayo-v').textContent = `${I} kA, radio de ${R.toFixed(0)} m`;
   const toca = paisaje ? paisaje.rodar(x, R, conBay) : 'bayoneta';
   $('rueda-t').innerHTML = toca === 'equipo' ? 'La esfera <strong>toca el transformador</strong>: un rayo de esta corriente le puede pegar.'
-    : toca === 'bayoneta' ? 'La detienen las <strong>bayonetas</strong>. Abajo, el equipo queda cubierto.' : 'Llega al suelo: aquí el rayo caería directo al piso.';
+    : toca === 'bayoneta' ? 'La detienen las <strong>bayonetas</strong>. El equipo queda cubierto para esta corriente o más.' : 'Llega al suelo: aquí el rayo caería directo al piso.';
 };
 elegir('bayonetas', v => { conBay = v === 'con'; pintarEsfera(); });
 alMover('rueda', pintarEsfera); alMover('rayo', pintarEsfera);
