@@ -7,10 +7,9 @@
 %  3. Corrección por altitud: Puebla contra otras ciudades
 %  4. Distancia de fuga por nivel de contaminación
 %
-%  Referencias: IEC 60071-1/-2, IEC 60815 y la especificación CFE L0000-06
-%  (que sigue el método de la IEC 60071). Los factores van como parámetros
-%  arriba de cada bloque: compáralos con tu copia de la L0000-06 antes de
-%  usarlos en un proyecto.
+%  Referencias: procedimiento CFE L0000-06, edición de octubre de 2019
+%  (sigue el método de la IEC 60071-1/-2). La altitud sale del inciso 4.4.2
+%  y la distancia de fuga de las tablas 7 y 8 de esa edición.
 % =========================================================================
 clc; clear; close all;
 
@@ -61,10 +60,10 @@ figure('Name', 'Factor k', 'Color', 'w'); plot(x0, K); yline(1.4, 'r--');
 xlabel('X_0/X_1'); ylabel('k'); legend('R_0/X_1 = 0', 'R_0/X_1 = 1', 'R_0/X_1 = 2', 'k = 1.4'); grid on;
 
 %% 3. CORRECCIÓN POR ALTITUD
-%  Ka = e^(m·H/8150). El aire de arriba aísla menos, así que el
-%  aislamiento externo se pide más alto. m = 1 para rayo y para tensión
-%  a frecuencia industrial (la IEC 60071-2 da m < 1 para maniobra en
-%  tensiones altas). El interno (aceite, papel, SF6) no se corrige.
+%  Ka = e^(m·H/8150) (L0000-06, 4.4.2). El aire de arriba aísla menos,
+%  así que el aislamiento externo se pide más alto. m = 1 para rayo y
+%  para 60 Hz (4.4.3 y 4.4.5); para maniobra, m sale de la figura 6
+%  (4.4.4). El interno (aceite, papel, SF6) no se corrige (4.5).
 ciudades = {'Veracruz', 10; 'Monterrey', 540; 'Guadalajara', 1566; ...
             'Puebla', 2135; 'CDMX', 2240; 'Toluca', 2660};
 fprintf('\nCorrección por altitud (m = 1):\n');
@@ -75,11 +74,12 @@ for c = 1:size(ciudades,1)
 end
 
 %% 4. DISTANCIA DE FUGA
-%  df = distancia específica (mm/kV) · Vd · Kd. Vd es la tensión máxima
-%  de diseño entre fases y Kd corrige por el diámetro del aislador.
+%  df = Kfe · Vd · Kd (L0000-06). Kfe en mm/kV por nivel de contaminación
+%  (tabla 7), Vd la tensión máxima de diseño entre fases y Kd el factor
+%  por diámetro promedio del aislador (tabla 8).
 Vd = 123;                         % kV, tensión máxima para un sistema de 115 kV
 nivel = {'Ligera', 16; 'Media', 20; 'Alta', 25; 'Muy alta', 31};
-Kd = 1.1;                         % aislador de 300 a 500 mm de diámetro medio
+Kd = 1.1;                         % tabla 8: 1.0 (< 300 mm), 1.1 (300 a 500 mm), 1.2 (> 500 mm)
 fprintf('\nDistancia de fuga para Vd = %d kV, Kd = %.1f:\n', Vd, Kd);
 for c = 1:size(nivel,1)
     fprintf('  %-9s %2d mm/kV  ->  %5.0f mm\n', nivel{c,1}, nivel{c,2}, nivel{c,2}*Vd*Kd);

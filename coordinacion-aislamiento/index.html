@@ -59,7 +59,7 @@
     <section id="que-es" class="aparece">
       <div class="antetitulo">La idea</div>
       <h2>¿Qué es coordinar el aislamiento?</h2>
-      <p>Un equipo de 115 kV no solo ve sus 115 kV. Ve sobretensiones de tres tipos, cada una con su forma y su duración, y el aislamiento tiene que aguantarlas todas con cierto margen. La norma de referencia es la IEC 60071 (partes 1 y 2), y la especificación <b>CFE L0000-06</b> sigue el mismo método para las subestaciones de CFE.</p>
+      <p>Un equipo de 115 kV no solo ve sus 115 kV. Ve sobretensiones de tres tipos, cada una con su forma y su duración, y el aislamiento tiene que aguantarlas todas con cierto margen. Para las subestaciones de CFE el método lo fija el procedimiento <b>CFE L0000-06</b> (edición de octubre de 2019), que sigue a la IEC 60071 (partes 1 y 2).</p>
       <div class="tipos">
         <div class="tipo"><div class="eti" style="color:var(--verde)">TEMPORAL</div><h4>Frecuencia industrial</h4><p>Fallas a tierra, rechazo de carga, ferroresonancia.</p><dl><dt>Duración</dt><dd>ms a segundos</dd><dt>Depende de</dt><dd>el factor k</dd></dl></div>
         <div class="tipo"><div class="eti" style="color:var(--cian)">MANIOBRA</div><h4>Frente lento</h4><p>Energizar o recerrar líneas, abrir cargas inductivas.</p><dl><dt>Onda</dt><dd>250/2500 µs</dd><dt>Importa en</dt><dd>230 kV y más</dd></dl></div>
@@ -92,17 +92,17 @@
       <div class="antetitulo">Sección 3</div>
       <h2>Puebla está a 2135 m</h2>
       <p>El aire de arriba es menos denso y aísla menos. Por eso el aislamiento <b>externo</b> (aisladores, boquillas, distancias en aire) se pide más alto según la altitud del sitio. El interno, en aceite, papel o SF6, no se corrige.</p>
-      <div class="formula">K<sub>a</sub> = e<sup>m · H / 8150</sup><small>H en metros. m = 1 para rayo y frecuencia industrial; para maniobra en tensiones altas la IEC 60071-2 da m menor que 1.</small></div>
-      <p>En Puebla, K<sub>a</sub> = 1.299: el aislamiento externo debe ser 30 % más fuerte que al nivel del mar. Es lo que hace que una subestación de 115 kV en el altiplano termine con un nivel de aislamiento mayor que la misma subestación en la costa, como veremos en la sesión 16.</p>
-      <div class="nota"><b>Compara con la L0000-06:</b> la especificación fija la altitud de diseño y la forma de aplicar la corrección para los proyectos de CFE. Revisa en tu copia si pide la fórmula exponencial, una tabla por altitud o una altitud mínima de diseño, y ajusta el parámetro del script.</div>
+      <div class="formula">K<sub>a</sub> = e<sup>m · H / 8150</sup><small>H en metros (L0000-06, inciso 4.4.2). m = 1 para rayo y frecuencia del sistema; para maniobra, m sale de la figura 6 de la L0000-06.</small></div>
+      <p>En Puebla, K<sub>a</sub> = 1.299: el aislamiento externo debe ser 30 % más fuerte que al nivel del mar. En la sesión 16 veremos que eso se come el margen: en Puebla el apartarrayos tiene que quedar más cerca del transformador que en la costa.</p>
+      <div class="nota"><b>Lo que dice la L0000-06 (2019):</b> la corrección es la exponencial de arriba (inciso 4.4.2) y se aplica directo al rayo y a 60 Hz (4.4.3 y 4.4.5). Para maniobra, el exponente m sale de la figura 6 (4.4.4). En sitios de hasta 1000 m, el equipo normalizado se corrige a 1000 m (4.5.1); Puebla está arriba, así que se usa su altitud real.</div>
     </section>
 
     <section id="fuga" class="aparece">
       <div class="antetitulo">Sección 4</div>
       <h2>Distancia de fuga</h2>
       <p>Es el camino por la superficie del aislador, de un extremo al otro. Con polvo, sal o contaminación industrial, la superficie se vuelve conductora con la humedad, y un camino corto puede flamear aun a tensión normal.</p>
-      <div class="formula">d<sub>f</sub> = (mm/kV) · V<sub>d</sub> · K<sub>d</sub><small>V<sub>d</sub> = 123 kV, la tensión máxima de diseño entre fases para 115 kV. K<sub>d</sub> corrige por el diámetro del aislador.</small></div>
-      <p>Los valores de 16, 20, 25 y 31 mm/kV por nivel de contaminación son los de la tabla clásica de la IEC 60071-2; la IEC 60815 y la L0000-06 tienen su propia forma de clasificar el sitio. Una zona urbana con industria, como parte de Puebla, puede caer en nivel medio o alto.</p>
+      <div class="formula">d<sub>f</sub> = K<sub>fe</sub> · V<sub>d</sub> · K<sub>d</sub><small>K<sub>fe</sub> en mm/kV según la contaminación. V<sub>d</sub> = 123 kV, la tensión máxima de diseño entre fases para 115 kV. K<sub>d</sub> corrige por el diámetro del aislador.</small></div>
+      <p>Los valores de K<sub>fe</sub> son los de la tabla 7 de la L0000-06 (2019): 16 mm/kV para contaminación ligera, 20 para media, 25 para alta y 31 para muy alta, referidos a la tensión entre fases. K<sub>d</sub> sale de la tabla 8: 1.0 para aisladores de menos de 300 mm de diámetro promedio, 1.1 de 300 a 500 mm y 1.2 arriba de 500 mm; se aplica a aisladores tipo poste y a los de transformadores de instrumento. La tabla 6 de la misma especificación clasifica el nivel por el ambiente del sitio. Una zona urbana con industria, como parte de Puebla, puede caer en nivel medio o alto.</p>
     </section>
 
     <section id="simulador">
@@ -217,10 +217,10 @@ r0 = [0 1 2];  x0 = <span class="k">linspace</span>(0.5, 8, 80);  K = <span clas
 
       <div class="panel-cod" role="tabpanel" id="p3" aria-labelledby="b3" hidden>
         <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 3. CORRECCIÓN POR ALTITUD</span></div>
-<pre><code><span class="c">%  Ka = e^(m·H/8150). El aire de arriba aísla menos, así que el</span>
-<span class="c">%  aislamiento externo se pide más alto. m = 1 para rayo y para tensión</span>
-<span class="c">%  a frecuencia industrial (la IEC 60071-2 da m &lt; 1 para maniobra en</span>
-<span class="c">%  tensiones altas). El interno (aceite, papel, SF6) no se corrige.</span>
+<pre><code><span class="c">%  Ka = e^(m·H/8150) (L0000-06, 4.4.2). El aire de arriba aísla menos,</span>
+<span class="c">%  así que el aislamiento externo se pide más alto. m = 1 para rayo y</span>
+<span class="c">%  para 60 Hz (4.4.3 y 4.4.5); para maniobra, m sale de la figura 6</span>
+<span class="c">%  (4.4.4). El interno (aceite, papel, SF6) no se corrige (4.5).</span>
 ciudades = {'Veracruz', 10; 'Monterrey', 540; 'Guadalajara', 1566; ...
             'Puebla', 2135; 'CDMX', 2240; 'Toluca', 2660};
 <span class="k">fprintf</span>('\nCorrección por altitud (m = 1):\n');
@@ -238,11 +238,12 @@ ciudades = {'Veracruz', 10; 'Monterrey', 540; 'Guadalajara', 1566; ...
 
       <div class="panel-cod" role="tabpanel" id="p4" aria-labelledby="b4" hidden>
         <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 4. DISTANCIA DE FUGA</span></div>
-<pre><code><span class="c">%  df = distancia específica (mm/kV) · Vd · Kd. Vd es la tensión máxima</span>
-<span class="c">%  de diseño entre fases y Kd corrige por el diámetro del aislador.</span>
+<pre><code><span class="c">%  df = Kfe · Vd · Kd (L0000-06). Kfe en mm/kV por nivel de contaminación</span>
+<span class="c">%  (tabla 7), Vd la tensión máxima de diseño entre fases y Kd el factor</span>
+<span class="c">%  por diámetro promedio del aislador (tabla 8).</span>
 Vd = 123;                         <span class="c">% kV, tensión máxima para un sistema de 115 kV</span>
 nivel = {'Ligera', 16; 'Media', 20; 'Alta', 25; 'Muy alta', 31};
-Kd = 1.1;                         <span class="c">% aislador de 300 a 500 mm de diámetro medio</span>
+Kd = 1.1;                         <span class="c">% tabla 8: 1.0 (&lt; 300 mm), 1.1 (300 a 500 mm), 1.2 (&gt; 500 mm)</span>
 <span class="k">fprintf</span>('\nDistancia de fuga para Vd = %d kV, Kd = %.1f:\n', Vd, Kd);
 <span class="k">for</span> c = 1:<span class="k">size</span>(nivel,1)
     <span class="k">fprintf</span>('  %-9s %2d mm/kV  -&gt;  %5.0f mm\n', nivel{c,1}, nivel{c,2}, nivel{c,2}*Vd*Kd);
@@ -320,7 +321,7 @@ Distancia de fuga para Vd = 123 kV, Kd = 1.1:
           <details class="pregunta" data-tema="sitio"><summary><span class="num">4</span><span>¿Por qué no se corrige por altitud el aislamiento del transformador?</span><span class="mas">+</span></summary><div class="resp">
             <p>Porque su aislamiento interno está en aceite y papel, que no dependen de la densidad del aire. Sí se corrigen sus boquillas, porque su parte de afuera trabaja en aire.</p></div></details>
           <details class="pregunta" data-tema="sitio"><summary><span class="num">5</span><span>¿Por qué la fuga se calcula con la tensión entre fases si el aislador está entre fase y tierra?</span><span class="mas">+</span></summary><div class="resp">
-            <p>Es la convención de la tabla de la IEC 60071-2: las distancias específicas de 16 a 31 mm/kV están referidas a la tensión máxima entre fases. La IEC 60815 más nueva usa la tensión de fase a tierra con otros valores. Lo importante es no mezclar las dos.</p></div></details>
+            <p>Es la convención de la tabla 7 de la L0000-06, la misma de la IEC 60071-2: K<sub>fe</sub> de 16 a 31 mm/kV está referido a la tensión máxima entre fases. La IEC 60815 más nueva usa la tensión de fase a tierra con otros valores. Lo importante es no mezclar las dos.</p></div></details>
           <details class="pregunta" data-tema="codigo"><summary><span class="num">6</span><span>¿Por qué se ajusta log(a) en vez de a?</span><span class="mas">+</span></summary><div class="resp">
             <p>Porque <code>fminsearch</code> no sabe que a y b deben ser positivos. Al ajustar su logaritmo, <code>exp(x)</code> siempre da un número positivo y el ajuste nunca se va a una zona sin sentido.</p></div></details>
           <details class="pregunta" data-tema="codigo"><summary><span class="num">7</span><span>¿Qué es el origen virtual del rayo?</span><span class="mas">+</span></summary><div class="resp">
@@ -364,7 +365,7 @@ Distancia de fuga para Vd = 123 kV, Kd = 1.1:
         <div class="antetitulo" style="color:var(--naranja)">Para cerrar</div>
         <h2>Las piezas, listas</h2>
         <p>Ya tenemos todo lo que lleva la memoria de cálculo: las ondas con las que se prueba el equipo, el factor k que fija la sobretensión temporal, la corrección por altitud que en Puebla sube 30 % el aislamiento externo y la distancia de fuga. En la sesión 16 las juntamos con el apartarrayos para escoger el nivel de aislamiento de una subestación de 115 kV.</p>
-        <div class="esencial"><span>Rayo 1.2/50 · maniobra 250/2500</span><span>k ≤ 1.4: efectivamente aterrizado</span><span>Puebla: Ka = 1.299</span><span>Fuga media: 2706 mm</span><span>Factores por revisar en la L0000-06</span></div>
+        <div class="esencial"><span>Rayo 1.2/50 · maniobra 250/2500</span><span>k ≤ 1.4: efectivamente aterrizado</span><span>Puebla: Ka = 1.299</span><span>Fuga media: 2706 mm</span><span>Altitud y fuga: L0000-06 (2019)</span></div>
       </div>
       <nav class="vecinos" aria-label="Otras sesiones">
         <a href="../alta-impedancia/sesion-14.html"><small>← Anterior · 14</small><b>Un detector por 3.er armónico</b></a>
