@@ -357,7 +357,7 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
         <ol>
           <li><b>Un mismo sistema, de principio a fin</b>Lo que sale en un tema lo volvemos a usar en el siguiente.</li>
           <li><b>Primero el método, luego el programa</b>Lo programamos en MATLAB y lo comparamos en MATPOWER y PowerWorld. ETAP y PSS®E se mencionan como referencia; no hay prácticas con ellos.</li>
-          <li><b>Hasta el aislamiento de una subestación</b>Cerramos eligiendo el nivel de aislamiento de una de 115&nbsp;kV con el método de la IEC 60071-2, que es el que sigue la CFE L0000-06.</li>
+          <li><b>Hasta el aislamiento de una subestación</b>Cerramos eligiendo el nivel de aislamiento de una de 115&nbsp;kV con el método de la IEC 60071-2, que es el que sigue la CFE L0000-06 (octubre de 2019).</li>
         </ol>
         <ul class="cifras" aria-label="El curso en cifras">
           <li><b>16</b><span>sesiones</span></li>
@@ -409,7 +409,7 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
         <p class="dice" id="altitud-t"></p>
       </div>
       <code class="codigo">n = ceil(max(20*Vmax/292, aire/0.146))</code>
-      <details class="hip"><summary>Manda el mayor: fuga o distancia en aire</summary><dl><div><dt>Unidades</dt><dd>Vmax en kV entre fases, aire en m, n en piezas.</dd></div><div><dt>Fuga</dt><dd>El camino por la superficie del aislador. 20&nbsp;mm/kV es contaminación media y 292&nbsp;mm es la fuga de cada pieza.</dd></div><div><dt>Aire</dt><dd>La distancia recta de la fase al acero. Cada pieza mide 0.146&nbsp;m. La altitud solo corrige esta parte.</dd></div><div><dt>Fuente</dt><dd>Tabla clásica de la IEC 60071-2 (<a href="../coordinacion-aislamiento/">sesión 15</a>). Distancias en aire: manual de líneas de CFE.</dd></div></dl></details>
+      <details class="hip"><summary>Manda el mayor: fuga o distancia en aire</summary><dl><div><dt>Unidades</dt><dd>Vmax en kV entre fases, aire en m, n en piezas.</dd></div><div><dt>Fuga</dt><dd>El camino por la superficie del aislador. df&nbsp;=&nbsp;Kfe·Vd·Kd, con Kfe&nbsp;=&nbsp;20&nbsp;mm/kV entre fases (contaminación media), Vd&nbsp;=&nbsp;Vmax y Kd&nbsp;=&nbsp;1 en este ejemplo. 292&nbsp;mm es la fuga de cada pieza.</dd></div><div><dt>Aire</dt><dd>La distancia recta de la fase al acero. Cada pieza mide 0.146&nbsp;m. La altitud solo corrige esta parte.</dd></div><div><dt>Fuente</dt><dd>CFE L0000-06, octubre de 2019, Tabla 7 (Kfe) y Tabla 8 (Kd); <a href="../coordinacion-aislamiento/">sesión 15</a>. Distancias en aire: manual de líneas de CFE.</dd></div></dl></details>
       <div class="ligas"><a href="../coordinacion-aislamiento/">Sesión 15 · Altitud y fuga</a><a href="../coordinacion-aislamiento/sesion-16.html">Sesión 16 · Memoria</a></div>
     </div>
   </section>
@@ -632,7 +632,7 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
 <footer>
   <span>Curso de Sistemas Eléctricos de Potencia · EPSOL · Puebla, 2026</span>
   <a href="../">Ir al curso de MATLAB</a>
-  <p class="fuente">Conceptos y valores de diseño de líneas consultados en: Comisión Federal de Electricidad, <cite>Manual para diseño electromecánico de líneas de transmisión aéreas</cite>, 2012. Los temas de la subestación siguen el <cite>Manual de diseño electromecánico para subestaciones de transmisión</cite>, de la misma comisión. El radio de la esfera usa la fórmula de la guía IEEE 998. Los textos y dibujos de esta página son propios. <strong>Los simuladores son modelos de clase, no herramientas de diseño.</strong> Para un proyecto usa la edición vigente de los manuales, de la CFE L0000-06 y de la norma que aplique.</p>
+  <p class="fuente">Conceptos y valores de diseño de líneas consultados en: Comisión Federal de Electricidad, <cite>Manual para diseño electromecánico de líneas de transmisión aéreas</cite>, 2012. Los temas de la subestación siguen el <cite>Manual de diseño electromecánico para subestaciones de transmisión</cite>, de la misma comisión. El radio de la esfera usa la fórmula de la guía IEEE 998. Los textos y dibujos de esta página son propios. <strong>Los simuladores son modelos de clase, no herramientas de diseño.</strong> Para un proyecto usa la edición vigente de los manuales, de la CFE L0000-06 (aquí se usa la de octubre de 2019) y de la norma que aplique.</p>
 </footer>
 
 <script src="../assets/matriz.js"></script>
@@ -667,7 +667,7 @@ const TEMAS = [
       ['Sesión 13', 'La falla que el 51N no ve y el modelo de arco', '../alta-impedancia/'],
       ['Sesión 14', 'Un detector por 3.er armónico y su COMTRADE', '../alta-impedancia/sesion-14.html'] ] },
   { id: 'coordinacion', sesion: 'Sesiones 15 y 16', titulo: 'Coordinación de aislamiento', estado: 'listo', href: '../coordinacion-aislamiento/', pie: '2 sesiones con simuladores',
-    texto: 'Elegir el nivel de aislamiento de una subestación de 115 kV en Puebla con el método de la IEC 60071-2, que sigue la CFE L0000-06, y comprobar el margen del apartarrayos. Para un proyecto, revisa los factores en la edición vigente.',
+    texto: 'Elegir el nivel de aislamiento de una subestación de 115 kV en Puebla con el método de la IEC 60071-2, que sigue la CFE L0000-06 (octubre de 2019), y comprobar el margen del apartarrayos. Para un proyecto, revisa los factores en la edición vigente.',
     partes: [
       ['Sesión 15', 'Formas de onda, factor de falla a tierra, altitud y distancia de fuga', '../coordinacion-aislamiento/'],
       ['Sesión 16', 'Memoria de cálculo completa y onda viajera hasta el transformador', '../coordinacion-aislamiento/sesion-16.html'] ] }
