@@ -60,7 +60,7 @@ h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.02; letter-
 .barra { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 64px; padding: 8px var(--margen); background: rgba(13, 24, 56, .985); } /* no del todo opaca: Chromium recorta el lienzo si lo es */
 .marca { display: flex; align-items: center; gap: 14px; text-decoration: none; font-weight: 500; font-size: 16px; line-height: 1.2; }
 .marca img { height: 34px; width: auto; filter: brightness(0) invert(1); }
-.barra nav { display: flex; align-items: center; gap: clamp(12px, 1.7vw, 26px); }
+.barra nav { display: flex; align-items: center; gap: clamp(12px, 1.45vw, 26px); }
 .barra nav a { font-size: 16px; text-decoration: none; color: var(--suave-noche); padding: 10px 0; border-bottom: 2px solid transparent; white-space: nowrap; }
 .barra nav a:hover { color: #fff; }
 .barra nav a.activo { color: #fff; border-color: var(--oro); }
@@ -167,6 +167,9 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .formula + .codigo { margin-top: 8px; }
 .hip .katex { font-size: 1.06em; white-space: nowrap; } .hip code { font: 400 13.5px/1.5 var(--mono); overflow-wrap: anywhere; }
 .sesiones .formula { font-size: 19px; }
+.al-glosario { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 26px 0 0; padding: 16px 20px; border-radius: 10px; background: #fff; }
+.al-glosario span { flex: 1 1 260px; }
+.pie-enlaces { display: flex; flex-wrap: wrap; gap: 6px 22px; }
 
 /* ---------- Unidades, hipótesis y fuente ---------- */
 .hip { margin-top: 8px; font-size: 14.5px; line-height: 1.42; color: var(--suave-noche); }
@@ -245,7 +248,8 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .cierre .ficha p { margin-bottom: 22px; }
 footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; padding: 20px var(--margen); background: var(--noche); color: var(--suave-noche); font-size: 16px; }
 
-@media (max-width: 1220px) { .barra nav a:not(.boton):not(.fija) { display: none; } }
+@media (max-width: 1400px) { .barra nav { gap: 13px; } .barra nav a:not(.boton) { font-size: 15px; } }
+@media (max-width: 1250px) { .barra nav a:not(.boton):not(.fija) { display: none; } }
 @media (max-width: 900px) {
   /* En el celular la escena queda arriba y la ficha abajo */
   .cap { padding: 50svh 12px 12px; }
@@ -296,6 +300,7 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
     <a href="#calculo">Cálculo</a>
     <a href="#diseno">Diseño</a>
     <a class="fija" href="#temas">Sesiones</a>
+    <a class="fija" href="../glosario/">Glosario</a>
     <a class="boton" href="../">Entrar a MATLAB</a>
   </nav>
 </header>
@@ -633,6 +638,7 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
     <div>
       <h2 id="temas-titulo">Seis temas, 16 sesiones</h2>
       <p class="intro">Van en el orden en que los vamos a ver. El sistema de los módulos de MATLAB se vuelve a resolver en MATPOWER y en PowerWorld, y la falla del módulo 03 regresa en alta impedancia.</p>
+      <p class="al-glosario"><span>¿Un término nuevo? El glosario lo explica y dice en qué sesiones aparece.</span> <a class="boton" href="../glosario/">Abrir el glosario</a></p>
       <div id="paradas"></div>
       <h3 class="sub" id="temario">Temario y descargas</h3>
       <p class="intro">Cada archivo dice la versión de MATLAB más antigua en la que debe correr. MATPOWER solo se usa en el módulo 07 y la sesión 10, y es opcional: sin él, los scripts corren con el Newton-Raphson del curso.</p>
@@ -652,7 +658,7 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
 
 <footer>
   <span>Curso de Sistemas Eléctricos de Potencia · EPSOL · Puebla, 2026</span>
-  <a href="../">Ir al curso de MATLAB</a>
+  <span class="pie-enlaces"><a href="../glosario/">Glosario</a> <a href="../">Ir al curso de MATLAB</a></span>
   <p class="fuente">Conceptos y valores de diseño de líneas consultados en: Comisión Federal de Electricidad, <cite>Manual para diseño electromecánico de líneas de transmisión aéreas</cite>, 2012. Los temas de la subestación siguen el <cite>Manual de diseño electromecánico para subestaciones de transmisión</cite>, de la misma comisión. Los estudios de sistemas de potencia siguen la división por capítulos de la <cite>IEEE Std 399-1997, Recommended Practice for Industrial and Commercial Power Systems Analysis</cite>. El radio de la esfera usa la fórmula de la guía IEEE 998. Los textos y dibujos de esta página son propios. <strong>Los simuladores son modelos de clase, no herramientas de diseño.</strong> Para un proyecto usa la edición vigente de los manuales, de la CFE L0000-06 (aquí se usa la de octubre de 2019) y de la norma que aplique.</p>
 </footer>
 
