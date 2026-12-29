@@ -240,21 +240,21 @@ Arranque del 51N: 60 A primarios
 El 51N deja de arrancar arriba de Rf = 218 Ω
 
  Ciclo  I1 (A rms)  I3/I1 (%)  I2/I1 (%)  ∠I3 − 3∠V1 (°)
-   1      18.74       17.0        3.5          0.0
-   2      18.24       17.1        1.1          0.0
-   3      17.93       17.0        3.6          0.0
-   4      18.72       16.9        7.3         -0.0
-   5      18.89       16.9        7.0          0.0
-   6      19.42       17.0        4.7          0.0
-   7      17.45       16.9        6.8         -0.0
-   8      19.05       17.0        5.2         -0.0
-   9      16.89       16.9        6.3         -0.0
-  10      17.80       17.0        3.5          0.0
-Promedio: I1 = 18.3 A rms, I3/I1 = 17.0 %  (la falla franca da 0 % de 3.er armónico)
-Con Rf equivalente = 725 Ω, la falla queda 3.3 veces abajo del arranque del 51N</code></pre></div>
+   1      18.27       16.8        8.7          0.0
+   2      17.57       16.9        6.2          0.0
+   3      16.87       17.1        2.1          0.0
+   4      18.53       17.1        2.0         -0.0
+   5      18.26       16.9        5.9          0.0
+   6      16.99       17.0        5.3          0.0
+   7      18.78       17.1        2.6         -0.0
+   8      17.62       16.9        8.1         -0.0
+   9      18.46       16.9        6.0         -0.0
+  10      17.84       17.2        0.8          0.0
+Promedio: I1 = 17.9 A rms, I3/I1 = 17.0 %  (la falla franca da 0 % de 3.er armónico)
+Con Rf equivalente = 741 Ω, la falla queda 3.3 veces abajo del arranque del 51N</code></pre></div>
         <div class="claves">
           <div class="clave"><b>218 <small>Ω</small></b><p>Arriba de esta resistencia de falla, el 51N con arranque de 60 A ya no ve la falla.</p></div>
-          <div class="clave"><b>18.3 <small>A rms</small></b><p>Es la fundamental del arco. Equivale a una resistencia de falla de 725 Ω, más de tres veces lo que cubre el 51N.</p></div>
+          <div class="clave"><b>17.9 <small>A rms</small></b><p>Es la fundamental del arco. Equivale a una resistencia de falla de 741 Ω, más de tres veces lo que cubre el 51N.</p></div>
           <div class="clave"><b>17.0 <small>%</small></b><p>Es el 3.er armónico contra la fundamental. Una falla franca o una carga lineal casi no tienen 3.º en 3I0.</p></div>
           <div class="clave"><b>1.1 a 7.3 <small>%</small></b><p>El 2.º armónico cambia de un ciclo a otro porque el arco es aleatorio. Esa variación es la otra huella del arco.</p></div>
         </div>
@@ -302,9 +302,9 @@ Con Rf equivalente = 725 Ω, la falla queda 3.3 veces abajo del arranque del 51N
       <h2>¿Qué pasa si…?</h2>
       <p>Primero piénsalo, luego abre la respuesta y pruébalo tú en MATLAB.</p>
       <div class="ejercicios">
-        <details class="ejercicio"><summary><span class="letra">A</span><span>El arranque del 51N baja de 60 a 30 A.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>La resistencia que cubre sube de 218 a 440 Ω. Ayuda, pero el arco del ejemplo, de 725 Ω, sigue sin verse, y un arranque tan bajo se acerca al desbalance normal de la carga.</p><button type="button" class="boton chico claro" data-caso='{"Ip":30}' data-ir="simulador">Probar en el simulador</button></div></details>
+        <details class="ejercicio"><summary><span class="letra">A</span><span>El arranque del 51N baja de 60 a 30 A.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>La resistencia que cubre sube de 218 a 440 Ω. Ayuda, pero el arco del ejemplo, de 741 Ω, sigue sin verse, y un arranque tan bajo se acerca al desbalance normal de la carga.</p><button type="button" class="boton chico claro" data-caso='{"Ip":30}' data-ir="simulador">Probar en el simulador</button></div></details>
         <details class="ejercicio"><summary><span class="letra">B</span><span>La falla está a 2 km de la subestación en vez de 10.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>La falla franca sube mucho, de 1560 a 6300 A. Pero con 300 Ω de R<sub>f</sub> la corriente casi no cambia: pasa de 43.8 a 44.2 A. La resistencia de falla manda.</p><button type="button" class="boton chico claro" data-caso='{"L":2,"Rf":300}' data-ir="simulador">Probar en el simulador</button></div></details>
-        <details class="ejercicio"><summary><span class="letra">C</span><span>Se hace V<sub>p</sub> igual a V<sub>n</sub> y R<sub>p</sub> igual a R<sub>n</sub> en el modelo de arco.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>Los dos semiciclos quedan simétricos y el 2.º armónico baja a entre 0.1 y 3.4 %: solo queda el que viene de la variación aleatoria. El 3.º sigue ahí, en 15.2 %, porque viene del recorte. Pruébalo cambiando <code>Vn</code> y <code>Rn</code> en la sección 3.</p></div></details>
+        <details class="ejercicio"><summary><span class="letra">C</span><span>Se hace V<sub>p</sub> igual a V<sub>n</sub> y R<sub>p</sub> igual a R<sub>n</sub> en el modelo de arco.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>Los dos semiciclos quedan simétricos y el 2.º armónico baja a entre 0.7 y 5.2 %: solo queda el que viene de la variación aleatoria. El 3.º sigue ahí, en 15.2 %, porque viene del recorte. Pruébalo cambiando <code>Vn</code> y <code>Rn</code> en la sección 3.</p></div></details>
         <details class="ejercicio"><summary><span class="letra">D</span><span>Se quita la variación aleatoria (dR = 0).</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>Todos los ciclos salen iguales: 17.78 A de fundamental, 17.0 % de 3.º y 4.6 % de 2.º en cada uno. Sin esa variación, el arco se parecería a una carga no lineal estable, que es justo lo que el detector de la sesión 14 no debe confundir.</p></div></details>
       </div>
     </section>
@@ -333,7 +333,7 @@ Con Rf equivalente = 725 Ω, la falla queda 3.3 veces abajo del arranque del 51N
         <div class="antetitulo" style="color:var(--naranja)">Para cerrar</div>
         <h2>Poca corriente, mucha información</h2>
         <p>Una falla de alta impedancia hace tan poca corriente que el 51N no la ve, y no se le puede bajar el arranque sin que dispare con la carga. Pero la corriente del arco tiene huellas: 3.er armónico, armónicos pares y una variación de ciclo a ciclo que la carga normal no tiene. En la sesión 14 armamos un detector con esas huellas.</p>
-        <div class="esencial"><span>El 51N cubre hasta 218 Ω</span><span>El arco del ejemplo: 725 Ω</span><span>3.er armónico: 17 %</span><span>El arco cambia en cada ciclo</span><span>Riesgo para personas</span></div>
+        <div class="esencial"><span>El 51N cubre hasta 218 Ω</span><span>El arco del ejemplo: 741 Ω</span><span>3.er armónico: 17 %</span><span>El arco cambia en cada ciclo</span><span>Riesgo para personas</span></div>
       </div>
       <nav class="vecinos" aria-label="Otras sesiones">
         <a href="../ia-claude/"><small>← Anterior · 12</small><b>IA para programar y revisar</b></a>
