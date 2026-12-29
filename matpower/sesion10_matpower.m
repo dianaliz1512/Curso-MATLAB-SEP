@@ -50,6 +50,9 @@ imprimirRamas(r9);
 if hayMP
     m9 = runpf(mpc9, mpopt);
     fprintf('Diferencia máxima de |V| contra runpf: %.1e pu\n', max(abs(m9.bus(:,8) - abs(r9.V))));
+    [loss, fchg, tchg] = get_losses(m9);              % pérdidas serie y carga capacitiva
+    fprintf('get_losses de MATPOWER: %.3f MW y %.3f Mvar de pérdidas, %.3f Mvar de las líneas\n', ...
+            sum(real(loss)), sum(imag(loss)), sum(fchg + tchg));
 end
 fprintf('\n');
 
@@ -177,6 +180,7 @@ function r = nrCurso(mpc)
     r.ok = max(abs(F)) < 1e-8;  r.it = it - 1;  r.V = V;  r.S = V .* conj(Y*V) * Sb + (mpc.bus(:,3) + 1j*mpc.bus(:,4));
     % Flujos por rama, en MVA, medidos en cada extremo
     nl = size(mpc.branch, 1);  r.Sde = zeros(nl,1);  r.Sa = zeros(nl,1);  r.carga = zeros(nl,1);
+    r.Sser = zeros(nl,1);  r.Qcap = zeros(nl,1);
     for k = 1:nl
         br = mpc.branch(k,:);  if br(11) == 0, continue, end
         i = br(1); j = br(2);  ys = 1/(br(3) + 1j*br(4));  bc = br(5);
@@ -184,6 +188,9 @@ function r = nrCurso(mpc)
         Iij = (V(i)/t - V(j))*ys/conj(t) + 1j*bc/2*V(i)/abs(t)^2;
         Iji = (V(j) - V(i)/t)*ys + 1j*bc/2*V(j);
         r.Sde(k) = V(i)*conj(Iij)*Sb;  r.Sa(k) = V(j)*conj(Iji)*Sb;
+        Is = (V(i)/t - V(j))*ys;                       % corriente por la impedancia serie
+        r.Sser(k) = abs(Is)^2/ys*Sb;                   % I²R + jI²X: pérdidas de la rama
+        r.Qcap(k) = bc/2*(abs(V(i)/t)^2 + abs(V(j))^2)*Sb;   % Mvar que genera la B de la línea
         if br(6) > 0, r.carga(k) = 100*max(abs([r.Sde(k) r.Sa(k)]))/br(6); end
     end
     r.perd = sum(r.Sde + r.Sa);  r.mpc = mpc;
@@ -204,7 +211,11 @@ function imprimirRamas(r)
         fprintf('  %d-%d   %9.2f    %9.2f     %5.1f %%   %7.3f\n', b(k,1), b(k,2), real(r.Sde(k)), ...
                 imag(r.Sde(k)), r.carga(k), real(r.Sde(k) + r.Sa(k)));
     end
-    fprintf('Pérdidas totales: %.3f MW y %.3f Mvar\n', real(r.perd), imag(r.perd));
+    fprintf('Pérdidas totales: %.3f MW y %.3f Mvar (I²R e I²X de las ramas)\n', ...
+            real(sum(r.Sser)), imag(sum(r.Sser)));
+    fprintf('Mvar que generan las líneas por su capacitancia: %.3f Mvar\n', sum(r.Qcap));
+    fprintf('Balance de Q en las ramas: %.3f - %.3f = %.3f Mvar\n', ...
+            imag(sum(r.Sser)), sum(r.Qcap), imag(r.perd));
 end
 
 function c = cargaRamas(s)

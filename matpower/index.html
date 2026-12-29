@@ -167,6 +167,7 @@ mpc.branch = [1 2 0.02   0.04    0   0 0 0  0  0  1 -360 360;
     r.ok = <span class="k">max</span>(<span class="k">abs</span>(F)) &lt; 1e-8;  r.it = it - 1;  r.V = V;  r.S = V .* <span class="k">conj</span>(Y*V) * Sb + (mpc.bus(:,3) + 1j*mpc.bus(:,4));
     <span class="c">% Flujos por rama, en MVA, medidos en cada extremo</span>
     nl = <span class="k">size</span>(mpc.branch, 1);  r.Sde = <span class="k">zeros</span>(nl,1);  r.Sa = <span class="k">zeros</span>(nl,1);  r.carga = <span class="k">zeros</span>(nl,1);
+    r.Sser = <span class="k">zeros</span>(nl,1);  r.Qcap = <span class="k">zeros</span>(nl,1);
     <span class="k">for</span> k = 1:nl
         br = mpc.branch(k,:);  <span class="k">if</span> br(11) == 0, <span class="k">continue</span>, <span class="k">end</span>
         i = br(1); j = br(2);  ys = 1/(br(3) + 1j*br(4));  bc = br(5);
@@ -174,12 +175,15 @@ mpc.branch = [1 2 0.02   0.04    0   0 0 0  0  0  1 -360 360;
         Iij = (V(i)/t - V(j))*ys/<span class="k">conj</span>(t) + 1j*bc/2*V(i)/<span class="k">abs</span>(t)^2;
         Iji = (V(j) - V(i)/t)*ys + 1j*bc/2*V(j);
         r.Sde(k) = V(i)*<span class="k">conj</span>(Iij)*Sb;  r.Sa(k) = V(j)*<span class="k">conj</span>(Iji)*Sb;
+        Is = (V(i)/t - V(j))*ys;                       <span class="c">% corriente por la impedancia serie</span>
+        r.Sser(k) = <span class="k">abs</span>(Is)^2/ys*Sb;                   <span class="c">% I²R + jI²X: pérdidas de la rama</span>
+        r.Qcap(k) = bc/2*(<span class="k">abs</span>(V(i)/t)^2 + <span class="k">abs</span>(V(j))^2)*Sb;   <span class="c">% Mvar que genera la B de la línea</span>
         <span class="k">if</span> br(6) &gt; 0, r.carga(k) = 100*<span class="k">max</span>(<span class="k">abs</span>([r.Sde(k) r.Sa(k)]))/br(6); <span class="k">end</span>
     <span class="k">end</span>
     r.perd = <span class="k">sum</span>(r.Sde + r.Sa);  r.mpc = mpc;
 <span class="k">end</span></code></pre></div>
         <div class="porque">
-          <div class="que"><b>Qué hace</b><p>Es el Newton-Raphson del módulo 07, ahora leyendo la estructura mpc. Además calcula el flujo de cada rama y su carga en porcentaje de rateA.</p></div>
+          <div class="que"><b>Qué hace</b><p>Es el Newton-Raphson del módulo 07, ahora leyendo la estructura mpc. Además calcula el flujo de cada rama, su carga en porcentaje de rateA y, por separado, sus pérdidas I²Z y los Mvar que genera su capacitancia.</p></div>
           <div class="sep"><b>Para qué en SEP</b><p>Así comparamos peras con peras: el mismo método, los mismos datos y la misma tolerancia. Si nuestro resultado y el de runpf coinciden, entendimos lo que hace la herramienta.</p></div>
           <div class="mat"><b>Por qué así en MATLAB</b><p>La Ybus sale de <code>armarYbus(mpc)</code>, que ahora incluye la B de las líneas y el tap. Los índices <code>pv</code> y <code>pq</code> salen con <code>find</code> sobre la columna de tipo, igual que en el módulo 07.</p></div>
         </div>
@@ -196,6 +200,9 @@ imprimirRamas(r9);
 <span class="k">if</span> hayMP
     m9 = <span class="k">runpf</span>(mpc9, mpopt);
     <span class="k">fprintf</span>('Diferencia máxima de |V| contra runpf: %.1e pu\n', <span class="k">max</span>(<span class="k">abs</span>(m9.bus(:,8) - <span class="k">abs</span>(r9.V))));
+    [loss, fchg, tchg] = <span class="k">get_losses</span>(m9);              <span class="c">% pérdidas serie y carga capacitiva</span>
+    <span class="k">fprintf</span>('get_losses de MATPOWER: %.3f MW y %.3f Mvar de pérdidas, %.3f Mvar de las líneas\n', ...
+            <span class="k">sum</span>(<span class="k">real</span>(loss)), <span class="k">sum</span>(<span class="k">imag</span>(loss)), <span class="k">sum</span>(fchg + tchg));
 <span class="k">end</span>
 <span class="k">fprintf</span>('\n');
 
@@ -282,17 +289,20 @@ NR del curso: 4 iteraciones
   8-2     -163.00         9.18      65.3 %     0.000
   8-9       86.62        -8.38      34.8 %     2.300
   9-4      -40.68       -38.69      22.5 %     0.258
-Pérdidas totales: 4.641 MW y -92.160 Mvar
+Pérdidas totales: 4.641 MW y 48.384 Mvar (I²R e I²X de las ramas)
+Mvar que generan las líneas por su capacitancia: 140.544 Mvar
+Balance de Q en las ramas: 48.384 - 140.544 = -92.160 Mvar
 
 Y(5,5) de case9 = 3.2242 -15.8409j pu (incluye la mitad de la B de las líneas 4-5 y 5-6)
 </code></pre></div>
         <div class="claves">
           <div class="clave"><b>3 <small>iteraciones</small></b><p>El sistema de 3 buses da lo mismo que el módulo 07: 0.9717 pu en la carga y 218.42 MW en el compensador. Pasar los datos al formato mpc no cambió nada.</p></div>
-          <div class="clave"><b>4.641 <small>MW</small></b><p>Pérdidas del IEEE 9 buses. Son las que reporta MATPOWER para case9, y la Q total sale negativa porque las líneas largas a 345 kV generan reactivos con su capacitancia.</p></div>
+          <div class="clave"><b>4.641 <small>MW</small></b><p>Pérdidas activas del IEEE 9 buses, las mismas que reporta MATPOWER para case9. Las reactivas son 48.38 Mvar de I²X en las ramas.</p></div>
           <div class="clave"><b>65.3 <small>%</small></b><p>Es la rama más cargada en el caso base: el transformador del generador 2, que entrega 163 MW.</p></div>
           <div class="clave"><b>0.9956 <small>pu</small></b><p>La tensión más baja está en el bus 9, que alimenta la carga más grande, 125 MW.</p></div>
         </div>
       </div>
+      <div class="nota"><b>Dos cosas distintas en la Q.</b> Las pérdidas reactivas son I²X: lo que consume la reactancia serie de cada rama, 48.38 Mvar, y es lo que reporta runpf como pérdidas. Aparte, la capacitancia de las líneas largas a 345 kV genera 140.54 Mvar. Si solo sumas los flujos de los dos extremos de cada rama te queda el balance, 48.38 − 140.54 = −92.16 Mvar, que no es una pérdida: dice que las líneas, en conjunto, entregan reactivos a la red. <code>get_losses</code> de MATPOWER da los dos valores por separado.</div>
       <div id="n1" style="margin-top:34px">
         <h3>Contingencias N-1</h3>
         <p>Sin ninguna línea fuera, todas las tensiones están arriba de 0.95 pu. Al sacar cada rama esto es lo que queda:</p>
@@ -371,6 +381,7 @@ Y(5,5) de case9 = 3.2242 -15.8409j pu (incluye la mitad de la B de las líneas 4
           <div class="g"><dt>runpf(mpc, mpopt)</dt><dd>Resuelve el flujo de carga. <i>En SEP:</i> tensiones, flujos y pérdidas de todo el caso.</dd></div>
           <div class="g"><dt>loadcase('case9')</dt><dd>Carga un caso de prueba de MATPOWER. <i>En SEP:</i> el IEEE 9 buses sin capturar datos.</dd></div>
           <div class="g"><dt>makeYbus</dt><dd>Arma la Ybus como matriz dispersa. <i>En SEP:</i> comparar contra nuestra armarYbus.</dd></div>
+          <div class="g"><dt>[loss, fchg, tchg] = get_losses(res)</dt><dd>Pérdidas I²Z de cada rama y Mvar de su capacitancia en cada extremo. <i>En SEP:</i> separar las pérdidas reales de lo que generan las líneas.</dd></div>
           <div class="g"><dt>full(A)</dt><dd>Convierte una matriz dispersa en completa. <i>En SEP:</i> poder restar la Ybus de MATPOWER contra la nuestra.</dd></div>
           <div class="g"><dt>c.branch(k, 11) = 0</dt><dd>Cambia un solo elemento de una tabla. <i>En SEP:</i> sacar de servicio la rama k.</dd></div>
           <div class="g"><dt>continue</dt><dd>Salta a la siguiente vuelta del for. <i>En SEP:</i> brincar una contingencia que deja una isla.</dd></div>
