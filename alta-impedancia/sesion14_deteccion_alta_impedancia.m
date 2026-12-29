@@ -1,18 +1,15 @@
 %% =========================================================================
-%  SESIÓN 14 · FALLAS DE ALTA IMPEDANCIA: UN DETECTOR POR 3.ER ARMÓNICO
+%  SESIÓN 14 · DETECTOR DE FALLA DE ALTA IMPEDANCIA POR 3.ER ARMÓNICO
 %  Curso MATLAB para Sistemas Eléctricos de Potencia | EPSOL
 %
-%  1. Arma 10 s de 3I0 en la subestación: desbalance normal de la carga,
-%     su 3.er armónico y, desde t = 2 s, una falla de alta impedancia que
-%     se apaga y se vuelve a encender (modelo de dos diodos de la sesión 13)
-%  2. Mide cada ciclo la fundamental y el 3.er armónico (DFT, módulo 08)
-%  3. Detector: cambio del 3.er armónico contra su valor de referencia
-%     (energía) + que ese cambio varíe de ciclo a ciclo (aleatoriedad)
-%  4. Prueba de seguridad: un rectificador grande que entra en t = 2 s
-%  5. Guarda la falla en COMTRADE (IEEE C37.111-1999) para la maleta
-%
-%  Los umbrales son didácticos. Los relevadores comerciales tienen
-%  algoritmos propios y se ajustan con la guía de su fabricante.
+%  Criterio de energía (cambio vectorial de I3 contra su referencia) y de
+%  aleatoriedad (variación de ese cambio entre ciclos), con conteo en 1 s.
+%  Entrada: 3I0 de 10 s en 23 kV, 64 muestras/ciclo; falla de alta
+%           impedancia (dos diodos, sesión 13) y rectificador de 6 pulsos,
+%           ambos desde t = 2 s
+%  Salida:  tiempos de alarma por criterio, figura y COMTRADE aat_23kV
+%           (IEEE C37.111-1999)
+%  Nota:    umbrales de ejemplo, no de un fabricante.
 % =========================================================================
 clc; clear; close all;
 

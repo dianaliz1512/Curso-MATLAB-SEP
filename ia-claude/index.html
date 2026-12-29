@@ -169,7 +169,7 @@ Iref  = 12.84;                    <span class="c">% kA, resultado del módulo 03
       <div class="panel-cod" role="tabpanel" id="p3" aria-labelledby="b3" hidden>
         <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Las dos versiones de la IA</span></div>
 <pre><code><span class="k">function</span> Y = ybusIA(ramas, n)
-<span class="c">% Así la entregó la IA: se ve bien, pero suma la impedancia z y no la admitancia 1/z</span>
+<span class="c">% Versión de la IA: suma la impedancia z en lugar de la admitancia 1/z</span>
     Y = <span class="k">zeros</span>(n);
     <span class="k">for</span> r = 1:<span class="k">size</span>(ramas, 1)
         i = <span class="k">real</span>(ramas(r,1));  j = <span class="k">real</span>(ramas(r,2));  y = ramas(r,3);   <span class="c">% &lt;-- error</span>
@@ -181,13 +181,13 @@ Iref  = 12.84;                    <span class="c">% kA, resultado del módulo 03
 <span class="k">end</span>
 
 <span class="k">function</span> I = fallaIA(zred, zT)
-<span class="c">% Versión 1 de la IA: solo la red y el transformador. Olvidó a los motores.</span>
+<span class="c">% Versión 1 de la IA: red y transformador, sin aporte de los motores</span>
     Ib = 100/(<span class="k">sqrt</span>(3)*0.48);
     I  = <span class="k">abs</span>(1/(zred + zT))*Ib;
 <span class="k">end</span>
 
 <span class="k">function</span> I = fallaIA_kV(ramas)
-<span class="c">% Versión 2 de la IA: la red completa, pero la corriente base con 23 kV</span>
+<span class="c">% Versión 2 de la IA: red completa, corriente base calculada en 23 kV</span>
     Y  = <span class="k">zeros</span>(4);
     <span class="k">for</span> r = 1:<span class="k">size</span>(ramas,1)
         i = <span class="k">real</span>(ramas(r,1)); j = <span class="k">real</span>(ramas(r,2)); y = 1/ramas(r,3);

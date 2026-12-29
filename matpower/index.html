@@ -99,7 +99,7 @@
       </div>
 
       <div class="panel-cod" role="tabpanel" id="p1" aria-labelledby="b1">
-        <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 1. ¿TENEMOS MATPOWER?</span></div>
+        <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 1. VERIFICAR MATPOWER</span></div>
 <pre><code>hayMP = <span class="k">exist</span>('runpf', 'file') == 2;
 <span class="k">if</span> hayMP
     mpopt = <span class="k">mpoption</span>('pf.alg', 'NR', 'pf.tol', 1e-8, 'verbose', 0, 'out.all', 0);

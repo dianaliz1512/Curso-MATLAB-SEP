@@ -1,21 +1,17 @@
 %% =========================================================================
-%  SESIÓN 10 · MATPOWER: FLUJOS DE CARGA CON UNA HERRAMIENTA DE REFERENCIA
+%  SESIÓN 10 · FLUJOS DE CARGA CON MATPOWER
 %  Curso MATLAB para Sistemas Eléctricos de Potencia | EPSOL
 %
-%  1. Revisa si MATPOWER está instalado (si no, usa el Newton-Raphson del curso)
-%  2. Pasa el sistema de 3 buses del módulo 07 al formato de MATPOWER (mpc)
-%  3. Resuelve el 3 buses y lo compara contra el NR programado a mano
-%  4. Resuelve el IEEE 9 buses (case9) e imprime tensiones, flujos y pérdidas
-%  5. Compara makeYbus contra la función armarYbus del curso
-%  6. Contingencias N-1: saca cada línea con un for y revisa tensiones y carga
-%
-%  MATPOWER es gratuito: https://matpower.org  (se descomprime y se corre
-%  install_matpower una sola vez). Sin MATPOWER el script corre completo con
-%  el NR del curso y los datos de case9 escritos aquí mismo.
+%  runpf contra el Newton-Raphson del curso en el sistema de 3 buses
+%  (módulo 07) y en el IEEE 9 buses (case9); makeYbus contra armarYbus;
+%  contingencias N-1 por línea en case9.
+%  Requiere: MATPOWER (https://matpower.org; install_matpower una vez).
+%            Sin MATPOWER corre con el NR del curso y los datos de case9
+%            que vienen al final del archivo.
 % =========================================================================
 clc; clear; close all;
 
-%% 1. ¿TENEMOS MATPOWER?
+%% 1. VERIFICAR MATPOWER
 hayMP = exist('runpf', 'file') == 2;
 if hayMP
     mpopt = mpoption('pf.alg', 'NR', 'pf.tol', 1e-8, 'verbose', 0, 'out.all', 0);

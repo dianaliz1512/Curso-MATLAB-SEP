@@ -1,19 +1,15 @@
 %% =========================================================================
-%  SESIÓN 16 · MEMORIA DE CÁLCULO: SUBESTACIÓN DE 115 kV EN PUEBLA
+%  SESIÓN 16 · MEMORIA DE CÁLCULO DE AISLAMIENTO, SUBESTACIÓN 115 kV
 %  Curso MATLAB para Sistemas Eléctricos de Potencia | EPSOL
 %
-%  1. Datos y apartarrayos de ejemplo
-%  2. Ondas viajeras: tensión en el transformador según la distancia al
-%     apartarrayos (método de Bergeron, el mismo que usan EMTP y RSCAD)
-%  3. Pasos de la CFE L0000-06 (octubre 2019, que sigue a la IEC 60071):
-%     sobretensiones representativas -> Ucw -> Urw -> valores normalizados
-%  4. Márgenes de protección y distancia máxima apartarrayos–transformador
-%
-%  El apartarrayos es un EJEMPLO, no de catálogo: usa la ficha del que se
-%  vaya a comprar. Los factores son los de la CFE L0000-06, edición de
-%  octubre de 2019 (en vigor desde el 30 de diciembre de 2019); cada uno
-%  lleva el inciso o la tabla de donde sale. Los factores de conversión de
-%  la maniobra (sección 3.4) no vienen en la L0000-06: son de la IEC 60071-2.
+%  Subestación de 115 kV a 2135 msnm (Puebla). Onda viajera de rayo hacia
+%  el transformador (Bergeron), sobretensiones representativas, Ucw, Urw,
+%  niveles normalizados, márgenes de protección y distancia máxima
+%  apartarrayos–transformador.
+%  Ref.:  CFE L0000-06, oct. 2019 (en vigor desde el 30/12/2019); cada
+%         factor lleva su inciso o tabla. Conversión de maniobra (3.4):
+%         IEC 60071-2.
+%  Nota:  apartarrayos de ejemplo, no de catálogo; usar la ficha del equipo.
 % =========================================================================
 clc; clear; close all;
 

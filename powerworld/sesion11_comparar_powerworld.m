@@ -1,18 +1,14 @@
 %% =========================================================================
-%  SESIÓN 11 · POWERWORLD: VALORES DE REFERENCIA Y COMPARACIÓN EN MATLAB
+%  SESIÓN 11 · COMPARACIÓN CONTRA POWERWORLD
 %  Curso MATLAB para Sistemas Eléctricos de Potencia | EPSOL
 %
-%  PowerWorld Simulator corre en Windows. Este script hace la otra mitad:
-%  1. Calcula en MATLAB el flujo de carga del IEEE 9 buses (los mismos datos
-%     que se capturan en PowerWorld) y la falla trifásica en cada bus
-%  2. Calcula la falla monofásica en el bus 5 con componentes simétricas
-%  3. Si existe el archivo powerworld_buses.csv (exportado desde PowerWorld),
-%     lo lee y compara bus por bus
-%
-%  Supuestos de las fallas: X" de los generadores en la base de 100 MVA
-%  (G1 0.0608, G2 0.1198, G3 0.1813), X2 = X1, transformadores elevadores
-%  Δ–Yg (aterrizados del lado de 345 kV), líneas con Z0 = 3·Z1, cargas como
-%  impedancia constante y tensiones de prefalla del flujo de carga.
+%  Flujo de carga del IEEE 9 buses, falla trifásica en cada bus (Zbus) y
+%  falla monofásica en el bus 5 (componentes simétricas). Si existe
+%  powerworld_buses.csv (exportado de PowerWorld), compara |V| y ángulo
+%  bus por bus.
+%  Supuestos: X" de generadores en base 100 MVA (G1 0.0608, G2 0.1198,
+%  G3 0.1813), X2 = X1, transformadores Δ–Yg aterrizados en 345 kV,
+%  Z0 = 3·Z1 en líneas, cargas a impedancia constante, prefalla del flujo.
 % =========================================================================
 clc; clear; close all;
 

@@ -1,24 +1,19 @@
 %% =========================================================================
-%  SESIÓN 14 (b) · LA IDEA DE ARC SENSE: SUMA DE CORRIENTE DIFERENCIA (SDI)
+%  SESIÓN 14b · DETECCIÓN DE FALLA DE ALTA IMPEDANCIA POR SDI
 %  Curso MATLAB para Sistemas Eléctricos de Potencia | EPSOL
 %
-%  Ejemplo sencillo, en el estilo del folleto de SEL "Arc Sense Technology
-%  (AST), High-Impedance Fault Detection" (PF00160, 2022):
-%  1. Usa las mismas señales de la sesión 14, pero con 32 muestras por ciclo
-%  2. Corriente diferencia: cada muestra menos la del ciclo anterior
-%  3. SDI: suma de esas diferencias (en valor absoluto) en los últimos 2 ciclos
-%  4. Referencia con un promedio IIR que no deja que un pico lo jale
-%  5. Margen que se aprende de la carga normal, conteo y alarma
-%
-%  rng(11) da otra secuencia en Octave que en MATLAB: la alarma de la falla
-%  sale cerca de 2.2 s en los dos (2.23 s en MATLAB, 2.18 s en Octave).
-%
-%  No es el algoritmo de SEL: los pasos siguen la idea del folleto, pero los
-%  números (margen, filtro, conteos) son didácticos y los elegimos nosotros.
+%  SDI (suma de corriente diferencia) ciclo a ciclo, referencia IIR con
+%  limitador, margen aprendido de la carga y alarma por conteo en 1 s.
+%  Entrada: 3I0 de la sesión 14 a 32 muestras/ciclo (falla y rectificador)
+%  Salida:  SDI, referencia, margen y tiempo de alarma por caso; figura
+%  Ref.:    SEL, Arc Sense Technology (AST), folleto PF00160, 2022
+%  Nota:    margen, filtro y conteo con valores de ejemplo, no de SEL.
+%           rng(11) da otra secuencia en MATLAB que en Octave; alarma de
+%           la falla: 2.23 s en MATLAB, 2.18 s en Octave.
 % =========================================================================
 clc; clear; close all;
 
-%% 1. SEÑALES (las de la sesión 14, a 32 muestras por ciclo)
+%% 1. SEÑALES (sesión 14, N = 32)
 f = 60;  w = 2*pi*f;  N = 32;  fs = N*f;  Ts = 1/fs;
 T = 10;  t = (0:round(T*fs)-1)*Ts;  nc = numel(t)/N;
 Vf = 23e3/sqrt(3);  v = sqrt(2)*Vf*sin(w*t);
@@ -64,26 +59,26 @@ titulos = {'Falla: SDI y referencia + margen', 'Rectificador: SDI y referencia +
 for c = 1:numel(nombres)
     r = res.(nombres{c});
     subplot(2,1,c); plot(tc, r.sdi, tc, r.ref + r.margen, 'r--');
-    ylim([0, 1.15*max([r.sdi, r.ref + r.margen])]);   % que se vea el pico completo
+    ylim([0, 1.15*max([r.sdi, r.ref + r.margen])]);   % escala con el pico completo
     ylabel('SDI (A)'); title(titulos{c}); grid on;
 end
 xlabel('t (s)');
 
 %% ======================= FUNCIONES LOCALES ==============================
 function r = sdiArcSense(x, N, p)
-% SDI ciclo a ciclo, referencia IIR con límite, margen aprendido y conteo
+% SDI por ciclo, referencia IIR, margen y conteo
     di  = [zeros(1,N), x(N+1:end) - x(1:end-N)];   % corriente diferencia
     nc  = floor(numel(x)/N);
     sdi = zeros(1,nc);
     for k = 3:nc                                     % 2 ciclos = 2N muestras
         sdi(k) = sum(abs(di((k-2)*N + 1 : k*N)));
     end
-    sdi = sdi / N;                                   % en A por muestra, más fácil de leer
-    % Margen: se aprende de la carga normal (ciclos 3 a p.aprende)
+    sdi = sdi / N;                                   % normalizado por muestra, en A
+    % Margen con el SDI de carga normal (ciclos 3 a p.aprende)
     base = sdi(3:p.aprende);
     r.sdiNormal = mean(base);
     r.margen = max(p.margMin, p.kMargen*std(base));
-    % Referencia IIR: sigue despacio al SDI, pero un pico no la jala
+    % Referencia IIR con limitador de entrada
     ref = zeros(1,nc);  ref(1:p.aprende) = r.sdiNormal;
     for k = p.aprende+1:nc
         entrada = min(sdi(k), ref(k-1) + p.limite);  % limita lo que entra al promedio

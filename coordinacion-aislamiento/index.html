@@ -144,9 +144,9 @@
 
       <div class="panel-cod" role="tabpanel" id="p1" aria-labelledby="b1">
         <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 1. ONDAS NORMALIZADAS</span></div>
-<pre><code><span class="c">%  v(t) = A·(e^(-a·t) - e^(-b·t)). Buscamos a y b para que el frente y la</span>
-<span class="c">%  cola den los tiempos de la norma. fzero halla los cruces y fminsearch</span>
-<span class="c">%  ajusta a y b (las dos vienen en MATLAB base).</span>
+<pre><code><span class="c">%  v(t) = A·(e^(-a·t) - e^(-b·t)). a y b se ajustan para que frente y</span>
+<span class="c">%  cola den los tiempos normalizados: fzero para los cruces, fminsearch</span>
+<span class="c">%  para el ajuste (ambas en MATLAB base).</span>
 ondas = <span class="k">struct</span>('nombre', {'Rayo 1.2/50 µs', 'Maniobra 250/2500 µs'}, ...
                'T1', {1.2e-6, 250e-6}, 'T2', {50e-6, 2500e-6});
 <span class="k">for</span> k = 1:2
@@ -157,7 +157,7 @@ ondas = <span class="k">struct</span>('nombre', {'Rayo 1.2/50 µs', 'Maniobra 25
         tiempos = @(ab) tiemposManiobra(ab(1), ab(2));
     <span class="k">end</span>
     error_ = @(x) <span class="k">sum</span>((<span class="k">log</span>(tiempos(<span class="k">sort</span>(<span class="k">exp</span>(x)))./[o.T1 o.T2])).^2);
-    x0 = <span class="k">log</span>([0.7/o.T2, 2.5/o.T1]);                     <span class="c">% arranque razonable</span>
+    x0 = <span class="k">log</span>([0.7/o.T2, 2.5/o.T1]);                     <span class="c">% valores iniciales</span>
     x = <span class="k">fminsearch</span>(error_, x0, <span class="k">optimset</span>('TolX', 1e-10, 'TolFun', 1e-14, 'MaxFunEvals', 4000));
     ab = <span class="k">sort</span>(<span class="k">exp</span>(x));  tt = tiempos(ab);               <span class="c">% a es la constante lenta</span>
     A = 1/picoDobleExp(ab(1), ab(2));                    <span class="c">% para que la cresta valga 1</span>
@@ -217,8 +217,8 @@ r0 = [0 1 2];  x0 = <span class="k">linspace</span>(0.5, 8, 80);  K = <span clas
 
       <div class="panel-cod" role="tabpanel" id="p3" aria-labelledby="b3" hidden>
         <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>%% 3. CORRECCIÓN POR ALTITUD</span></div>
-<pre><code><span class="c">%  Ka = e^(m·H/8150) (L0000-06, 4.4.2). El aire de arriba aísla menos,</span>
-<span class="c">%  así que el aislamiento externo se pide más alto. m = 1 para rayo y</span>
+<pre><code><span class="c">%  Ka = e^(m·H/8150) (L0000-06, 4.4.2). Con la altitud baja la rigidez</span>
+<span class="c">%  del aire y el aislamiento externo se pide más alto. m = 1 para rayo y</span>
 <span class="c">%  para 60 Hz (4.4.3 y 4.4.5); para maniobra, m sale de la figura 6</span>
 <span class="c">%  (4.4.4). El interno (aceite, papel, SF6) no se corrige (4.5).</span>
 ciudades = {'Veracruz', 10; 'Monterrey', 540; 'Guadalajara', 1566; ...

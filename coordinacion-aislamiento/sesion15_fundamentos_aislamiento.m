@@ -1,22 +1,19 @@
 %% =========================================================================
-%  SESIÓN 15 · COORDINACIÓN DE AISLAMIENTO: LAS PIEZAS DEL CÁLCULO
+%  SESIÓN 15 · COORDINACIÓN DE AISLAMIENTO: CÁLCULOS BASE
 %  Curso MATLAB para Sistemas Eléctricos de Potencia | EPSOL
 %
-%  1. Ondas normalizadas 1.2/50 µs y 250/2500 µs como doble exponencial
-%  2. Factor de falla a tierra k a partir de Z0/Z1 (secuencias, módulo 04)
-%  3. Corrección por altitud: Puebla contra otras ciudades
-%  4. Distancia de fuga por nivel de contaminación
-%
-%  Referencias: procedimiento CFE L0000-06, edición de octubre de 2019
-%  (sigue el método de la IEC 60071-1/-2). La altitud sale del inciso 4.4.2
-%  y la distancia de fuga de las tablas 7 y 8 de esa edición.
+%  Ondas 1.2/50 µs y 250/2500 µs como doble exponencial, factor de falla a
+%  tierra k en función de Z0/Z1, corrección por altitud Ka y distancia de
+%  fuga por nivel de contaminación.
+%  Ref.: CFE L0000-06, oct. 2019 (método IEC 60071-1/-2); altitud 4.4.2,
+%        distancia de fuga tablas 7 y 8.
 % =========================================================================
 clc; clear; close all;
 
 %% 1. ONDAS NORMALIZADAS
-%  v(t) = A·(e^(-a·t) - e^(-b·t)). Buscamos a y b para que el frente y la
-%  cola den los tiempos de la norma. fzero halla los cruces y fminsearch
-%  ajusta a y b (las dos vienen en MATLAB base).
+%  v(t) = A·(e^(-a·t) - e^(-b·t)). a y b se ajustan para que frente y
+%  cola den los tiempos normalizados: fzero para los cruces, fminsearch
+%  para el ajuste (ambas en MATLAB base).
 ondas = struct('nombre', {'Rayo 1.2/50 µs', 'Maniobra 250/2500 µs'}, ...
                'T1', {1.2e-6, 250e-6}, 'T2', {50e-6, 2500e-6});
 for k = 1:2
@@ -27,7 +24,7 @@ for k = 1:2
         tiempos = @(ab) tiemposManiobra(ab(1), ab(2));
     end
     error_ = @(x) sum((log(tiempos(sort(exp(x)))./[o.T1 o.T2])).^2);
-    x0 = log([0.7/o.T2, 2.5/o.T1]);                     % arranque razonable
+    x0 = log([0.7/o.T2, 2.5/o.T1]);                     % valores iniciales
     x = fminsearch(error_, x0, optimset('TolX', 1e-10, 'TolFun', 1e-14, 'MaxFunEvals', 4000));
     ab = sort(exp(x));  tt = tiempos(ab);               % a es la constante lenta
     A = 1/picoDobleExp(ab(1), ab(2));                    % para que la cresta valga 1
@@ -60,8 +57,8 @@ figure('Name', 'Factor k', 'Color', 'w'); plot(x0, K); yline(1.4, 'r--');
 xlabel('X_0/X_1'); ylabel('k'); legend('R_0/X_1 = 0', 'R_0/X_1 = 1', 'R_0/X_1 = 2', 'k = 1.4'); grid on;
 
 %% 3. CORRECCIÓN POR ALTITUD
-%  Ka = e^(m·H/8150) (L0000-06, 4.4.2). El aire de arriba aísla menos,
-%  así que el aislamiento externo se pide más alto. m = 1 para rayo y
+%  Ka = e^(m·H/8150) (L0000-06, 4.4.2). Con la altitud baja la rigidez
+%  del aire y el aislamiento externo se pide más alto. m = 1 para rayo y
 %  para 60 Hz (4.4.3 y 4.4.5); para maniobra, m sale de la figura 6
 %  (4.4.4). El interno (aceite, papel, SF6) no se corrige (4.5).
 ciudades = {'Veracruz', 10; 'Monterrey', 540; 'Guadalajara', 1566; ...

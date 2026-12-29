@@ -1,17 +1,14 @@
 %% =========================================================================
-%  SESIÓN 13 · FALLAS DE ALTA IMPEDANCIA: POR QUÉ EL 51N NO LAS VE
+%  SESIÓN 13 · FALLA DE ALTA IMPEDANCIA Y ALCANCE DEL 51N
 %  Curso MATLAB para Sistemas Eléctricos de Potencia | EPSOL
 %
-%  1. Alimentador de 23 kV que sale del bus de 23 kV del curso (red de 1000 MVA)
-%  2. Barrido de la resistencia de falla Rf con componentes simétricas
-%     (módulo 04) y el límite donde el 51N del alimentador deja de arrancar
-%  3. Modelo de arco de dos diodos: la corriente de un conductor caído
-%     sobre tierra seca, con asimetría y variación de ciclo a ciclo
-%  4. Contenido armónico de cada ciclo (DFT, como en el módulo 08):
-%     fundamental, 3.er armónico y su ángulo contra la tensión
-%
-%  Datos del alimentador: valores típicos de un ACSR 336 en estructura de
-%  distribución. Para un estudio real se usan los del circuito.
+%  Barrido de Rf en falla monofásica (componentes simétricas, módulo 04)
+%  contra el arranque del 51N; arco con modelo de dos diodos (Emanuel et
+%  al., 1990); DFT por ciclo de los armónicos 1, 2, 3 y 5 y ángulo de I3
+%  contra la tensión.
+%  Sistema: alimentador de 23 kV, 10 km, ACSR 336 (valores típicos), red de
+%           1000 MVA en el bus de 23 kV. Para un estudio real, datos del
+%           circuito.
 % =========================================================================
 clc; clear; close all;
 

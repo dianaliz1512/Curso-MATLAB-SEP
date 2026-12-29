@@ -1,18 +1,12 @@
 %% =========================================================================
-%  SESIÓN 12 · IA CON CLAUDE: REVISAR LO QUE ENTREGA ANTES DE USARLO
+%  SESIÓN 12 · REVISIÓN DE CÓDIGO GENERADO CON IA
 %  Curso MATLAB para Sistemas Eléctricos de Potencia | EPSOL
 %
-%  Un asistente de IA escribe código rápido, pero puede equivocarse con
-%  seguridad. Este script muestra cómo revisar su trabajo con lo que ya
-%  sabemos hacer en el curso:
-%  1. Pruebas de propiedades a una Ybus (simetría y suma de renglones)
-%  2. Un script de falla trifásica "como lo entregó la IA", con dos errores
-%     típicos, comparado contra la referencia del módulo 03 (12.84 kA)
-%  3. Una función verificar() para dejar las pruebas dentro del script
-%
-%  Regla del curso: a la IA no se le suben datos de CENACE ni de clientes.
-%  Se le da un sistema de ejemplo (como este) y luego se aplica el código
-%  ya revisado a los datos reales en tu computadora.
+%  Pruebas de propiedades a la Ybus (simetría y suma de renglones) y dos
+%  versiones con error de una falla trifásica contra la referencia del
+%  módulo 03 (12.84 kA). verificar() deja la comparación en el script.
+%  Regla: no se cargan datos de CENACE ni de clientes en la IA. Se trabaja
+%  con un sistema de ejemplo y el código revisado se corre en local.
 % =========================================================================
 clc; clear; close all;
 
@@ -24,7 +18,7 @@ ramas = [1 0 zred; 1 2 zT; 2 3 zcab; 2 4 zcab; 3 0 zmot; 4 0 zmot];
 Iref  = 12.84;                    % kA, resultado del módulo 03
 
 %% 2. PRUEBAS DE PROPIEDADES A LA YBUS
-% No hace falta saber cómo la armó la IA: una Ybus bien hecha cumple esto.
+% Propiedades de cualquier Ybus correcta, sin importar cómo se armó
 Yok  = armarYbus(ramas, 4);       % la función del curso
 Ymal = ybusIA(ramas, 4);          % la versión con el error
 fprintf('=== Pruebas a la Ybus ===\n');
@@ -55,7 +49,7 @@ function Y = armarYbus(ramas, n)
 end
 
 function Y = ybusIA(ramas, n)
-% Así la entregó la IA: se ve bien, pero suma la impedancia z y no la admitancia 1/z
+% Versión de la IA: suma la impedancia z en lugar de la admitancia 1/z
     Y = zeros(n);
     for r = 1:size(ramas, 1)
         i = real(ramas(r,1));  j = real(ramas(r,2));  y = ramas(r,3);   % <-- error
@@ -83,13 +77,13 @@ function pruebasYbus(Y, ramas, nombre)
 end
 
 function I = fallaIA(zred, zT)
-% Versión 1 de la IA: solo la red y el transformador. Olvidó a los motores.
+% Versión 1 de la IA: red y transformador, sin aporte de los motores
     Ib = 100/(sqrt(3)*0.48);
     I  = abs(1/(zred + zT))*Ib;
 end
 
 function I = fallaIA_kV(ramas)
-% Versión 2 de la IA: la red completa, pero la corriente base con 23 kV
+% Versión 2 de la IA: red completa, corriente base calculada en 23 kV
     Y  = zeros(4);
     for r = 1:size(ramas,1)
         i = real(ramas(r,1)); j = real(ramas(r,2)); y = 1/ramas(r,3);

@@ -120,11 +120,11 @@ sdi = <span class="k">zeros</span>(1,nc);
     sdi(k) = <span class="k">sum</span>(<span class="k">abs</span>(di((k-2)*N + 1 : k*N)));
 <span class="k">end</span>
 sdi = sdi / N;
-<span class="c">% Margen: se aprende de la carga normal (ciclos 3 a p.aprende)</span>
+<span class="c">% Margen con el SDI de carga normal (ciclos 3 a p.aprende)</span>
 base = sdi(3:p.aprende);
 r.sdiNormal = <span class="k">mean</span>(base);
 r.margen = <span class="k">max</span>(p.margMin, p.kMargen*<span class="k">std</span>(base));
-<span class="c">% Referencia IIR: sigue despacio al SDI, pero un pico no la jala</span>
+<span class="c">% Referencia IIR con limitador de entrada</span>
 ref = <span class="k">zeros</span>(1,nc);  ref(1:p.aprende) = r.sdiNormal;
 <span class="k">for</span> k = p.aprende+1:nc
     entrada = <span class="k">min</span>(sdi(k), ref(k-1) + p.limite);  <span class="c">% limita lo que entra al promedio</span>
