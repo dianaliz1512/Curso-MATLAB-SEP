@@ -248,3 +248,14 @@ code.cmd:hover::after, code.cmd:focus::after { opacity: 1; transform: translate(
 .cuenta { font: 800 clamp(44px, 6vw, 68px)/1 var(--display); letter-spacing: -.04em; color: #fff; }
 .cuenta small { font: 600 16px var(--mono); color: #9DB3CC; margin-left: 6px; letter-spacing: 0; }
 .nota-sim { font-size: 13.5px; color: #9DB3CC; margin-top: 10px; }
+
+/* Fórmulas con KaTeX (sesiones 10 a 16) */
+.formula.tex { font: 400 17px/1.5 var(--texto); color: var(--tinta); padding: 14px 22px 16px; }
+.formula.tex .katex-display { margin: 4px 0; overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+.formula.tex .katex { font-size: 1.22em; color: var(--tinta); }
+.formula.tex .katex .tag { color: var(--gris); font-size: .82em; }
+.formula.tex small { border-top: 1px solid #E3E8EE; padding-top: 8px; margin-top: 8px; }
+.formula small .katex { font-size: 1.05em; color: var(--tinta); }
+.metodo .formula.tex { padding: 8px 14px; }
+.metodo .formula.tex .katex { font-size: 1.08em; }
+p .katex, li .katex { font-size: 1.05em; }
