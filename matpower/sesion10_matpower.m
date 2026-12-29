@@ -73,8 +73,12 @@ for k = 1:nl
         fprintf(' %d-%d    sí       (un generador queda aislado: no se resuelve)\n', de, a);
         continue
     end
-    if hayMP, s = runpf(c, mpopt); V = s.bus(:,8); carga = cargaRamas(s);
-    else,     s = nrCurso(c);      V = abs(s.V);   carga = s.carga;
+    if hayMP, s = runpf(c, mpopt); V = s.bus(:,8); carga = cargaRamas(s); ok = s.success;
+    else,     s = nrCurso(c);      V = abs(s.V);   carga = s.carga;      ok = s.ok;
+    end
+    if ~ok
+        fprintf(' %d-%d    no       (el flujo no converge: revisar el caso)\n', de, a);
+        continue
     end
     [vmin, bmin] = min(V);  [cmax, rmax] = max(carga);
     aviso = '';
@@ -113,9 +117,10 @@ mpc.bus = [1 3   0  0 0 0 1 1 0 345 1 1.1 0.9;
            7 1 100 35 0 0 1 1 0 345 1 1.1 0.9;
            8 1   0  0 0 0 1 1 0 345 1 1.1 0.9;
            9 1 125 50 0 0 1 1 0 345 1 1.1 0.9];
-mpc.gen = [1   0 0 300 -300 1 100 1 250 10;
-           2 163 0 300 -300 1 100 1 300 10;
-           3  85 0 300 -300 1 100 1 270 10];
+%           bus  Pg     Qg    Qmax  Qmin   Vg    mBase st Pmax Pmin
+mpc.gen = [1   72.3  27.03  300  -300  1.04   100  1  250  10;
+           2  163     6.54  300  -300  1.025  100  1  300  10;
+           3   85   -10.95  300  -300  1.025  100  1  270  10];
 mpc.branch = [1 4 0      0.0576 0     250 250 250 0 0 1 -360 360;
               4 5 0.017  0.092  0.158 250 250 250 0 0 1 -360 360;
               5 6 0.039  0.17   0.358 150 150 150 0 0 1 -360 360;
@@ -169,7 +174,7 @@ function r = nrCurso(mpc)
         m(pq)    = m(pq)    + dx(numel(pvpq)+1:end);
         V = m .* exp(1j*th);
     end
-    r.it = it - 1;  r.V = V;  r.S = V .* conj(Y*V) * Sb + (mpc.bus(:,3) + 1j*mpc.bus(:,4));
+    r.ok = max(abs(F)) < 1e-8;  r.it = it - 1;  r.V = V;  r.S = V .* conj(Y*V) * Sb + (mpc.bus(:,3) + 1j*mpc.bus(:,4));
     % Flujos por rama, en MVA, medidos en cada extremo
     nl = size(mpc.branch, 1);  r.Sde = zeros(nl,1);  r.Sa = zeros(nl,1);  r.carga = zeros(nl,1);
     for k = 1:nl

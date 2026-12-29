@@ -164,7 +164,7 @@ mpc.branch = [1 2 0.02   0.04    0   0 0 0  0  0  1 -360 360;
         m(pq)    = m(pq)    + dx(<span class="k">numel</span>(pvpq)+1:<span class="k">end</span>);
         V = m .* <span class="k">exp</span>(1j*th);
     <span class="k">end</span>
-    r.it = it - 1;  r.V = V;  r.S = V .* <span class="k">conj</span>(Y*V) * Sb + (mpc.bus(:,3) + 1j*mpc.bus(:,4));
+    r.ok = <span class="k">max</span>(<span class="k">abs</span>(F)) &lt; 1e-8;  r.it = it - 1;  r.V = V;  r.S = V .* <span class="k">conj</span>(Y*V) * Sb + (mpc.bus(:,3) + 1j*mpc.bus(:,4));
     <span class="c">% Flujos por rama, en MVA, medidos en cada extremo</span>
     nl = <span class="k">size</span>(mpc.branch, 1);  r.Sde = <span class="k">zeros</span>(nl,1);  r.Sa = <span class="k">zeros</span>(nl,1);  r.carga = <span class="k">zeros</span>(nl,1);
     <span class="k">for</span> k = 1:nl
@@ -225,8 +225,12 @@ nl = <span class="k">size</span>(mpc9.branch, 1);
         <span class="k">fprintf</span>(' %d-%d    sí       (un generador queda aislado: no se resuelve)\n', de, a);
         <span class="k">continue</span>
     <span class="k">end</span>
-    <span class="k">if</span> hayMP, s = <span class="k">runpf</span>(c, mpopt); V = s.bus(:,8); carga = cargaRamas(s);
-    <span class="k">else</span>,     s = nrCurso(c);      V = <span class="k">abs</span>(s.V);   carga = s.carga;
+    <span class="k">if</span> hayMP, s = <span class="k">runpf</span>(c, mpopt); V = s.bus(:,8); carga = cargaRamas(s); ok = s.success;
+    <span class="k">else</span>,     s = nrCurso(c);      V = <span class="k">abs</span>(s.V);   carga = s.carga;      ok = s.ok;
+    <span class="k">end</span>
+    <span class="k">if</span> ~ok
+        <span class="k">fprintf</span>(' %d-%d    no       (el flujo no converge: revisar el caso)\n', de, a);
+        <span class="k">continue</span>
     <span class="k">end</span>
     [vmin, bmin] = <span class="k">min</span>(V);  [cmax, rmax] = <span class="k">max</span>(carga);
     aviso = '';
@@ -246,7 +250,7 @@ nl = <span class="k">size</span>(mpc9.branch, 1);
     <section id="resultados" class="aparece">
       <div class="antetitulo">Lo que imprime MATLAB</div>
       <h2>Resultados</h2>
-      <p>Esto es lo que imprime sin MATPOWER instalado. Con MATPOWER aparece además una línea de diferencia contra runpf debajo de cada caso.</p>
+      <p>Esto es lo que imprime sin MATPOWER instalado. Con MATPOWER aparece además una línea de diferencia contra runpf debajo de cada caso. Lo corrimos con MATPOWER 8.1 y las diferencias salen en cero: el NR del curso da lo mismo que runpf, también en el N-1.</p>
       <div class="dos">
         <div class="codigo consola" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Command Window</span></div>
 <pre><code>=== Sistema de 3 buses (módulo 07) ===
@@ -259,34 +263,34 @@ NR del curso: 3 iteraciones
 === IEEE 9 buses (case9) ===
 NR del curso: 4 iteraciones
  Bus   |V| (pu)   Ángulo    P gen (MW)  Q gen (Mvar)
-  1    1.0000     0.0000°       71.95       24.07
-  2    1.0000     9.6687°      163.00       14.46
-  3    1.0000     4.7711°       85.00       -3.65
-  4    0.9870    -2.4066°       -0.00        0.00
-  5    0.9755    -4.0173°        0.00       -0.00
-  6    1.0034     1.9256°        0.00        0.00
-  7    0.9856     0.6215°        0.00        0.00
-  8    0.9962     3.7991°       -0.00        0.00
-  9    0.9576    -4.3499°        0.00        0.00
+  1    1.0400     0.0000°       71.64       27.05
+  2    1.0250     9.2800°      163.00        6.65
+  3    1.0250     4.6648°       85.00      -10.86
+  4    1.0258    -2.2168°       -0.00        0.00
+  5    1.0127    -3.6874°       -0.00        0.00
+  6    1.0324     1.9667°        0.00        0.00
+  7    1.0159     0.7275°       -0.00        0.00
+  8    1.0258     3.7197°        0.00        0.00
+  9    0.9956    -3.9888°       -0.00        0.00
  Rama   P de→a (MW)  Q de→a (Mvar)  Carga    Pérdidas (MW)
-  1-4       71.95        24.07      30.3 %     0.000
-  4-5       30.73        -0.59      13.4 %     0.174
-  5-6      -59.45       -16.31      41.4 %     1.449
-  3-6       85.00        -3.65      28.5 %     0.000
-  6-7       24.11         4.54      22.8 %     0.095
-  7-8      -75.99       -10.60      30.7 %     0.506
-  8-2     -163.00         2.28      65.5 %     0.000
-  8-9       86.50        -2.53      34.6 %     2.465
-  9-4      -40.96       -35.72      21.7 %     0.266
-Pérdidas totales: 4.955 MW y -80.120 Mvar
+  1-4       71.64        27.05      30.6 %     0.000
+  4-5       30.70         1.03      13.9 %     0.166
+  5-6      -59.46       -13.46      42.3 %     1.354
+  3-6       85.00       -10.86      28.8 %     0.000
+  6-7       24.18         3.12      22.8 %     0.088
+  7-8      -75.90       -10.70      30.7 %     0.475
+  8-2     -163.00         9.18      65.3 %     0.000
+  8-9       86.62        -8.38      34.8 %     2.300
+  9-4      -40.68       -38.69      22.5 %     0.258
+Pérdidas totales: 4.641 MW y -92.160 Mvar
 
 Y(5,5) de case9 = 3.2242 -15.8409j pu (incluye la mitad de la B de las líneas 4-5 y 5-6)
 </code></pre></div>
         <div class="claves">
           <div class="clave"><b>3 <small>iteraciones</small></b><p>El sistema de 3 buses da lo mismo que el módulo 07: 0.9717 pu en la carga y 218.42 MW en el compensador. Pasar los datos al formato mpc no cambió nada.</p></div>
-          <div class="clave"><b>4.955 <small>MW</small></b><p>Pérdidas del IEEE 9 buses. Son las que reporta MATPOWER para case9, y la Q total sale negativa porque las líneas largas a 345 kV generan reactivos con su capacitancia.</p></div>
-          <div class="clave"><b>65.5 <small>%</small></b><p>Es la rama más cargada en el caso base: el transformador del generador 2, que entrega 163 MW.</p></div>
-          <div class="clave"><b>0.9576 <small>pu</small></b><p>La tensión más baja está en el bus 9, que alimenta la carga más grande, 125 MW.</p></div>
+          <div class="clave"><b>4.641 <small>MW</small></b><p>Pérdidas del IEEE 9 buses. Son las que reporta MATPOWER para case9, y la Q total sale negativa porque las líneas largas a 345 kV generan reactivos con su capacitancia.</p></div>
+          <div class="clave"><b>65.3 <small>%</small></b><p>Es la rama más cargada en el caso base: el transformador del generador 2, que entrega 163 MW.</p></div>
+          <div class="clave"><b>0.9956 <small>pu</small></b><p>La tensión más baja está en el bus 9, que alimenta la carga más grande, 125 MW.</p></div>
         </div>
       </div>
       <div id="n1" style="margin-top:34px">
@@ -296,15 +300,15 @@ Y(5,5) de case9 = 3.2242 -15.8409j pu (incluye la mitad de la B de las líneas 4
           <thead><tr><th>Sale</th><th>Resultado</th><th>Vmín</th><th>Rama más cargada</th></tr></thead>
           <tbody>
             <tr><td>1-4, 3-6, 8-2</td><td>Un generador queda aislado</td><td class="num">—</td><td class="num">—</td></tr>
-            <tr><td>4-5</td><td>Tensión baja</td><td class="num">0.9076 (5)</td><td class="num">65.7 % (8-2)</td></tr>
-            <tr><td>5-6</td><td>Tensión baja</td><td class="num">0.9190 (5)</td><td class="num">66.4 % (8-2)</td></tr>
-            <tr><td>6-7</td><td>Tensión baja</td><td class="num">0.9465 (7)</td><td class="num">67.2 % (8-2)</td></tr>
-            <tr><td>7-8</td><td>Tensión baja</td><td class="num">0.9333 (9)</td><td class="num">70.6 % (6-7)</td></tr>
-            <tr><td>8-9</td><td>Tensión baja</td><td class="num">0.8905 (9)</td><td class="num">96.8 % (5-6)</td></tr>
-            <tr><td>9-4</td><td>Tensión baja</td><td class="num">0.7940 (9)</td><td class="num">72.4 % (8-2)</td></tr>
+            <tr><td>4-5</td><td>Tensión baja</td><td class="num">0.9418 (5)</td><td class="num">65.4 % (8-2)</td></tr>
+            <tr><td>5-6</td><td>Dentro de límites</td><td class="num">0.9639 (5)</td><td class="num">65.9 % (8-2)</td></tr>
+            <tr><td>6-7</td><td>Dentro de límites</td><td class="num">0.9783 (7)</td><td class="num">66.5 % (8-2)</td></tr>
+            <tr><td>7-8</td><td>Dentro de límites</td><td class="num">0.9690 (7)</td><td class="num">70.6 % (6-7)</td></tr>
+            <tr><td>8-9</td><td>Tensión baja</td><td class="num">0.9380 (9)</td><td class="num">97.0 % (5-6)</td></tr>
+            <tr><td>9-4</td><td>Tensión baja</td><td class="num">0.8388 (9)</td><td class="num">70.9 % (8-2)</td></tr>
           </tbody>
         </table>
-        <p>Las tres ramas que dejan un generador aislado son sus transformadores elevadores, que en este caso son radiales. La peor contingencia es la línea 9-4: el bus 9 cae a 0.794 pu porque su carga se queda alimentada de un solo lado. Con la 8-9 fuera, la línea 5-6 llega a 96.8 % de su capacidad.</p>
+        <p>Las tres ramas que dejan un generador aislado son sus transformadores elevadores, que en este caso son radiales. Tres contingencias dejan tensión baja: la 4-5, la 8-9 y la 9-4. La peor es la línea 9-4: el bus 9 cae a 0.839 pu porque su carga se queda alimentada de un solo lado. Con la 8-9 fuera, la línea 5-6 llega a 97.0 % de su capacidad, cerca del límite pero sin sobrecarga.</p>
       </div>
     </section>
 
@@ -339,7 +343,7 @@ Y(5,5) de case9 = 3.2242 -15.8409j pu (incluye la mitad de la B de las líneas 4
           <details class="pregunta" data-tema="n1"><summary><span class="num">7</span><span>¿Qué significa que una contingencia deje un generador aislado?</span><span class="mas">+</span></summary><div class="resp">
             <p>Que esa rama es la única conexión del generador con el resto de la red. Al sacarla, el generador queda en una isla y el flujo de carga no tiene solución para esa parte. En case9 pasa con los transformadores elevadores 1-4, 3-6 y 8-2.</p></div></details>
           <details class="pregunta" data-tema="n1"><summary><span class="num">8</span><span>¿Por qué la peor contingencia es la línea 9-4?</span><span class="mas">+</span></summary><div class="resp">
-            <p>Porque el bus 9 tiene la carga más grande (125 MW) y queda alimentado solo por la línea 8-9. Toda esa potencia viaja por un solo camino, la caída de tensión crece y el bus 9 baja a 0.794 pu, muy abajo de 0.95.</p></div></details>
+            <p>Porque el bus 9 tiene la carga más grande (125 MW) y queda alimentado solo por la línea 8-9. Toda esa potencia viaja por un solo camino, la caída de tensión crece y el bus 9 baja a 0.839 pu, muy abajo de 0.95.</p></div></details>
         </div>
       </div>
     </section>
@@ -350,8 +354,8 @@ Y(5,5) de case9 = 3.2242 -15.8409j pu (incluye la mitad de la B de las líneas 4
       <p>Primero piénsalo, luego abre la respuesta y pruébalo tú en MATLAB.</p>
       <div class="ejercicios">
         <details class="ejercicio"><summary><span class="letra">A</span><span>Se cambia la tolerancia del NR de 10⁻⁸ a 10⁻³.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>En el 3 buses converge en 2 vueltas en vez de 3. La |V| del bus 2 sigue en 0.9717, el ángulo cambia en la cuarta cifra decimal y al bus de carga le quedan 0.02 MW sin cubrir. Para un estudio la diferencia no importa, pero al comparar dos programas hay que usar la misma tolerancia, porque si no las diferencias parecen errores.</p></div></details>
-        <details class="ejercicio"><summary><span class="letra">B</span><span>Se captura la B de todas las líneas de case9 como cero.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>Las tensiones bajan en toda la red: el bus 9 queda en 0.9139 pu y el 5 en 0.9304, los dos abajo de 0.95. Los generadores pasan de dar 35 Mvar en total a dar 177 Mvar, y las pérdidas suben a 5.714 MW. La capacitancia de las líneas largas a 345 kV aporta reactivos, así que olvidarla da un caso más pesimista de lo real. Pruébalo con <code>mpc9.branch(:,5) = 0</code>.</p></div></details>
-        <details class="ejercicio"><summary><span class="letra">C</span><span>Se duplica la carga del bus 9 de case9.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>Con 250 MW y 100 Mvar el bus 9 cae a 0.8731 pu en el caso base, antes de cualquier contingencia. El compensador sube de 71.95 a 201.67 MW, su transformador llega a 88.7 % y las pérdidas casi se duplican, a 9.666 MW. Pruébalo cambiando <code>mpc9.bus(9,3)</code> y <code>mpc9.bus(9,4)</code> antes de resolver.</p></div></details>
+        <details class="ejercicio"><summary><span class="letra">B</span><span>Se captura la B de todas las líneas de case9 como cero.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>Las tensiones bajan en toda la red: el bus 9 queda en 0.9507 pu, apenas arriba de 0.95, y el 5 en 0.9662. Los generadores pasan de dar 23 Mvar en total a dar 173 Mvar, y las pérdidas suben a 5.341 MW. La capacitancia de las líneas largas a 345 kV aporta reactivos, así que olvidarla da un caso más pesimista de lo real. Pruébalo con <code>mpc9.branch(:,5) = 0</code>.</p></div></details>
+        <details class="ejercicio"><summary><span class="letra">C</span><span>Se duplica la carga del bus 9 de case9.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>Con 250 MW y 100 Mvar el bus 9 cae a 0.9177 pu en el caso base, antes de cualquier contingencia. El compensador sube de 71.64 a 200.71 MW, su transformador llega a 88.2 % y las pérdidas casi se duplican, a 8.708 MW. Pruébalo cambiando <code>mpc9.bus(9,3)</code> y <code>mpc9.bus(9,4)</code> antes de resolver.</p></div></details>
         <details class="ejercicio"><summary><span class="letra">D</span><span>¿Cómo correrías el N-1 en un caso de MATPOWER más grande, como case118?</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>Con el mismo <code>for</code>: solo cambia <code>loadcase('case118')</code>. Con 186 ramas tarda unos segundos. Conviene guardar los resultados en una tabla en vez de imprimirlos y ordenarla por la tensión mínima para ver primero las peores contingencias.</p></div></details>
       </div>
     </section>
@@ -379,7 +383,7 @@ Y(5,5) de case9 = 3.2242 -15.8409j pu (incluye la mitad de la B de las líneas 4
         <div class="antetitulo" style="color:var(--naranja)">Para cerrar</div>
         <h2>Lo que programamos, ya en una herramienta</h2>
         <p>MATPOWER resuelve el mismo flujo de carga que programamos en el módulo 07, solo que con datos en su formato y funciones probadas. Como coinciden, ya podemos usarla para redes más grandes y para correr contingencias con un solo for. En la siguiente sesión hacemos la misma comparación, pero contra PowerWorld.</p>
-        <div class="esencial"><span>El tipo de bus va al revés: 3 es slack</span><span>Validar con un caso conocido</span><span>case9: 4.955 MW de pérdidas</span><span>La peor N-1 es la 9-4</span><span>makeYbus es dispersa</span></div>
+        <div class="esencial"><span>El tipo de bus va al revés: 3 es slack</span><span>Validar con un caso conocido</span><span>case9: 4.641 MW de pérdidas</span><span>La peor N-1 es la 9-4</span><span>makeYbus es dispersa</span></div>
       </div>
       <nav class="vecinos" aria-label="Otras sesiones">
         <a href="../09-rtlab-hil/rtlab-hil-explicacion.html"><small>← Anterior · 09</small><b>De Simulink a RT-LAB</b></a>
