@@ -11,81 +11,117 @@ const N_TORRES = 6;
 const Z_FIN = -(N_TORRES - 1) * CLARO - CLARO * 1.6;   // pórtico de llegada a la subestación
 const Z_SUB = -535;                                    // centro de la subestación
 
-// ---------- Tomas: una por capítulo ----------
+// ---------- Tomas: una por capítulo, en el orden de las secciones de index.html ----------
+const T = Object.fromEntries(['inicio', 'viaje', 'matlab', 'torre', 'aislamiento', 'flecha', 'linea', 'subestacion', 'barras', 'esfera', 'proteccion', 'calculo', 'diseno', 'temas', 'cierre'].map((n, i) => [n, i]));
 // pos y mira: cámara; cielo: [arriba, horizonte, resplandor]; niebla: [color, cerca, lejos]
 // obra: avance de la construcción (0 = solo cimentaciones, 1 = línea terminada); luces: reflectores de obra
 // dx: cuánto se recorre la escena a la derecha para librar la ficha de texto (fracción del ancho);
 // dy: lo mismo hacia arriba en el celular (fracción del alto)
 const TOMAS = [
-  { // 0 · Portada: desde el aire, al atardecer, la línea ya terminada
+  { // Portada: desde el aire, al atardecer, la línea ya terminada
     pos: [120, 88, 240], mira: [-6, 58, -300], fov: 46, dx: .17, dy: .1,
     cielo: ['#1B3A7A', '#8088BC', '#D98A4C'], niebla: ['#7C86B8', 420, 3600],
     sol: ['#FFC48A', 2.3], hemi: ['#BFD0F5', '#3A4636', 1.25], rayos: 0, nubes: 0, bruma: 0, polvo: .1, pulsos: .5, disco: .6, obra: 1, luces: .5 },
-  { // 1 · El curso: vista de dron, el trazo de la línea visto desde arriba
+  { // El curso: vista de dron, el trazo de la línea visto desde arriba
     pos: [70, 400, -210], mira: [10, 0, -262], fov: 62, dx: .2, dy: .24,
     cielo: ['#1B3A7A', '#7F8CC0', '#FFB066'], niebla: ['#7C8CB4', 700, 3600],
     sol: ['#FFD3A2', 1.9], hemi: ['#DCE6FF', '#4A5644', 1], rayos: 0, nubes: 0, bruma: 0, polvo: 0, pulsos: 0, disco: 0, obra: .45, luces: .3 },
-  { // 2 · La torre: a ras de suelo, la grúa arma la primera
+  { // Por qué MATLAB: sección opaca; la cámara baja hacia la obra detrás de ella
+    pos: [-20, 120, 60], mira: [2, 8, -90], fov: 46, dx: 0, dy: 0,
+    cielo: ['#1E4084', '#8797C9', '#FFB879'], niebla: ['#8492BE', 300, 2400],
+    sol: ['#FFCF9C', 2.1], hemi: ['#D2DEFB', '#485240', 1.3], rayos: 0, nubes: 0, bruma: 0, polvo: 0, pulsos: 0, disco: 0, obra: .35, luces: .4 },
+  { // La torre: a ras de suelo, la grúa arma la primera
     pos: [-34, 8, 62], mira: [2, 20.5, 0], fov: 44, dx: .2, dy: .23,
     cielo: ['#20458C', '#8FA0D2', '#FFB879'], niebla: ['#8A98C6', 110, 1500],
     sol: ['#FFCB96', 2.3], hemi: ['#C9D6F7', '#46503E', 1.5], rayos: .1, nubes: 0, bruma: .15, polvo: .3, pulsos: 0, disco: .5, obra: .3, luces: .6 },
-  { // 3 · El aislamiento: de cerca, una cadena y el aire que necesita
+  { // El aislamiento: de cerca, una cadena y el aire que necesita
     pos: [17.5, 24.5, 16], mira: [6.8, 22.4, 0], fov: 42, dx: .2, dy: .23,
     cielo: ['#24508F', '#93A6D6', '#FFB879'], niebla: ['#8A9CCA', 110, 1700],
     sol: ['#FFCB96', 2.1], hemi: ['#CEDAF8', '#4A5442', 1.5], rayos: 0, nubes: 0, bruma: 0, polvo: .1, pulsos: 0, disco: 0, obra: .62, luces: .3 },
-  { // 4 · La flecha: la línea de costado
+  { // La flecha: la línea de costado
     pos: [122, 25, -72], mira: [0, 19, -70], fov: 47, dx: .2, dy: .23,
     cielo: ['#24508F', '#A6B4DC', '#FFB879'], niebla: ['#98A6D0', 170, 1900],
     sol: ['#FFCB96', 2.2], hemi: ['#CEDAF8', '#4A5442', 1.5], rayos: 0, nubes: 0, bruma: 0, polvo: 0, pulsos: 0, disco: 0, obra: 1, luces: .3 },
-  { // 5 · La línea: las torres ya están arriba y se tiende el conductor
+  { // La línea: las torres ya están arriba y se tiende el conductor
     pos: [40, 40, 74], mira: [-4, 20, -230], fov: 42, dx: .2, dy: .23,
     cielo: ['#24407F', '#A39BC8', '#FFAF74'], niebla: ['#968FBC', 260, 2700],
     sol: ['#FFC48A', 2.4], hemi: ['#C4CBF0', '#424A3C', 1.35], rayos: .12, nubes: 0, bruma: 0, polvo: 0, pulsos: 0, disco: .7, obra: 1, luces: .6 },
-  { // 6 · La subestación: hora azul, el patio y los transformadores
-    pos: [46, 17, -590], mira: [2, 9, -500], fov: 46, dx: .2, dy: .23,
+  { // La subestación: el equipo, con la línea que llega al fondo
+    pos: [46, 24, -592], mira: [3, 6, -508], fov: 46, dx: .2, dy: .23,
+    cielo: ['#234A8E', '#8797CC', '#FF9F62'], niebla: ['#7484B8', 190, 1800],
+    sol: ['#FFC79A', 1.9], hemi: ['#C4D2F6', '#40465A', 1.45], rayos: 0, nubes: 0, bruma: 0, polvo: .1, pulsos: .6, disco: 0, obra: 1, luces: .7 },
+  { // Las barras, de cerca
+    pos: [37, 25, -541], mira: [2, 6, -508], fov: 46, dx: .2, dy: .23,
+    cielo: ['#234A8E', '#8797CC', '#FF9F62'], niebla: ['#7484B8', 190, 1800],
+    sol: ['#FFC79A', 1.9], hemi: ['#C4D2F6', '#40465A', 1.45], rayos: 0, nubes: 0, bruma: 0, polvo: .1, pulsos: .6, disco: 0, obra: 1, luces: .7 },
+  { // La esfera rodante sobre los transformadores
+    pos: [10, 27, -662], mira: [0, 24, -550], fov: 50, dx: .2, dy: .23,
+    cielo: ['#234A8E', '#8797CC', '#FF9F62'], niebla: ['#7484B8', 190, 1800],
+    sol: ['#FFC79A', 1.9], hemi: ['#C4D2F6', '#40465A', 1.45], rayos: 0, nubes: 0, bruma: 0, polvo: .1, pulsos: .6, disco: 0, obra: 1, luces: .7 },
+  { // La protección: hora azul, del TC a la caseta y al interruptor
+    pos: [-47, 18, -500], mira: [-20, 3, -543], fov: 50, dx: .2, dy: .23,
     cielo: ['#152C62', '#5468A8', '#FF9F62'], niebla: ['#4E609C', 160, 1700],
-    sol: ['#FFB988', 1.7], hemi: ['#AFC0F2', '#30364A', 1.3], rayos: 0, nubes: 0, bruma: 0, polvo: .2, pulsos: .8, disco: .3, obra: 1, luces: 1 },
-  { // 7 · El cálculo: de noche, la energía corre por los conductores
+    sol: ['#FFB988', 1.6], hemi: ['#AFC0F2', '#30364A', 1.35], rayos: 0, nubes: 0, bruma: 0, polvo: .2, pulsos: .8, disco: 0, obra: 1, luces: 1 },
+  { // El cálculo: de noche, la energía corre por los conductores
     pos: [-34, 19, 34], mira: [2, 20, -200], fov: 44, dx: .2, dy: .23,
     cielo: ['#070C22', '#22305F', '#D98A55'], niebla: ['#1D2A55', 90, 1500],
     sol: ['#A9B8F0', .9], hemi: ['#7D8CCB', '#10142A', .75], rayos: .1, nubes: 0, bruma: .1, polvo: .5, pulsos: 1, disco: 0, obra: 1, luces: 1 },
-  { // 8 · El diseño: sección opaca; la escena se detiene detrás
+  { // El diseño: sección opaca; la escena se detiene detrás
     pos: [-40, 60, 100], mira: [3, 21, -310], fov: 44, dx: 0, dy: 0,
     cielo: ['#2B4078', '#7D82AE', '#C08A5A'], niebla: ['#7A7CA6', 150, 2100],
     sol: ['#D9C4C0', 1.6], hemi: ['#BFC0DC', '#363A3C', 1], rayos: 0, nubes: 0, bruma: 0, polvo: 0, pulsos: .5, disco: .2, obra: 1, luces: .4 },
-  { // 9 · Las sesiones: sección opaca; la escena se detiene detrás
+  { // Las sesiones: sección opaca; la escena se detiene detrás
     pos: [-46, 95, 170], mira: [4, 22, -420], fov: 44, dx: 0, dy: 0,
     cielo: ['#5A78B8', '#F0C9A8', '#FFE2B8'], niebla: ['#D9BFB4', 200, 2600],
     sol: ['#FFD9A6', 2.2], hemi: ['#FFEEDA', '#5A5A4C', 1.2], rayos: 0, nubes: 0, bruma: 0, polvo: 0, pulsos: .5, disco: .5, obra: 1, luces: 0 },
-  { // 10 · Cierre: amanece
+  { // Cierre: amanece
     pos: [70, 52, 190], mira: [0, 62, -420], fov: 48, dx: .12, dy: .12,
     cielo: ['#4F7AC2', '#EDBE92', '#C08A4E'], niebla: ['#E3C3AE', 300, 3000],
     sol: ['#FFD9A6', 2.8], hemi: ['#FFF0DE', '#5E6450', 1.2], rayos: 0, nubes: 0, bruma: .1, polvo: .1, pulsos: .4, disco: .5, obra: 1, luces: 0 }
 ];
 // Etiquetas sobre la escena: [toma, punto en la escena, nombre, qué hace, lado, altura de obra a la que aparece, acomodo de fases]
 const ETIQUETAS = [
-  [1, [0, 4, Z_SUB + 20], 'Subestación', 'Protege y baja la tensión'],
-  [1, [0, 20, -210], 'Torres', 'Una cada 70 m'],
-  [1, [0, 0, 0], 'Inicio de la obra', 'Aquí trabaja la grúa'],
-  [2, [4.6, -.6, 4.6], 'Puesta a tierra', 'Lleva el rayo al suelo', '', 0, 'vertical delta'],
-  [2, [4.6, -.6, .9], 'Puesta a tierra', 'Lleva el rayo al suelo', '', 0, 'horizontal'],
-  [2, [-3, 11, 3], 'Celosía', 'Carga el peso y el viento', 'izq', 11, 'vertical delta'],
-  [2, [-5.5, 11, .9], 'Celosía', 'Carga el peso y el viento', 'izq', 11, 'horizontal'],
-  [2, [8.4, 23, 0], 'Cadena de aisladores', 'Separa la fase del acero', '', 25, 'vertical'],
-  [2, [9, 22.6, 0], 'Cadena de aisladores', 'Separa la fase del acero', '', 25, 'horizontal'],
-  [2, [7, 26, 0], 'Cadena de aisladores', 'Separa la fase del acero', '', 28, 'delta'],
-  [2, [-2.4, 36, 0], 'Cable de guarda', 'Recibe el rayo; puede llevar fibra óptica', 'izq', 36, 'vertical'],
-  [2, [-4.6, 28.5, 0], 'Cable de guarda', 'Recibe el rayo; puede llevar fibra óptica', 'izq', 28.5, 'horizontal'],
-  [2, [0, 36, 0], 'Cable de guarda', 'Recibe el rayo; puede llevar fibra óptica', 'izq', 36, 'delta'],
-  [3, [8.4, 24.5, 0], 'Herraje', 'Une la cadena a la cruceta'],
-  [4, [7.2, 16.35, -72], 'Amortiguador Stockbridge', 'Calma la vibración del viento'],
-  [4, [2.4, 32.4, -105], 'Boya de aviso', 'La ven las aeronaves', 'izq'],
-  [5, [7.2, 11.6, -35], 'Conductor', 'Tiene R y X', ''],
-  [5, [-2.4, 36, -70], 'Cable de guarda', 'Blinda contra rayos', 'izq'],
-  [6, [16, 5, Z_SUB - 15], 'Transformador', 'Cambia la tensión', 'izq'],
-  [6, [-9, 5.6, Z_FIN - 12], 'Apartarrayos', 'Recorta la sobretensión'],
-  [6, [-11.5, 28, Z_FIN], 'Pórtico', 'Aquí llega la línea'],
-  [7, [-7.2, 11.4, -105], 'Flujo de potencia', 'S = P + jQ', 'izq']
+  [T.viaje, [0, 4, Z_SUB + 20], 'Subestación', 'Protege y baja la tensión'],
+  [T.viaje, [0, 20, -210], 'Torres', 'Una cada 70 m'],
+  [T.viaje, [0, 0, 0], 'Inicio de la obra', 'Aquí trabaja la grúa'],
+  [T.torre, [4.6, -.6, 4.6], 'Puesta a tierra', 'Lleva el rayo al suelo', '', 0, 'vertical delta'],
+  [T.torre, [4.6, -.6, .9], 'Puesta a tierra', 'Lleva el rayo al suelo', '', 0, 'horizontal'],
+  [T.torre, [-3, 11, 3], 'Celosía', 'Carga el peso y el viento', 'izq', 11, 'vertical delta'],
+  [T.torre, [-5.5, 11, .9], 'Celosía', 'Carga el peso y el viento', 'izq', 11, 'horizontal'],
+  [T.torre, [8.4, 23, 0], 'Cadena de aisladores', 'Separa la fase del acero', '', 25, 'vertical'],
+  [T.torre, [9, 22.6, 0], 'Cadena de aisladores', 'Separa la fase del acero', '', 25, 'horizontal'],
+  [T.torre, [7, 26, 0], 'Cadena de aisladores', 'Separa la fase del acero', '', 28, 'delta'],
+  [T.torre, [-2.4, 36, 0], 'Cable de guarda', 'Recibe el rayo; puede llevar fibra óptica', 'izq', 36, 'vertical'],
+  [T.torre, [-4.6, 28.5, 0], 'Cable de guarda', 'Recibe el rayo; puede llevar fibra óptica', 'izq', 28.5, 'horizontal'],
+  [T.torre, [0, 36, 0], 'Cable de guarda', 'Recibe el rayo; puede llevar fibra óptica', 'izq', 36, 'delta'],
+  [T.aislamiento, [8.4, 24.5, 0], 'Herraje', 'Une la cadena a la cruceta'],
+  [T.flecha, [7.2, 16.35, -72], 'Amortiguador Stockbridge', 'Calma la vibración del viento'],
+  [T.flecha, [2.4, 32.4, -105], 'Boya de aviso', 'La ven las aeronaves', 'izq'],
+  [T.linea, [7.2, 11.6, -35], 'Conductor', 'Tiene R y X', ''],
+  [T.linea, [-2.4, 36, -70], 'Cable de guarda', 'Blinda contra rayos', 'izq'],
+  [T.subestacion, [-11.5, 28, Z_FIN], 'Pórtico', 'Aquí llega la línea', '', 0, 'conjunto'],
+  [T.subestacion, [20, 8.6, -506], 'Barras', 'Reparten la energía', '', 0, 'conjunto'],
+  [T.subestacion, [13, 5, -550], 'Transformador', 'Cambia la tensión', 'izq', 0, 'conjunto'],
+  [T.subestacion, [34, 5, -520], 'Banco de capacitores', 'Ayuda a sostener la tensión', 'izq', 0, 'conjunto'],
+  [T.subestacion, [16, 7.4, -548.6], 'Boquillas', 'Sacan el conductor del tanque', 'izq', 0, 'transformador'],
+  [T.subestacion, [11.7, 6.2, -551], 'Conservador', 'Da espacio al aceite caliente', 'izq', 0, 'transformador'],
+  [T.subestacion, [15.4, 1.2, -553.8], 'Radiadores', 'Enfrían el aceite', 'izq', 0, 'transformador'],
+  [T.subestacion, [20.5, 2.6, -550], 'Cambiador', 'Mueve la derivación y ajusta la tensión', '', 0, 'transformador'],
+  [T.subestacion, [3, 6, -487], 'Tanque vivo', 'La cámara va arriba, a la tensión de la línea', '', 0, 'interruptor'],
+  [T.subestacion, [-3, 3.2, -487], 'Tanque muerto', 'La cámara va en un tanque aterrizado', 'izq', 0, 'interruptor'],
+  [T.subestacion, [9, 7.4, -500.5], 'Abierta', 'El corte se ve a simple vista', '', 0, 'cuchilla'],
+  [T.subestacion, [-3, 5.4, -499], 'Cerrada', 'Deja pasar la corriente', 'izq', 0, 'cuchilla'],
+  [T.subestacion, [9, 5.3, -493], 'TC', 'Mide la corriente', '', 0, 'medicion'],
+  [T.subestacion, [9, 4.6, -470], 'TP capacitivo', 'Mide la tensión', '', 0, 'medicion'],
+  [T.subestacion, [18.6, 4, -541], 'Apartarrayos', 'Cerca del equipo que protege', '', 0, 'apartarrayos'],
+  [T.barras, [4, 8.6, -506], 'Barra 1', 'Tres tubos, uno por fase'],
+  [T.barras, [8, 8.6, -515], 'Barra 2', 'La otra alimentación', 'izq'],
+  [T.esfera, [0, 22, -544.5], 'Bayoneta', 'Detiene la esfera', '', 0, 'con'],
+  [T.esfera, [16, 6, -550], 'Transformador', 'Lo que hay que cubrir', ''],
+  [T.proteccion, [-36, 3.6, -562], '2. Relevador', 'En la caseta: decide si es falla', ''],
+  [T.proteccion, [-18.6, 5.8, -533], '1. TC', 'Le dice cuánta corriente pasa', ''],
+  [T.proteccion, [-13.4, 3, -526], '3. Interruptor', 'Recibe la orden y abre', 'izq'],
+  [T.calculo, [-7.2, 11.4, -105], 'Flujo de potencia', 'S = P + jQ', 'izq']
 ];
 export const NUM_TOMAS = TOMAS.length;
 
@@ -549,39 +585,88 @@ export function montarPaisaje(lienzo, capa) {
       for (let y = 2; y < 30; y += 3) { viga(pzAcero, V(x - 1.2, y, Z_FIN - 1.2), V(x + 1.2, y + 3, Z_FIN - 1.2), .1); viga(pzAcero, V(x - 1.2, y, Z_FIN + 1.2), V(x + 1.2, y + 3, Z_FIN + 1.2), .1); }
     }
     for (const y of [16.6, 21.6, 27.1]) { viga(pzAcero, V(-11.5, y + .4, Z_FIN), V(11.5, y + .4, Z_FIN), .45); viga(pzAcero, V(-11.5, y + 1.6, Z_FIN), V(11.5, y + 1.6, Z_FIN), .2); }
-    // Bajantes del pórtico al equipo
-    for (const x of [-7.2, -8.4, -7.2, 7.2, 8.4, 7.2]) pzGris.push(new THREE.CylinderGeometry(.06, .06, 12, 5).translate(x, 12, Z_FIN - 6));
-    // Apartarrayos, interruptores y cuchillas en tres filas
-    for (const x of [-9, -6, -3, 3, 6, 9]) {
-      poste(x, Z_FIN - 12, 3); columna(x, 3, Z_FIN - 12, 2.6);
-      poste(x, Z_FIN - 22, 2.6); pzGris.push(new THREE.BoxGeometry(1.2, 1.4, 1.2).translate(x, 3.3, Z_FIN - 22)); columna(x, 4, Z_FIN - 22, 3.2);
-      poste(x, Z_FIN - 32, 3.4); columna(x, 3.4, Z_FIN - 32); columna(x, 3.4, Z_FIN - 34);
+    // ----- Equipo primario. z: distancia a lo largo de la bahía -----
+    const pzCable = [], pzTanque = [];
+    const cil = (lista, r, largo, x, y, z, eje = 'y', r2 = r) => { const g = new THREE.CylinderGeometry(r, r2, largo, 18); if (eje === 'z') g.rotateX(Math.PI / 2); if (eje === 'x') g.rotateZ(Math.PI / 2); lista.push(g.translate(x, y, z)); };
+    const caja = (lista, a, h, f, x, y, z) => lista.push(new THREE.BoxGeometry(a, h, f).translate(x, y, z));
+    const cable = (...pts) => { for (let k = 0; k < pts.length - 1; k++) viga(pzCable, V(...pts[k]), V(...pts[k + 1]), .09); };
+    const boquilla = (x, y, z, alto, giro = 0, e = 1) => { const g = new THREE.LatheGeometry(faldon, 14); g.scale(e, alto / 2.4, e); g.rotateX(giro); g.translate(x, y, z); pzPorc.push(g); };
+    const apartarrayos = (x, z) => { poste(x, z, 2.4); caja(pzGris, .5, .3, .5, x, 2.5, z); boquilla(x, 2.6, z, 2.9); pzAcero.push(new THREE.TorusGeometry(.5, .05, 8, 24).rotateX(Math.PI / 2).translate(x, 5.1, z)); cil(pzGris, .1, .4, x, 5.6, z); };
+    const tc = (x, z) => { poste(x, z, 2.4); caja(pzGris, .8, .5, .8, x, 2.4, z); boquilla(x, 2.6, z, 2.2); cil(pzGris, .55, .9, x, 5.2, z); cil(pzAcero, .6, .12, x, 5.7, z); };
+    const tp = (x, z) => { poste(x, z, 2); caja(pzGris, 1, .9, 1, x, 2.4, z); boquilla(x, 2.9, z, 1.6); boquilla(x, 4.5, z, 1.6); cil(pzGris, .3, .25, x, 6.2, z); };
+    const cuchilla = (x, z, abierta) => {
+      for (const d of [-1.2, 1.2]) { poste(x, z + d, 2.9); columna(x, 2.9, z + d, 2.3); caja(pzGris, .35, .2, .35, x, 5.3, z + d); }
+      viga(pzAcero, V(x, 2.7, z - 1.4), V(x, 2.7, z + 1.4), .3);
+      if (abierta) { viga(pzCable, V(x, 5.35, z - 1.2), V(x, 7.5, z - 1.5), .16); }
+      else viga(pzCable, V(x, 5.35, z - 1.2), V(x, 5.35, z + 1.2), .16);
+    };
+    const tanqueMuerto = (x, z) => {
+      for (const d of [-.9, .9]) viga(pzAcero, V(x, -1.5, z + d), V(x, 2.2, z + d), .35);
+      cil(pzTanque, .55, 3, x, 2.6, z, 'z'); for (const d of [-1.5, 1.5]) cil(pzGris, .62, .14, x, 2.6, z + d, 'z');
+      caja(pzTanque, .7, 1.2, .7, x, 1, z);
+      for (const d of [-1, 1]) boquilla(x, 3, z + d * .9, 2.7, d * .2, .85);
+    };
+    const tanqueVivo = (x, z) => {
+      poste(x, z, 2.2); caja(pzTanque, .9, 1, .7, x, 1.4, z + .3); columna(x, 2.3, z, 3);
+      caja(pzGris, .6, .6, .6, x, 5.6, z);
+      for (const d of [-1, 1]) { const g = new THREE.LatheGeometry(faldon, 14); g.scale(.95, 1.35 / 2.4, .95); g.rotateX(d * Math.PI / 2); g.translate(x, 5.6, z + d * .3); pzPorc.push(g); cil(pzGris, .2, .14, x, 5.6, z + d * 1.7, 'z'); }
+    };
+    const FASES_Z = { 1: [-504, -506, -508], 2: [-513, -515, -517] };
+    // Dos bahías de línea: la izquierda va a la barra 1 y la derecha a la 2
+    [[-9, -6, -3], [3, 6, 9]].forEach((xs, bahia) => xs.forEach((x, k) => {
+      const s = bahia ? 1 : -1, izq = !bahia, y = [16.6, 21.6, 27.1][k], zb = FASES_Z[bahia + 1][k];
+      cable([s * [7.2, 8.4, 7.2][k], y, Z_FIN], [x, 6.3, -470], [x, 5.8, -474], [x, 5.35, -478.8]);
+      tp(x, -470); apartarrayos(x, -474); cuchilla(x, -480); tc(x, -493); cuchilla(x, -499, bahia === 1);
+      if (izq) tanqueMuerto(x, -487); else tanqueVivo(x, -487);
+      const h = izq ? 5.7 : 5.6, d = izq ? 1.45 : 1.75;
+      cable([x, 5.35, -481.2], [x, h, -487 + d]); cable([x, h, -487 - d], [x, 5.75, -493], [x, 5.35, -497.8]);
+      cable([x, 5.35, -500.2], [x, 5.5, zb], [x, 8.5, zb]);
+    }));
+    // Barras: tres tubos por barra, uno por fase
+    for (const b of [1, 2]) for (const z of FASES_Z[b]) {
+      cil(pzCable, .13, 54, 0, 8.6, z, 'x');
+      for (const x of [-26, -13, 0, 13, 26]) columna(x, 6, z);
     }
-    // Barras de 115 kV
-    for (const y of [8.5, 9.8]) for (const z of [Z_FIN - 40, Z_FIN - 46]) viga(pzGris, V(-26, y, z), V(26, y, z), .18);
-    for (const x of [-26, -13, 0, 13, 26]) for (const z of [Z_FIN - 40, Z_FIN - 46]) { poste(x, z, 6); columna(x, 6, z); }
-    // Transformadores de potencia
-    const tanque = new THREE.MeshStandardMaterial({ color: '#6E7782', metalness: .4, roughness: .55 });
-    for (const x of [-16, 16]) {
-      const z = Z_SUB - 15;
-      const tr = new THREE.Group();
-      const cuba = new THREE.Mesh(new THREE.BoxGeometry(7, 5.5, 5).translate(0, 1.25, 0), tanque);
-      const rad = []; for (let r = -2.6; r <= 2.6; r += .65) { rad.push(new THREE.BoxGeometry(.12, 4.2, 2).translate(r, .9, 3.6), new THREE.BoxGeometry(.12, 4.2, 2).translate(r, .9, -3.6)); }
-      const radiadores = new THREE.Mesh(mergeGeometries(rad), tanque);
-      const conserv = new THREE.Mesh(new THREE.CylinderGeometry(.8, .8, 5.5, 16).rotateZ(Math.PI / 2).translate(0, 5.2, -1.8), tanque);
-      const boq = []; for (const bx of [-2, 0, 2]) { const g = new THREE.LatheGeometry(faldon, 14); g.scale(.8, 1.4, .8); g.translate(bx, 4, .9); boq.push(g); }
-      const boquillas = new THREE.Mesh(mergeGeometries(boq), porcelana);
-      tr.add(cuba, radiadores, conserv, boquillas);
-      tr.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
-      tr.position.set(x, -1.5, z);
-      sub.add(tr);
-      // Muro cortafuego entre transformadores
+    for (const b of [1, 2]) for (const x of [-26, -13, 0, 13, 26]) { const [z1, , z3] = FASES_Z[b]; poste(x, z1, 5.8); poste(x, z3, 5.8); viga(pzAcero, V(x, 5.8, z1 + .4), V(x, 5.8, z3 - .4), .4); }
+    // Transformadores de potencia, cada uno con su bahía
+    const tanque = new THREE.MeshStandardMaterial({ color: '#7F8FA0', metalness: .3, roughness: .5 });
+    for (const xT of [-16, 16]) {
+      const z = Z_SUB - 15, b = xT < 0 ? 1 : 2;
+      [-2.6, 0, 2.6].forEach((ox, k) => {
+        const x = xT + ox;
+        cable([x, 8.5, FASES_Z[b][k]], [x, 5.7, -524.5]); tanqueMuerto(x, -526); cable([x, 5.7, -527.5], [x, 5.75, -533], [x, 5.8, -541], [xT + ox * .8, 7.2, z + 1.6]);
+        tc(x, -533); apartarrayos(x, -541);
+        boquilla(xT + ox * .8, 4, z + 1, 3, .18, 1);            // alta tensión
+        boquilla(xT + ox * .6, 4, z - 1, 1.3, -.12, .7);        // baja tensión
+      });
+      caja(pzGris, 10, .5, 8, xT, -1.3, z);
+      caja(pzTanque, 7, 4.8, 3.6, xT, 1.5, z); caja(pzGris, 7.3, .2, 3.9, xT, 3.95, z);
+      for (let k = -3; k <= 3; k++) caja(pzTanque, .14, 4.4, 3.8, xT + k, 1.5, z);
+      cil(pzTanque, .75, 3.8, xT - 4.3, 6, z - .2, 'z'); for (const d of [-1.3, 1]) viga(pzAcero, V(xT - 4.3, -1, z + d), V(xT - 4.3, 5.4, z + d), .22);
+      viga(pzGris, V(xT - 4.3, 5.4, z), V(xT - 2.8, 4, z), .2);
+      for (const g of [-1.8, 1.8]) {                            // radiadores con ventiladores
+        for (let k = -5; k <= 5; k++) caja(pzTanque, .1, 3.8, 1.5, xT + g + k * .28, 1.3, z - 3);
+        for (const y of [-.5, 3.1]) cil(pzGris, .13, 3.2, xT + g, y, z - 2.2, 'x');
+        for (const d of [-.7, .7]) cil(pzAcero, .5, .12, xT + g + d, 1.3, z - 3.85, 'z');
+      }
+      caja(pzTanque, .9, 2.6, 1.4, xT + 4, 1.6, z); caja(pzGris, .7, 1.1, .9, xT + 4.2, -.2, z);   // cambiador de derivaciones y su gabinete
+    }
+    // Banco de capacitores
+    for (const z of [-512, -520, -528]) {
+      for (const y of [1, 2.6, 4.2]) {
+        for (const x of [32, 36]) viga(pzAcero, V(x, y - .5, z - 2.2), V(x, y - .5, z + 2.2), .14);
+        for (let k = -4; k <= 4; k++) for (const x of [33, 35]) { caja(pzTanque, 1.1, .8, .28, x, y, z + k * .48); cil(pzPorc, .06, .3, x, y + .5, z + k * .48); }
+      }
+      for (const x of [32, 36]) for (const d of [-2.2, 2.2]) viga(pzAcero, V(x, -1.5, z + d), V(x, 5, z + d), .16);
+    }
+    for (const [lista, m] of [[pzCable, new THREE.MeshStandardMaterial({ color: '#D5DAE0', metalness: .6, roughness: .35 })], [pzTanque, tanque]]) {
+      const o = new THREE.Mesh(mergeGeometries(lista.map(g => g.index ? g.toNonIndexed() : g)), m); o.castShadow = o.receiveShadow = true; sub.add(o);
     }
     pzGris.push(new THREE.BoxGeometry(.6, 7, 9).translate(0, 2, Z_SUB - 15));
     // Caseta de control con las ventanas encendidas
-    const caseta = new THREE.Mesh(new THREE.BoxGeometry(16, 5, 8).translate(-28, 1, Z_SUB - 48), new THREE.MeshStandardMaterial({ color: '#B8B2A7', roughness: .85 }));
+    const caseta = new THREE.Mesh(new THREE.BoxGeometry(16, 5, 8).translate(-36, 1, Z_SUB - 30), new THREE.MeshStandardMaterial({ color: '#B8B2A7', roughness: .85 }));
     caseta.castShadow = caseta.receiveShadow = true; sub.add(caseta);
-    const ventanas = []; for (const vx of [-33, -29.5, -26, -22.5]) ventanas.push(new THREE.PlaneGeometry(2, 1.4).translate(vx, 1.4, Z_SUB - 43.95));
+    const ventanas = []; for (const vx of [-41, -37.5, -34, -30.5]) ventanas.push(new THREE.PlaneGeometry(2, 1.4).translate(vx, 1.4, Z_SUB - 25.95));
     sub.add(new THREE.Mesh(mergeGeometries(ventanas), new THREE.MeshBasicMaterial({ color: '#FFC27A' })));
     // Cerca perimetral
     const cerca = [];
@@ -592,10 +677,42 @@ export function montarPaisaje(lienzo, capa) {
       for (const y of [-.4, .9]) viga(cerca, V(x1, y, z1), V(x2, y, z2), .03);
     }
     sub.add(new THREE.Mesh(mergeGeometries(cerca), gris));
-    const mA = new THREE.Mesh(mergeGeometries(pzAcero), aceroG), mP = new THREE.Mesh(mergeGeometries(pzPorc), porcelana), mG = new THREE.Mesh(mergeGeometries(pzGris), gris);
+    const mA = new THREE.Mesh(mergeGeometries(pzAcero.map(g => g.index ? g.toNonIndexed() : g)), aceroG), mP = new THREE.Mesh(mergeGeometries(pzPorc.map(g => g.index ? g.toNonIndexed() : g)), porcelana), mG = new THREE.Mesh(mergeGeometries(pzGris.map(g => g.index ? g.toNonIndexed() : g)), gris);
     for (const m of [mA, mP, mG]) { m.castShadow = true; m.receiveShadow = true; sub.add(m); }
   }
   escena.add(sub);
+
+  // ---------- Bayonetas y esfera rodante ----------
+  const BAYONETAS = [[-32, 22, -550], [0, 22, -544.5], [32, 22, -550]];
+  const bayonetas = new THREE.Mesh(mergeGeometries(BAYONETAS.flatMap(([x, y, z]) => [new THREE.CylinderGeometry(.18, .42, y - 3, 10).translate(x, (y - 6) / 2, z), new THREE.CylinderGeometry(.04, .1, 4.5, 8).translate(x, y - 2.25, z)])),
+    new THREE.MeshStandardMaterial({ color: '#C7CDD5', metalness: .5, roughness: .4 }));
+  bayonetas.castShadow = true; sub.add(bayonetas);
+  // Puntos altos del equipo: si la esfera se apoya en uno, un rayo de esa corriente le puede pegar
+  const EQUIPO = [-16, 16].flatMap(x => [[x - 2.1, 7.1, -548.5], [x, 7.1, -548.5], [x + 2.1, 7.1, -548.5], [x - 4.3, 6.8, -550.2], [x + 4, 3.2, -550]]);
+  const bola = new THREE.Group(); bola.visible = false; escena.add(bola);
+  const matBola = new THREE.MeshBasicMaterial({ color: '#F4BC64', transparent: true, opacity: .2, depthWrite: false });
+  const matMalla = new THREE.LineBasicMaterial({ color: '#FFE3B4', transparent: true, opacity: .5 });
+  { const pts = [];
+    for (let k = 0; k < 6; k++) for (let i = 0; i < 72; i++) for (const j of [i, i + 1]) { const a = j / 72 * Math.PI * 2, b = k / 6 * Math.PI; pts.push(V(Math.cos(a) * Math.cos(b), Math.sin(a), Math.cos(a) * Math.sin(b))); }
+    for (const h of [-.6, 0, .6]) for (let i = 0; i < 72; i++) for (const j of [i, i + 1]) { const a = j / 72 * Math.PI * 2, c = Math.sqrt(1 - h * h); pts.push(V(Math.cos(a) * c, h, Math.sin(a) * c)); }
+    bola.add(new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), matBola), new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), matMalla)); }
+  let conBayonetas = true;
+  // Baja la esfera de radio R en x (corte por los transformadores) hasta que toca algo
+  function rodar(x, R, con) {
+    conBayonetas = con;
+    const z = -550; let y = R - 1.5, toca = 'suelo';
+    const prueba = (lista, nombre) => { for (const [px, py, pz] of lista) { const h2 = R * R - (px - x) ** 2 - (pz - z) ** 2; if (h2 > 0 && py + Math.sqrt(h2) > y) { y = py + Math.sqrt(h2); toca = nombre; } } };
+    prueba(EQUIPO, 'equipo'); if (con) prueba(BAYONETAS, 'bayoneta');
+    bola.position.set(x, y, z); bola.scale.setScalar(R); bola.rotation.z = -x / R;
+    matBola.color.set(toca === 'equipo' ? '#FF5A4A' : '#F4BC64');
+    return toca;
+  }
+  // Acercamientos al equipo: [cámara, punto al que mira]
+  const ACERCA = {
+    transformador: [[27, 10, -566], [15.5, 3, -550]], interruptor: [[4, 16, -470], [1.5, 3, -487]],
+    cuchilla: [[20, 9.5, -495], [4, 4.6, -499]], medicion: [[41, 14, -484.5], [8, 2.5, -484]], apartarrayos: [[28, 8, -536], [16, 4, -544]]
+  };
+  const acercado = { peso: 0, pos: [0, 0, 0], mira: [0, 0, 0] };
 
   // ---------- Bosque de pinos ----------
   let semilla = 11;
@@ -746,10 +863,10 @@ export function montarPaisaje(lienzo, capa) {
     const t0 = Math.max(0, Math.min(1, f - i)), t = t0 * t0 * (3 - 2 * t0);
     const A = TOMAS[i], B = TOMAS[j];
     // De la portada a la vista de dron: las nubes tapan la cámara y la obra vuelve a empezar
-    const paso = i === 0 && j === 1;
+    const paso = i === T.inicio;
     // Hacia la subestación y de regreso, la cámara pasa por arriba de las torres
     const pos = lerp3(A.pos, B.pos, t);
-    if (i === 5 || i === 6) pos[1] += Math.sin(Math.PI * t0) * 55;
+    if (i === T.linea || i === T.proteccion) pos[1] += Math.sin(Math.PI * t0) * 55;
     return {
       pos, mira: lerp3(A.mira, B.mira, t), fov: lerp(A.fov, B.fov, t), dx: lerp(A.dx, B.dx, t), dy: lerp(A.dy, B.dy, t),
       cielo: [0, 1, 2].map(k => '#' + mezclaHex(A.cielo[k], B.cielo[k], t)),
@@ -774,7 +891,7 @@ export function montarPaisaje(lienzo, capa) {
   }) : [];
 
   // ---------- Bucle ----------
-  let montaje = 1, enPausa = false, firma = '', fases = 'vertical', extra = 0, extraVista = 0;
+  let montaje = 1, enPausa = false, firma = '', fases = 'vertical', equipo = 'conjunto', extra = 0, extraVista = 0;
   let anchoL = 1, altoL = 1, objetivo = 0, actual = 0, t = 0, visible = true;
   const mover = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const reloj = new THREE.Clock();
@@ -802,6 +919,12 @@ export function montarPaisaje(lienzo, capa) {
     rx += (ratonX - rx) * Math.min(1, dt * 2); ry += (ratonY - ry) * Math.min(1, dt * 2);
     const k = toma(actual);
     const estrecho = camara.aspect < .85;
+    // Acercamiento al equipo elegido en la parada de la subestación
+    { const A = ACERCA[equipo], v = mover && !directo ? 1 - Math.exp(-real * 3) : 1;
+      if (A) { const w = acercado.peso < .02 ? 1 : v; for (let n = 0; n < 3; n++) { acercado.pos[n] += (A[0][n] - acercado.pos[n]) * w; acercado.mira[n] += (A[1][n] - acercado.mira[n]) * w; } }
+      acercado.peso += ((A ? 1 : 0) - acercado.peso) * v;
+      const w = acercado.peso * suave(.6, 0, Math.abs(actual - T.subestacion));
+      if (w > .001) { k.pos = lerp3(k.pos, acercado.pos, w); k.mira = lerp3(k.mira, acercado.mira, w); } }
 
     camara.fov = k.fov * (estrecho ? 1.45 : 1);
     const ancha = anchoL > 900;
@@ -825,22 +948,25 @@ export function montarPaisaje(lienzo, capa) {
     torres.forEach((tr, i) => {
       let p = lim((obra / .7 - i * .08) / .6);
       // En la parada de la torre, la primera sigue el control de la página
-      if (i === 0) { p += (montaje - p) * suave(1, .45, Math.abs(actual - 2)); alto0 = p; }
+      if (i === 0) { p += (montaje - p) * suave(1, .45, Math.abs(actual - T.torre)); alto0 = p; }
       tr.corte.constant = p >= 1 ? ALTO_TORRE + 5 : p * ALTO_TORRE;
     });
     const tend = suave(.7, 1, obra);
     corteTendido.constant = -(Z_INI + 2 - (Z_INI - Z_FIN + 12) * tend);
     const cercaDe = n => suave(1, .4, Math.abs(actual - n));
     // Muestra de aislamiento y forma de la torre
-    const conMuestra = Math.abs(actual - 3) < .5, forma = Math.abs(actual - 2) < .5 ? fases : 'vertical';
+    const conMuestra = Math.abs(actual - T.aislamiento) < .5, forma = Math.abs(actual - T.torre) < .5 ? fases : 'vertical';
+    const enEsfera = Math.abs(actual - T.esfera) < .5;
+    bola.visible = enEsfera; bayonetas.visible = conBayonetas || !enEsfera;
+    const filtro = Math.abs(actual - T.subestacion) < .5 ? equipo : enEsfera ? (conBayonetas ? 'con' : 'sin') : forma;
     muestra.visible = conMuestra; torres[0].aislan.visible = !conMuestra;
     torres.forEach((tr, i) => { if (i) tr.t.visible = !conMuestra; });   // sin torres detrás de la burbuja
     for (const [n, g] of Object.entries(formas)) g.visible = n === forma;
     extraVista += (extra - extraVista) * (mover && !directo ? Math.min(1, dt * 5) : 1);
-    colgar(extraVista * cercaDe(4));
+    colgar(extraVista * cercaDe(T.flecha));
     grua.visible = obra < .9 && !conMuestra;
     grua.userData.subir(alto0 * ALTO_TORRE);
-    const nueva = `${obra.toFixed(3)}|${alto0.toFixed(3)}|${forma}|${conMuestra}`;
+    const nueva = `${obra.toFixed(3)}|${alto0.toFixed(3)}|${forma}|${conMuestra}|${bayonetas.visible}`;
     if (nueva !== firma) { firma = nueva; renderer.shadowMap.needsUpdate = true; }
 
     matNubes.forEach(m => { m.opacity = k.nubes * .5; m.color.set(k.niebla[0]).lerp(cB.set('#FFFFFF'), .55); });
@@ -879,10 +1005,13 @@ export function montarPaisaje(lienzo, capa) {
       vEt.copy(et.p); if (et.cuelga) vEt.y -= bajaActual;
       vEt.project(camara);
       const x = (vEt.x + 1) / 2 * anchoL, y = (1 - vEt.y) / 2 * altoL;
-      const libre = ancha ? anchoL * .4 : 8, ocupa = et.ancho;   // la ficha tapa la izquierda
+      const libre = ancha ? anchoL * .42 : 8, ocupa = et.ancho;   // la ficha tapa la izquierda
+      const cabeIzq = x - ocupa > libre && x < anchoL - 10, cabeDer = x > libre && x + ocupa < anchoL;
+      const izq = et.izq ? cabeIzq || !cabeDer : !cabeDer && cabeIzq;   // si no cabe de su lado, se pasa al otro
+      if (izq !== et.puesta) { et.puesta = izq; et.el.classList.toggle('izq', izq); }
       const dentro = vEt.z < 1 && y > 120 && y < (ancha ? altoL - 30 : altoL * .5)
-        && (et.izq ? x - ocupa > libre && x < anchoL - 10 : x > libre && x + ocupa < anchoL)
-        && (!et.forma || et.forma.includes(forma))
+        && (cabeIzq || cabeDer)
+        && (!et.forma || et.forma.includes(filtro))
         && !(et.desde > alto0 * ALTO_TORRE + .1);
       et.el.style.opacity = dentro ? o : 0; et.vis = dentro;
       if (dentro) et.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
@@ -896,6 +1025,8 @@ export function montarPaisaje(lienzo, capa) {
   return {
     fijar(f) { objetivo = f; },
     montar(v) { montaje = v; },          // 0 a 1: avance de la primera torre
+    ver(e) { equipo = e; },              // equipo de la subestación al que se acerca la cámara
+    rodar,                               // (x, radio, con bayonetas) → 'equipo', 'bayoneta' o 'suelo'
     acomodar(f) { fases = f; },          // 'vertical', 'horizontal' o 'delta'
     aislar,                              // (piezas, aire en m) → true si la distancia cabe en la torre
     colgarMas(m) { extra = m; },         // metros de flecha de más en la parada de la flecha

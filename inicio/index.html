@@ -106,9 +106,6 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .ligas a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; color: var(--oro); text-underline-offset: 5px; text-decoration-thickness: 1px; }
 .ligas a:hover { color: #fff; }
 
-.puntos li { padding: 14px 0; border-top: 1px solid var(--linea-noche); color: var(--suave-noche); }
-.puntos { margin-top: 18px; }
-.puntos b { display: block; color: #fff; font-weight: 600; font-size: 18px; line-height: 1.3; margin-bottom: 3px; }
 .cifras { display: flex; justify-content: space-between; gap: 14px; padding-top: 16px; border-top: 1px solid var(--linea-noche); }
 .cifras b { display: block; font: 600 38px/1 var(--sans); color: var(--oro); }
 .cifras span { font-size: 15px; line-height: 1.25; display: block; margin-top: 4px; }
@@ -123,6 +120,15 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .opciones input:focus-visible + span { outline: 3px solid #fff; outline-offset: 2px; }
 .opciones + .dice { margin-top: 10px; }
 .nota { font-size: 14.5px; line-height: 1.4; color: var(--suave-noche); }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.opciones.dos { grid-template-columns: 1fr 1fr; }
+#unifilar { margin: 14px 0 6px; }
+.dice.alta { min-height: 4.7em; }
+.ficha .opciones span { font-size: 15.5px; text-align: center; line-height: 1.15; }
+#viaje-d g { fill: none; stroke: #7F8FC2; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; transition: stroke .3s; }
+#viaje-d g.ya { stroke: #fff; } #viaje-d g.aqui { stroke: var(--oro); stroke-width: 3.6; }
+.hilo { fill: none; stroke: var(--oro); stroke-width: 3; stroke-dasharray: 2 8; stroke-linecap: round; animation: corre 1s linear infinite; }
+@keyframes corre { to { stroke-dashoffset: -10; } }
 .datos { display: flex; justify-content: space-between; gap: 14px; margin: 0 0 8px; }
 .datos dt { font-size: 14.5px; color: var(--suave-noche); }
 .datos dd { margin: 0; font-size: 21px; font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; }
@@ -153,6 +159,30 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .partes b { display: block; font-weight: 600; }
 .partes a b { width: fit-content; color: var(--oro-osc); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 .pie { color: var(--tinta-2); }
+
+/* ---------- Por qué MATLAB ---------- */
+.porque { padding-top: max(118px, 9vw); }
+.porque .intro { max-width: 46em; }
+.red-matriz { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 30px clamp(28px, 5vw, 76px); align-items: center; margin-top: 38px; }
+.red-matriz svg { display: block; width: 100%; max-width: 400px; margin: 0 auto 14px; }
+#red-lineas line { stroke: var(--oro-osc); transition: stroke .3s; }
+#red-lineas line.fuera { stroke: var(--linea); stroke-dasharray: 2 14; }
+.claras span { background: #E3E9F6; color: var(--tinta); }
+.claras label:hover span { color: var(--tinta); }
+.claras input:focus-visible + span { outline-color: var(--oro-osc); }
+.ybus { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 4px; font: 500 clamp(13px, 1.5vw, 19px)/1.2 var(--mono); }
+.ybus td { padding: clamp(14px, 2vw, 25px) 4px; text-align: center; background: #E3E9F6; border-radius: 6px; font-variant-numeric: tabular-nums; }
+.ybus td.diag { background: var(--oro); }
+.ybus td.cero { background: #EDF0F7; color: #5F6885; }
+.porque .pie { margin: 12px 0 14px; min-height: 3.1em; }
+.contra { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 34px; margin-top: 46px; }
+.contra li, .curso ol li { color: var(--tinta-2); font-size: 16.5px; line-height: 1.5; }
+.contra b, .curso ol b { display: block; font-weight: 600; font-size: 19px; color: var(--tinta); }
+.contra li:last-child b { color: var(--oro-osc); }
+.curso { margin-top: 46px; padding: clamp(24px, 3vw, 40px); background: var(--noche); border-radius: 14px; }
+.curso ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 34px; margin-bottom: 28px; }
+.curso ol li { color: var(--suave-noche); } .curso ol b { color: #fff; margin-bottom: 3px; }
+.curso .cifras { color: #fff; justify-content: flex-start; gap: clamp(26px, 7vw, 100px); }
 
 /* ---------- Diseño de la línea ---------- */
 .diseno { background: #E3E9F6; }
@@ -188,6 +218,8 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
   .fila { grid-template-columns: 1fr; }
   .pasos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rayos { grid-template-columns: 1fr; max-width: 460px; }
+  .ficha .opciones span { font-size: 14.5px; }
+  .red-matriz, .contra, .curso ol { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
   .marca span, .barra nav a.fija { display: none; }
@@ -197,7 +229,8 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
   .cifras b { font-size: 32px; }
   .acciones .boton { flex: 1 1 100%; }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .portada > div { animation: none; } }
+@media (max-width: 370px) { .ficha .opciones span { font-size: 12px; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .portada > div, .hilo { animation: none; } }
 </style>
 </head>
 <body>
@@ -208,12 +241,12 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
 <header class="barra">
   <a class="marca" href="#inicio" aria-label="EPSOL, ir al inicio"><img src="../img/logo-epsol.png" alt="EPSOL"><span>Sistemas Eléctricos de Potencia</span></a>
   <nav aria-label="Principal">
-    <a href="#recorrido">Curso</a>
+    <a href="#recorrido">Intro</a>
     <a href="#torre">Torre</a>
     <a href="#aislamiento">Aislamiento</a>
-    <a href="#flecha">Flecha</a>
     <a href="#linea">Línea</a>
     <a href="#subestacion">Subestación</a>
+    <a href="#proteccion">Protección</a>
     <a href="#calculo">Cálculo</a>
     <a href="#diseno">Diseño</a>
     <a class="fija" href="#temas">Sesiones</a>
@@ -233,19 +266,72 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
     </div>
   </section>
 
-  <section class="cap" id="recorrido" aria-labelledby="h-curso">
+  <section class="cap" id="recorrido" aria-labelledby="h-viaje">
     <div class="ficha">
-      <h2 id="h-curso">El curso, visto desde arriba</h2>
-      <ol class="puntos">
-        <li><b>Un mismo sistema, de principio a fin</b>Lo que sale en un tema lo volvemos a usar en el siguiente.</li>
-        <li><b>Lo que ETAP y PSS®E hacen por dentro</b>Por unidad, Ybus, cortocircuito, protección 51 y flujos de carga en MATLAB, y luego en MATPOWER y PowerWorld.</li>
-        <li><b>Hasta el aislamiento de una subestación</b>Cerramos eligiendo el nivel de aislamiento de una de 115&nbsp;kV con la especificación CFE L0000-06.</li>
-      </ol>
-      <ul class="cifras" aria-label="El curso en cifras">
-        <li><b>16</b><span>sesiones</span></li>
-        <li><b>9</b><span>módulos de MATLAB</span></li>
-        <li><b id="listos">6</b><span id="listos-txt">temas listos</span></li>
+      <h2 id="h-viaje">Antes de encender un foco, la energía hace un viaje</h2>
+      <p>Eso es un sistema eléctrico de potencia: todo lo que hay entre la central y tu casa. Recórrelo.</p>
+      <div class="prueba">
+        <svg id="viaje-d" viewBox="0 0 400 104" role="img" aria-label="Central, línea de transmisión, subestación y casa, conectadas">
+          <path class="hilo" d="M70 62H124M176 62H226M282 62H330"/>
+          <g data-p="generacion"><path d="M22 84c7-20 7-32 2-50h26c-5 18-5 30 2 50zM54 84V56h16v28M30 26c2-9 10-6 9-14"/></g>
+          <g data-p="transmision"><path d="M136 84l11-44V18h6v22l11 44M130 34h40M126 50h48M141 66l20 18M159 66l-20 18"/></g>
+          <g data-p="subestacion"><path d="M232 84V46h44v38zM242 46V28M254 46V28M266 46V28M240 54v22M248 54v22M260 54v22M268 54v22"/></g>
+          <g data-p="distribucion"><path d="M336 84V52l22-20 22 20v32zM352 84V66h12v18"/></g>
+        </svg>
+        <fieldset class="opciones dos" id="viaje">
+          <legend class="oculto">Etapa del viaje</legend>
+          <label><input type="radio" name="viaje" value="generacion" checked><span>Generación</span></label>
+          <label><input type="radio" name="viaje" value="transmision"><span>Transmisión</span></label>
+          <label><input type="radio" name="viaje" value="subestacion"><span>Subestación</span></label>
+          <label><input type="radio" name="viaje" value="distribucion"><span>Distribución</span></label>
+        </fieldset>
+        <p class="dice alta" id="viaje-t" aria-live="polite"></p>
+      </div>
+      <div class="ligas"><a href="#matlab-porque">¿Y por qué MATLAB?</a></div>
+    </div>
+  </section>
+
+  <section class="sesiones porque" id="matlab-porque" data-nav="recorrido" aria-labelledby="h-porque">
+    <div>
+      <h2 id="h-porque">Para la computadora, la red es una matriz</h2>
+      <p class="intro">Flujos, fallas y ajustes de protección parten de lo mismo: la <strong>Ybus</strong>, una tabla que dice quién está conectado con quién. MATLAB viene de <em>MATrix LABoratory</em>: nació para trabajar con matrices.</p>
+      <div class="red-matriz">
+        <div>
+          <svg viewBox="0 0 400 236" role="img" aria-label="Red de 3 buses">
+            <g id="red-lineas" stroke-width="7" stroke-linecap="round"><line data-l="0" x1="70" y1="50" x2="200" y2="190"/><line data-l="1" x1="70" y1="50" x2="330" y2="50"/><line data-l="2" x1="330" y1="50" x2="200" y2="190"/></g>
+            <g fill="#131C36"><circle cx="70" cy="50" r="25"/><circle cx="330" cy="50" r="25"/><circle cx="200" cy="190" r="25"/></g>
+            <g fill="#fff" font-family="Jost, sans-serif" font-size="22" font-weight="600" text-anchor="middle"><text x="70" y="58">1</text><text x="330" y="58">3</text><text x="200" y="198">2</text></g>
+          </svg>
+          <fieldset class="opciones claras" id="lineas-y">
+            <legend>Quita y pon líneas</legend>
+            <label><input type="checkbox" value="0" checked><span>Línea 1–2</span></label>
+            <label><input type="checkbox" value="1" checked><span>Línea 1–3</span></label>
+            <label><input type="checkbox" value="2" checked><span>Línea 2–3</span></label>
+          </fieldset>
+        </div>
+        <div>
+          <table class="ybus" id="ybus" aria-label="Matriz Ybus en por unidad"></table>
+          <p class="pie" id="ybus-t" aria-live="polite"></p>
+          <code class="codigo">Y = armarYbus(linea, n);<br>S = V .* conj(Y*V)</code>
+        </div>
+      </div>
+      <ul class="contra">
+        <li><b>Con calculadora</b>Sale un caso. Si cambia una línea, hay que empezar otra vez.</li>
+        <li><b>Con Excel</b>Sirve para tablas. Los números complejos y las matrices grandes se vuelven fórmulas difíciles de revisar.</li>
+        <li><b>Con MATLAB</b>Los complejos y las matrices ya vienen incluidos. El mismo código sirve para 3 buses o para 300.</li>
       </ul>
+      <div class="curso">
+        <ol>
+          <li><b>Un mismo sistema, de principio a fin</b>Lo que sale en un tema lo volvemos a usar en el siguiente.</li>
+          <li><b>Lo que ETAP y PSS®E hacen por dentro</b>Por unidad, Ybus, cortocircuito, protección 51 y flujos de carga en MATLAB, y luego en MATPOWER y PowerWorld.</li>
+          <li><b>Hasta el aislamiento de una subestación</b>Cerramos eligiendo el nivel de aislamiento de una de 115&nbsp;kV con la especificación CFE L0000-06.</li>
+        </ol>
+        <ul class="cifras" aria-label="El curso en cifras">
+          <li><b>16</b><span>sesiones</span></li>
+          <li><b>9</b><span>módulos de MATLAB</span></li>
+          <li><b id="listos">6</b><span id="listos-txt">temas listos</span></li>
+        </ul>
+      </div>
     </div>
   </section>
 
@@ -294,7 +380,7 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
     </div>
   </section>
 
-  <section class="cap" id="flecha" aria-labelledby="h-flecha">
+  <section class="cap" id="flecha" data-nav="linea" aria-labelledby="h-flecha">
     <div class="ficha">
       <h2 id="h-flecha">El cable cuelga, y con calor cuelga más</h2>
       <p>Esa caída es la <strong>flecha</strong>. El cable forma una catenaria y su punto más bajo decide qué tan alta debe ser la torre.</p>
@@ -339,8 +425,76 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
 
   <section class="cap" id="subestacion" aria-labelledby="h-sub">
     <div class="ficha">
-      <h2 id="h-sub">En la subestación se protege</h2>
-      <p>El 51 es de tiempo inverso: <strong>más corriente, más rápido</strong>. R1 abre primero y R2 espera como respaldo.</p>
+      <h2 id="h-sub">La subestación, equipo por equipo</h2>
+      <p>Aquí llega la línea, se reparte y cambia de tensión. Elige un equipo para verlo de cerca.</p>
+      <div class="prueba">
+        <fieldset class="opciones" id="equipo">
+          <legend class="oculto">Equipo</legend>
+          <label><input type="radio" name="equipo" value="conjunto" checked><span>Conjunto</span></label>
+          <label><input type="radio" name="equipo" value="transformador"><span>Transformador</span></label>
+          <label><input type="radio" name="equipo" value="interruptor"><span>Interruptor</span></label>
+          <label><input type="radio" name="equipo" value="cuchilla"><span>Cuchilla</span></label>
+          <label><input type="radio" name="equipo" value="medicion"><span>TC y TP</span></label>
+          <label><input type="radio" name="equipo" value="apartarrayos"><span>Apartarrayos</span></label>
+        </fieldset>
+        <p class="dice alta" id="equipo-t" aria-live="polite"></p>
+      </div>
+      <code class="codigo" id="equipo-c"></code>
+      <div class="ligas" id="equipo-l"></div>
+    </div>
+  </section>
+
+  <section class="cap" id="barras" data-nav="subestacion" aria-labelledby="h-barras">
+    <div class="ficha">
+      <h2 id="h-barras">¿Qué se apaga si algo falla?</h2>
+      <p>Depende de cómo se conectan las barras. Son los mismos cuatro circuitos: dos líneas y dos transformadores.</p>
+      <div class="prueba">
+        <fieldset class="opciones" id="arreglo">
+          <legend class="oculto">Arreglo de barras</legend>
+          <label><input type="radio" name="arreglo" value="simple" checked><span>Simple</span></label>
+          <label><input type="radio" name="arreglo" value="h"><span>En H</span></label>
+          <label><input type="radio" name="arreglo" value="transferencia"><span>Transferencia</span></label>
+          <label><input type="radio" name="arreglo" value="anillo"><span>Anillo</span></label>
+          <label><input type="radio" name="arreglo" value="medio"><span>Int. y medio</span></label>
+          <label><input type="radio" name="arreglo" value="doble"><span>Doble int.</span></label>
+        </fieldset>
+        <svg id="unifilar" viewBox="0 0 400 178" role="img" aria-label="Diagrama unifilar del arreglo"></svg>
+        <fieldset class="opciones" id="evento">
+          <legend class="oculto">Qué pasa</legend>
+          <label><input type="radio" name="evento" value="normal"><span>Normal</span></label>
+          <label><input type="radio" name="evento" value="falla" checked><span>Falla</span></label>
+          <label><input type="radio" name="evento" value="fuera"><span>Mantenimiento</span></label>
+        </fieldset>
+        <p class="dice" id="barras-t" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cap" id="esfera" data-nav="subestacion" aria-labelledby="h-esf">
+    <div class="ficha">
+      <h2 id="h-esf">Una esfera para buscar por dónde entra el rayo</h2>
+      <p>Imagina que la esfera rueda sobre la subestación. <strong>Lo que toca puede recibir el rayo</strong>; lo que queda debajo está cubierto.</p>
+      <div class="prueba">
+        <label for="rueda">Mueve la esfera <output id="rueda-v" for="rueda"></output></label>
+        <input type="range" id="rueda" min="-46" max="46" value="-16">
+        <label for="rayo">Corriente del rayo <output id="rayo-v" for="rayo"></output></label>
+        <input type="range" id="rayo" min="3" max="20" step="1" value="6">
+        <fieldset class="opciones dos" id="bayonetas">
+          <legend class="oculto">Bayonetas</legend>
+          <label><input type="radio" name="bayonetas" value="con" checked><span>Con bayonetas</span></label>
+          <label><input type="radio" name="bayonetas" value="sin"><span>Sin bayonetas</span></label>
+        </fieldset>
+        <p class="dice" id="rueda-t" style="margin-top:10px"></p>
+      </div>
+      <code class="codigo">R = 8 * I^0.65   % m, con I en kA</code>
+      <div class="ligas"><a href="../coordinacion-aislamiento/">Sesión 15 · La onda de rayo</a></div>
+    </div>
+  </section>
+
+  <section class="cap" id="proteccion" aria-labelledby="h-prot">
+    <div class="ficha">
+      <h2 id="h-prot">El TC mide, el relevador decide, el interruptor abre</h2>
+      <p>El 51 es de tiempo inverso: <strong>más corriente, más rápido</strong>. R1 abre primero y R2 espera.</p>
       <div class="prueba">
         <svg id="tcc" viewBox="0 0 400 150" role="img" aria-label="Curvas de tiempo contra corriente de los relevadores R1 y R2"></svg>
         <label for="falla">Corriente por T1, en 0.48 kV <output id="falla-v" for="falla"></output></label>
@@ -412,7 +566,7 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
 <footer>
   <span>Curso de Sistemas Eléctricos de Potencia · EPSOL · Puebla, 2026</span>
   <a href="../">Ir al curso de MATLAB</a>
-  <p class="fuente">Conceptos y valores de diseño de líneas consultados en: Comisión Federal de Electricidad, <cite>Manual para diseño electromecánico de líneas de transmisión aéreas</cite>, 2012. Los textos y dibujos de esta página son propios. Es material de clase: para un proyecto usa la edición vigente del manual y la norma que aplique.</p>
+  <p class="fuente">Conceptos y valores de diseño de líneas consultados en: Comisión Federal de Electricidad, <cite>Manual para diseño electromecánico de líneas de transmisión aéreas</cite>, 2012. Los temas de la subestación siguen el <cite>Manual de diseño electromecánico para subestaciones de transmisión</cite>, de la misma comisión. El radio de la esfera usa la fórmula de la guía IEEE 998. Los textos y dibujos de esta página son propios. Es material de clase: para un proyecto usa la edición vigente de los manuales y la norma que aplique.</p>
 </footer>
 
 <script src="../assets/matriz.js"></script>
@@ -509,6 +663,108 @@ const elegir = (nombre, f) => {
   ops.forEach(o => o.addEventListener('change', pinta)); pinta();
   return pinta;
 };
+const VIAJE = {
+  generacion: 'La central convierte agua, gas, viento o sol en electricidad. El generador entrega a unos cuantos <strong>miles de volts</strong>.',
+  transmision: 'Se sube la tensión, hasta 400&nbsp;kV. Con 10 veces más tensión pasa 10 veces menos corriente y se pierde <strong>100 veces menos</strong>.',
+  subestacion: 'Baja la tensión, reparte la energía y <strong>desconecta lo que falla</strong> para que lo demás siga encendido.',
+  distribucion: 'Va por las calles a 13.8, 23 o 34.5&nbsp;kV. El transformador del poste la baja a los <strong>127&nbsp;V</strong> de tu contacto.'
+};
+elegir('viaje', v => {
+  $('viaje-t').innerHTML = VIAJE[v];
+  const k = Object.keys(VIAJE).indexOf(v);
+  document.querySelectorAll('#viaje-d g').forEach((g, i) => g.setAttribute('class', i === k ? 'aqui' : i < k ? 'ya' : ''));
+});
+
+// La red y su Ybus: las líneas del módulo 07
+{ const L = [[0, 1, .02, .04], [0, 2, .01, .03], [1, 2, .0125, .025]], cajas = [...document.querySelectorAll('#lineas-y input')];
+  const pinta = () => {
+    const G = Array.from({ length: 9 }, () => 0), B = G.slice(), on = cajas.map(c => c.checked);
+    L.forEach(([i, j, r, x], k) => { if (!on[k]) return; const d = r * r + x * x, g = r / d, b = -x / d;
+      for (const [f, c, s] of [[i, i, 1], [j, j, 1], [i, j, -1], [j, i, -1]]) { G[f * 3 + c] += s * g; B[f * 3 + c] += s * b; } });
+    const n = v => String(Math.abs(Math.round(v * 100) / 100));
+    $('ybus').innerHTML = [0, 1, 2].map(f => `<tr>${[0, 1, 2].map(c => { const g = G[f * 3 + c], b = B[f * 3 + c], cero = Math.abs(g) + Math.abs(b) < 1e-9;
+      return `<td class="${cero ? 'cero' : f === c ? 'diag' : ''}">${cero ? '0' : `${g < 0 ? '−' : ''}${n(g)}${b < 0 ? ' − ' : ' + '}j${n(b)}`}</td>`; }).join('')}</tr>`).join('');
+    document.querySelectorAll('#red-lineas line').forEach((l, k) => l.classList.toggle('fuera', !on[k]));
+    const quitadas = on.map((o, k) => o ? '' : `${L[k][0] + 1}–${L[k][1] + 1}`).filter(Boolean);
+    $('ybus-t').innerHTML = quitadas.length ? `Sin la línea ${quitadas.join(' ni la ')}, sus casillas quedan en cero y cambia la diagonal.`
+      : 'En la diagonal, todo lo que llega a cada bus. Afuera, cada línea con signo contrario.';
+  };
+  cajas.forEach(c => c.addEventListener('change', pinta)); pinta();
+}
+
+// Equipo de la subestación: [explicación, renglón de MATLAB, enlaces]
+const PROT = ['../06-proteccion-51/proteccion-51-explicacion.html', 'Módulo 06 · Protección 51'], S16 = ['../coordinacion-aislamiento/sesion-16.html', 'Sesión 16 · 115 kV'];
+const EQUIPOS = {
+  conjunto: ['La línea baja del pórtico, cruza su bahía y llega a las barras. De ahí sale a los transformadores.', 'bahia = {TP, apartarrayos, interruptor, TC}', [S16]],
+  transformador: ['Dos devanados comparten un núcleo dentro del tanque. El aceite <strong>aísla y enfría</strong> al mismo tiempo.', 'Zpu = (Z/100) * S_base/S_T1', [['../03-cortocircuito-pu/retro-cortocircuito.html', 'Módulo 03 · Su impedancia']]],
+  interruptor: ['Es el único que <strong>corta la corriente de falla</strong>. La diferencia está en dónde va la cámara: en un tanque a tierra o arriba, con tensión.', 'if I > Is, abrir(52), end', [PROT]],
+  cuchilla: ['Da un corte que se ve, para trabajar seguro. <strong>No se abre con carga</strong>: primero abre el interruptor.', 'abrir(52); abrir(cuchilla)  % en ese orden', [['#barras', 'Dónde van en el arreglo']]],
+  medicion: ['Llevan la corriente y la tensión a valores que un relevador puede medir. Con un TC 800/5, 720&nbsp;A se vuelven <strong>4.5&nbsp;A</strong>.', 'Isec = 720 / (800/5)  % 4.5 A', [PROT]],
+  apartarrayos: ['Con tensión normal casi no conduce; con un rayo, lo manda a tierra. <strong>Más lejos protege menos</strong>: a 15&nbsp;m, el transformador ya ve 290&nbsp;kV.', 'UT = 240 + 2*500*15/300  % kV', [S16]]
+};
+const pintaEquipo = elegir('equipo', v => {
+  const [t, c, l] = EQUIPOS[v];
+  $('equipo-t').innerHTML = t; $('equipo-c').textContent = c;
+  $('equipo-l').innerHTML = l.map(([h, n]) => `<a href="${h}">${n}</a>`).join('');
+  if (paisaje) paisaje.ver(v);
+});
+
+// Arreglos de barras. n: nodos [x, y]; b: barras [nodo, x1, y1, x2, y2]; i: interruptores [nodo, nodo, puntos del trazo];
+// c: circuitos [nombre, nodo, x, y]. Lo que se apaga no está escrito a mano: se busca en el diagrama.
+const X4 = [60, 150, 240, 330], N4 = ['L1', 'T1', 'L2', 'T2'];
+const ARREGLOS = {
+  simple: { b: [['P', 30, 60, 370, 60]], i: X4.map((x, k) => ['P', k, x, 60, x, 116]), c: X4.map((x, k) => [N4[k], k, x, 116, x, 152]), falla: 'P' },
+  h: { b: [['A', 40, 88, 176, 88], ['B', 224, 88, 360, 88]], i: [['A', 0, 108, 88, 108, 44], ['A', 1, 108, 88, 108, 132], ['B', 2, 292, 88, 292, 44], ['B', 3, 292, 88, 292, 132], ['A', 'B', 176, 88, 224, 88]],
+    c: [['L1', 0, 108, 44, 108, 16], ['T1', 1, 108, 132, 108, 160], ['L2', 2, 292, 44, 292, 16], ['T2', 3, 292, 132, 292, 160]], falla: 'A' },
+  transferencia: { b: [['T', 30, 20, 376, 20], ['P', 30, 66, 376, 66]], i: [...X4.map((x, k) => ['P', k, x - 12, 66, x - 12, 122]), ['P', 'T', 368, 66, 368, 20]], c: X4.map((x, k) => [N4[k], k, x - 12, 122, x - 12, 154]),
+    puentes: X4.map((x, k) => [k, 'T', x - 12, 128, x + 16, 128, x + 16, 20]), falla: 'P' },
+  anillo: { b: [], i: [[0, 1, 120, 44, 280, 44], [1, 2, 280, 44, 280, 134], [2, 3, 280, 134, 120, 134], [3, 0, 120, 134, 120, 44]], c: [['L1', 0, 120, 44, 62, 44], ['T1', 1, 280, 44, 338, 44], ['L2', 2, 280, 134, 338, 134], ['T2', 3, 120, 134, 62, 134]], falla: 0 },
+  medio: { b: [['A', 40, 16, 360, 16], ['B', 40, 160, 360, 160]], i: [110, 290].flatMap((x, m) => [['A', m * 2, x, 16, x, 64], [m * 2, m * 2 + 1, x, 64, x, 112], [m * 2 + 1, 'B', x, 112, x, 160]]),
+    c: [['L1', 0, 110, 64, 58, 64], ['T1', 1, 110, 112, 162, 112], ['L2', 2, 290, 64, 238, 64], ['T2', 3, 290, 112, 342, 112]], falla: 'A' },
+  doble: { b: [['A', 30, 16, 370, 16], ['B', 30, 160, 370, 160]], i: X4.flatMap((x, k) => [['A', k, x - 14, 16, x - 14, 88], [k, 'B', x - 14, 88, x - 14, 160]]), c: X4.map((x, k) => [N4[k], k, x - 14, 88, x + 18, 88]), falla: 'A' }
+};
+{ let arreglo = 'simple';
+  const pinta = () => {
+    const a = ARREGLOS[arreglo], ev = document.querySelector('[name=evento]:checked').value;
+    const abierto = a.i.map(([p, q], k) => (arreglo === 'transferencia' && q === 'T' && ev !== 'fuera') || (ev === 'falla' && (p === a.falla || q === a.falla)) || (ev === 'fuera' && k === 0));
+    // Un circuito sigue en servicio si todavía llega a otro circuito por interruptores cerrados
+    const vecinos = a.i.filter((_, k) => !abierto[k]).map(([p, q]) => [p, q]);
+    if (a.puentes && ev === 'fuera') vecinos.push([0, 'T']);
+    const alcanza = n => { const v = new Set([n]); for (let c = true; c;) { c = false; for (const [p, q] of vecinos) if (v.has(p) !== v.has(q)) { v.add(p); v.add(q); c = true; } } return v; };
+    const fuera = a.c.map(([, n]) => (ev === 'falla' && n === a.falla) || !a.c.some(([, m]) => m !== n && alcanza(n).has(m)));
+    const pol = p => { let d = ''; for (let k = 0; k < p.length; k += 2) d += `${k ? 'L' : 'M'}${p[k]} ${p[k + 1]}`; return d; };
+    const viva = n => a.c.some(([, m], k) => !fuera[k] && alcanza(m).has(n));
+    const AZUL = '#C5CDE6', ROJO = '#FF8573', GRIS = '#5A689A';
+    $('unifilar').innerHTML = (a.puentes || []).map((q, k) => `<path d="${pol(q.slice(2))}" fill="none" stroke="${ev === 'fuera' && !k ? AZUL : GRIS}" stroke-width="2" ${ev === 'fuera' && !k ? '' : 'stroke-dasharray="4 4"'}/>`).join('')
+      + a.c.map(([n, , x1, y1, x2, y2], k) => { const c = fuera[k] ? ROJO : AZUL, lado = x2 - x1;
+        return `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="2.5"/><circle cx="${x2}" cy="${y2}" r="4" fill="${c}"/><text x="${x2 + (lado ? Math.sign(lado) * 9 : 9)}" y="${y2 + 5}" text-anchor="${lado < 0 ? 'end' : 'start'}" style="fill:${fuera[k] ? ROJO : '#fff'};font-weight:600">${n}</text>`; }).join('')
+      + a.i.map((q, k) => { const [, , x1, y1, x2, y2] = q, mx = (x1 + x2) / 2, my = (y1 + y2) / 2, mant = ev === 'fuera' && !k;
+        return `<path d="${pol(q.slice(2))}" stroke="${AZUL}" stroke-width="2.5"/><rect x="${mx - 8}" y="${my - 8}" width="16" height="16" rx="2" fill="${abierto[k] ? '#0D1838' : '#F4BC64'}" stroke="${mant ? '#fff' : '#F4BC64'}" stroke-width="2.5" ${mant ? 'stroke-dasharray="3 3"' : ''}/>`; }).join('')
+      + a.b.map(([n, ...q]) => `<path d="${pol(q)}" stroke="${ev === 'falla' && n === a.falla ? ROJO : viva(n) ? '#fff' : GRIS}" stroke-width="6" stroke-linecap="round"/>`).join('')
+      + (ev === 'falla' ? (() => { const b = a.b.find(b => b[0] === a.falla), [x, y] = b ? [b[1] + 14, b[2]] : [120, 44]; return `<path transform="translate(${x - 11} ${y - 17})" d="M12 0L2 19h9l-6 16 18-21H13l7-14z" fill="#FF8573" stroke="#0D1838" stroke-width="2"/>`; })() : '');
+    const nF = fuera.filter(Boolean).length, nombres = a.c.filter((_, k) => fuera[k]).map(c => c[0]), porC = a.i.length / 4;
+    const lista = nombres.join(', ').replace(/, ([^,]*)$/, ' y $1');
+    const que = ev === 'normal' ? `Usa <strong>${a.i.length} interruptores</strong> para cuatro circuitos (los cuadros). Prueba una falla.`
+      : ev === 'falla' ? (nF === 4 ? 'Se pierden <strong>los cuatro circuitos</strong>.' : nF ? `${nF === 1 ? 'Solo sale' : 'Salen'} <strong>${lista}</strong>${arreglo === 'anillo' ? ': aquí no hay una barra común' : ''}.` : '<strong>No se apaga nada</strong>: todos siguen por la otra barra.')
+      : (nF ? `Con un interruptor en mantenimiento, sale <strong>${lista}</strong>.` : arreglo === 'transferencia' ? 'Sale un interruptor y <strong>no se apaga nada</strong>: L1 se pasa a la barra de transferencia.' : 'Sale un interruptor y <strong>no se apaga nada</strong>.');
+    $('barras-t').innerHTML = que + (ev === 'normal' ? '' : ` Usa ${a.i.length} interruptores.`);
+  };
+  elegir('arreglo', v => { arreglo = v; pinta(); }); elegir('evento', pinta);
+}
+
+// Esfera rodante: el radio sale de la corriente del rayo
+let conBay = true;
+const pintarEsfera = () => {
+  const x = +$('rueda').value, I = +$('rayo').value, R = 8 * I ** .65;
+  $('rueda-v').textContent = x === 0 ? 'al centro' : `${Math.abs(x)} m a la ${x > 0 ? 'izquierda' : 'derecha'}`;
+  $('rayo-v').textContent = `${I} kA, radio de ${R.toFixed(0)} m`;
+  const toca = paisaje ? paisaje.rodar(x, R, conBay) : 'bayoneta';
+  $('rueda-t').innerHTML = toca === 'equipo' ? 'La esfera <strong>toca el transformador</strong>: un rayo de esta corriente le puede pegar.'
+    : toca === 'bayoneta' ? 'La detienen las <strong>bayonetas</strong>. Abajo, el equipo queda cubierto.' : 'Llega al suelo: aquí el rayo caería directo al piso.';
+};
+elegir('bayonetas', v => { conBay = v === 'con'; pintarEsfera(); });
+alMover('rueda', pintarEsfera); alMover('rayo', pintarEsfera);
+
 const FASES = {
   vertical: 'Una fase sobre otra: ocupa <strong>menos derecho de vía</strong> y permite dos circuitos. La torre es más alta.',
   horizontal: 'Las tres a la misma altura: torre más baja y <strong>ligera</strong>, pero ocupa más terreno. Aquí, un portal con retenidas.',
@@ -611,6 +867,7 @@ alMover('scc', v => {
 
 // ---------- Capítulos: menú y toma de la escena ----------
 const caps = [...document.querySelectorAll('main > section')];
+const opacas = [[$('matlab-porque'), $('matlab-porque')], [$('diseno'), $('temas')]];
 const enlaces = [...document.querySelectorAll('.barra nav a[href^="#"]')];
 const lim = v => Math.min(1, Math.max(0, v));
 let capActual = -1;
@@ -624,11 +881,11 @@ function alBajar() {
   });
   if (paisaje) {
     paisaje.fijar(f);
-    paisaje.pausar($('diseno').getBoundingClientRect().top <= 0 && $('temas').getBoundingClientRect().bottom >= H);     // las secciones claras tapan la escena: no hace falta dibujarla
+    paisaje.pausar(opacas.some(([a, b]) => a.getBoundingClientRect().top <= 0 && b.getBoundingClientRect().bottom >= H));     // las secciones claras tapan la escena: no hace falta dibujarla
   }
   if (k !== capActual) {
     capActual = k;
-    enlaces.forEach(a => { const si = a.hash === '#' + caps[k].id; a.classList.toggle('activo', si); si ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); });
+    enlaces.forEach(a => { const si = a.hash === '#' + (caps[k].dataset.nav || caps[k].id); a.classList.toggle('activo', si); si ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); });
   }
   if (!armada && caps[k].id === 'torre') armar();
 }
@@ -642,7 +899,7 @@ try {
   const { montarPaisaje } = await import('./paisaje.js');
   const p = montarPaisaje(lienzo, document.getElementById('etiquetas'));
   if (!p) throw new Error('Sin WebGL');
-  paisaje = p; pintaTorre(); pintaFases(); pintaAltitud(); pintaFlecha(); alBajar();
+  paisaje = p; pintaTorre(); pintaFases(); pintaEquipo(); pintarEsfera(); pintaAltitud(); pintaFlecha(); alBajar();
 } catch (e) { console.warn(e); lienzo.remove(); fondo.classList.add('sin-3d'); }
 </script>
 </body>
