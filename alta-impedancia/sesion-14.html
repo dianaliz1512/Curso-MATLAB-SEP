@@ -139,7 +139,7 @@ n = c(k+1) - c(<span class="k">max</span>(k - p.ventana + 1, 1));       <span cl
         <div class="mat"><b>Por qué así en MATLAB</b><p><code>x(N+1:end) - x(1:end-N)</code> resta en un solo paso cada muestra menos la de 32 lugares atrás. Usamos <code>abs</code> para que las diferencias no se cancelen al sumarlas. <code>min</code> limita lo que entra al promedio, para que un pico no suba la referencia.</p></div>
       </div>
       <div class="dos" style="margin-top:20px">
-        <div class="codigo consola" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Command Window</span></div>
+        <div class="codigo consola" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Command Window · corrida en Octave</span></div>
 <pre><code>=== Caso: falla ===
 SDI con la carga normal: 0.01 A (margen aprendido: 2.00 A)
 SDI máximo después de t = 2 s: 32.5 A
@@ -153,11 +153,16 @@ Ciclos sobre el margen: 2
 No da alarma</code></pre></div>
         <div class="claves">
           <div class="clave"><b>0.01 <small>A</small></b><p>El SDI de la carga normal. Como casi no cambia de un ciclo a otro, el margen se queda en el mínimo de 2 A.</p></div>
-          <div class="clave"><b>2.18 <small>s</small></b><p>La falla da alarma 0.18 s después de empezar, antes que el detector por 3.er armónico (2.83 s).</p></div>
-          <div class="clave"><b>2 <small>ciclos</small></b><p>El rectificador solo se sale del margen en los 2 ciclos en que entra. Luego se repite igual y su SDI vuelve a cero.</p></div>
+          <div class="clave"><b>≈ 2.2 <small>s</small></b><p>La falla da alarma unos 0.2 s después de empezar, antes que el detector por 3.er armónico. En MATLAB sale 2.23 s y en Octave 2.18 s.</p></div>
+          <div class="clave"><b>2 <small>ciclos</small></b><p>El rectificador solo se sale del margen cuando entra, en t = 2 s. Luego se repite igual y su SDI vuelve a cero.</p></div>
         </div>
       </div>
-      <p style="margin-top:20px">Este script también dibuja el SDI con la referencia más el margen, para la falla y para el rectificador. No se pudo revisar la gráfica aquí.</p>
+      <p style="margin-top:20px"><b>Por qué cambia el tiempo de la falla.</b> El arco se arma con números al azar, y <code>rng(11)</code> no da la misma secuencia en MATLAB que en Octave. Por eso la falla da alarma en 2.23 s en MATLAB y en 2.18 s en Octave, y su SDI máximo y sus ciclos sobre el margen cambian un poco. El rectificador no usa números al azar y da lo mismo en los dos.</p>
+      <p>El script dibuja el SDI con la referencia más el margen (línea roja), para la falla y para el rectificador. Al leer la gráfica:</p>
+      <ul>
+        <li><b>Falla:</b> el SDI baja casi a cero en algunos ciclos. Es cuando el arco se queda apagado varios ciclos seguidos: entonces solo queda la carga, que se repite igual, y la resta da casi cero. En cuanto el arco se vuelve a prender, el SDI sube otra vez.</li>
+        <li><b>Rectificador:</b> hay un solo pico en t = 2 s, cuando entra, que pasa apenas el margen (2.3 A contra 2 A). Dura 2 ciclos porque el SDI suma los últimos 2 ciclos. La alarma pide 10 ciclos en 1 s, así que el conteo no llega y no hay alarma. La escala de la gráfica se ajusta sola para que el pico se vea completo.</li>
+      </ul>
       <div class="nota"><b>Fuente:</b> SEL, <i>Arc Sense Technology (AST), High-Impedance Fault Detection</i>, folleto de producto PF00160, 2022. Es un documento de fabricante. El folleto escribe la suma del SDI sin decir si va en valor absoluto; aquí la usamos así para que las restas no se cancelen. Ese detalle, el margen y los conteos son nuestros, no de SEL.</div>
     </section>
 
@@ -393,7 +398,7 @@ Se guardaron aat_23kV.cfg y aat_23kV.dat (38400 muestras, 64 por ciclo)</code></
         <details class="ejercicio"><summary><span class="letra">C</span><span>El umbral de aleatoriedad baja de 0.4 a 0.15 A.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>La falla da alarma antes, en 2.50 s en vez de 2.83 s, y el rectificador sigue sin alarma, porque su 3.er armónico no cambia nada de un ciclo a otro.</p><button type="button" class="boton chico claro" data-caso='{"A":0.15}' data-ir="simulador">Probar en el simulador</button></div></details>
         <details class="ejercicio"><summary><span class="letra">D</span><span>El arco se apaga en 70 % de los ciclos en vez de 30 %.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>La falla da alarma mucho después, en 6.83 s, porque hay menos ciclos con arco para contar. Se prueba cambiando 0.30 por 0.70 en la sección 1.</p></div></details>
         <details class="ejercicio"><summary><span class="letra">E</span><span>El arco nunca se apaga.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>Con los ajustes del script, la falla ya no da alarma con los dos criterios: sin apagarse, el arco cambia menos de un ciclo a otro. Con el umbral de aleatoriedad en 0.15 A vuelve a dar alarma, en 2.47 s. Se prueba cambiando 0.30 por −1 en la sección 1.</p></div></details>
-        <details class="ejercicio"><summary><span class="letra">F</span><span>En el script del SDI, el arco nunca se apaga.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>Sigue dando alarma, en 2.28 s, porque el arco cambia un poco en cada semiciclo. Pero solo 50 ciclos se salen del margen, contra 316 con el arco que se apaga: la referencia IIR va subiendo hasta alcanzar al SDI. Por eso un relevador real agrega la memoria y la tendencia. Se prueba cambiando 0.30 por −1 en la sección 1 de <code>sesion14b_sdi_arc_sense.m</code>.</p></div></details>
+        <details class="ejercicio"><summary><span class="letra">F</span><span>En el script del SDI, el arco nunca se apaga.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>Sigue dando alarma, cerca de 2.3 s, porque el arco cambia un poco en cada semiciclo. Pero solo unos 50 ciclos se salen del margen, contra más de 300 con el arco que se apaga (números de Octave; en MATLAB cambian un poco): la referencia IIR va subiendo hasta alcanzar al SDI. Por eso un relevador real agrega la memoria y la tendencia. Se prueba cambiando 0.30 por −1 en la sección 1 de <code>sesion14b_sdi_arc_sense.m</code>.</p></div></details>
         <details class="ejercicio"><summary><span class="letra">G</span><span>En el script del SDI, la alarma se da con 2 ciclos en vez de 10.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>El rectificador da alarma en 2.03 s, con los 2 ciclos en que entra. Contar varios ciclos es lo que hace seguro al SDI, igual que en el detector de esta sesión. Se prueba cambiando <code>p.cuenta</code> de 10 a 2.</p></div></details>
       </div>
     </section>
@@ -425,7 +430,7 @@ Se guardaron aat_23kV.cfg y aat_23kV.dat (38400 muestras, 64 por ciclo)</code></
         <div class="antetitulo" style="color:var(--naranja)">Para cerrar</div>
         <h2>Dos criterios mejor que uno</h2>
         <p>Con solo el criterio de energía, el detector ve la falla pero también dispara con un rectificador. Al agregar la aleatoriedad, la falla sigue dando alarma y el rectificador ya no. Cada ajuste mueve el equilibrio entre ver la falla y no disparar en falso, igual que en cualquier protección. El COMTRADE queda listo para probar un relevador real.</p>
-        <div class="esencial"><span>El 51N no arranca: 27 A</span><span>Energía sola: falso disparo</span><span>Energía + aleatorio: 2.83 s</span><span>La referencia se congela</span><span>COMTRADE para la maleta</span><span>SDI estilo Arc Sense: 2.18 s</span></div>
+        <div class="esencial"><span>El 51N no arranca: 27 A</span><span>Energía sola: falso disparo</span><span>Energía + aleatorio: 2.83 s</span><span>La referencia se congela</span><span>COMTRADE para la maleta</span><span>SDI estilo Arc Sense: ≈ 2.2 s</span></div>
       </div>
       <nav class="vecinos" aria-label="Otras sesiones">
         <a href="index.html"><small>← Anterior · 13</small><b>La falla que el 51N no ve</b></a>

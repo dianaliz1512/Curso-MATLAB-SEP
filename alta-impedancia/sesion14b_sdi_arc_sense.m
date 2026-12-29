@@ -10,6 +10,9 @@
 %  4. Referencia con un promedio IIR que no deja que un pico lo jale
 %  5. Margen que se aprende de la carga normal, conteo y alarma
 %
+%  rng(11) da otra secuencia en Octave que en MATLAB: la alarma de la falla
+%  sale cerca de 2.2 s en los dos (2.23 s en MATLAB, 2.18 s en Octave).
+%
 %  No es el algoritmo de SEL: los pasos siguen la idea del folleto, pero los
 %  números (margen, filtro, conteos) son didácticos y los elegimos nosotros.
 % =========================================================================
@@ -57,10 +60,14 @@ end
 
 figure('Name', 'SDI estilo Arc Sense', 'Color', 'w');
 tc = (1:nc)/f;
-subplot(2,1,1); plot(tc, res.falla.sdi, tc, res.falla.ref + res.falla.margen, 'r--');
-ylabel('SDI (A)'); title('Falla: SDI y referencia + margen'); grid on;
-subplot(2,1,2); plot(tc, res.rectificador.sdi, tc, res.rectificador.ref + res.rectificador.margen, 'r--');
-ylabel('SDI (A)'); xlabel('t (s)'); title('Rectificador'); grid on;
+titulos = {'Falla: SDI y referencia + margen', 'Rectificador: SDI y referencia + margen'};
+for c = 1:numel(nombres)
+    r = res.(nombres{c});
+    subplot(2,1,c); plot(tc, r.sdi, tc, r.ref + r.margen, 'r--');
+    ylim([0, 1.15*max([r.sdi, r.ref + r.margen])]);   % que se vea el pico completo
+    ylabel('SDI (A)'); title(titulos{c}); grid on;
+end
+xlabel('t (s)');
 
 %% ======================= FUNCIONES LOCALES ==============================
 function r = sdiArcSense(x, N, p)
