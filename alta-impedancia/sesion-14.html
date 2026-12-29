@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Detector de alta impedancia · Curso MATLAB para SEP</title>
-<meta name="description" content="Sesión 14 del curso de MATLAB para SEP: un detector de fallas de alta impedancia por 3.er armónico con criterios de energía y aleatoriedad, prueba contra un rectificador y registro en COMTRADE.">
+<meta name="description" content="Sesión 14 del curso de MATLAB para SEP: un detector de fallas de alta impedancia por 3.er armónico con criterios de energía y aleatoriedad, prueba contra un rectificador y registro en COMTRADE, más la idea de Arc Sense de SEL (SDI ciclo a ciclo) en un ejemplo sencillo.">
 <meta name="theme-color" content="#F7F5F0">
 <link rel="icon" type="image/png" href="../img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,6 +32,7 @@
   <p class="bajada aparece" style="--retraso:.1s">En la sesión 13 vimos que la corriente del arco tiene 3.er armónico y cambia de un ciclo a otro. Ahora armamos un detector con esas dos huellas, lo probamos contra una falla que se apaga y se prende, y contra un rectificador que también mete 3.er armónico pero sin ser falla.</p>
   <div class="fichas aparece" style="--retraso:.15s">
     <a class="ficha" href="sesion14_deteccion_alta_impedancia.m" download><small>CÓDIGO</small> sesion14_deteccion_alta_impedancia.m</a>
+    <a class="ficha" href="sesion14b_sdi_arc_sense.m" download><small>CÓDIGO</small> sesion14b_sdi_arc_sense.m</a>
     <a class="ficha" href="#simulador"><small>PRUEBA</small> Ajusta el detector</a>
     <a class="ficha" href="index.html"><small>ANTES</small> Sesión 13: la falla</a>
   </div>
@@ -44,6 +45,7 @@
       <li><a href="#idea">La idea</a></li>
       <li><a href="#logica">La lógica</a></li>
       <li><a href="#comerciales">En los relevadores</a></li>
+      <li><a href="#arcsense">Arc Sense de SEL</a></li>
       <li><a href="#simulador">Simulador</a></li>
       <li><a href="#codigo">El código</a></li>
       <li><a href="#resultados">Resultados</a></li>
@@ -82,7 +84,81 @@
       <div class="antetitulo">En campo</div>
       <h2>Cómo lo hacen los relevadores</h2>
       <p>Varios fabricantes tienen una función de alta impedancia en sus relevadores de alimentador. Usan la misma idea general de este script (armónicos, energía, aleatoriedad y conteo en el tiempo), pero cada uno con su propio algoritmo y sus propios ajustes, y casi siempre con más criterios: armónicos pares, inter-armónicos, la tendencia de la carga, o si la falla aparece después de un disparo y recierre.</p>
-      <p>Por eso este script no reproduce a ningún relevador en particular. Sirve para entender qué está midiendo el relevador y para generar un COMTRADE que se puede inyectar con la maleta, como en el módulo 05. Para ajustar uno real se usa la guía de su fabricante.</p>
+      <p>Por eso este script no reproduce a ningún relevador en particular. Sirve para entender qué está midiendo el relevador y para generar un COMTRADE que se puede inyectar con la maleta, como en el módulo 05. Para ajustar uno real se usa la guía de su fabricante. Abajo vemos un caso concreto: Arc Sense, la función de SEL.</p>
+    </section>
+
+    <section id="arcsense" class="aparece">
+      <div class="antetitulo">Un caso real</div>
+      <h2>Arc Sense de SEL, paso por paso</h2>
+      <p>SEL tiene una función patentada para fallas de alta impedancia que se llama <b>Arc Sense Technology (AST)</b>. Lo que sigue lo explicamos con nuestras palabras a partir de su folleto de producto; para ajustar un equipo real se usa su manual de instrucción.</p>
+      <p>AST busca el arco, no la corriente grande. Para eso mide el contenido de <b>armónicos impares</b> y de <b>interarmónicos</b> (frecuencias que no son múltiplos exactos de 60 Hz), que es justo lo que el arco cambia de un ciclo a otro y la carga normal casi no. El folleto lo describe en cinco pasos:</p>
+      <div class="ruta-pasos" style="--n:5">
+        <div><b>SDI</b><span>Con 32 muestras por ciclo, a cada muestra se le resta la del ciclo anterior. La suma de esas diferencias en una ventana corta es el SDI. Si la corriente se repite igual, el SDI es casi cero.</span></div>
+        <div><b>Referencia IIR</b><span>Un promediador IIR con límite sigue al SDI despacio y arma su valor normal con la historia del alimentador.</span></div>
+        <div><b>Ajuste adaptativo</b><span>El relevador aprende cómo se comporta el alimentador y pone solo el margen de detección arriba de la referencia.</span></div>
+        <div><b>Tendencia y memoria</b><span>Lleva la cuenta de qué tan seguido y qué tanto se sale el SDI de la referencia más el margen.</span></div>
+        <div><b>Decisión</b><span>Con contadores de alarma y de disparo decide si hay arco y da alarma o disparo. También tiene condiciones de bloqueo.</span></div>
+      </div>
+      <p>El folleto dice que el ajuste adaptativo también aprende el ruido propio del alimentador, por ejemplo la comunicación por línea de potencia (PLC) de algunos medidores, para no confundirlo con un arco. Habilitar la función es un ajuste de sí, no o prueba; el modo de prueba quita el ajuste adaptativo para poder probarla con la maleta durante la puesta en servicio.</p>
+
+      <h3 style="margin-top:28px">Frente al detector de esta sesión</h3>
+      <div class="metodos">
+        <div class="metodo"><h3>Sesión 14</h3><p>Saca con la DFT el fasor del 3.er armónico en cada ciclo y lo compara con su referencia.</p><div class="formula">|I<sub>3</sub>(k) − I<sub>3,ref</sub>| &gt; umbral</div><p class="pro"><b>Igual:</b> referencia que sigue despacio a la carga, conteo en el tiempo y alarma.</p><p class="contra"><b>Distinto:</b> solo ve el 3.er armónico y los umbrales son fijos y los pusimos nosotros.</p></div>
+        <div class="metodo"><h3>Arc Sense</h3><p>Compara la forma de onda completa contra la del ciclo anterior y suma lo que cambió.</p><div class="formula">DI<sub>k</sub> = I<sub>k</sub> − I<sub>k−32</sub></div><p class="pro"><b>Igual:</b> también usa que el arco nunca se repite igual, como nuestro criterio de aleatoriedad.</p><p class="contra"><b>Distinto:</b> ve impares e interarmónicos, y el margen lo aprende solo con la historia del alimentador.</p></div>
+      </div>
+
+      <h3 style="margin-top:28px">En qué equipos viene</h3>
+      <p>Según el folleto, AST viene en el <b>SEL-451</b> (protección y control de bahía), el <b>SEL-751</b> (relevador de alimentador) y los controles de restaurador <b>SEL-651R</b> y <b>SEL-651RA</b>. Si hay varios equipos con AST en el mismo alimentador, el más cercano a la falla ve la señal más fuerte y abre solo su tramo, así se queda sin luz menos gente. Los registros de AST salen en COMTRADE, igual que el que arma esta sesión.</p>
+
+      <h3 style="margin-top:28px">El SDI en MATLAB</h3>
+      <p>El script <code>sesion14b_sdi_arc_sense.m</code> toma las mismas dos señales de esta sesión, pero con 32 muestras por ciclo, y les aplica la idea del SDI. Es un ejemplo para entender el método: los números del margen, el filtro y los conteos los elegimos nosotros y no son los de SEL.</p>
+      <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>function r = sdiArcSense(x, N, p)</span></div>
+<pre><code>di  = [<span class="k">zeros</span>(1,N), x(N+1:end) - x(1:end-N)];   <span class="c">% corriente diferencia</span>
+nc  = <span class="k">floor</span>(<span class="k">numel</span>(x)/N);
+sdi = <span class="k">zeros</span>(1,nc);
+<span class="k">for</span> k = 3:nc                                     <span class="c">% 2 ciclos = 2N muestras</span>
+    sdi(k) = <span class="k">sum</span>(<span class="k">abs</span>(di((k-2)*N + 1 : k*N)));
+<span class="k">end</span>
+sdi = sdi / N;
+<span class="c">% Margen: se aprende de la carga normal (ciclos 3 a p.aprende)</span>
+base = sdi(3:p.aprende);
+r.sdiNormal = <span class="k">mean</span>(base);
+r.margen = <span class="k">max</span>(p.margMin, p.kMargen*<span class="k">std</span>(base));
+<span class="c">% Referencia IIR: sigue despacio al SDI, pero un pico no la jala</span>
+ref = <span class="k">zeros</span>(1,nc);  ref(1:p.aprende) = r.sdiNormal;
+<span class="k">for</span> k = p.aprende+1:nc
+    entrada = <span class="k">min</span>(sdi(k), ref(k-1) + p.limite);  <span class="c">% limita lo que entra al promedio</span>
+    ref(k) = (1 - p.alfa)*ref(k-1) + p.alfa*entrada;
+<span class="k">end</span>
+sobre = sdi &gt; ref + r.margen;  sobre(1:p.aprende) = false;
+c = <span class="k">cumsum</span>([0 sobre]);  k = 1:nc;
+n = c(k+1) - c(<span class="k">max</span>(k - p.ventana + 1, 1));       <span class="c">% ciclos sobre el margen en 1 s</span></code></pre></div>
+      <div class="porque">
+        <div class="que"><b>Qué hace</b><p>Resta a cada muestra la del ciclo anterior y suma esas diferencias en valor absoluto en los últimos 2 ciclos. Con el primer segundo y medio aprende el SDI normal y su margen. Después cuenta los ciclos que se salen de la referencia más el margen en el último segundo, y con 10 da alarma.</p></div>
+        <div class="sep"><b>Para qué en SEP</b><p>La carga y el rectificador se repiten igual en cada ciclo, así que su SDI es casi cero. El arco nunca se repite igual, y su SDI sale alto en muchos ciclos. Es la misma idea de la aleatoriedad, pero sin la DFT.</p></div>
+        <div class="mat"><b>Por qué así en MATLAB</b><p><code>x(N+1:end) - x(1:end-N)</code> resta en un solo paso cada muestra menos la de 32 lugares atrás. Usamos <code>abs</code> para que las diferencias no se cancelen al sumarlas. <code>min</code> limita lo que entra al promedio, para que un pico no suba la referencia.</p></div>
+      </div>
+      <div class="dos" style="margin-top:20px">
+        <div class="codigo consola" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Command Window</span></div>
+<pre><code>=== Caso: falla ===
+SDI con la carga normal: 0.01 A (margen aprendido: 2.00 A)
+SDI máximo después de t = 2 s: 32.5 A
+Ciclos sobre el margen: 316
+Alarma en t = 2.18 s
+
+=== Caso: rectificador ===
+SDI con la carga normal: 0.01 A (margen aprendido: 2.00 A)
+SDI máximo después de t = 2 s: 2.3 A
+Ciclos sobre el margen: 2
+No da alarma</code></pre></div>
+        <div class="claves">
+          <div class="clave"><b>0.01 <small>A</small></b><p>El SDI de la carga normal. Como casi no cambia de un ciclo a otro, el margen se queda en el mínimo de 2 A.</p></div>
+          <div class="clave"><b>2.18 <small>s</small></b><p>La falla da alarma 0.18 s después de empezar, antes que el detector por 3.er armónico (2.83 s).</p></div>
+          <div class="clave"><b>2 <small>ciclos</small></b><p>El rectificador solo se sale del margen en los 2 ciclos en que entra. Luego se repite igual y su SDI vuelve a cero.</p></div>
+        </div>
+      </div>
+      <p style="margin-top:20px">Este script también dibuja el SDI con la referencia más el margen, para la falla y para el rectificador. No se pudo revisar la gráfica aquí.</p>
+      <div class="nota"><b>Fuente:</b> SEL, <i>Arc Sense Technology (AST), High-Impedance Fault Detection</i>, folleto de producto PF00160, 2022. Es un documento de fabricante. El folleto escribe la suma del SDI sin decir si va en valor absoluto; aquí la usamos así para que las restas no se cancelen. Ese detalle, el margen y los conteos son nuestros, no de SEL.</div>
     </section>
 
     <section id="simulador">
@@ -280,7 +356,7 @@ Se guardaron aat_23kV.cfg y aat_23kV.dat (38400 muestras, 64 por ciclo)</code></
             <button type="button" data-tema="ajustes" aria-pressed="false">Ajustes</button>
             <button type="button" data-tema="codigo" aria-pressed="false">El código</button>
           </div>
-          <div class="avance"><span class="pista"><i></i></span><b>0 de 8</b><button type="button" class="reiniciar-avance boton claro chico" style="min-height:30px;padding:0 12px;font-size:12px">Reiniciar</button></div>
+          <div class="avance"><span class="pista"><i></i></span><b>0 de 10</b><button type="button" class="reiniciar-avance boton claro chico" style="min-height:30px;padding:0 12px;font-size:12px">Reiniciar</button></div>
         </div>
         <div class="preguntas">
           <details class="pregunta" data-tema="logica"><summary><span class="num">1</span><span>¿Por qué el detector no usa la magnitud de 3I0?</span><span class="mas">+</span></summary><div class="resp">
@@ -299,6 +375,10 @@ Se guardaron aat_23kV.cfg y aat_23kV.dat (38400 muestras, 64 por ciclo)</code></
             <p>Guarda todos los ajustes del detector en un solo lugar, igual que los ajustes de un relevador. Así se le pasan a la función con un solo argumento y se cambian sin tocar la lógica.</p></div></details>
           <details class="pregunta" data-tema="codigo"><summary><span class="num">8</span><span>¿Por qué el COMTRADE se escala a 32 000?</span><span class="mas">+</span></summary><div class="resp">
             <p>Porque los valores del .dat son enteros de 16 bits, de −32 767 a 32 767. Con el factor de escala de cada canal, el programa que lo lee recupera los valores en volts y amperes.</p></div></details>
+          <details class="pregunta" data-tema="logica"><summary><span class="num">9</span><span>¿Por qué el SDI de Arc Sense es casi cero con la carga normal y con el rectificador?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque el SDI resta cada muestra contra la del ciclo anterior. Una corriente que se repite igual en cada ciclo, aunque tenga 3.er armónico, da diferencias casi cero. El rectificador solo se nota en los 2 ciclos en que entra; el arco, que nunca se repite igual, da un SDI alto en muchos ciclos.</p></div></details>
+          <details class="pregunta" data-tema="ajustes"><summary><span class="num">10</span><span>¿Para qué sirve el modo de prueba de Arc Sense?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Quita el ajuste adaptativo. Así el relevador no “aprende” la señal que le inyecta la maleta como si fuera parte normal del alimentador, y se puede probar la función antes, durante o después de la puesta en servicio, por ejemplo con el COMTRADE de esta sesión.</p></div></details>
         </div>
       </div>
     </section>
@@ -313,6 +393,8 @@ Se guardaron aat_23kV.cfg y aat_23kV.dat (38400 muestras, 64 por ciclo)</code></
         <details class="ejercicio"><summary><span class="letra">C</span><span>El umbral de aleatoriedad baja de 0.4 a 0.15 A.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>La falla da alarma antes, en 2.50 s en vez de 2.83 s, y el rectificador sigue sin alarma, porque su 3.er armónico no cambia nada de un ciclo a otro.</p><button type="button" class="boton chico claro" data-caso='{"A":0.15}' data-ir="simulador">Probar en el simulador</button></div></details>
         <details class="ejercicio"><summary><span class="letra">D</span><span>El arco se apaga en 70 % de los ciclos en vez de 30 %.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>La falla da alarma mucho después, en 6.83 s, porque hay menos ciclos con arco para contar. Se prueba cambiando 0.30 por 0.70 en la sección 1.</p></div></details>
         <details class="ejercicio"><summary><span class="letra">E</span><span>El arco nunca se apaga.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>Con los ajustes del script, la falla ya no da alarma con los dos criterios: sin apagarse, el arco cambia menos de un ciclo a otro. Con el umbral de aleatoriedad en 0.15 A vuelve a dar alarma, en 2.47 s. Se prueba cambiando 0.30 por −1 en la sección 1.</p></div></details>
+        <details class="ejercicio"><summary><span class="letra">F</span><span>En el script del SDI, el arco nunca se apaga.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>Sigue dando alarma, en 2.28 s, porque el arco cambia un poco en cada semiciclo. Pero solo 50 ciclos se salen del margen, contra 316 con el arco que se apaga: la referencia IIR va subiendo hasta alcanzar al SDI. Por eso un relevador real agrega la memoria y la tendencia. Se prueba cambiando 0.30 por −1 en la sección 1 de <code>sesion14b_sdi_arc_sense.m</code>.</p></div></details>
+        <details class="ejercicio"><summary><span class="letra">G</span><span>En el script del SDI, la alarma se da con 2 ciclos en vez de 10.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>El rectificador da alarma en 2.03 s, con los 2 ciclos en que entra. Contar varios ciclos es lo que hace seguro al SDI, igual que en el detector de esta sesión. Se prueba cambiando <code>p.cuenta</code> de 10 a 2.</p></div></details>
       </div>
     </section>
 
@@ -332,6 +414,9 @@ Se guardaron aat_23kV.cfg y aat_23kV.dat (38400 muestras, 64 por ciclo)</code></
           <div class="g"><dt>isnan</dt><dd>Revisa si un valor es NaN. <i>En SEP:</i> saber si hubo alarma.</dd></div>
           <div class="g"><dt>fopen · fprintf · fclose</dt><dd>Escribir un archivo de texto. <i>En SEP:</i> el .cfg del COMTRADE.</dd></div>
           <div class="g"><dt>dlmwrite(..., "precision", "%d")</dt><dd>Escribe una matriz en texto. <i>En SEP:</i> el .dat del COMTRADE con enteros.</dd></div>
+          <div class="g"><dt>x(N+1:end) - x(1:end-N)</dt><dd>Resta cada muestra menos la de N lugares atrás. <i>En SEP:</i> la corriente diferencia del SDI.</dd></div>
+          <div class="g"><dt>min(sdi(k), ref + lim)</dt><dd>Toma el menor de dos valores. <i>En SEP:</i> que un pico no suba la referencia IIR.</dd></div>
+          <div class="g"><dt>std</dt><dd>Desviación estándar. <i>En SEP:</i> qué tanto varía el SDI normal, para poner el margen.</dd></div>
         </dl>
         <p class="vacio" hidden>No encontré ese comando en esta sesión.</p>
       </div>
@@ -340,7 +425,7 @@ Se guardaron aat_23kV.cfg y aat_23kV.dat (38400 muestras, 64 por ciclo)</code></
         <div class="antetitulo" style="color:var(--naranja)">Para cerrar</div>
         <h2>Dos criterios mejor que uno</h2>
         <p>Con solo el criterio de energía, el detector ve la falla pero también dispara con un rectificador. Al agregar la aleatoriedad, la falla sigue dando alarma y el rectificador ya no. Cada ajuste mueve el equilibrio entre ver la falla y no disparar en falso, igual que en cualquier protección. El COMTRADE queda listo para probar un relevador real.</p>
-        <div class="esencial"><span>El 51N no arranca: 27 A</span><span>Energía sola: falso disparo</span><span>Energía + aleatorio: 2.83 s</span><span>La referencia se congela</span><span>COMTRADE para la maleta</span></div>
+        <div class="esencial"><span>El 51N no arranca: 27 A</span><span>Energía sola: falso disparo</span><span>Energía + aleatorio: 2.83 s</span><span>La referencia se congela</span><span>COMTRADE para la maleta</span><span>SDI estilo Arc Sense: 2.18 s</span></div>
       </div>
       <nav class="vecinos" aria-label="Otras sesiones">
         <a href="index.html"><small>← Anterior · 13</small><b>La falla que el 51N no ve</b></a>
