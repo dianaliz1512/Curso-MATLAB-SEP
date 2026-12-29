@@ -176,10 +176,19 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .sub + .contra { margin-top: 18px; }
 .contra.cuatro { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .contra.previo { margin: 24px 0 26px; } .contra.previo li:last-child b, .contra.cuatro li:last-child b { color: var(--tinta); }
-.donde { width: 100%; max-width: 900px; margin-top: 18px; border-collapse: collapse; font-size: 17px; line-height: 1.4; }
-.donde th, .donde td { padding: 10px 16px 10px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--linea); }
-.donde tbody th { font-weight: 500; } .donde td { color: var(--tinta-2); } .donde thead th { font-weight: 600; color: var(--oro-osc); }
-.donde .solo th { color: var(--tinta-2); font-weight: 400; }
+.temario { width: 100%; margin-top: 26px; border-collapse: collapse; line-height: 1.4; }
+.temario th, .temario td { padding: 16px 24px 16px 0; text-align: left; vertical-align: top; border-top: 1px solid var(--linea); font-weight: 400; }
+.temario thead th { border: 0; padding-bottom: 8px; font-weight: 600; color: var(--oro-osc); }
+.temario .num { width: 84px; font: 600 26px/1.1 var(--sans); color: var(--oro-osc); }
+.temario tbody th { width: 40%; } .temario tbody th a { font-weight: 600; font-size: 19px; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.temario span { display: block; color: var(--tinta-2); font-size: 16px; }
+.arch + .arch { margin-top: 12px; }
+.arch a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; text-underline-offset: 4px; }
+.arch .bajar { gap: 9px; padding: 8px 14px; border: 1px solid var(--oro-osc); border-radius: 6px; text-decoration: none; font: 500 14px/1.35 var(--mono); display: inline-block; min-height: 0; padding-block: 11px; overflow-wrap: anywhere; }
+.arch .bajar::before { content: "↓ "; color: var(--oro-osc); font-weight: 700; }
+.arch .bajar:hover { background: #FFF4DF; }
+.arch span { margin-top: 3px; }
+.temario + .pie { margin-top: 20px; max-width: 46em; }
 .portada .aviso { margin: 18px 0 0; font-size: 16px; color: #E4E9F7; }
 
 /* ---------- Por qué MATLAB ---------- */
@@ -251,7 +260,11 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
   .cifras b { font-size: 32px; }
   .acciones .boton { flex: 1 1 100%; }
 }
-@media (max-width: 600px) { .codigo { white-space: normal; } }
+@media (max-width: 600px) {
+  .codigo { white-space: normal; }
+  .temario thead { display: none; } .temario tr { display: grid; grid-template-columns: 46px minmax(0, 1fr); padding: 16px 0; border-top: 1px solid var(--linea); }
+  .temario tbody th, .temario tbody td { width: auto; border: 0; padding: 0; } .temario td:last-child { grid-column: 2; margin-top: 10px; }
+}
 @media (max-width: 370px) { .ficha .opciones span { font-size: 12px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .portada > div, .hilo { animation: none; } }
 </style>
@@ -284,7 +297,7 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
       <p>De la teoría al código. Un mismo sistema de ejemplo, de principio a fin: lo programamos en MATLAB, lo comparamos con MATPOWER y PowerWorld, y cerramos con la coordinación de aislamiento de una subestación.</p>
       <div class="acciones">
         <a class="boton" href="#recorrido">Empezar el recorrido</a>
-        <a class="boton hueco" href="#temas">Ver las 16 sesiones</a>
+        <a class="boton hueco" href="#temario">Temario y descargas</a>
       </div>
       <p class="aviso">Los simuladores son modelos de clase, no herramientas de diseño.</p>
     </div>
@@ -432,7 +445,7 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
       </div>
       <code class="codigo">f = C*(cosh(L/(2*C)) - 1)  % C = H/w</code>
       <details class="hip"><summary>Claro a nivel, sin viento ni hielo</summary><dl><div><dt>Unidades</dt><dd>H en kgf, w en kgf/m; L, C y f en m.</dd></div><div><dt>Vale si</dt><dd>Los dos apoyos están a la misma altura y el cable solo carga su peso. H cambia con la temperatura.</dd></div><div><dt>Fuente</dt><dd>Catenaria y ecuación de cambio de estado. Datos típicos de tabla del ACSR 336.</dd></div></dl></details>
-      <div class="ligas"><a href="#diseno">Pasos del diseño</a><a href="#donde">Dónde se ve cada tema</a></div>
+      <div class="ligas"><a href="#diseno">Pasos del diseño</a><a href="#temario">Temario del curso</a></div>
     </div>
   </section>
 
@@ -598,25 +611,10 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
       <h2 id="temas-titulo">Seis temas, 16 sesiones</h2>
       <p class="intro">Van en el orden en que los vamos a ver. El sistema de los módulos de MATLAB se vuelve a resolver en MATPOWER y en PowerWorld, y la falla del módulo 03 regresa en alta impedancia.</p>
       <div id="paradas"></div>
-      <h3 class="sub" id="donde">Dónde se ve cada tema</h3>
-      <table class="donde"><thead><tr><th scope="col">Tema</th><th scope="col">Dónde</th></tr></thead><tbody>
-        <tr><th scope="row">Por unidad y fasores</th><td>Módulo 01</td></tr>
-        <tr><th scope="row">Ybus y Zbus</th><td>Módulo 02</td></tr>
-        <tr><th scope="row">Cortocircuito trifásico</th><td>Módulo 03</td></tr>
-        <tr><th scope="row">Fallas a tierra y entre fases</th><td>Módulo 04</td></tr>
-        <tr><th scope="row">Registros COMTRADE</th><td>Módulo 05 y sesión 14</td></tr>
-        <tr><th scope="row">Protección 51 y 51N</th><td>Módulo 06</td></tr>
-        <tr><th scope="row">Flujos de carga</th><td>Módulo 07, sesiones 10 y 11</td></tr>
-        <tr><th scope="row">Simulación en el tiempo</th><td>Módulo 08</td></tr>
-        <tr><th scope="row">Tiempo real y prueba HIL</th><td>Módulo 09</td></tr>
-        <tr><th scope="row">IA para programar y revisar</th><td>Sesión 12</td></tr>
-        <tr><th scope="row">Fallas de alta impedancia</th><td>Sesiones 13 y 14</td></tr>
-        <tr><th scope="row">Altitud, fuga y formas de onda</th><td>Sesión 15</td></tr>
-        <tr><th scope="row">Apartarrayos y nivel de aislamiento</th><td>Sesión 16</td></tr>
-        <tr class="solo"><th scope="row">Torre, flecha y diseño de líneas</th><td>Solo en esta portada, como contexto</td></tr>
-        <tr class="solo"><th scope="row">Equipo, barras y blindaje de la subestación</th><td>Solo en esta portada, como contexto</td></tr>
-        <tr class="solo"><th scope="row">ETAP y PSS®E</th><td>Solo como referencia, sin prácticas</td></tr>
-      </tbody></table>
+      <h3 class="sub" id="temario">Temario y descargas</h3>
+      <p class="intro">Cada archivo dice la versión de MATLAB más antigua en la que debe correr. MATPOWER solo se usa en el módulo 07 y la sesión 10, y es opcional: sin él, los scripts corren con el Newton-Raphson del curso.</p>
+      <table class="temario"><thead><tr><th scope="col">Sesión</th><th scope="col">Tema</th><th scope="col">Archivos</th></tr></thead><tbody id="temario-t"></tbody></table>
+      <p class="pie">La torre, la flecha, el diseño de líneas, los arreglos de barras y el blindaje solo se ven en esta portada, como contexto. ETAP y PSS®E se mencionan como referencia, sin prácticas.</p>
     </div>
   </section>
 
@@ -672,6 +670,29 @@ const TEMAS = [
       ['Sesión 15', 'Formas de onda, factor de falla a tierra, altitud y distancia de fuga', '../coordinacion-aislamiento/'],
       ['Sesión 16', 'Memoria de cálculo completa y onda viajera hasta el transformador', '../coordinacion-aislamiento/sesion-16.html'] ] }
 ];
+// Temario: [número, título, página, qué se ve, archivos [ruta, versión mínima de MATLAB, nota]].
+// La versión es la que declara el script o, si no la declara, la de la función más nueva que usa:
+// funciones locales en un script, R2016b; xline, yline y sgtitle, R2018b.
+const T16 = 'R2016b', T18 = 'R2018b', T21 = 'R2021a', LIBRE = 'cualquier versión reciente';
+const mod = n => TEMAS[0].modulos[n - 1];
+const TEMARIO = [
+  ['01', mod(1)[1], mod(1)[2], mod(1)[3], [['01-fundamentos/practica_1_sistema_electrico.m', LIBRE]]],
+  ['02', mod(2)[1], mod(2)[2], mod(2)[3], [], ['../02-matrices-ybus-zbus/ejercicios-diapos-42-61.html', 'Ejercicios en la página']],
+  ['03', mod(3)[1], mod(3)[2], mod(3)[3], [['03-cortocircuito-pu/cortocircuito_pu_sencillo.m', LIBRE], ['03-cortocircuito-pu/cortocircuito_pu_avanzado.m', T18], ['03-cortocircuito-pu/cortocircuito_pu_memoria.m', T16]]],
+  ['04', mod(4)[1], mod(4)[2], mod(4)[3], [['04-fallas-asimetricas/fallas_asimetricas_paso_a_paso.m', T16], ['04-fallas-asimetricas/simulador_fallas_sencillo.m', T21], ['04-fallas-asimetricas/simulador_fallas_asimetricas.m', T21]]],
+  ['05', mod(5)[1], mod(5)[2], mod(5)[3], [['05-comtrade/exportar_comtrade_falla.m', T16], ['05-comtrade/falla_1F_demo_TC2000.cfg', '', 'registro de ejemplo'], ['05-comtrade/falla_1F_demo_TC2000.dat', '', 'datos del registro']]],
+  ['06', mod(6)[1], mod(6)[2], mod(6)[3], [['06-proteccion-51/proteccion_51_coordinacion.m', T16]]],
+  ['07', mod(7)[1], mod(7)[2], mod(7)[3], [['07-flujos-de-carga/flujos_de_carga_gs_nr.m', T16, 'MATPOWER opcional']]],
+  ['08', mod(8)[1], mod(8)[2], mod(8)[3], [['08-simulink/falla_3f_en_el_tiempo.m', LIBRE, 'el modelo de clase pide Simulink y Simscape Electrical']]],
+  ['09', mod(9)[1], mod(9)[2], mod(9)[3], [['09-rtlab-hil/preparar_rtlab_hil.m', LIBRE, 'Simulink solo para revisar el modelo']]],
+  ['10', 'MATPOWER', '../matpower/', 'IEEE 9 buses y contingencias N-1.', [['matpower/sesion10_matpower.m', T16, 'probado con MATPOWER 8.1, opcional']]],
+  ['11', 'PowerWorld', '../powerworld/', 'El mismo caso en otra herramienta, bus por bus.', [['powerworld/sesion11_comparar_powerworld.m', T16]]],
+  ['12', 'IA con Claude para ingeniería', '../ia-claude/', 'Pedir código y revisarlo contra un resultado conocido.', [['ia-claude/sesion12_revisar_codigo_ia.m', T16]]],
+  ['13', 'Fallas de alta impedancia', '../alta-impedancia/', 'La falla que el 51N no ve y el modelo de arco.', [['alta-impedancia/sesion13_alta_impedancia.m', T18]]],
+  ['14', 'Detector de alta impedancia', '../alta-impedancia/sesion-14.html', 'Un detector por 3.er armónico y su COMTRADE.', [['alta-impedancia/sesion14_deteccion_alta_impedancia.m', T18]]],
+  ['15', 'Fundamentos de coordinación de aislamiento', '../coordinacion-aislamiento/', 'Formas de onda, factor de falla a tierra, altitud y fuga.', [['coordinacion-aislamiento/sesion15_fundamentos_aislamiento.m', T18]]],
+  ['16', 'Memoria de cálculo de 115 kV', '../coordinacion-aislamiento/sesion-16.html', 'Apartarrayos, onda viajera y nivel de aislamiento.', [['coordinacion-aislamiento/sesion16_memoria_115kV.m', T18]]]
+];
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -687,6 +708,9 @@ function tema(t) {
   return `<section class="tema fila" id="${t.id}">${cuando}<div>${cuerpo}</div><div class="lado">${partes}<p class="pie">${esc(t.pie)}</p>${t.partes ? '' : entrar}</div></section>`;
 }
 $('paradas').innerHTML = TEMAS.map(tema).join('');
+$('temario-t').innerHTML = TEMARIO.map(([n, titulo, href, d, archivos, sin]) => `<tr><td class="num">${n}</td><th scope="row"><a href="${href}">${esc(titulo)}</a><span>${esc(d)}</span></th><td>${archivos.map(([ruta, v, nota]) => {
+  const req = [v === LIBRE ? 'MATLAB, ' + v : v && `MATLAB ${v} o posterior`, nota].filter(Boolean).join('; ');
+  return `<div class="arch"><a class="bajar" href="../${ruta}" download>${esc(ruta.split('/').pop()).replace(/_/g, '_<wbr>')}</a><span>${esc(req[0].toUpperCase() + req.slice(1))}</span></div>`; }).join('') || `<div class="arch"><a href="${sin[0]}">${sin[1]}</a><span>No lleva script</span></div>`}</td></tr>`).join('');
 const nListos = TEMAS.filter(t => t.estado === 'listo').length;
 $('listos').textContent = nListos;
 $('listos-txt').textContent = nListos === 1 ? 'tema listo' : 'temas listos';
