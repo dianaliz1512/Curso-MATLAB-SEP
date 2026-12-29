@@ -69,6 +69,8 @@ h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.02; letter-
 .boton:hover { background: #FFD48F; }
 .boton.hueco { background: rgba(13, 24, 56, .55); color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .7); }
 .boton.hueco:hover { background: var(--noche); }
+.barra nav .al-temario { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; border: 1px solid rgba(255, 255, 255, .55); border-radius: 8px; color: #fff; font-weight: 500; }
+.barra nav .al-temario:hover, .barra nav .al-temario.activo { border-color: var(--oro); }
 .barra nav .boton { min-height: 44px; padding: 8px 18px; color: var(--tinta); font-size: 16px; border: 0; }
 .acciones { display: flex; flex-wrap: wrap; gap: 12px; }
 
@@ -183,7 +185,8 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .hip dt { color: var(--oro); font-size: inherit; } .hip dd { margin: 0; }
 .hip a { color: inherit; }
 .sesiones .hip { color: var(--tinta-2); font-size: 16px; } .sesiones .hip summary { color: var(--tinta); } .sesiones .hip summary::after { color: var(--tinta-2); } .sesiones .hip dt, .sesiones .hip summary::marker { color: var(--oro-osc); }
-.sub { margin-top: 46px; font: 600 clamp(26px, 2.6vw, 34px)/1.15 var(--serif); scroll-margin-top: 90px; }
+.sub:focus { outline: 0; }
+.sub { margin-top: 46px; font: 600 clamp(26px, 2.6vw, 34px)/1.15 var(--serif); scroll-margin-top: 28px; }
 .sub + .contra { margin-top: 18px; }
 .contra.cuatro { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .estudios small { display: block; margin-top: 5px; font-size: 15px; color: var(--oro-osc); } .estudios a { color: inherit; text-underline-offset: 3px; }
@@ -249,7 +252,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; padding: 20px var(--margen); background: var(--noche); color: var(--suave-noche); font-size: 16px; }
 
 @media (max-width: 1400px) { .barra nav { gap: 13px; } .barra nav a:not(.boton) { font-size: 15px; } }
-@media (max-width: 1250px) { .barra nav a:not(.boton):not(.fija) { display: none; } }
+@media (max-width: 1270px) { .barra nav a:not(.boton):not(.fija):not(.al-temario) { display: none; } }
 @media (max-width: 900px) {
   /* En el celular la escena queda arriba y la ficha abajo */
   .cap { padding: 50svh 12px 12px; }
@@ -268,6 +271,7 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
 }
 @media (max-width: 600px) {
   .marca span, .barra nav a.fija { display: none; }
+  .barra { gap: 10px; } .barra nav { gap: 8px; } .barra nav .al-temario, .barra nav .boton { padding: 8px 12px; font-size: 15px; }
   .modulos, .pasos { grid-template-columns: 1fr; }
   .pasos li:last-child { grid-column: auto; }
   .datos { flex-wrap: wrap; }
@@ -279,7 +283,7 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
   .temario thead { display: none; } .temario tr { display: grid; grid-template-columns: 46px minmax(0, 1fr); padding: 16px 0; border-top: 1px solid var(--linea); }
   .temario tbody th, .temario tbody td { width: auto; border: 0; padding: 0; } .temario td:last-child { grid-column: 2; margin-top: 10px; }
 }
-@media (max-width: 370px) { .ficha .opciones span { font-size: 12px; } }
+@media (max-width: 370px) { .barra nav .al-temario, .barra nav .boton { padding: 8px 7px; font-size: 14px; } .ficha .opciones span { font-size: 12px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .portada > div, .hilo { animation: none; } }
 </style>
 </head>
@@ -299,8 +303,8 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
     <a href="#proteccion">Protección</a>
     <a href="#calculo">Cálculo</a>
     <a href="#diseno">Diseño</a>
-    <a class="fija" href="#temas">Sesiones</a>
     <a class="fija" href="../glosario/">Glosario</a>
+    <a class="al-temario" href="#temario"><span>Ir al temario</span></a>
     <a class="boton" href="../">Entrar a MATLAB</a>
   </nav>
 </header>
@@ -634,7 +638,7 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
     </div>
   </section>
 
-  <section class="sesiones" id="temas" aria-labelledby="temas-titulo">
+  <section class="sesiones" id="temas" data-nav="temario" aria-labelledby="temas-titulo">
     <div>
       <h2 id="temas-titulo">Seis temas, 16 sesiones</h2>
       <p class="intro">Van en el orden en que los vamos a ver. El sistema de los módulos de MATLAB se vuelve a resolver en MATPOWER y en PowerWorld, y la falla del módulo 03 regresa en alta impedancia.</p>
@@ -1046,6 +1050,14 @@ function alBajar() {
   }
   if (!armada && caps[k].id === 'torre') armar();
 }
+// Al temario se llega de un salto, sin recorrer toda la escena
+document.querySelectorAll('a[href="#temario"]').forEach(a => a.addEventListener('click', e => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  if (location.hash !== '#temario') history.pushState(null, '', '#temario');
+  const h = $('temario'); h.tabIndex = -1; h.focus({ preventScroll: true });
+  h.scrollIntoView({ behavior: 'instant', block: 'start' });
+}));
 addEventListener('scroll', alBajar, { passive: true });
 addEventListener('resize', alBajar);
 alBajar();
