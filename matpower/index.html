@@ -22,6 +22,7 @@
   <a class="marca" href="../inicio/"><img src="../img/logo-epsol.png" alt="EPSOL"><span>Curso MATLAB para SEP</span></a>
   <nav aria-label="Navegación del curso">
     <a href="../09-rtlab-hil/rtlab-hil-explicacion.html" class="opc">← 09</a>
+    <a href="../glosario/">Glosario</a>
     <a href="../inicio/">Todos los temas</a>
   </nav>
 </header>
@@ -51,6 +52,7 @@
       <li><a href="#repaso">Repaso</a></li>
       <li><a href="#ejercicios">¿Qué pasa si…?</a></li>
       <li><a href="#comandos">Comandos</a></li>
+      <li><a href="#autoevaluacion">Autoevaluación</a></li>
     </ol>
   </aside>
 
@@ -58,8 +60,8 @@
     <section id="que-es" class="aparece">
       <div class="antetitulo">La idea</div>
       <h2>¿Qué es MATPOWER y para qué lo queremos?</h2>
-      <p>En el módulo 07 programamos Gauss-Seidel y Newton-Raphson a mano para entender cada paso. Eso sirve para aprender, pero en un estudio real se usa una herramienta probada. <b>MATPOWER</b> es la más usada dentro de MATLAB: es gratuita, la mantiene la Universidad de Cornell y la usan en investigación y en muchos cursos de posgrado.</p>
-      <p>Lo importante es que <b>no es una caja negra</b>. Sus funciones son archivos .m que se pueden abrir y leer, y por dentro hacen lo mismo que nuestro script: arman la Ybus, calculan los desajustes de P y Q, arman el jacobiano y resuelven con <code>\</code>.</p>
+      <p>En el módulo 07 programamos <a class="glos" href="../glosario/#gauss-seidel">Gauss-Seidel</a> y Newton-Raphson a mano para entender cada paso. Eso sirve para aprender, pero en un estudio real se usa una herramienta probada. <b>MATPOWER</b> es la más usada dentro de MATLAB: es gratuita, la mantiene la Universidad de Cornell y la usan en investigación y en muchos cursos de posgrado.</p>
+      <p>Lo importante es que <b>no es una caja negra</b>. Sus funciones son archivos .m que se pueden abrir y leer, y por dentro hacen lo mismo que nuestro script: arman la <a class="glos" href="../glosario/#ybus">Ybus</a>, calculan los desajustes de P y Q, arman el jacobiano y resuelven con <code>\</code>.</p>
       <div class="formula tex"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext mathvariant="monospace">resultado</mtext><mo>=</mo><mtext mathvariant="monospace">runpf</mtext><mo stretchy="false">(</mo><mtext mathvariant="monospace">mpc</mtext><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\texttt{resultado} = \texttt{runpf}(\texttt{mpc})</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6111em;"></span><span class="mord text"><span class="mord texttt">resultado</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord texttt">runpf</span></span><span class="mopen">(</span><span class="mord text"><span class="mord texttt">mpc</span></span><span class="mclose">)</span></span></span></span></span><small>Una línea para el flujo de carga completo. <code>mpc</code> es una estructura con las tablas de buses, generadores y ramas.</small></div>
       <p>La forma de usarla bien es la que seguimos aquí: primero resolvemos un caso que ya conocemos, comparamos contra nuestro resultado y, cuando coinciden, ya podemos confiar en ella para casos más grandes.</p>
     </section>
@@ -69,7 +71,7 @@
       <h2>El formato mpc: tres tablas</h2>
       <p>Un caso de MATPOWER es una estructura con la potencia base y tres matrices. Cada renglón es un elemento y cada columna tiene un significado fijo. Es muy parecido a la tabla <code>bus</code> y la tabla <code>linea</code> del módulo 07, solo que con más columnas.</p>
       <div class="tipos">
-        <div class="tipo"><div class="eti" style="color:var(--cian)">mpc.bus · 13 COLUMNAS</div><h4>Buses</h4><p>Número, tipo, carga Pd y Qd, compensación en derivación, tensión inicial y límites.</p><dl><dt>TIPO</dt><dd>3 slack · 2 PV · 1 PQ</dd><dt>OJO</dt><dd>al revés que el módulo 07</dd></dl></div>
+        <div class="tipo"><div class="eti" style="color:var(--cian)">mpc.bus · 13 COLUMNAS</div><h4>Buses</h4><p>Número, tipo, carga Pd y Qd, compensación en derivación, tensión inicial y límites.</p><dl><dt>TIPO</dt><dd>3 <a class="glos" href="../glosario/#tipos-bus">slack</a> · 2 PV · 1 PQ</dd><dt>OJO</dt><dd>al revés que el módulo 07</dd></dl></div>
         <div class="tipo"><div class="eti" style="color:var(--verde)">mpc.gen · 10 COLUMNAS</div><h4>Generadores</h4><p>Bus donde está, P que entrega, límites de Q y la tensión que sostiene.</p><dl><dt>DATO</dt><dd>Pg y Vg</dd><dt>SALE</dt><dd>Qg</dd></dl></div>
         <div class="tipo"><div class="eti" style="color:var(--naranja-2)">mpc.branch · 13 COLUMNAS</div><h4>Ramas</h4><p>Líneas y transformadores: R, X, B total de la línea, capacidad, tap y estado.</p><dl><dt>COLUMNA 6</dt><dd>rateA en MVA</dd><dt>COLUMNA 11</dt><dd>1 en servicio, 0 fuera</dd></dl></div>
       </div>
@@ -85,7 +87,7 @@
         <div><b>install_matpower</b><span>Se corre una vez desde esa carpeta y agrega todo al path de MATLAB.</span></div>
         <div><b>Probar</b><span><code>runpf('case9')</code> debe imprimir el flujo del IEEE 9 buses.</span></div>
       </div>
-      <p>El script de esta sesión revisa si MATPOWER está instalado. Si no lo está, corre completo con nuestro Newton-Raphson y con los datos de case9 escritos dentro del propio script, así que se puede seguir la clase aunque todavía no lo hayas instalado.</p>
+      <p>El script de esta sesión revisa si MATPOWER está instalado. Si no lo está, corre completo con nuestro <a class="glos" href="../glosario/#newton-raphson">Newton-Raphson</a> y con los datos de case9 escritos dentro del propio script, así que se puede seguir la clase aunque todavía no lo hayas instalado.</p>
     </section>
 
     <section id="codigo" class="aparece">
@@ -184,7 +186,7 @@ mpc.branch = [1 2 0.02   0.04    0   0 0 0  0  0  1 -360 360;
     r.perd = <span class="k">sum</span>(r.Sde + r.Sa);  r.mpc = mpc;
 <span class="k">end</span></code></pre></div>
         <div class="porque">
-          <div class="que"><b>Qué hace</b><p>Es el Newton-Raphson del módulo 07, ahora leyendo la estructura mpc. Además calcula el flujo de cada rama, su carga en porcentaje de rateA y, por separado, sus pérdidas I²Z y los Mvar que genera su capacitancia.</p></div>
+          <div class="que"><b>Qué hace</b><p>Es el Newton-Raphson del módulo 07, ahora leyendo la estructura <a class="glos" href="../glosario/#mpc">mpc</a>. Además calcula el flujo de cada rama, su carga en porcentaje de rateA y, por separado, sus pérdidas I²Z y los Mvar que genera su capacitancia.</p></div>
           <div class="sep"><b>Para qué en SEP</b><p>Así comparamos peras con peras: el mismo método, los mismos datos y la misma tolerancia. Si nuestro resultado y el de runpf coinciden, entendimos lo que hace la herramienta.</p></div>
           <div class="mat"><b>Por qué así en MATLAB</b><p>La Ybus sale de <code>armarYbus(mpc)</code>, que ahora incluye la B de las líneas y el tap. Los índices <code>pv</code> y <code>pq</code> salen con <code>find</code> sobre la columna de tipo, igual que en el módulo 07.</p></div>
         </div>
@@ -215,7 +217,7 @@ Ycurso = armarYbus(mpc9);
 <span class="k">fprintf</span>('Y(5,5) de case9 = %.4f %+.4fj pu (incluye la mitad de la B de las líneas 4-5 y 5-6)\n\n', ...
         <span class="k">real</span>(Ycurso(5,5)), <span class="k">imag</span>(Ycurso(5,5)));</code></pre></div>
         <div class="porque">
-          <div class="que"><b>Qué hace</b><p>Carga el IEEE 9 buses (con <code>loadcase</code> si hay MATPOWER, o con los datos del script), lo resuelve, imprime tensiones y flujos, y compara la Ybus de MATPOWER contra la nuestra.</p></div>
+          <div class="que"><b>Qué hace</b><p>Carga el <a class="glos" href="../glosario/#ieee9">IEEE 9 buses</a> (con <code>loadcase</code> si hay MATPOWER, o con los datos del script), lo resuelve, imprime tensiones y flujos, y compara la Ybus de MATPOWER contra la nuestra.</p></div>
           <div class="sep"><b>Para qué en SEP</b><p>El IEEE 9 buses es el caso de prueba más conocido: 3 generadores, 3 cargas y 6 líneas a 345 kV. Si dos programas dan lo mismo en este caso, se confía en ellos para redes más grandes.</p></div>
           <div class="mat"><b>Por qué así en MATLAB</b><p><code>makeYbus</code> regresa una matriz dispersa (sparse), por eso se pasa a <code>full</code> antes de restar. <code>ext2int</code> reordena los buses a la numeración interna que pide MATPOWER.</p></div>
         </div>
@@ -249,7 +251,7 @@ nl = <span class="k">size</span>(mpc9.branch, 1);
 <span class="k">end</span></code></pre></div>
         <div class="porque">
           <div class="que"><b>Qué hace</b><p>Saca de servicio una rama a la vez, revisa si algún generador queda aislado y, si no, resuelve el flujo y guarda la tensión más baja y la rama más cargada.</p></div>
-          <div class="sep"><b>Para qué en SEP</b><p>Es el criterio N-1: la red debe operar bien aunque se pierda cualquier elemento. En CENACE se corre con miles de contingencias; la lógica es la misma que este <code>for</code>.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Es el criterio <a class="glos" href="../glosario/#n-1">N-1</a>: la red debe operar bien aunque se pierda cualquier elemento. En CENACE se corre con miles de contingencias; la lógica es la misma que este <code>for</code>.</p></div>
           <div class="mat"><b>Por qué así en MATLAB</b><p>Cada vuelta copia el caso en <code>c</code> y apaga la rama con la columna 11. <code>continue</code> salta a la siguiente contingencia cuando hay una isla, y <code>[vmin, bmin] = min(V)</code> regresa el valor y el bus donde ocurre.</p></div>
         </div>
       </div>
@@ -391,6 +393,52 @@ Y(5,5) de case9 = 3.2242 -15.8409j pu (incluye la mitad de la B de las líneas 4
         <p class="vacio" hidden>No encontré ese comando en esta sesión.</p>
       </div>
 
+<!-- autoeval -->
+      <div class="autoeval" id="autoevaluacion">
+        <div class="antetitulo">Autoevaluación</div>
+        <h2>4 preguntas rápidas</h2>
+        <p>Escoge una opción. Al dar clic ves si es correcta y por qué.</p>
+        <ol class="ae-lista">
+          <li class="ae" data-correcta="2">
+            <p class="ae-q"><span class="num">1</span><span>En MATPOWER, ¿qué número de tipo tiene el bus slack?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 1">
+              <button type="button" class="ae-op">1</button>
+              <button type="button" class="ae-op">2</button>
+              <button type="button" class="ae-op">3</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>En MATPOWER 3 es slack, 2 es PV y 1 es PQ. En el script del módulo 07 era al revés: es el error más común al pasar datos.</p>
+          </li>
+          <li class="ae" data-correcta="0">
+            <p class="ae-q"><span class="num">2</span><span>¿Cuánto dan las pérdidas activas del IEEE 9 buses (case9)?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 2">
+              <button type="button" class="ae-op">4.641 MW</button>
+              <button type="button" class="ae-op">48.38 MW</button>
+              <button type="button" class="ae-op">140.54 MW</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>Son 4.641 MW, las mismas que reporta MATPOWER. Los 48.38 Mvar son pérdidas I²X y los 140.54 Mvar los genera la capacitancia de las líneas.</p>
+          </li>
+          <li class="ae" data-correcta="2">
+            <p class="ae-q"><span class="num">3</span><span>En el N-1, ¿qué contingencia deja la tensión más baja?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 3">
+              <button type="button" class="ae-op">La 4-5</button>
+              <button type="button" class="ae-op">La 8-9</button>
+              <button type="button" class="ae-op">La 9-4, con 0.8388 pu en el bus 9</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>Tres contingencias dejan tensión baja: 4-5, 8-9 y 9-4. La peor es la 9-4.</p>
+          </li>
+          <li class="ae" data-correcta="0">
+            <p class="ae-q"><span class="num">4</span><span>¿Qué pasa al sacar la rama 1-4, 3-6 u 8-2?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 4">
+              <button type="button" class="ae-op">Un generador queda aislado</button>
+              <button type="button" class="ae-op">Sube la tensión en todos los buses</button>
+              <button type="button" class="ae-op">Se sobrecarga la línea 5-6</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>Son los transformadores elevadores de los generadores, que en case9 son radiales.</p>
+          </li>
+        </ol>
+        <div class="ae-pie"><span class="ae-total" aria-live="polite"></span><button type="button" class="ae-otra boton claro chico" hidden style="min-height:34px;padding:0 14px;font-size:13px">Contestar otra vez</button></div>
+      </div>
+<!-- /autoeval -->
       <div class="cierre" style="margin-top:56px">
         <div class="antetitulo" style="color:var(--naranja)">Para cerrar</div>
         <h2>Lo que programamos, ya en una herramienta</h2>
@@ -412,5 +460,6 @@ Y(5,5) de case9 = 3.2242 -15.8409j pu (incluye la mitad de la B de las líneas 4
 </footer>
 
 <script src="../assets/sitio.js"></script>
+<script src="../assets/autoeval.js"></script>
 </body>
 </html>

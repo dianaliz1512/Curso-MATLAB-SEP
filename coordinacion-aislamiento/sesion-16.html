@@ -22,6 +22,7 @@
   <a class="marca" href="../inicio/"><img src="../img/logo-epsol.png" alt="EPSOL"><span>Curso MATLAB para SEP</span></a>
   <nav aria-label="Navegación del curso">
     <a href="index.html" class="opc">← 15</a>
+    <a href="../glosario/">Glosario</a>
     <a href="../inicio/">Todos los temas</a>
   </nav>
 </header>
@@ -52,6 +53,7 @@
       <li><a href="#repaso">Repaso</a></li>
       <li><a href="#ejercicios">¿Qué pasa si…?</a></li>
       <li><a href="#comandos">Comandos</a></li>
+      <li><a href="#autoevaluacion">Autoevaluación</a></li>
     </ol>
   </aside>
 
@@ -66,13 +68,13 @@
         <div><b>Convertir</b><span>En 115 kV la maniobra se pasa a frecuencia industrial y a rayo con los factores de la norma.</span></div>
         <div><b>Normalizar</b><span>Se elige el primer par de valores normalizados que cubre los dos requisitos.</span></div>
       </div>
-      <p>Para V<sub>d</sub> = 123 kV, la tabla 4 de la L0000-06 da dos pares normalizados: <b>185/450</b> y <b>230/550 kV</b> (frecuencia del sistema en kV rms / impulso de rayo en kV cresta), tomados de las listas de los incisos 6.1 y 6.2. El script elige el primero que alcance.</p>
+      <p>Para <a class="glos" href="../glosario/#vd">V<sub>d</sub></a> = 123 kV, la tabla 4 de la L0000-06 da dos pares normalizados: <b>185/450</b> y <b>230/550 kV</b> (frecuencia del sistema en kV rms / impulso de rayo en kV cresta), tomados de las listas de los incisos 6.1 y 6.2. El script elige el primero que alcance.</p>
     </section>
 
     <section id="onda" class="aparece">
       <div class="antetitulo">Sección 2</div>
       <h2>El transformador ve más que el apartarrayos</h2>
-      <p>El apartarrayos recorta la onda en su nivel de protección, pero el transformador está unos metros más allá. La onda viaja ese tramo, rebota en la boquilla, que se comporta como un extremo abierto, y regresa. Mientras el apartarrayos no “se entera” del rebote, la tensión en el transformador sigue subiendo.</p>
+      <p>El apartarrayos recorta la onda en su <a class="glos" href="../glosario/#upl">nivel de protección</a>, pero el transformador está unos metros más allá. La onda viaja ese tramo, rebota en la boquilla, que se comporta como un extremo abierto, y regresa. Mientras el apartarrayos no “se entera” del rebote, la tensión en el transformador sigue subiendo.</p>
       <div class="formula tex"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable width="100%"><mtr><mtd width="50%"></mtd><mtd><mrow><msub><mi>U</mi><mi>T</mi></msub><mo>≈</mo><msub><mi>U</mi><mrow><mi>p</mi><mi>l</mi></mrow></msub><mo>+</mo><mfrac><mrow><mn>2</mn><mtext> </mtext><mi>S</mi><mtext> </mtext><mi>d</mi></mrow><mi>v</mi></mfrac></mrow></mtd><mtd width="50%"></mtd><mtd><mtext>(1)</mtext></mtd></mtr></mtable><annotation encoding="application/x-tex">U_T \approx U_{pl} + \frac{2\,S\,d}{v} \tag{1}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10903em;">U</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">T</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10903em;">U</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.01968em;">pl</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:2.0574em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">v</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">d</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span><span class="tag"><span class="strut" style="height:2.0574em;vertical-align:-0.686em;"></span><span class="mord text"><span class="mord">(</span><span class="mord"><span class="mord">1</span></span><span class="mord">)</span></span></span></span></span></span><small>S es la pendiente del frente (kV/µs), d la distancia (m) y v = 300 m/µs en línea aérea. Con 500 kV/µs y 15 m: 240 + 50 = 290 kV.</small></div>
       <p>El script no usa solo la fórmula: simula el tramo con el método de Bergeron, el mismo que usan EMTP, ATP y RSCAD para las líneas. Con un tramo corto los dos dan lo mismo, y la simulación sirve para ver la forma de onda y para distancias donde la fórmula ya no es tan buena.</p>
     </section>
@@ -230,7 +232,7 @@ NBAI = normal(fila, 2);   Uf_n = normal(fila, 1);
 <span class="k">fprintf</span>('Se elige: %d kV a frecuencia industrial / NBAI %d kV\n\n', Uf_n, NBAI);</code></pre></div>
         <div class="porque">
           <div class="que"><b>Qué hace</b><p>Sigue los pasos: sobretensiones representativas, soportada de coordinación, soportada requerida para aislamiento interno y externo, conversión de la maniobra y selección del par normalizado.</p></div>
-          <div class="sep"><b>Para qué en SEP</b><p>Aquí aparece la altitud: K<sub>a</sub> solo multiplica al aislamiento externo. Los factores de conversión de maniobra no vienen en la L0000-06: son los de la IEC 60071-2 para aislamiento en aceite y para aislamiento externo en seco, y ya dan el valor en kV rms.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Aquí aparece la altitud: <a class="glos" href="../glosario/#ka">K<sub>a</sub></a> solo multiplica al aislamiento externo. Los factores de conversión de maniobra no vienen en la L0000-06: son los de la IEC 60071-2 para aislamiento en aceite y para aislamiento externo en seco, y ya dan el valor en kV rms.</p></div>
           <div class="mat"><b>Por qué así en MATLAB</b><p><code>find(... , 1)</code> da la primera fila de la tabla que cumple las dos condiciones. Si ninguna cumple, el script lo dice y se detiene con <code>return</code>.</p></div>
         </div>
       </div>
@@ -255,7 +257,7 @@ dmax = dd(<span class="k">find</span>(Vt &lt;= limV, 1, 'last'));
 <span class="k">fprintf</span>('Distancia máxima apartarrayos–transformador con NBAI %d kV: %d m\n', NBAI, dmax);
 <span class="k">fprintf</span>('  (la cresta no debe pasar de %.0f kV; manda %s)\n', limV, manda{cual});</code></pre></div>
         <div class="porque">
-          <div class="que"><b>Qué hace</b><p>Revisa la MCOV del apartarrayos, calcula los márgenes al rayo y a maniobra, y barre la distancia de 0 a 80 m para saber hasta dónde aguanta el NBAI elegido: con 20 % de margen y con los requisitos al rayo del aislamiento interno y del externo.</p></div>
+          <div class="que"><b>Qué hace</b><p>Revisa la <a class="glos" href="../glosario/#mcov">MCOV</a> del apartarrayos, calcula los márgenes al rayo y a maniobra, y barre la distancia de 0 a 80 m para saber hasta dónde aguanta el NBAI elegido: con 20 % de margen y con los requisitos al rayo del aislamiento interno y del externo.</p></div>
           <div class="sep"><b>Para qué en SEP</b><p>El margen al rayo se calcula con la tensión en el transformador, no en el apartarrayos. En Puebla manda el externo: 450 / (1.10 × 1.02 × 1.299) = 309 kV, que se alcanza a 21 m. Es un dato muy útil para el arreglo físico de la subestación.</p></div>
           <div class="mat"><b>Por qué así en MATLAB</b><p><code>[~, ~, VTi]</code> ignora las dos primeras salidas de la función. <code>[limV, cual] = min(...)</code> da el límite más bajo y cuál de las tres condiciones es. <code>find(..., 1, "last")</code> da la última distancia que cumple.</p></div>
         </div>
@@ -357,12 +359,58 @@ Distancia máxima apartarrayos–transformador con NBAI 450 kV: 21 m
           <div class="g"><dt>min(S*t, Vmax)</dt><dd>Mínimo elemento por elemento. <i>En SEP:</i> una rampa que se queda en su valor máximo.</dd></div>
           <div class="g"><dt>[~, ~, VTi] = bergeron(...)</dt><dd>Ignorar salidas de una función. <i>En SEP:</i> quedarse solo con la tensión del transformador.</dd></div>
           <div class="g"><dt>[limV, cual] = min([a, b, c])</dt><dd>El menor valor y su posición. <i>En SEP:</i> saber qué condición limita la distancia del apartarrayos.</dd></div>
-          <div class="g"><dt>find(..., 1, "last")</dt><dd>Último índice que cumple. <i>En SEP:</i> la distancia máxima a la que aguanta el NBAI elegido.</dd></div>
+          <div class="g"><dt>find(..., 1, "last")</dt><dd>Último índice que cumple. <i>En SEP:</i> la distancia máxima a la que aguanta el <a class="glos" href="../glosario/#nbai">NBAI</a> elegido.</dd></div>
           <div class="g"><dt>xline(dmax, "k:")</dt><dd>Línea vertical en la gráfica. <i>En SEP:</i> marcar la distancia máxima.</dd></div>
         </dl>
         <p class="vacio" hidden>No encontré ese comando en esta sesión.</p>
       </div>
 
+<!-- autoeval -->
+      <div class="autoeval" id="autoevaluacion">
+        <div class="antetitulo">Autoevaluación</div>
+        <h2>4 preguntas rápidas</h2>
+        <p>Escoge una opción. Al dar clic ves si es correcta y por qué.</p>
+        <ol class="ae-lista">
+          <li class="ae" data-correcta="0">
+            <p class="ae-q"><span class="num">1</span><span>¿Qué nivel de aislamiento sale para la subestación de 115 kV en Puebla?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 1">
+              <button type="button" class="ae-op">185/450 kV</button>
+              <button type="button" class="ae-op">230/550 kV</button>
+              <button type="button" class="ae-op">Ninguno de la tabla 4</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>Cabe en 185/450 kV, pero justo: 180.1 kV rms contra 185 y 422.8 kV contra 450.</p>
+          </li>
+          <li class="ae" data-correcta="1">
+            <p class="ae-q"><span class="num">2</span><span>¿A qué distancia máxima del transformador puede ir el apartarrayos en Puebla?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 2">
+              <button type="button" class="ae-op">15 m</button>
+              <button type="button" class="ae-op">21 m</button>
+              <button type="button" class="ae-op">34 m</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>En Puebla la limita el aislamiento externo corregido por altitud. Al nivel del mar sube a 34 m.</p>
+          </li>
+          <li class="ae" data-correcta="1">
+            <p class="ae-q"><span class="num">3</span><span>Con el apartarrayos a 15 m y una pendiente de 500 kV/µs, ¿cuánto ve el transformador?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 3">
+              <button type="button" class="ae-op">240 kV</button>
+              <button type="button" class="ae-op">290 kV</button>
+              <button type="button" class="ae-op">450 kV</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>UT ≈ Upl + 2·S·d/v = 240 + 2·500·15/300 = 290 kV, 50 kV más que el nivel de protección.</p>
+          </li>
+          <li class="ae" data-correcta="0">
+            <p class="ae-q"><span class="num">4</span><span>¿A qué aislamiento se aplica el factor de altitud Ka?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 4">
+              <button type="button" class="ae-op">Solo al externo</button>
+              <button type="button" class="ae-op">Solo al interno</button>
+              <button type="button" class="ae-op">A los dos</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>El aislamiento interno (en aceite) no depende de la densidad del aire, por eso Ka solo multiplica al externo.</p>
+          </li>
+        </ol>
+        <div class="ae-pie"><span class="ae-total" aria-live="polite"></span><button type="button" class="ae-otra boton claro chico" hidden style="min-height:34px;padding:0 14px;font-size:13px">Contestar otra vez</button></div>
+      </div>
+<!-- /autoeval -->
       <div class="cierre" style="margin-top:56px">
         <div class="antetitulo" style="color:var(--naranja)">Para cerrar</div>
         <h2>De la teoría a la especificación</h2>
@@ -384,6 +432,7 @@ Distancia máxima apartarrayos–transformador con NBAI 450 kV: 21 m
 </footer>
 
 <script src="../assets/sitio.js"></script>
+<script src="../assets/autoeval.js"></script>
 <script>
 {
 

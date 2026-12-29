@@ -21,6 +21,7 @@
   <a class="marca" href="../inicio/"><img src="../img/logo-epsol.png" alt="EPSOL"><span>Curso MATLAB para SEP</span></a>
   <nav aria-label="Navegación del curso">
     <a href="../powerworld/" class="opc">← 11</a>
+    <a href="../glosario/">Glosario</a>
     <a href="../inicio/">Todos los temas</a>
   </nav>
 </header>
@@ -50,6 +51,7 @@
       <li><a href="#repaso">Repaso</a></li>
       <li><a href="#ejercicios">¿Qué pasa si…?</a></li>
       <li><a href="#comandos">Comandos</a></li>
+      <li><a href="#autoevaluacion">Autoevaluación</a></li>
     </ol>
   </aside>
 
@@ -82,7 +84,7 @@
       <div class="tipos">
         <div class="tipo"><div class="eti" style="color:#C0392B">NUNCA</div><h4>Datos de CENACE</h4><p>Modelos de la red, casos de PSS®E, nombres de subestaciones, flujos reales ni nada de los proyectos.</p></div>
         <div class="tipo"><div class="eti" style="color:#C0392B">NUNCA</div><h4>Datos de clientes</h4><p>Diagramas, memorias, ajustes de relevadores, planos, reportes o nombres de los proyectos de EPSOL.</p></div>
-        <div class="tipo"><div class="eti" style="color:var(--verde)">SÍ</div><h4>Un sistema de ejemplo</h4><p>Los casos del curso, el IEEE 9 buses o datos inventados con la misma forma que los reales.</p></div>
+        <div class="tipo"><div class="eti" style="color:var(--verde)">SÍ</div><h4>Un sistema de ejemplo</h4><p>Los casos del curso, el <a class="glos" href="../glosario/#ieee9">IEEE 9 buses</a> o datos inventados con la misma forma que los reales.</p></div>
       </div>
       <p>La forma de trabajar es: le pides el código con un sistema de ejemplo, lo revisas, y ya revisado lo corres tú con los datos reales en tu computadora. La IA nunca ve los datos reales y el resultado es el mismo.</p>
     </section>
@@ -112,7 +114,7 @@ Al final compara contra 12.84 kA e imprime el error en %.</code></pre></div>
       <h2>Tres pruebas que no dependen de cómo lo escribió</h2>
       <p>No hace falta leer cada línea del código para saber si está bien. Basta con revisar cosas que siempre se cumplen:</p>
       <div class="tipos">
-        <div class="tipo"><div class="eti" style="color:var(--cian)">PRUEBA 1</div><h4>Propiedades</h4><p>Una Ybus sin desfasadores es simétrica, y la suma de cada renglón da lo que el nodo tiene a tierra.</p></div>
+        <div class="tipo"><div class="eti" style="color:var(--cian)">PRUEBA 1</div><h4>Propiedades</h4><p>Una <a class="glos" href="../glosario/#ybus">Ybus</a> sin desfasadores es simétrica, y la suma de cada renglón da lo que el nodo tiene a tierra.</p></div>
         <div class="tipo"><div class="eti" style="color:var(--verde)">PRUEBA 2</div><h4>Caso conocido</h4><p>Correrlo con el sistema del módulo 03 y comparar contra 12.84 kA.</p></div>
         <div class="tipo"><div class="eti" style="color:var(--naranja-2)">PRUEBA 3</div><h4>Orden de magnitud</h4><p>¿Tiene sentido? 0.27 kA en un bus de 0.48 kV con un transformador de 500 kVA no lo tiene.</p></div>
       </div>
@@ -321,6 +323,52 @@ versión de la IA       simétrica: sí   suma de renglones = tierra: no
         <p class="vacio" hidden>No encontré ese comando en esta sesión.</p>
       </div>
 
+<!-- autoeval -->
+      <div class="autoeval" id="autoevaluacion">
+        <div class="antetitulo">Autoevaluación</div>
+        <h2>4 preguntas rápidas</h2>
+        <p>Escoge una opción. Al dar clic ves si es correcta y por qué.</p>
+        <ol class="ae-lista">
+          <li class="ae" data-correcta="1">
+            <p class="ae-q"><span class="num">1</span><span>La Ybus que dio la IA suma z en vez de 1/z, pero es simétrica. ¿Qué prueba la atrapa?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 1">
+              <button type="button" class="ae-op">La simetría</button>
+              <button type="button" class="ae-op">La suma de renglones</button>
+              <button type="button" class="ae-op">El tamaño de la matriz</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>La simetría sola no basta. Al sumar z en vez de 1/z, los renglones no dan lo que hay a tierra.</p>
+          </li>
+          <li class="ae" data-correcta="1">
+            <p class="ae-q"><span class="num">2</span><span>La versión con la base de 23 kV da 0.268 kA en el bus de 0.48 kV. ¿De cuánto es el error?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 2">
+              <button type="button" class="ae-op">Unas 2 veces</button>
+              <button type="button" class="ae-op">Unas 48 veces</button>
+              <button type="button" class="ae-op">Unas 1000 veces</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>Es la relación entre 23 y 0.48 kV. No marca error en MATLAB; solo se nota al comparar contra un caso conocido.</p>
+          </li>
+          <li class="ae" data-correcta="1">
+            <p class="ae-q"><span class="num">3</span><span>La versión sin motores da 11.91 kA. ¿Qué representa ese número?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 3">
+              <button type="button" class="ae-op">La falla total en el bus</button>
+              <button type="button" class="ae-op">Lo que ve R1 en el módulo 06</button>
+              <button type="button" class="ae-op">El pico de la falla</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>El número existe, pero no es la falla total en el bus. Es la aportación de la red que pasa por T1.</p>
+          </li>
+          <li class="ae" data-correcta="0">
+            <p class="ae-q"><span class="num">4</span><span>¿Qué datos sí se le pueden dar a la IA?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 4">
+              <button type="button" class="ae-op">Los casos del curso, el IEEE 9 buses o datos inventados con la misma forma</button>
+              <button type="button" class="ae-op">Los datos de la red de CENACE</button>
+              <button type="button" class="ae-op">Los datos de un cliente</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>Datos reales de CENACE o de clientes no se le dan. Para probar el código basta un caso con la misma forma.</p>
+          </li>
+        </ol>
+        <div class="ae-pie"><span class="ae-total" aria-live="polite"></span><button type="button" class="ae-otra boton claro chico" hidden style="min-height:34px;padding:0 14px;font-size:13px">Contestar otra vez</button></div>
+      </div>
+<!-- /autoeval -->
       <div class="cierre" style="margin-top:56px">
         <div class="antetitulo" style="color:var(--naranja)">Para cerrar</div>
         <h2>Rápido, pero revisado</h2>
@@ -342,5 +390,6 @@ versión de la IA       simétrica: sí   suma de renglones = tierra: no
 </footer>
 
 <script src="../assets/sitio.js"></script>
+<script src="../assets/autoeval.js"></script>
 </body>
 </html>

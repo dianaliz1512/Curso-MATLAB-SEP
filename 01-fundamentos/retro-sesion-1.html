@@ -21,6 +21,7 @@
   <a class="marca" href="../"><img src="../img/logo-epsol.png" alt="EPSOL"><span>Curso MATLAB para SEP</span></a>
   <nav aria-label="Navegación del curso">
     <a href="../index.html" class="opc">← Inicio</a>
+    <a href="../glosario/">Glosario</a>
     <a href="../#modulos">Todos los módulos</a>
   </nav>
 </header>
@@ -35,7 +36,8 @@
 <div class="cuerpo">
   <aside class="indice" aria-label="En esta página">
     <b>EN ESTA PÁGINA</b>
-    <ol><li><a href="#ruta">La ruta hacia HIL</a></li><li><a href="#paso">El paso de integración</a></li><li><a href="#fasor">Un fasor en MATLAB</a></li><li><a href="#repaso">Preguntas</a></li><li><a href="#cierre">Lo esencial</a></li></ol>
+    <ol><li><a href="#ruta">La ruta hacia HIL</a></li><li><a href="#paso">El paso de integración</a></li><li><a href="#fasor">Un fasor en MATLAB</a></li><li><a href="#repaso">Preguntas</a></li><li><a href="#cierre">Lo esencial</a></li>  <li><a href="#autoevaluacion">Autoevaluación</a></li>
+    </ol>
   </aside>
   <article>
     <section id="ruta" class="aparece">
@@ -44,14 +46,14 @@
       <p>Cada paso se apoya en el anterior. Por eso el curso empieza en MATLAB aunque la meta sea probar relevadores con un simulador de tiempo real.</p>
       <div class="simulador">
         <div class="ruta-btns segmento" id="rutaBtns" role="group" aria-label="Paso de la ruta"><button type="button" data-v="0" aria-pressed="true"><i>1</i>MATLAB</button><button type="button" data-v="1" aria-pressed="false"><i>2</i>Simulink</button><button type="button" data-v="2" aria-pressed="false"><i>3</i>Simscape Electrical</button><button type="button" data-v="3" aria-pressed="false"><i>4</i>RT-LAB</button><button type="button" data-v="4" aria-pressed="false"><i>5</i>Simulador OPAL-RT</button><button type="button" data-v="5" aria-pressed="false"><i>6</i>Prueba HIL</button></div>
-        <div id="rutaPan"><div class="ruta-pan" data-i="0"><b>MATLAB</b><p>Lenguaje de cálculo matricial.</p><ul><li>Definir parámetros del sistema: tensiones, impedancias, bases en por unidad.</li><li>Programar y validar los métodos: Ybus, flujos de carga, cortocircuito.</li><li>Procesar y graficar los resultados de las simulaciones y de las pruebas.</li></ul><div class="porque-ruta"><span>Por qué importa</span>Todos los modelos de Simulink toman sus parámetros de variables y scripts de MATLAB. Sin esta base no se puede configurar ni analizar una prueba.</div></div><div class="ruta-pan" data-i="1" hidden><b>Simulink</b><p>Entorno gráfico de modelado dinámico por bloques.</p><ul><li>Modelar sistemas que evolucionan en el tiempo.</li><li>Configurar solucionador de paso fijo y tiempos de muestreo.</li><li>Organizar el modelo en subsistemas.</li></ul><div class="porque-ruta"><span>Por qué importa</span>RT-LAB trabaja directamente sobre modelos de Simulink: es el lenguaje en el que se escribe la prueba.</div></div><div class="ruta-pan" data-i="2" hidden><b>Simscape Electrical</b><p>Librería de componentes eléctricos para Simulink (incluye Specialized Power Systems).</p><ul><li>Fuentes, líneas, transformadores, máquinas, interruptores y cargas.</li><li>Mediciones de tensión y corriente, fallas programables.</li><li>Modo discreto mediante el bloque powergui.</li></ul><div class="porque-ruta"><span>Por qué importa</span>Permite construir la red eléctrica que alimentará al relevador, validada primero fuera de línea.</div></div><div class="ruta-pan" data-i="3" hidden><b>RT-LAB</b><p>Software de OPAL-RT que convierte el modelo de Simulink en una simulación de tiempo real.</p><ul><li>Separar el modelo en subsistemas SM_ (maestro), SS_ (esclavos) y SC_ (consola).</li><li>Generar código C a partir del modelo y compilarlo para el simulador.</li><li>Cargar, ejecutar, monitorear y modificar parámetros en línea.</li></ul><div class="porque-ruta"><span>Por qué importa</span>Es el puente entre el modelo de Simulink y el hardware. Por eso RT-LAB muestra el ícono de MATLAB y requiere una versión compatible instalada.</div></div><div class="ruta-pan" data-i="4" hidden><b>Simulador OPAL-RT</b><p>Computadora de tiempo real con sistema operativo Linux de tiempo real, núcleos dedicados, FPGA y tarjetas de E/S.</p><ul><li>Ejecuta el modelo con paso fijo (decenas de microsegundos) sin retrasos.</li><li>Entrega señales analógicas y digitales y protocolos como IEC 61850.</li><li>Lee la respuesta del equipo bajo prueba.</li></ul><div class="porque-ruta"><span>Por qué importa</span>Garantiza el determinismo que una PC con Windows no puede ofrecer.</div></div><div class="ruta-pan" data-i="5" hidden><b>Prueba HIL</b><p>El equipo real se conecta en lazo cerrado con la red simulada.</p><ul><li>Simulador → amplificadores de V e I → relevador bajo prueba.</li><li>Contactos de disparo → entradas digitales → el interruptor simulado abre.</li><li>Se evalúan tiempos de operación, selectividad y lógica de protección.</li></ul><div class="porque-ruta"><span>Por qué importa</span>Permite probar esquemas de protección ante fallas realistas sin riesgo para la red real.</div></div></div>
+        <div id="rutaPan"><div class="ruta-pan" data-i="0"><b>MATLAB</b><p>Lenguaje de cálculo matricial.</p><ul><li>Definir parámetros del sistema: tensiones, impedancias, bases en por unidad.</li><li>Programar y validar los métodos: Ybus, flujos de carga, cortocircuito.</li><li>Procesar y graficar los resultados de las simulaciones y de las pruebas.</li></ul><div class="porque-ruta"><span>Por qué importa</span>Todos los modelos de Simulink toman sus parámetros de variables y scripts de MATLAB. Sin esta base no se puede configurar ni analizar una prueba.</div></div><div class="ruta-pan" data-i="1" hidden><b>Simulink</b><p>Entorno gráfico de modelado dinámico por bloques.</p><ul><li>Modelar sistemas que evolucionan en el tiempo.</li><li>Configurar solucionador de paso fijo y tiempos de muestreo.</li><li>Organizar el modelo en subsistemas.</li></ul><div class="porque-ruta"><span>Por qué importa</span>RT-LAB trabaja directamente sobre modelos de Simulink: es el lenguaje en el que se escribe la prueba.</div></div><div class="ruta-pan" data-i="2" hidden><b>Simscape Electrical</b><p>Librería de componentes eléctricos para Simulink (incluye Specialized Power Systems).</p><ul><li>Fuentes, líneas, transformadores, máquinas, interruptores y cargas.</li><li>Mediciones de tensión y corriente, fallas programables.</li><li>Modo discreto mediante el bloque <a class="glos" href="../glosario/#powergui">powergui</a>.</li></ul><div class="porque-ruta"><span>Por qué importa</span>Permite construir la red eléctrica que alimentará al relevador, validada primero fuera de línea.</div></div><div class="ruta-pan" data-i="3" hidden><b>RT-LAB</b><p>Software de OPAL-RT que convierte el modelo de Simulink en una simulación de tiempo real.</p><ul><li>Separar el modelo en subsistemas <a class="glos" href="../glosario/#subsistemas">SM_</a> (maestro), SS_ (esclavos) y SC_ (consola).</li><li>Generar código C a partir del modelo y compilarlo para el simulador.</li><li>Cargar, ejecutar, monitorear y modificar parámetros en línea.</li></ul><div class="porque-ruta"><span>Por qué importa</span>Es el puente entre el modelo de Simulink y el hardware. Por eso RT-LAB muestra el ícono de MATLAB y requiere una versión compatible instalada.</div></div><div class="ruta-pan" data-i="4" hidden><b>Simulador OPAL-RT</b><p>Computadora de tiempo real con sistema operativo Linux de tiempo real, núcleos dedicados, FPGA y tarjetas de E/S.</p><ul><li>Ejecuta el modelo con paso fijo (decenas de microsegundos) sin retrasos.</li><li>Entrega señales analógicas y digitales y protocolos como IEC 61850.</li><li>Lee la respuesta del equipo bajo prueba.</li></ul><div class="porque-ruta"><span>Por qué importa</span>Garantiza el determinismo que una PC con Windows no puede ofrecer.</div></div><div class="ruta-pan" data-i="5" hidden><b>Prueba HIL</b><p>El equipo real se conecta en lazo cerrado con la red simulada.</p><ul><li>Simulador → amplificadores de V e I → relevador bajo prueba.</li><li>Contactos de disparo → entradas digitales → el interruptor simulado abre.</li><li>Se evalúan tiempos de operación, selectividad y lógica de protección.</li></ul><div class="porque-ruta"><span>Por qué importa</span>Permite probar esquemas de protección ante fallas realistas sin riesgo para la red real.</div></div></div>
       </div>
     </section>
 
     <section id="paso" class="aparece">
       <div class="antetitulo">Pregunta 6, en vivo</div>
       <h2>¿Qué tan chico debe ser el paso de integración?</h2>
-      <p>En tiempo real el simulador calcula una muestra cada Ts. Mueve el paso y mira cuántas muestras le tocan a cada ciclo y qué armónicos alcanza a ver.</p>
+      <p>En tiempo real el simulador calcula una muestra cada <a class="glos" href="../glosario/#ts">Ts</a>. Mueve el paso y mira cuántas muestras le tocan a cada ciclo y qué armónicos alcanza a ver.</p>
       <div class="simulador">
         <div class="mandos-sim">
           <div class="control"><label for="tsR">Paso Ts <output id="tsO"></output></label><input type="range" id="tsR" min="0" max="7" step="1" value="3"></div>
@@ -119,7 +121,7 @@
 
 <span class="c">% Rápido: operación vectorizada</span>
 S = V .* <span class="n">conj</span>(I);</code></pre></div>
-</li><li><b>Uso de memoria.</b> Trabaja en RAM y usa matrices densas por defecto. En redes de miles de nodos la Ybus es mayoritariamente ceros; debe almacenarse como matriz dispersa (sparse) para no saturar la memoria.</li><li><b>Tiempo real.</b> MATLAB/Simulink en una PC no garantiza tiempo real determinista. Para pruebas HIL se requiere hardware dedicado (OPAL-RT, Speedgoat, dSPACE, RTDS). Ver la sección de pruebas HIL.</li><li><b>No es software especializado de potencia.</b> No incluye bibliotecas de equipos, curvas de relevadores ni estudios normalizados listos (cortocircuito IEC 60909 / ANSI C37, coordinación de protecciones, arc flash IEEE 1584). Todo debe modelarse o programarse por el usuario.</li><li><b>Distribución de programas.</b> Para compartir una aplicación se necesita MATLAB Compiler (licencia aparte) o que el usuario final cuente con MATLAB o el MATLAB Runtime.</li><li><b>Lenguaje y ecosistema.</b> Es menos versátil que Python como lenguaje de propósito general y tiene menos librerías gratuitas. Las alternativas libres (GNU Octave, Python con pandapower) no son totalmente compatibles y no sustituyen a Simulink ni su integración con RT-LAB.</li></ul>
+</li><li><b>Uso de memoria.</b> Trabaja en RAM y usa matrices densas por defecto. En redes de miles de nodos la Ybus es mayoritariamente ceros; debe almacenarse como matriz dispersa (sparse) para no saturar la memoria.</li><li><b>Tiempo real.</b> MATLAB/Simulink en una PC no garantiza tiempo real determinista. Para pruebas <a class="glos" href="../glosario/#hil">HIL</a> se requiere hardware dedicado (OPAL-RT, Speedgoat, dSPACE, RTDS). Ver la sección de pruebas HIL.</li><li><b>No es software especializado de potencia.</b> No incluye bibliotecas de equipos, curvas de relevadores ni estudios normalizados listos (cortocircuito IEC 60909 / ANSI C37, coordinación de protecciones, arc flash IEEE 1584). Todo debe modelarse o programarse por el usuario.</li><li><b>Distribución de programas.</b> Para compartir una aplicación se necesita MATLAB Compiler (licencia aparte) o que el usuario final cuente con MATLAB o el MATLAB Runtime.</li><li><b>Lenguaje y ecosistema.</b> Es menos versátil que Python como lenguaje de propósito general y tiene menos librerías gratuitas. Las alternativas libres (GNU Octave, Python con pandapower) no son totalmente compatibles y no sustituyen a Simulink ni su integración con RT-LAB.</li></ul>
             <div class="elige"><span class="mando-titulo">Ejercicio · ¿qué herramienta conviene?</span><div class="elige-ops" role="group"><button type="button" data-v="0" data-tool="MATLAB" data-why="Permite construir la Ybus, el jacobiano y las iteraciones paso a paso, con control total del algoritmo." aria-pressed="false">Programar flujo de carga Newton-Raphson para entender el método</button><button type="button" data-v="1" data-tool="ETAP / PSS®E / DIgSILENT" data-why="Aplican la norma (IEC 60909 o ANSI C37) con bibliotecas de equipos validadas y generan reportes trazables." aria-pressed="false">Estudio formal de cortocircuito para entregar a un cliente</button><button type="button" data-v="2" data-tool="Simulink + Simscape Electrical → RT-LAB" data-why="El modelo se construye en Simulink y RT-LAB lo lleva al simulador OPAL-RT." aria-pressed="false">Modelar la red que alimentará a un relevador en una prueba HIL</button><button type="button" data-v="3" data-tool="MATLAB" data-why="Su manejo de matrices, filtrado y graficación es ideal para análisis de señales." aria-pressed="false">Procesar registros COMTRADE de una prueba o de campo</button><button type="button" data-v="4" data-tool="Simulador de tiempo real (OPAL-RT / RTDS)" data-why="Se requiere ejecución determinista con interfaces físicas hacia el equipo bajo prueba." aria-pressed="false">Prueba de un relevador real en lazo cerrado</button><button type="button" data-v="5" data-tool="PSS®E" data-why="Está optimizado para sistemas de gran escala y formatos de datos de los operadores de red." aria-pressed="false">Red de miles de nodos para planeación</button></div><div class="elige-ver" aria-live="polite">Elige una tarea para ver la respuesta.</div></div>
             <p class="llevate"><b>Para llevarse:</b> MATLAB es la herramienta para comprender, programar y modelar; el software especializado es para estudios normalizados; y el simulador de tiempo real es para probar equipos. En la ruta hacia HIL, MATLAB/Simulink es el punto de partida.</p></div></details>
           <details class="pregunta" data-tema="s1" id="hil-matlab"><summary><span class="num">2</span><span>¿Se pueden hacer pruebas HIL con MATLAB? ¿Por qué RT-LAB de OPAL-RT tiene un ícono de MATLAB?</span><span class="mas">+</span></summary><div class="resp">
@@ -148,7 +150,7 @@ Zl1  = 0.08 + 1j*0.40;  <span class="c">% ohm/km sec. positiva</span>
 Lkm  = 80;              <span class="c">% longitud de la línea</span>
 Rf   = 5;               <span class="c">% resistencia de falla</span>
 tf   = 0.20;            <span class="c">% instante de falla</span></code></pre></div>
-</li><li><b>Validación fuera de línea.</b> Antes de pasar a tiempo real, el modelo se simula en Simulink y los resultados se comparan con cálculos en MATLAB (corriente de falla esperada, flujos). Si el modelo no es correcto fuera de línea, tampoco lo será en OPAL-RT.</li><li><b>Después de la prueba: analizar resultados.</b> Los datos registrados (tensiones, corrientes, disparos) se exportan y se procesan en MATLAB: tiempos de operación, fasores, gráficas e informes.</li><li><b>Automatización de pruebas.</b> Las campañas de prueba (barrer ubicación de falla, resistencia, tipo de falla) se automatizan con scripts que cambian parámetros, ejecutan la simulación y guardan resultados.</li><li><b>Depuración.</b> Errores de compilación, overruns o señales incorrectas en RT-LAB se diagnostican entendiendo el modelo de Simulink y su configuración: tiempos de muestreo, solucionador, tipos de datos.</li></ul>
+</li><li><b>Validación fuera de línea.</b> Antes de pasar a tiempo real, el modelo se simula en Simulink y los resultados se comparan con cálculos en MATLAB (corriente de falla esperada, flujos). Si el modelo no es correcto fuera de línea, tampoco lo será en OPAL-RT.</li><li><b>Después de la prueba: analizar resultados.</b> Los datos registrados (tensiones, corrientes, disparos) se exportan y se procesan en MATLAB: tiempos de operación, fasores, gráficas e informes.</li><li><b>Automatización de pruebas.</b> Las campañas de prueba (barrer ubicación de falla, resistencia, tipo de falla) se automatizan con scripts que cambian parámetros, ejecutan la simulación y guardan resultados.</li><li><b>Depuración.</b> Errores de compilación, <a class="glos" href="../glosario/#overrun">overruns</a> o señales incorrectas en RT-LAB se diagnostican entendiendo el modelo de Simulink y su configuración: tiempos de muestreo, solucionador, tipos de datos.</li></ul>
             
             <p class="llevate"><b>Para llevarse:</b> MATLAB no es un paso aparte de las pruebas HIL: es el entorno donde se prepara, se valida y se analiza cada prueba que corre en OPAL-RT.</p></div></details>
           <details class="pregunta" data-tema="hil" id="que-necesito-rtlab"><summary><span class="num">5</span><span>¿Qué conocimientos de MATLAB/Simulink se necesitan para trabajar con RT-LAB?</span><span class="mas">+</span></summary><div class="resp">
@@ -220,6 +222,52 @@ I012 = A \ Iabc;     <span class="c">% secuencias 0, 1 y 2</span></code></pre></
     </section>
 
     <section id="cierre" class="aparece">
+<!-- autoeval -->
+      <div class="autoeval" id="autoevaluacion">
+        <div class="antetitulo">Autoevaluación</div>
+        <h2>4 preguntas rápidas</h2>
+        <p>Escoge una opción. Al dar clic ves si es correcta y por qué.</p>
+        <ol class="ae-lista">
+          <li class="ae" data-correcta="2">
+            <p class="ae-q"><span class="num">1</span><span>En RT-LAB, ¿qué subsistema corre en la PC y no en tiempo real?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 1">
+              <button type="button" class="ae-op">SM_</button>
+              <button type="button" class="ae-op">SS_</button>
+              <button type="button" class="ae-op">SC_</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>SC_ es la consola: scopes y mandos en la PC. SM_ es el maestro con el cálculo principal y SS_ son los esclavos en otros núcleos.</p>
+          </li>
+          <li class="ae" data-correcta="1">
+            <p class="ae-q"><span class="num">2</span><span>Con un paso Ts = 50 µs, ¿cuántas muestras hay en un ciclo de 60 Hz?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 2">
+              <button type="button" class="ae-op">Unas 83</button>
+              <button type="button" class="ae-op">Unas 333</button>
+              <button type="button" class="ae-op">Unas 833</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>Un ciclo dura 16.67 ms; entre 50 µs da unas 333 muestras, suficiente para estudios de protecciones.</p>
+          </li>
+          <li class="ae" data-correcta="1">
+            <p class="ae-q"><span class="num">3</span><span>Un relevador real recibe señales de bajo nivel desde el simulador y su disparo regresa al modelo. ¿Qué tipo de prueba es?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 3">
+              <button type="button" class="ae-op">PHIL</button>
+              <button type="button" class="ae-op">CHIL</button>
+              <button type="button" class="ae-op">Simulación fuera de línea</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>Es Control Hardware-in-the-Loop. En PHIL se intercambia potencia real con el equipo mediante amplificadores de potencia.</p>
+          </li>
+          <li class="ae" data-correcta="0">
+            <p class="ae-q"><span class="num">4</span><span>¿Qué pasa en tiempo real si un paso tarda más que Ts en calcularse?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 4">
+              <button type="button" class="ae-op">Hay un overrun</button>
+              <button type="button" class="ae-op">El simulador baja el paso solo</button>
+              <button type="button" class="ae-op">No pasa nada, solo tarda más</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>Cada paso debe calcularse antes de que pase Ts en el reloj real. Si no, hay un overrun y las señales dejan de ser correctas.</p>
+          </li>
+        </ol>
+        <div class="ae-pie"><span class="ae-total" aria-live="polite"></span><button type="button" class="ae-otra boton claro chico" hidden style="min-height:34px;padding:0 14px;font-size:13px">Contestar otra vez</button></div>
+      </div>
+<!-- /autoeval -->
       <div class="cierre">
         <div class="antetitulo" style="color:var(--naranja)">Para cerrar</div>
         <h2>Lo esencial de la sesión</h2>
@@ -241,6 +289,7 @@ I012 = A \ Iabc;     <span class="c">% secuencias 0, 1 y 2</span></code></pre></
 </footer>
 
 <script src="../assets/sitio.js"></script>
+<script src="../assets/autoeval.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);

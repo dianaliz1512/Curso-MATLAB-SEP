@@ -21,6 +21,7 @@
   <a class="marca" href="../"><img src="../img/logo-epsol.png" alt="EPSOL"><span>Curso MATLAB para SEP</span></a>
   <nav aria-label="Navegación del curso">
     <a href="../04-fallas-asimetricas/retro-fallas-asimetricas.html" class="opc">← 04</a>
+    <a href="../glosario/">Glosario</a>
     <a href="../#modulos">Todos los módulos</a>
   </nav>
 </header>
@@ -35,13 +36,14 @@
 <div class="cuerpo">
   <aside class="indice" aria-label="En esta página">
     <b>EN ESTA PÁGINA</b>
-    <ol><li><a href="#idea">La idea</a></li><li><a href="#visor">El archivo por dentro</a></li><li><a href="#cfg">El .cfg, línea por línea</a></li><li><a href="#renglon">Un renglón del .dat</a></li><li><a href="#generador">Genera tu falla</a></li><li><a href="#codigo">El código</a></li><li><a href="#resultados">Qué ve el relevador</a></li><li><a href="#maleta">En la maleta</a></li><li><a href="#repaso">Preguntas de repaso</a></li><li><a href="#que-pasa">¿Qué pasa si…?</a></li><li><a href="#comandos">Comandos</a></li></ol>
+    <ol><li><a href="#idea">La idea</a></li><li><a href="#visor">El archivo por dentro</a></li><li><a href="#cfg">El .cfg, línea por línea</a></li><li><a href="#renglon">Un renglón del .dat</a></li><li><a href="#generador">Genera tu falla</a></li><li><a href="#codigo">El código</a></li><li><a href="#resultados">Qué ve el relevador</a></li><li><a href="#maleta">En la maleta</a></li><li><a href="#repaso">Preguntas de repaso</a></li><li><a href="#que-pasa">¿Qué pasa si…?</a></li><li><a href="#comandos">Comandos</a></li>  <li><a href="#autoevaluacion">Autoevaluación</a></li>
+    </ol>
   </aside>
   <article>
     <section id="idea" class="aparece">
       <div class="antetitulo">La idea</div>
       <h2>Una falla calculada que un relevador real puede sentir</h2>
-      <p>En los módulos 03 y 04 la falla terminó en fasores: 12.84 kA en la trifásica, 12.56 kA en la monofásica. Un relevador no recibe fasores, recibe ondas en el secundario de sus TC y TP. Este script toma esos fasores, arma las ondas que vería el relevador de T1 durante 600 ms y las guarda en el formato que lee cualquier maleta de pruebas.</p>
+      <p>En los módulos 03 y 04 la falla terminó en fasores: 12.84 kA en la trifásica, 12.56 kA en la monofásica. Un relevador no recibe fasores, recibe ondas en el secundario de sus TC y TP. Este script toma esos fasores, arma las ondas que vería el relevador de T1 durante 600 ms y las guarda en el formato que lee cualquier <a class="glos" href="../glosario/#maleta">maleta</a> de pruebas.</p>
       <div class="ruta-pasos" style="--n:4;margin-top:22px">
         <div><b>Calcular</b><span>Zbus1, Zbus2, Zbus0 y la fórmula de la falla, como en el módulo 04</span></div>
         <div><b>Armar las ondas</b><span>Prefalla, falla con componente de CD e interruptor abierto</span></div>
@@ -49,10 +51,10 @@
         <div><b>Reproducir</b><span>La maleta inyecta las ondas y se mide qué hace el relevador</span></div>
       </div>
       <div class="tipos" style="grid-template-columns:repeat(2,1fr);margin-top:26px">
-        <div class="tipo"><div class="eti" style="color:var(--cian)">PARA ANALIZAR</div><h4>Lo que el relevador vio</h4><p>Después de un disparo se descarga el registro del relevador en COMTRADE y se revisa qué corrientes y tensiones tenía, y en qué momento operó.</p></div>
+        <div class="tipo"><div class="eti" style="color:var(--cian)">PARA ANALIZAR</div><h4>Lo que el relevador vio</h4><p>Después de un disparo se descarga el registro del relevador en <a class="glos" href="../glosario/#comtrade">COMTRADE</a> y se revisa qué corrientes y tensiones tenía, y en qué momento operó.</p></div>
         <div class="tipo"><div class="eti" style="color:var(--naranja)">PARA PROBAR</div><h4>Lo que el relevador va a ver</h4><p>Se toma un evento, real o simulado, y la maleta lo reproduce en otro relevador. Esto es lo que hacemos con MATLAB: la falla la calculamos nosotros.</p></div>
       </div>
-      <p style="margin-top:18px">Es la misma idea de una prueba HIL: un modelo genera las señales y un equipo real las recibe. La diferencia es que en HIL el simulador responde en tiempo real al disparo, y el COMTRADE es una grabación fija que se reproduce tal cual.</p>
+      <p style="margin-top:18px">Es la misma idea de una prueba <a class="glos" href="../glosario/#hil">HIL</a>: un modelo genera las señales y un equipo real las recibe. La diferencia es que en HIL el simulador responde en tiempo real al disparo, y el COMTRADE es una grabación fija que se reproduce tal cual.</p>
     </section>
 
     <section id="visor" class="aparece">
@@ -189,7 +191,7 @@
     <section id="codigo" class="aparece">
       <div class="antetitulo">exportar_comtrade_falla.m</div>
       <h2>El código, sección por sección</h2>
-      <p>Un solo script junta casi todo el curso: matrices, Zbus, componentes simétricas, vectores de tiempo, gráficas y escritura de archivos. Lo único que se toca es la sección 1; lo demás se calcula solo.</p>
+      <p>Un solo script junta casi todo el curso: matrices, <a class="glos" href="../glosario/#zbus">Zbus</a>, componentes simétricas, vectores de tiempo, gráficas y escritura de archivos. Lo único que se toca es la sección 1; lo demás se calcula solo.</p>
       <div class="pestanas" role="tablist" aria-label="Secciones del código">
         <button role="tab" aria-selected="true" aria-controls="c1" id="tc1">1 · Configuración</button>
         <button role="tab" aria-selected="false" aria-controls="c2" id="tc2" tabindex="-1">2 · La falla</button>
@@ -213,7 +215,7 @@ cfg.fs     = 3840;       <span class="c">% 64 muestras por ciclo a 60 Hz</span>
 cfg.limite = 32;         <span class="c">% Corriente máxima por canal de la maleta [A]</span></code></pre></div>
         <div class="porque">
           <div class="que"><b>Qué hace</b><p>Junta en una estructura todos los datos que cambian de una prueba a otra: la falla, el aterrizamiento, el TC, los tiempos y la frecuencia de muestreo.</p></div>
-          <div class="sep"><b>Para qué en SEP</b><p>Cada campo es una decisión de prueba. La X/R va en 15 y no en infinito porque con infinito la CD nunca decae, y eso no pasa en una red real. 3840 Hz da 64 muestras por ciclo, suficiente para la mayoría de las maletas.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Cada campo es una decisión de prueba. La <a class="glos" href="../glosario/#xr">X/R</a> va en 15 y no en infinito porque con infinito la CD nunca decae, y eso no pasa en una red real. 3840 Hz da 64 muestras por ciclo, suficiente para la mayoría de las maletas.</p></div>
           <div class="mat"><b>Por qué así en MATLAB</b><p>Una estructura (<code>cfg.campo</code>) agrupa todo bajo un solo nombre. Si mañana se quiere correr diez casos, basta con un ciclo que cambie <code>cfg.tipo</code> o <code>cfg.ang</code> y vuelva a llamar el resto.</p></div>
         </div>
       </div>
@@ -249,7 +251,7 @@ IfalF = A*It * kI;                              <span class="c">% fases, en el s
         <div class="porque">
           <div class="que"><b>Qué hace</b><p>Calcula las tensiones de secuencia en todos los nodos, de ahí la corriente que cruza T1, y la pasa a fases y a amperes secundarios.</p></div>
           <div class="sep"><b>Para qué en SEP</b><p>El relevador no está en el punto de falla. Ve lo que pasa por T1, que es la aportación de la red sin la de los motores. Por eso en la 1F IA da 30.49 A y no la falla completa entre 400.</p></div>
-          <div class="mat"><b>Por qué así en MATLAB</b><p><code>Z1(:,k)</code> toma toda la columna del bus fallado y da las tensiones de los cuatro nodos de un golpe. <code>A*It</code> es Fortescue: de secuencias a fases con un producto de matriz por vector.</p></div>
+          <div class="mat"><b>Por qué así en MATLAB</b><p><code>Z1(:,k)</code> toma toda la columna del bus fallado y da las tensiones de los cuatro nodos de un golpe. <code>A*It</code> es <a class="glos" href="../glosario/#fortescue">Fortescue</a>: de secuencias a fases con un producto de matriz por vector.</p></div>
         </div>
       </div>
       <div class="panel-cod" role="tabpanel" id="c4" aria-labelledby="tc4" hidden>
@@ -264,7 +266,7 @@ fal = onda(IfalF(x), t) - (onda(IfalF(x), t0) - onda(IpreF(x), t0)) * <span clas
 I(:,x) = pre.*(t &lt; t0) + fal.*(t &gt;= t0 &amp; t &lt; t1);   <span class="c">% después de t1: 0 A</span></code></pre></div>
         <div class="porque">
           <div class="que"><b>Qué hace</b><p>Convierte cada fasor en una senoidal y la parte en tres etapas: 200 ms de prefalla, 300 ms de falla y 100 ms con el interruptor abierto.</p></div>
-          <div class="sep"><b>Para qué en SEP</b><p>La corriente en una inductancia no puede saltar. El término con <code>exp</code> es la componente de CD que arranca justo en la diferencia entre la onda de falla y la de prefalla, y se apaga con τ = (X/R)/ω. El ángulo de inicio decide cuánta CD aparece.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>La corriente en una inductancia no puede saltar. El término con <code>exp</code> es la <a class="glos" href="../glosario/#cd">componente de CD</a> que arranca justo en la diferencia entre la onda de falla y la de prefalla, y se apaga con τ = (X/R)/ω. El ángulo de inicio decide cuánta CD aparece.</p></div>
           <div class="mat"><b>Por qué así en MATLAB</b><p><code>onda</code> es una función anónima: se define en una línea y se usa para corrientes y tensiones. Las máscaras lógicas <code>(t &lt; t0)</code> valen 1 o 0, así que sumar los tramos multiplicados por su máscara arma la señal completa sin ciclos <code>for</code> sobre el tiempo. El <code>max(t - t0, 0)</code> evita un número infinito antes de t0 cuando τ sale casi cero.</p></div>
         </div>
       </div>
@@ -428,6 +430,52 @@ err = <span class="n">max</span>(<span class="n">abs</span>(Xr - X), [], 1) ./ <
         <p class="vacio" hidden>No encontré ese comando en este módulo.</p>
       </div>
 
+<!-- autoeval -->
+      <div class="autoeval" id="autoevaluacion">
+        <div class="antetitulo">Autoevaluación</div>
+        <h2>4 preguntas rápidas</h2>
+        <p>Escoge una opción. Al dar clic ves si es correcta y por qué.</p>
+        <ol class="ae-lista">
+          <li class="ae" data-correcta="0">
+            <p class="ae-q"><span class="num">1</span><span>¿Qué archivo del COMTRADE trae el factor de escala de cada canal?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 1">
+              <button type="button" class="ae-op">El .cfg</button>
+              <button type="button" class="ae-op">El .dat</button>
+              <button type="button" class="ae-op">Los dos</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>El .dat solo trae un entero por canal en cada muestra. Se multiplica por el factor a del .cfg para tener amperes o volts.</p>
+          </li>
+          <li class="ae" data-correcta="1">
+            <p class="ae-q"><span class="num">2</span><span>Con una frecuencia de muestreo de 3840 Hz, ¿cuántas muestras hay por ciclo de 60 Hz?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 2">
+              <button type="button" class="ae-op">32</button>
+              <button type="button" class="ae-op">64</button>
+              <button type="button" class="ae-op">128</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>3840 / 60 = 64 muestras por ciclo, suficiente para la mayoría de las maletas.</p>
+          </li>
+          <li class="ae" data-correcta="0">
+            <p class="ae-q"><span class="num">3</span><span>En la 1F de 0.48 kV con TC 2000/5, IA da 30.49 A y no 12.56 kA entre 400. ¿Por qué?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 3">
+              <button type="button" class="ae-op">El relevador solo ve lo que pasa por T1, sin lo de los motores</button>
+              <button type="button" class="ae-op">El TC se satura</button>
+              <button type="button" class="ae-op">La CD baja el valor eficaz</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>El relevador no está en el punto de falla: ve la aportación de la red que cruza T1. IN sí da 31.4 A, que es toda la 3I0.</p>
+          </li>
+          <li class="ae" data-correcta="0">
+            <p class="ae-q"><span class="num">4</span><span>¿Qué decide cuánta componente de CD aparece en la onda de falla?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 4">
+              <button type="button" class="ae-op">El ángulo de la tensión al iniciar la falla</button>
+              <button type="button" class="ae-op">La relación del TC</button>
+              <button type="button" class="ae-op">La frecuencia de muestreo</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>La corriente en una inductancia no puede saltar. La CD arranca con la diferencia entre la onda de falla y la de prefalla, y eso depende del instante.</p>
+          </li>
+        </ol>
+        <div class="ae-pie"><span class="ae-total" aria-live="polite"></span><button type="button" class="ae-otra boton claro chico" hidden style="min-height:34px;padding:0 14px;font-size:13px">Contestar otra vez</button></div>
+      </div>
+<!-- /autoeval -->
       <div class="cierre" style="margin-top:56px">
         <div class="antetitulo" style="color:var(--naranja)">Para cerrar</div>
         <h2>Lo esencial del módulo</h2>
@@ -450,6 +498,7 @@ err = <span class="n">max</span>(<span class="n">abs</span>(Xr - X), [], 1) ./ <
 
 <script src="../assets/comtrade.js"></script>
 <script src="../assets/sitio.js"></script>
+<script src="../assets/autoeval.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);

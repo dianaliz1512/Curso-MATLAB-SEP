@@ -21,6 +21,7 @@
   <a class="marca" href="../"><img src="../img/logo-epsol.png" alt="EPSOL"><span>Curso MATLAB para SEP</span></a>
   <nav aria-label="Navegación del curso">
     <a href="../03-cortocircuito-pu/retro-cortocircuito.html" class="opc">← 03</a>
+    <a href="../glosario/">Glosario</a>
     <a href="../#modulos">Todos los módulos</a>
   </nav>
 </header>
@@ -35,13 +36,14 @@
 <div class="cuerpo">
   <aside class="indice" aria-label="En esta página">
     <b>EN ESTA PÁGINA</b>
-    <ol><li><a href="#idea">La idea</a></li><li><a href="#simulador">Simulador</a></li><li><a href="#codigo">El código</a></li><li><a href="#tabla">Resumen de fallas</a></li><li><a href="#repaso">Preguntas de repaso</a></li><li><a href="#sube-baja">¿Sube o baja?</a></li><li><a href="#comandos">Comandos</a></li></ol>
+    <ol><li><a href="#idea">La idea</a></li><li><a href="#simulador">Simulador</a></li><li><a href="#codigo">El código</a></li><li><a href="#tabla">Resumen de fallas</a></li><li><a href="#repaso">Preguntas de repaso</a></li><li><a href="#sube-baja">¿Sube o baja?</a></li><li><a href="#comandos">Comandos</a></li>  <li><a href="#autoevaluacion">Autoevaluación</a></li>
+    </ol>
   </aside>
   <article>
     <section id="idea" class="aparece">
       <div class="antetitulo">La idea</div>
       <h2>Una falla desbalanceada se resuelve como tres balanceadas</h2>
-      <p>La trifásica fue fácil porque las tres fases llevan la misma corriente. En una falla a tierra o entre dos fases eso ya no pasa. Fortescue nos deja escribir ese desbalance como la suma de tres sistemas balanceados, y cada uno se resuelve en su propia red.</p>
+      <p>La trifásica fue fácil porque las tres fases llevan la misma corriente. En una falla a tierra o entre dos fases eso ya no pasa. <a class="glos" href="../glosario/#fortescue">Fortescue</a> nos deja escribir ese desbalance como la suma de tres sistemas balanceados, y cada uno se resuelve en su propia red.</p>
       <div class="tipos" style="grid-template-columns:repeat(3,1fr)">
         <div class="tipo"><div class="eti" style="color:var(--cian)">POSITIVA · 1</div><h4>La de siempre</h4><p>Es la red de la falla trifásica, con la fuente de 1 pu. En el bus de 0.48 kV: Z1 = j9.37 pu.</p></div>
         <div class="tipo"><div class="eti" style="color:var(--verde)">NEGATIVA · 2</div><h4>Igual, sin fuente</h4><p>Nadie genera en secuencia negativa. En equipos estáticos Z2 = Z1, y en el motor se toma X2 ≈ X".</p></div>
@@ -60,7 +62,7 @@
       <div class="simulador aparece">
         <div class="antetitulo" style="color:var(--naranja)">Pruébalo</div>
         <h2>Simulador de fallas asimétricas</h2>
-        <p>Es el modelo de <code style="background:rgba(255,255,255,.1);color:#fff">fallas_asimetricas_paso_a_paso.m</code> con las tres Zbus. Escoge la falla y mira cómo se conectan las redes, cómo quedan los fasores y qué miden los relevadores de T1.</p>
+        <p>Es el modelo de <code style="background:rgba(255,255,255,.1);color:#fff">fallas_asimetricas_paso_a_paso.m</code> con las tres <a class="glos" href="../glosario/#zbus">Zbus</a>. Escoge la falla y mira cómo se conectan las redes, cómo quedan los fasores y qué miden los relevadores de T1.</p>
         <div class="sim-top">
           <div><span class="mando-titulo" id="tCuenta">Corriente en la fase fallada</span><div class="cuenta" id="cIf">12.56<small>kA</small></div><div class="nota-sim" id="nRel" style="margin-top:4px"></div></div>
           <span class="validacion" id="valida" hidden></span>
@@ -117,7 +119,7 @@
           <div class="rel">
             <h4>Relevador en el primario de T1 · 23 kV · RTC 50/5</h4>
             <table class="tabla-mini"><thead><tr><th>Ia</th><th>Ib</th><th>Ic</th><th>3I0</th></tr></thead><tbody><tr id="tPri"></tr></tbody></table>
-            <p id="pPri">La delta atrapa la I0: del lado de 23 kV no hay 3I0.</p>
+            <p id="pPri">La delta atrapa la I0: del lado de 23 kV no hay <a class="glos" href="../glosario/#3i0">3I0</a>.</p>
           </div>
         </div>
         <div class="sim-pie">
@@ -148,7 +150,7 @@ zT   = 10i;                       <span class="c">% T1 500 kVA, 5 %</span>
 zmot = 250i;                      <span class="c">% Motor 100 HP, X" = 25 %</span>
 zcab = 7.6823 + 7.4219i;          <span class="c">% Cable 250 kcmil, 100 m</span></code></pre></div>
         <div class="porque">
-          <div class="que"><b>Qué hace</b><p>Carga las cuatro impedancias ya en por unidad, las mismas que salieron en el módulo 03.</p></div>
+          <div class="que"><b>Qué hace</b><p>Carga las cuatro impedancias ya en <a class="glos" href="../glosario/#pu">por unidad</a>, las mismas que salieron en el módulo 03.</p></div>
           <div class="sep"><b>Para qué en SEP</b><p>Así se ve que la red de secuencia positiva es exactamente la de la falla trifásica. Lo nuevo de este módulo es cómo se arman la negativa y la cero.</p></div>
           <div class="mat"><b>Por qué así en MATLAB</b><p><code>0.1i</code> es un número imaginario escrito directo, sin multiplicar por <code>1i</code>. Es más corto y se lee como en la lámina: j0.1.</p></div>
         </div>
@@ -177,8 +179,8 @@ Z0 = <span class="n">inv</span>(armarYbus(ramas0, 4));
 k  = 2;                           <span class="c">% Bus fallado: 0.48 kV</span>
 z1 = Z1(k,k);   z2 = Z2(k,k);   z0 = Z0(k,k);</code></pre></div>
         <div class="porque">
-          <div class="que"><b>Qué hace</b><p>Arma las tres Ybus con la misma función, las invierte y toma el elemento de la diagonal del bus fallado en cada una.</p></div>
-          <div class="sep"><b>Para qué en SEP</b><p>Z(k,k) es el Thévenin de esa red visto desde la falla. En el bus de 0.48 kV: Z1 = Z2 = 0.0203 + j9.3657 pu y Z0 = j10 pu. Con esos tres números ya se resuelve cualquier tipo de falla.</p></div>
+          <div class="que"><b>Qué hace</b><p>Arma las tres <a class="glos" href="../glosario/#ybus">Ybus</a> con la misma función, las invierte y toma el elemento de la diagonal del bus fallado en cada una.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Z(k,k) es el <a class="glos" href="../glosario/#thevenin">Thévenin</a> de esa red visto desde la falla. En el bus de 0.48 kV: Z1 = Z2 = 0.0203 + j9.3657 pu y Z0 = j10 pu. Con esos tres números ya se resuelve cualquier tipo de falla.</p></div>
           <div class="mat"><b>Por qué así en MATLAB</b><p>Escribir una función una vez y llamarla tres veces evita copiar el mismo <code>for</code>. <code>Z1(k,k)</code> lee un elemento con índices de renglón y columna, empezando en 1.</p></div>
         </div>
       </div>
@@ -378,6 +380,52 @@ Vabc = A * [V0(k); V1(k); V2(k)];</code></pre></div>
         <p class="vacio" hidden>No encontré ese comando en este módulo.</p>
       </div>
 
+<!-- autoeval -->
+      <div class="autoeval" id="autoevaluacion">
+        <div class="antetitulo">Autoevaluación</div>
+        <h2>4 preguntas rápidas</h2>
+        <p>Escoge una opción. Al dar clic ves si es correcta y por qué.</p>
+        <ol class="ae-lista">
+          <li class="ae" data-correcta="0">
+            <p class="ae-q"><span class="num">1</span><span>En una falla monofásica a-T, ¿cómo se conectan las redes de secuencia?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 1">
+              <button type="button" class="ae-op">Las tres en serie</button>
+              <button type="button" class="ae-op">Positiva y negativa opuestas</button>
+              <button type="button" class="ae-op">Negativa en paralelo con cero, en serie con la positiva</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>Las tres quedan en serie, así que I0 = I1 = I2. En el bus de 0.48 kV da 12.56 kA.</p>
+          </li>
+          <li class="ae" data-correcta="0">
+            <p class="ae-q"><span class="num">2</span><span>La falla bifásica b-c da 11.12 kA. ¿Qué relación tiene con la trifásica de 12.84 kA?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 2">
+              <button type="button" class="ae-op">Es √3/2 de la trifásica</button>
+              <button type="button" class="ae-op">Es 1/√3 de la trifásica</button>
+              <button type="button" class="ae-op">Es igual</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>La 2F es √3/2 de la 3F, o sea 86.6 %, y no depende del aterrizamiento.</p>
+          </li>
+          <li class="ae" data-correcta="2">
+            <p class="ae-q"><span class="num">3</span><span>En una falla 1F en 0.48 kV, ¿cuánta 3I0 mide el relevador del primario de T1 (23 kV)?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 3">
+              <button type="button" class="ae-op">La misma que en 0.48 kV</button>
+              <button type="button" class="ae-op">Un tercio</button>
+              <button type="button" class="ae-op">Ninguna</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>La delta de T1 atrapa la I0, así que del lado de 23 kV no hay 3I0.</p>
+          </li>
+          <li class="ae" data-correcta="1">
+            <p class="ae-q"><span class="num">4</span><span>En la falla bifásica a tierra, ¿qué pasa si Z0 se va a infinito?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 4">
+              <button type="button" class="ae-op">Se vuelve una 1F</button>
+              <button type="button" class="ae-op">Se vuelve una 2F</button>
+              <button type="button" class="ae-op">Se vuelve una 3F</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>Sin camino por la red cero, I1 solo se reparte hacia la negativa y la 2FT se comporta como una 2F.</p>
+          </li>
+        </ol>
+        <div class="ae-pie"><span class="ae-total" aria-live="polite"></span><button type="button" class="ae-otra boton claro chico" hidden style="min-height:34px;padding:0 14px;font-size:13px">Contestar otra vez</button></div>
+      </div>
+<!-- /autoeval -->
       <div class="cierre" style="margin-top:56px">
         <div class="antetitulo" style="color:var(--naranja)">Para cerrar</div>
         <h2>Lo esencial del módulo</h2>
@@ -401,6 +449,7 @@ Vabc = A * [V0(k); V1(k); V2(k)];</code></pre></div>
 <script src="../assets/matriz.js"></script>
 <script src="../assets/sistema.js"></script>
 <script src="../assets/sitio.js"></script>
+<script src="../assets/autoeval.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);

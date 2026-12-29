@@ -21,6 +21,7 @@
   <a class="marca" href="../"><img src="../img/logo-epsol.png" alt="EPSOL"><span>Curso MATLAB para SEP</span></a>
   <nav aria-label="Navegación del curso">
     <a href="../01-fundamentos/practica-1.html" class="opc">← 01</a>
+    <a href="../glosario/">Glosario</a>
     <a href="../#modulos">Todos los módulos</a>
   </nav>
 </header>
@@ -35,7 +36,8 @@
 <div class="cuerpo">
   <aside class="indice" aria-label="En esta página">
     <b>EN ESTA PÁGINA</b>
-    <ol><li><a href="#mapa">Para qué sirve</a></li><li><a href="#indices">Índices</a></li><li><a href="#punto">Con punto o sin punto</a></li><li><a href="#repaso">Preguntas</a></li><li><a href="#cierre">Lo esencial</a></li></ol>
+    <ol><li><a href="#mapa">Para qué sirve</a></li><li><a href="#indices">Índices</a></li><li><a href="#punto">Con punto o sin punto</a></li><li><a href="#repaso">Preguntas</a></li><li><a href="#cierre">Lo esencial</a></li>  <li><a href="#autoevaluacion">Autoevaluación</a></li>
+    </ol>
   </aside>
   <article>
     <section id="mapa" class="aparece">
@@ -54,7 +56,7 @@
       <div class="simulador">
         <div class="antetitulo" style="color:var(--naranja)">Practica</div>
         <h3 style="color:#fff;margin:4px 0 6px">Señala con índices</h3>
-        <p>Elige una expresión y mira qué parte de la Ybus o de V regresa. Es la Ybus del ejercicio 3, en pu.</p>
+        <p>Elige una expresión y mira qué parte de la <a class="glos" href="../glosario/#ybus">Ybus</a> o de V regresa. Es la Ybus del ejercicio 3, en pu.</p>
         <div class="idx-rej">
           <div>
             <span class="mando-titulo">Y (3×3)</span>
@@ -141,7 +143,7 @@
             <p>Dos formas de revisarlo: con <code>size()</code>, porque la potencia debe ser de n×1; y con un caso chico que ya sepamos resolver a mano o en ETAP.</p></div></details>
           <details class="pregunta" data-tema="ops"><summary><span class="num">11</span><span>¿Por qué resolvemos con A\b y no con inv(A)*b?</span><span class="mas">+</span></summary><div class="resp">
             <p>Dan lo mismo, pero <code>A\b</code> resuelve por eliminación (factorización LU) sin calcular la inversa. <code>inv(A)*b</code> calcula toda la inversa y luego multiplica: más lento y con más error de redondeo.</p>
-            <p>En potencia pesa más: la Ybus de una red real es casi toda ceros, pero su inversa sale llena. Newton-Raphson resuelve <code>dx = J\df</code> en cada iteración. Solo usamos <code>inv</code> cuando queremos la matriz completa, como la Zbus.</p></div></details>
+            <p>En potencia pesa más: la Ybus de una red real es casi toda ceros, pero su inversa sale llena. Newton-Raphson resuelve <code>dx = J\df</code> en cada iteración. Solo usamos <code>inv</code> cuando queremos la matriz completa, como la <a class="glos" href="../glosario/#zbus">Zbus</a>.</p></div></details>
           <details class="pregunta" data-tema="ybus"><summary><span class="num">12</span><span>¿Cuál es la regla para armar la Ybus por inspección?</span><span class="mas">+</span></summary><div class="resp">
             <p>Primero cada impedancia se pasa a admitancia: y = 1/z.</p>
             <ul><li><b>Diagonal Yii:</b> la suma de las admitancias que llegan al nodo i. Si al nodo 1 llegan las líneas 1-2 y 1-3, Y11 = y12 + y13.</li><li><b>Fuera de la diagonal Yij:</b> menos la admitancia entre i y j. Si no hay línea, es cero.</li></ul>
@@ -156,7 +158,7 @@
             <p>Si solo hay líneas, cada fila suma cero: la diagonal es la suma de las admitancias y fuera están las mismas con signo menos. Una matriz así es singular y MATLAB da una advertencia y resultados sin sentido.</p>
             <p>Físicamente la red está flotando: nada la une a tierra. Al sumar 1/(jX") de cada generador en la diagonal de su nodo, las filas dejan de sumar cero y ya se puede invertir.</p></div></details>
           <details class="pregunta" data-tema="ybus"><summary><span class="num">16</span><span>Con la Zbus, ¿cómo calculamos la falla trifásica en el nodo k y la tensión de otro nodo?</span><span class="mas">+</span></summary><div class="resp">
-            <p><code>If = Vf / Z(k,k)</code>. Z(k,k) es el Thévenin de toda la red visto desde el nodo fallado: es la ley de Ohm.</p>
+            <p><code>If = Vf / Z(k,k)</code>. Z(k,k) es el <a class="glos" href="../glosario/#thevenin">Thévenin</a> de toda la red visto desde el nodo fallado: es la ley de Ohm.</p>
             <p><code>Vi = Vf − Z(i,k)*If</code>, y todas de una vez con <code>V = Vf − Z(:,k)*If</code>.</p>
             <p>Con una sola columna de la Zbus sale todo el cortocircuito: la corriente y cómo se hunde la tensión en cada nodo. En el nodo fallado debe salir cero. Pruébalo en el <a href="ejercicios-diapos-42-61.html#ej5">ejercicio 5</a>.</p></div></details>
         </div>
@@ -164,6 +166,52 @@
     </section>
 
     <section id="cierre" class="aparece">
+<!-- autoeval -->
+      <div class="autoeval" id="autoevaluacion">
+        <div class="antetitulo">Autoevaluación</div>
+        <h2>4 preguntas rápidas</h2>
+        <p>Escoge una opción. Al dar clic ves si es correcta y por qué.</p>
+        <ol class="ae-lista">
+          <li class="ae" data-correcta="1">
+            <p class="ae-q"><span class="num">1</span><span>Con la fase b en 0.9 pu, ¿cuánto sale el desbalance |V2| / |V1|?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 1">
+              <button type="button" class="ae-op">0.33 %</button>
+              <button type="button" class="ae-op">3.45 %</button>
+              <button type="button" class="ae-op">10 %</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>Sale |V1| = 0.967 y |V2| = 0.033, o sea 3.45 %.</p>
+          </li>
+          <li class="ae" data-correcta="0">
+            <p class="ae-q"><span class="num">2</span><span>En el modelo π de una línea, ¿dónde se suma la B/2 en la Ybus?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 2">
+              <button type="button" class="ae-op">Solo en la diagonal de los dos extremos</button>
+              <button type="button" class="ae-op">Solo fuera de la diagonal</button>
+              <button type="button" class="ae-op">En la diagonal y fuera de ella</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>Las dos ramas de B/2 van de cada nodo a tierra y no unen dos nodos, por eso no aparecen fuera de la diagonal.</p>
+          </li>
+          <li class="ae" data-correcta="1">
+            <p class="ae-q"><span class="num">3</span><span>¿Cómo se resuelve Y·V = I en MATLAB?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 3">
+              <button type="button" class="ae-op"><code>V = inv(Y)*I</code></button>
+              <button type="button" class="ae-op"><code>V = Y\I</code></button>
+              <button type="button" class="ae-op"><code>V = I/Y</code></button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span><code>Y\I</code> resuelve el sistema sin invertir la matriz: es más exacto y más rápido que <code>inv(Y)*I</code>.</p>
+          </li>
+          <li class="ae" data-correcta="1">
+            <p class="ae-q"><span class="num">4</span><span>Con la Zbus, ¿cuál es la corriente de una falla trifásica franca en el bus k?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 4">
+              <button type="button" class="ae-op">If = Vf · Zkk</button>
+              <button type="button" class="ae-op">If = Vf / Zkk</button>
+              <button type="button" class="ae-op">If = Vf / Ykk</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>Zkk es el Thévenin visto desde el bus k, así que If = Vf / Zkk.</p>
+          </li>
+        </ol>
+        <div class="ae-pie"><span class="ae-total" aria-live="polite"></span><button type="button" class="ae-otra boton claro chico" hidden style="min-height:34px;padding:0 14px;font-size:13px">Contestar otra vez</button></div>
+      </div>
+<!-- /autoeval -->
       <div class="cierre">
         <div class="antetitulo" style="color:var(--naranja)">Para cerrar</div>
         <h2>Lo esencial de la sesión</h2>
@@ -186,6 +234,7 @@
 
 <script src="../assets/matriz.js"></script>
 <script src="../assets/sitio.js"></script>
+<script src="../assets/autoeval.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);

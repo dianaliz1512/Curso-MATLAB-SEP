@@ -22,6 +22,7 @@
   <a class="marca" href="../inicio/"><img src="../img/logo-epsol.png" alt="EPSOL"><span>Curso MATLAB para SEP</span></a>
   <nav aria-label="Navegación del curso">
     <a href="../ia-claude/" class="opc">← 12</a>
+    <a href="../glosario/">Glosario</a>
     <a href="../inicio/">Todos los temas</a>
   </nav>
 </header>
@@ -51,6 +52,7 @@
       <li><a href="#repaso">Repaso</a></li>
       <li><a href="#ejercicios">¿Qué pasa si…?</a></li>
       <li><a href="#comandos">Comandos</a></li>
+      <li><a href="#autoevaluacion">Autoevaluación</a></li>
     </ol>
   </aside>
 
@@ -64,16 +66,16 @@
         <div class="tipo"><div class="eti" style="color:var(--naranja-2)">ALTA IMPEDANCIA</div><h4>Cientos de ohms</h4><p>Conductor sobre asfalto, arena, pasto o concreto seco.</p><dl><dt>3I0</dt><dd>5 a 50 A</dd><dt>51N</dt><dd>no arranca</dd></dl></div>
         <div class="tipo"><div class="eti" style="color:var(--verde)">CARGA NORMAL</div><h4>Desbalance</h4><p>Las cargas monofásicas nunca están perfectamente repartidas.</p><dl><dt>3I0</dt><dd>unos 5 a 20 A</dd><dt>51N</dt><dd>no debe operar</dd></dl></div>
       </div>
-      <p>El problema es que la falla de alta impedancia y el desbalance normal tienen corrientes parecidas. Por eso no se puede bajar el arranque del 51N hasta verla: dispararía con la carga.</p>
+      <p>El problema es que la falla de alta impedancia y el desbalance normal tienen corrientes parecidas. Por eso no se puede bajar el arranque del <a class="glos" href="../glosario/#50-51">51N</a> hasta verla: dispararía con la carga.</p>
       <p>Con tan poca corriente casi no daña al equipo, pero un conductor energizado en el suelo puede electrocutar a una persona o a un animal, o empezar un incendio, y puede quedarse así mucho tiempo. Qué tanto arco hace depende de la superficie: el material, los minerales, la humedad, el grosor y qué tan lejos queda la tierra del sistema. Por eso los fabricantes buscan el arco y no la corriente; en la <a href="sesion-14.html#arcsense">sesión 14</a> vemos cómo lo hace Arc Sense de SEL.</p>
     </section>
 
     <section id="por-que" class="aparece">
       <div class="antetitulo">Con componentes simétricas</div>
       <h2>Por qué el 51N no la ve</h2>
-      <p>En una falla de fase a tierra las tres redes de secuencia quedan en serie con 3R<sub>f</sub> (módulo 04). Cuando R<sub>f</sub> es grande, la impedancia de la red ya no importa: la corriente la fija la resistencia de falla.</p>
+      <p>En una falla de fase a tierra las tres redes de secuencia quedan en serie con 3R<sub>f</sub> (módulo 04). Cuando R<sub>f</sub> es grande, la impedancia de la red ya no importa: la corriente la fija la <a class="glos" href="../glosario/#rf">resistencia de falla</a>.</p>
       <div class="formula tex"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable width="100%"><mtr><mtd width="50%"></mtd><mtd><mrow><mn>3</mn><msub><mi>I</mi><mn>0</mn></msub><mo>=</mo><mfrac><mrow><mn>3</mn><msub><mi>V</mi><mi>f</mi></msub></mrow><mrow><mo fence="true">∣</mo><mtext> </mtext><msub><mi>Z</mi><mn>1</mn></msub><mo>+</mo><msub><mi>Z</mi><mn>2</mn></msub><mo>+</mo><msub><mi>Z</mi><mn>0</mn></msub><mo>+</mo><mn>3</mn><msub><mi>R</mi><mi>f</mi></msub><mtext> </mtext><mo fence="true">∣</mo></mrow></mfrac></mrow></mtd><mtd width="50%"></mtd><mtd><mtext>(1)</mtext></mtd></mtr></mtable><annotation encoding="application/x-tex">3I_0 = \frac{3V_f}{\left|\, Z_1 + Z_2 + Z_0 + 3R_f \,\right|} \tag{1}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord">3</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.3324em;vertical-align:-0.9721em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="minner"><span class="mopen delimcenter" style="top:0em;">∣</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">Z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">Z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">Z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">3</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.10764em;">f</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mclose delimcenter" style="top:0em;">∣</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">3</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.10764em;">f</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.9721em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span><span class="tag"><span class="strut" style="height:2.3324em;vertical-align:-0.9721em;"></span><span class="mord text"><span class="mord">(</span><span class="mord"><span class="mord">1</span></span><span class="mord">)</span></span></span></span></span></span><small>Con 10 km de alimentador, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∣</mi><msub><mi>Z</mi><mn>1</mn></msub><mo>+</mo><msub><mi>Z</mi><mn>2</mn></msub><mo>+</mo><msub><mi>Z</mi><mn>0</mn></msub><mi mathvariant="normal">∣</mi></mrow><annotation encoding="application/x-tex">|Z_1 + Z_2 + Z_0|</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">∣</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">Z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">Z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">Z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">∣</span></span></span></span> vale como 25 Ω. Con R<sub>f</sub> = 300 Ω, el término 3R<sub>f</sub> vale 900 Ω.</small></div>
-      <p>El alimentador del ejemplo sale del bus de 23 kV del curso, tiene 10 km de ACSR 336 y su 51N tiene un TC 400/5 con arranque de 0.75 A secundarios, o sea 60 A primarios. Con esos datos el 51N deja de arrancar arriba de <b>218 Ω</b>, y un conductor sobre asfalto seco puede tener mucho más que eso.</p>
+      <p>El alimentador del ejemplo sale del bus de 23 kV del curso, tiene 10 km de ACSR 336 y su 51N tiene un TC 400/5 con <a class="glos" href="../glosario/#arranque">arranque</a> de 0.75 A secundarios, o sea 60 A primarios. Con esos datos el 51N deja de arrancar arriba de <b>218 Ω</b>, y un conductor sobre asfalto seco puede tener mucho más que eso.</p>
     </section>
 
     <section id="arco" class="aparece">
@@ -138,7 +140,7 @@ IpN = IsN*RTC;                                 <span class="c">% = 60 A primario
         <span class="k">real</span>(Z1), <span class="k">imag</span>(Z1), <span class="k">real</span>(Z0), <span class="k">imag</span>(Z0));
 <span class="k">fprintf</span>('Arranque del 51N: %.0f A primarios\n\n', IpN);</code></pre></div>
         <div class="porque">
-          <div class="que"><b>Qué hace</b><p>Arma el equivalente de Thévenin al final de 10 km de alimentador: la red de 1000 MVA del curso más la impedancia de la línea, en secuencia positiva y cero. Calcula el arranque del 51N en amperes primarios.</p></div>
+          <div class="que"><b>Qué hace</b><p>Arma el equivalente de <a class="glos" href="../glosario/#thevenin">Thévenin</a> al final de 10 km de alimentador: la red de 1000 MVA del curso más la impedancia de la línea, en secuencia positiva y cero. Calcula el arranque del 51N en amperes primarios.</p></div>
           <div class="sep"><b>Para qué en SEP</b><p>Son los mismos 1000 MVA del bus de 23 kV del módulo 03, ahora en ohms: la base en 23 kV es 5.29 Ω. Las impedancias del alimentador son valores típicos de un ACSR 336; en un estudio real se usan las del circuito.</p></div>
           <div class="mat"><b>Por qué así en MATLAB</b><p>Todo en ohms y volts, sin pasar a pu, porque el arranque del relevador y la resistencia de falla se piensan en esas unidades. <code>IpN = IsN*RTC</code> pasa los 0.75 A secundarios a 60 A primarios.</p></div>
         </div>
@@ -165,7 +167,7 @@ R = <span class="k">linspace</span>(0, 1000, 400);
 <span class="k">xlabel</span>('Resistencia de falla R_f (Ω)'); <span class="k">ylabel</span>('3I_0 (A)'); <span class="k">grid</span> on;
 <span class="k">title</span>('Corriente de falla a tierra contra R_f');</code></pre></div>
         <div class="porque">
-          <div class="que"><b>Qué hace</b><p>Calcula 3I0 para varias resistencias de falla, dice si el 51N arranca y busca con <code>fzero</code> la resistencia exacta donde la corriente iguala el arranque.</p></div>
+          <div class="que"><b>Qué hace</b><p>Calcula <a class="glos" href="../glosario/#3i0">3I0</a> para varias resistencias de falla, dice si el 51N arranca y busca con <code>fzero</code> la resistencia exacta donde la corriente iguala el arranque.</p></div>
           <div class="sep"><b>Para qué en SEP</b><p>Es la falla monofásica del módulo 04 con R<sub>f</sub>. El resultado es un número muy útil: la resistencia de falla máxima que cubre el 51N. Todo lo que esté arriba se queda sin protección.</p></div>
           <div class="mat"><b>Por qué así en MATLAB</b><p>La fórmula trabaja con el vector <code>Rf</code> completo gracias a <code>./</code>. <code>fzero</code> busca el cero de una función anónima dentro del intervalo [0, 2000]; en ese intervalo la función cambia de signo una sola vez.</p></div>
         </div>
@@ -213,7 +215,7 @@ H = <span class="k">zeros</span>(nc, 4);
 <span class="k">fprintf</span>('Con Rf equivalente = %.0f Ω, la falla queda %.1f veces abajo del arranque del 51N\n', ...
         Vf/<span class="k">mean</span>(H(:,1)), IpN/(<span class="k">mean</span>(H(:,1))));</code></pre></div>
         <div class="porque">
-          <div class="que"><b>Qué hace</b><p>Saca de cada ciclo la fundamental, el 2.º y el 3.er armónico con la DFT, y el ángulo del 3.er armónico referido a la tensión.</p></div>
+          <div class="que"><b>Qué hace</b><p>Saca de cada ciclo la fundamental, el 2.º y el 3.er armónico con la <a class="glos" href="../glosario/#dft">DFT</a>, y el ángulo del 3.er armónico referido a la tensión.</p></div>
           <div class="sep"><b>Para qué en SEP</b><p>Es el mismo filtro de Fourier de un ciclo del módulo 08, aplicado a 1, 2 y 3 veces la frecuencia. Un relevador hace este cálculo continuamente.</p></div>
           <div class="mat"><b>Por qué así en MATLAB</b><p><code>F = @(h, s) ...</code> es una función anónima que calcula la DFT del armónico h de la señal s. El ángulo del 3.º se compara contra 3 veces el de la tensión, porque gira tres veces más rápido. <code>wrapTo180_</code> está escrita al final porque la original es de otro toolbox.</p></div>
         </div>
@@ -289,7 +291,7 @@ Con Rf equivalente = 741 Ω, la falla queda 3.3 veces abajo del arranque del 51N
           <details class="pregunta" data-tema="arco"><summary><span class="num">5</span><span>¿Por qué aparecen armónicos pares?</span><span class="mas">+</span></summary><div class="resp">
             <p>Porque el arco no es igual en los dos semiciclos: V<sub>p</sub> es 5 kV y V<sub>n</sub> es 6 kV. Una onda con el semiciclo positivo distinto del negativo tiene armónicos pares y también un poco de CD.</p></div></details>
           <details class="pregunta" data-tema="arco"><summary><span class="num">6</span><span>¿Para qué sirve que R<sub>p</sub> y R<sub>n</sub> cambien en cada semiciclo?</span><span class="mas">+</span></summary><div class="resp">
-            <p>Para representar que el arco sobre el suelo es aleatorio: se mueve, se apaga y se vuelve a prender. Esa variación de un ciclo a otro es lo que distingue a una falla de alta impedancia de una carga no lineal, que es muy estable.</p></div></details>
+            <p>Para representar que el arco sobre el suelo es aleatorio: se mueve, se apaga y se vuelve a prender. Esa variación de un ciclo a otro es lo que distingue a una <a class="glos" href="../glosario/#hif">falla de alta impedancia</a> de una carga no lineal, que es muy estable.</p></div></details>
           <details class="pregunta" data-tema="codigo"><summary><span class="num">7</span><span>¿Por qué se usa fzero para el límite y no se despeja?</span><span class="mas">+</span></summary><div class="resp">
             <p>Sí se puede despejar, porque es una magnitud de un complejo igual a un número. Pero <code>fzero</code> sirve igual si mañana el modelo cambia, por ejemplo si se agrega la impedancia de la carga, y evita errores al despejar.</p></div></details>
           <details class="pregunta" data-tema="codigo"><summary><span class="num">8</span><span>¿Por qué se compara el ángulo del 3.º contra 3 veces el ángulo de la tensión?</span><span class="mas">+</span></summary><div class="resp">
@@ -330,6 +332,52 @@ Con Rf equivalente = 741 Ω, la falla queda 3.3 veces abajo del arranque del 51N
         <p class="vacio" hidden>No encontré ese comando en esta sesión.</p>
       </div>
 
+<!-- autoeval -->
+      <div class="autoeval" id="autoevaluacion">
+        <div class="antetitulo">Autoevaluación</div>
+        <h2>4 preguntas rápidas</h2>
+        <p>Escoge una opción. Al dar clic ves si es correcta y por qué.</p>
+        <ol class="ae-lista">
+          <li class="ae" data-correcta="1">
+            <p class="ae-q"><span class="num">1</span><span>¿Arriba de qué resistencia de falla deja de ver la falla el 51N de 60 A?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 1">
+              <button type="button" class="ae-op">25 Ω</button>
+              <button type="button" class="ae-op">218 Ω</button>
+              <button type="button" class="ae-op">741 Ω</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>Arriba de 218 Ω el 51N ya no arranca. El arco del ejemplo equivale a 741 Ω.</p>
+          </li>
+          <li class="ae" data-correcta="1">
+            <p class="ae-q"><span class="num">2</span><span>¿Qué armónico es la huella principal del arco?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 2">
+              <button type="button" class="ae-op">El 2.º</button>
+              <button type="button" class="ae-op">El 3.º</button>
+              <button type="button" class="ae-op">El 5.º</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>El 3.er armónico es 17.0 % de la fundamental. Una falla franca o una carga lineal casi no tienen 3.º en 3I0.</p>
+          </li>
+          <li class="ae" data-correcta="0">
+            <p class="ae-q"><span class="num">3</span><span>¿Por qué no se baja el arranque del 51N hasta ver la falla?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 3">
+              <button type="button" class="ae-op">La falla y el desbalance normal tienen corrientes parecidas</button>
+              <button type="button" class="ae-op">El TC no lo permite</button>
+              <button type="button" class="ae-op">El 51N no mide 3I0</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>Si se baja tanto, el 51N dispararía con la carga desbalanceada.</p>
+          </li>
+          <li class="ae" data-correcta="0">
+            <p class="ae-q"><span class="num">4</span><span>En el modelo de dos diodos, ¿por qué aparecen armónicos pares?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 4">
+              <button type="button" class="ae-op">Porque Vp y Vn son distintos</button>
+              <button type="button" class="ae-op">Por la relación del TC</button>
+              <button type="button" class="ae-op">Por la frecuencia de muestreo</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>Con Vp = 5 kV y Vn = 6 kV los dos semiciclos no son iguales, y esa asimetría da armónicos pares.</p>
+          </li>
+        </ol>
+        <div class="ae-pie"><span class="ae-total" aria-live="polite"></span><button type="button" class="ae-otra boton claro chico" hidden style="min-height:34px;padding:0 14px;font-size:13px">Contestar otra vez</button></div>
+      </div>
+<!-- /autoeval -->
       <div class="cierre" style="margin-top:56px">
         <div class="antetitulo" style="color:var(--naranja)">Para cerrar</div>
         <h2>Poca corriente, mucha información</h2>
@@ -351,6 +399,7 @@ Con Rf equivalente = 741 Ω, la falla queda 3.3 veces abajo del arranque del 51N
 </footer>
 
 <script src="../assets/sitio.js"></script>
+<script src="../assets/autoeval.js"></script>
 <script>
 {
 

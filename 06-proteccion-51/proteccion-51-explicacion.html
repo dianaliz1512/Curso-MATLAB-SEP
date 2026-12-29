@@ -21,6 +21,7 @@
   <a class="marca" href="../"><img src="../img/logo-epsol.png" alt="EPSOL"><span>Curso MATLAB para SEP</span></a>
   <nav aria-label="Navegación del curso">
     <a href="../05-comtrade/comtrade-explicacion.html" class="opc">← 05</a>
+    <a href="../glosario/">Glosario</a>
     <a href="../#modulos">Todos los módulos</a>
   </nav>
 </header>
@@ -35,7 +36,8 @@
 <div class="cuerpo">
   <aside class="indice" aria-label="En esta página">
     <b>EN ESTA PÁGINA</b>
-    <ol><li><a href="#relevadores">Los dos relevadores</a></li><li><a href="#conceptos">Conceptos</a></li><li><a href="#coordinacion">Coordinación en vivo</a></li><li><a href="#resultados">Qué dicen los resultados</a></li><li><a href="#familias">Familias de curvas</a></li><li><a href="#prueba">Puntos de prueba</a></li><li><a href="#codigo">El código</a></li><li><a href="#repaso">Preguntas de repaso</a></li><li><a href="#sube-baja">¿Qué pasa si…?</a></li><li><a href="#comandos">Comandos</a></li></ol>
+    <ol><li><a href="#relevadores">Los dos relevadores</a></li><li><a href="#conceptos">Conceptos</a></li><li><a href="#coordinacion">Coordinación en vivo</a></li><li><a href="#resultados">Qué dicen los resultados</a></li><li><a href="#familias">Familias de curvas</a></li><li><a href="#prueba">Puntos de prueba</a></li><li><a href="#codigo">El código</a></li><li><a href="#repaso">Preguntas de repaso</a></li><li><a href="#sube-baja">¿Qué pasa si…?</a></li><li><a href="#comandos">Comandos</a></li>  <li><a href="#autoevaluacion">Autoevaluación</a></li>
+    </ol>
   </aside>
   <article>
     <section id="relevadores" class="aparece">
@@ -43,7 +45,7 @@
       <h2>Dos relevadores, una falla y un orden que respetar</h2>
       <p>Para una falla en el bus de 0.48 kV, el relevador del secundario tiene que abrir primero. El del primario espera un margen y solo dispara si el primero o su interruptor fallan. Si el del primario se adelanta, se pierde todo el transformador por una falla que el de abajo pudo aislar.</p>
       <div class="tipos" style="grid-template-columns:repeat(2,1fr)">
-        <div class="tipo"><div class="eti" style="color:var(--cian)">R1 · 51/51N · 0.48 kV</div><h4>La protección principal</h4><p>En el interruptor principal del secundario de T1, con TC 800/5. Su 51N mide 3I0 y ve las fallas a tierra.</p></div>
+        <div class="tipo"><div class="eti" style="color:var(--cian)">R1 · 51/51N · 0.48 kV</div><h4>La protección principal</h4><p>En el interruptor principal del secundario de T1, con TC 800/5. Su 51N mide <a class="glos" href="../glosario/#3i0">3I0</a> y ve las fallas a tierra.</p></div>
         <div class="tipo"><div class="eti" style="color:var(--naranja)">R2 · 50/51 · 23 kV</div><h4>El respaldo</h4><p>En el primario de T1, con TC 50/5. Su 50 instantáneo cubre las fallas internas del transformador del lado de 23 kV.</p></div>
       </div>
       <div class="ruta-pasos" style="--n:4;margin-top:26px">
@@ -58,9 +60,9 @@
       <div class="antetitulo">Conceptos que se usan</div>
       <h2>Arranque, curva y dial</h2>
       <div class="tipos" style="grid-template-columns:repeat(3,1fr)">
-        <div class="tipo"><div class="eti" style="color:var(--cian)">50 · 51 · 51N</div><h4>Qué mide cada uno</h4><p>El 51 es de tiempo inverso: más corriente, más rápido. El 50 opera sin retardo arriba de un valor. El 51N mide 3I0, no ve la carga balanceada y se ajusta mucho más bajo.</p></div>
+        <div class="tipo"><div class="eti" style="color:var(--cian)">50 · 51 · 51N</div><h4>Qué mide cada uno</h4><p>El 51 es de tiempo inverso: más corriente, más rápido. El 50 opera sin retardo arriba de un valor. El <a class="glos" href="../glosario/#50-51">51N</a> mide 3I0, no ve la carga balanceada y se ajusta mucho más bajo.</p></div>
         <div class="tipo"><div class="eti" style="color:var(--verde)">Arranque Is</div><h4>Desde dónde cuenta</h4><p>En fase, 1.2 a 1.5 veces la nominal. R1: 601 A × 1.2 = 720 A, que son 4.5 A sec. R2: 12.6 A × 1.27 = 16 A, que son 1.6 A sec. R1N: 160 A, 1.0 A sec.</p></div>
-        <div class="tipo"><div class="eti" style="color:var(--naranja)">Curva y dial</div><h4>La forma y la altura</h4><p>La curva define la forma y el dial (TMS en IEC, TD en IEEE) la sube o la baja. Con M = I/Is se aplica la fórmula de la norma.</p></div>
+        <div class="tipo"><div class="eti" style="color:var(--naranja)">Curva y dial</div><h4>La forma y la altura</h4><p>La curva define la forma y el dial (<a class="glos" href="../glosario/#dial">TMS</a> en IEC, TD en IEEE) la sube o la baja. Con M = I/Is se aplica la fórmula de la norma.</p></div>
       </div>
       <div class="formula">IEC 60255-151: &nbsp;t = TMS · k / (M<sup>α</sup> − 1) &nbsp;&nbsp;·&nbsp;&nbsp; IEEE C37.112: &nbsp;t = TD · [A / (M<sup>p</sup> − 1) + B]</div>
       <div class="panel" style="overflow-x:auto;margin-top:18px">
@@ -76,7 +78,7 @@
           </tbody>
         </table>
       </div>
-      <p style="margin-top:16px">El margen de coordinación (CTI) cubre la apertura del interruptor, el sobrerrecorrido del relevador y los errores de los TC. Se usa entre 0.2 y 0.4 s; aquí tomamos 0.3 s.</p>
+      <p style="margin-top:16px">El margen de coordinación (<a class="glos" href="../glosario/#cti">CTI</a>) cubre la apertura del interruptor, el sobrerrecorrido del relevador y los errores de los TC. Se usa entre 0.2 y 0.4 s; aquí tomamos 0.3 s.</p>
     </section>
 
     <section id="coordinacion">
@@ -148,7 +150,7 @@
     <section id="familias" class="aparece">
       <div class="antetitulo">Sección 6 del script</div>
       <h2>Las seis familias con el mismo dial</h2>
-      <p>Mientras más inversa la curva, más lenta con corrientes bajas y más rápida con corrientes altas. Las muy inversas y extremadamente inversas se usan cerca de transformadores porque se acomodan mejor entre el inrush y la curva de daño. Toca una para resaltarla.</p>
+      <p>Mientras más inversa la curva, más lenta con corrientes bajas y más rápida con corrientes altas. Las muy inversas y extremadamente inversas se usan cerca de transformadores porque se acomodan mejor entre el <a class="glos" href="../glosario/#inrush">inrush</a> y la curva de daño. Toca una para resaltarla.</p>
       <div class="fam-chips" id="famChips"></div>
       <div class="grafica tcc"><svg class="fam" id="gFam" viewBox="0 0 760 380" role="img" aria-labelledby="tFam"><title id="tFam">Tiempo contra múltiplo del arranque para las seis curvas IEC e IEEE con dial 0.1</title></svg></div>
     </section>
@@ -156,7 +158,7 @@
     <section id="prueba" class="aparece">
       <div class="antetitulo">Para la maleta</div>
       <h2>Puntos de prueba de la curva de R1</h2>
-      <p>Así se comprueba en campo que la curva quedó bien ajustada: se inyectan múltiplos del arranque y se compara el tiempo medido contra el esperado. La tabla sigue los ajustes que tengas arriba. La banda es la del script: el mayor entre ±5 % y ±40 ms.</p>
+      <p>Así se comprueba en campo que la curva quedó bien ajustada: se inyectan múltiplos del <a class="glos" href="../glosario/#arranque">arranque</a> y se compara el tiempo medido contra el esperado. La tabla sigue los ajustes que tengas arriba. La banda es la del script: el mayor entre ±5 % y ±40 ms.</p>
       <div class="panel" style="overflow-x:auto">
         <p class="nota" id="pruebaTit" style="margin:0 0 10px;color:var(--gris);font:600 13px var(--mono)"></p>
         <table class="tabla-mini">
@@ -164,7 +166,7 @@
           <tbody id="tPrueba"></tbody>
         </table>
       </div>
-      <p style="margin-top:16px">Los puntos llegan hasta 7×, que con el arranque de 4.5 A son 31.5 A, dentro de los 32 A por canal de una maleta típica. Con el COMTRADE del módulo 05 se puede además reproducir la falla completa y medir el tiempo real de disparo.</p>
+      <p style="margin-top:16px">Los puntos llegan hasta 7×, que con el arranque de 4.5 A son 31.5 A, dentro de los 32 A por canal de una <a class="glos" href="../glosario/#maleta">maleta</a> típica. Con el COMTRADE del módulo 05 se puede además reproducir la falla completa y medir el tiempo real de disparo.</p>
     </section>
 
     <section id="codigo" class="aparece">
@@ -220,7 +222,7 @@ tR1 = <span class="n">min</span>(t1, t1n);                          <span class=
 m   = t2 - tR1;
 <span class="k">if</span> m &gt;= CTI, ok = 'SÍ'; <span class="k">else</span>, ok = 'REVISAR'; <span class="k">end</span></code></pre></div>
         <div class="porque">
-          <div class="que"><b>Qué hace</b><p>Divide la corriente primaria entre la RTC para tener amperes secundarios, calcula el tiempo de cada función y compara el margen contra el CTI.</p></div>
+          <div class="que"><b>Qué hace</b><p>Divide la corriente primaria entre la <a class="glos" href="../glosario/#tc">RTC</a> para tener amperes secundarios, calcula el tiempo de cada función y compara el margen contra el CTI.</p></div>
           <div class="sep"><b>Para qué en SEP</b><p>R1 dispara con la primera función que llegue, su 51 o su 51N. Por eso se toma el mínimo. El margen se mide contra ese tiempo, no contra el de la 51 sola.</p></div>
           <div class="mat"><b>Por qué así en MATLAB</b><p><code>min</code> funciona con <code>Inf</code>: si el 51N no arranca, su tiempo es infinito y el mínimo es el de la 51. Por eso <code>tiempo51</code> cambia <code>NaN</code> por <code>Inf</code>.</p></div>
         </div>
@@ -249,7 +251,7 @@ Ipu = <span class="n">linspace</span>(2, 1/0.05, 100);
 <span class="n">loglog</span>(12*In, 0.1, 'kp', 'MarkerFaceColor', [1 0.75 0.1]);      <span class="c">% inrush</span>
 <span class="n">axis</span>([150 40000 0.01 1000]);</code></pre></div>
         <div class="porque">
-          <div class="que"><b>Qué hace</b><p>Dibuja las curvas de los relevadores, la curva de daño y el punto de inrush en una gráfica log-log, como las de ETAP.</p></div>
+          <div class="que"><b>Qué hace</b><p>Dibuja las curvas de los relevadores, la <a class="glos" href="../glosario/#dano">curva de daño</a> y el punto de inrush en una gráfica log-log, como las de ETAP.</p></div>
           <div class="sep"><b>Para qué en SEP</b><p>Para comparar relevadores de los dos lados se refieren a una sola tensión. La corriente de R2 se divide entre <code>rel</code> = 23/0.48 antes de entrar a su curva, y así su curva queda sobre la misma escala que R1.</p></div>
           <div class="mat"><b>Por qué así en MATLAB</b><p><code>logspace</code> reparte los puntos parejos en escala logarítmica. Con <code>linspace</code> casi todos caerían en las corrientes altas y la curva se vería quebrada abajo.</p></div>
         </div>
@@ -370,6 +372,52 @@ Ipu = <span class="n">linspace</span>(2, 1/0.05, 100);
         <p class="vacio" hidden>No encontré ese comando en este módulo.</p>
       </div>
 
+<!-- autoeval -->
+      <div class="autoeval" id="autoevaluacion">
+        <div class="antetitulo">Autoevaluación</div>
+        <h2>4 preguntas rápidas</h2>
+        <p>Escoge una opción. Al dar clic ves si es correcta y por qué.</p>
+        <ol class="ae-lista">
+          <li class="ae" data-correcta="1">
+            <p class="ae-q"><span class="num">1</span><span>¿Qué margen de coordinación (CTI) se usa entre R1 y R2?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 1">
+              <button type="button" class="ae-op">0.1 s</button>
+              <button type="button" class="ae-op">0.3 s</button>
+              <button type="button" class="ae-op">1 s</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>Se usa entre 0.2 y 0.4 s; aquí se tomó 0.3 s. Cubre la apertura del interruptor, el sobrerrecorrido y los errores de los TC.</p>
+          </li>
+          <li class="ae" data-correcta="1">
+            <p class="ae-q"><span class="num">2</span><span>¿Cuál de las tres fallas da el margen más ajustado?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 2">
+              <button type="button" class="ae-op">La 3F</button>
+              <button type="button" class="ae-op">La 2F, con 0.317 s</button>
+              <button type="button" class="ae-op">La 1F, con 0.705 s</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>En la 2F, R1 ve solo √3/2 de la trifásica y opera más lento, mientras R2 ve el 100 % en una fase por el Δ–Y.</p>
+          </li>
+          <li class="ae" data-correcta="0">
+            <p class="ae-q"><span class="num">3</span><span>En la 1F, ¿por qué R1N opera antes que la 51 de fase?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 3">
+              <button type="button" class="ae-op">Ve toda la 3I0 y su arranque es mucho más bajo</button>
+              <button type="button" class="ae-op">Está del lado de 23 kV</button>
+              <button type="button" class="ae-op">Usa una curva extremadamente inversa</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>El 51N arranca en 160 A contra 720 A de la 51, y la 3I0 es toda la falla a tierra. Opera en 0.077 s.</p>
+          </li>
+          <li class="ae" data-correcta="0">
+            <p class="ae-q"><span class="num">4</span><span>¿Por qué el instantáneo de R2 (330 A en 23 kV) no le quita selectividad a R1?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 4">
+              <button type="button" class="ae-op">Referido a 0.48 kV son 15.8 kA, más que los 11.9 kA máximos por T1</button>
+              <button type="button" class="ae-op">Porque está bloqueado por el 51N</button>
+              <button type="button" class="ae-op">Porque solo mide 3I0</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>El 50 de R2 no opera para fallas de 0.48 kV, pero sí opera rápido para fallas internas de T1 del lado de 23 kV.</p>
+          </li>
+        </ol>
+        <div class="ae-pie"><span class="ae-total" aria-live="polite"></span><button type="button" class="ae-otra boton claro chico" hidden style="min-height:34px;padding:0 14px;font-size:13px">Contestar otra vez</button></div>
+      </div>
+<!-- /autoeval -->
       <div class="cierre" style="margin-top:56px">
         <div class="antetitulo" style="color:var(--naranja)">Para cerrar</div>
         <h2>Lo esencial del módulo</h2>
@@ -392,6 +440,7 @@ Ipu = <span class="n">linspace</span>(2, 1/0.05, 100);
 
 <script src="../assets/proteccion.js"></script>
 <script src="../assets/sitio.js"></script>
+<script src="../assets/autoeval.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);

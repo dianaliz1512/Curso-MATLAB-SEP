@@ -21,6 +21,7 @@
   <a class="marca" href="../"><img src="../img/logo-epsol.png" alt="EPSOL"><span>Curso MATLAB para SEP</span></a>
   <nav aria-label="Navegación del curso">
     <a href="../06-proteccion-51/proteccion-51-explicacion.html" class="opc">← 06</a>
+    <a href="../glosario/">Glosario</a>
     <a href="../#modulos">Todos los módulos</a>
   </nav>
 </header>
@@ -49,6 +50,7 @@
       <li><a href="#resultados">Resultados</a></li>
       <li><a href="#convergencia">Convergencia</a></li>
       <li><a href="#ejercicios">¿Qué pasa si…?</a></li>
+      <li><a href="#autoevaluacion">Autoevaluación</a></li>
     </ol>
   </aside>
 
@@ -56,7 +58,7 @@
     <section id="que-resuelve" class="aparece">
       <div class="antetitulo">La idea</div>
       <h2>¿Qué resuelve un flujo de carga?</h2>
-      <p>En cortocircuito conocíamos las fuentes y buscábamos la corriente. Aquí es al revés: sabemos <b>cuánto consumen las cargas</b> y <b>cuánto entregan los generadores</b>, y lo que buscamos es la <b>tensión de cada bus</b>, en magnitud y ángulo. Con eso ya salen los flujos por las líneas, las pérdidas y lo que tiene que dar el compensador.</p>
+      <p>En cortocircuito conocíamos las fuentes y buscábamos la corriente. Aquí es al revés: sabemos <b>cuánto consumen las cargas</b> y <b>cuánto entregan los generadores</b>, y lo que buscamos es la <b>tensión de cada bus</b>, en magnitud y ángulo. Con eso ya salen los flujos por las líneas, las pérdidas y lo que tiene que dar el <a class="glos" href="../glosario/#tipos-bus">compensador</a>.</p>
       <p>El detalle es que la potencia depende de la tensión de forma no lineal:</p>
       <div class="formula">S<sub>i</sub> = V<sub>i</sub> · conj( Σ<sub>k</sub> Y<sub>ik</sub> V<sub>k</sub> )<small>En MATLAB es una sola línea: <code>S = V.*conj(Y*V)</code></small></div>
       <p>Como no se puede despejar V directo, se resuelve <b>iterando</b>: suponemos un valor, lo corregimos y repetimos hasta que la potencia calculada coincide con la especificada.</p>
@@ -90,10 +92,10 @@
           <p>Linealiza las ecuaciones alrededor del punto actual y corrige todos los ángulos y magnitudes al mismo tiempo.</p>
           <div class="formula">[ΔP ; ΔQ] = J · [Δθ ; Δ|V|] → <code>dx = J \ F</code></div>
           <p class="pro"><b>A favor:</b> llega en muy pocas vueltas. Es el que usan PSS®E, ETAP y MATPOWER.</p>
-          <p class="contra"><b>En contra:</b> cada vuelta cuesta más, porque hay que armar el jacobiano.</p>
+          <p class="contra"><b>En contra:</b> cada vuelta cuesta más, porque hay que armar el <a class="glos" href="../glosario/#jacobiano">jacobiano</a>.</p>
         </div>
       </div>
-      <p>En Gauss-Seidel, al bus PV primero se le calcula la Q que necesita, y después de actualizarlo se le regresa su magnitud de 1.04. En Newton-Raphson, ΔP va en los buses PV y PQ, y ΔQ solo en los PQ.</p>
+      <p>En <a class="glos" href="../glosario/#gauss-seidel">Gauss-Seidel</a>, al bus PV primero se le calcula la Q que necesita, y después de actualizarlo se le regresa su magnitud de 1.04. En Newton-Raphson, ΔP va en los buses PV y PQ, y ΔQ solo en los PQ.</p>
     </section>
 
     <section id="simulador">
@@ -192,7 +194,7 @@ V0   = bus(:,3) .* <span class="k">exp</span>(1j*<span class="k">deg2rad</span>(
     <span class="k">end</span>
 <span class="k">end</span></code></pre></div>
         <div class="porque">
-          <div class="que"><b>Qué hace</b><p>Arma la Ybus recorriendo la tabla de líneas, con la misma regla del módulo 02.</p></div>
+          <div class="que"><b>Qué hace</b><p>Arma la <a class="glos" href="../glosario/#ybus">Ybus</a> recorriendo la tabla de líneas, con la misma regla del módulo 02.</p></div>
           <div class="sep"><b>Para qué en SEP</b><p>La Ybus es la red completa en una matriz. El flujo de carga, el cortocircuito y las fallas asimétricas del curso parten de ella. Aquí las líneas sí tienen R, por eso aparecen pérdidas de potencia activa.</p></div>
           <div class="mat"><b>Por qué así en MATLAB</b><p>Es una función: se escribe una vez y se usa en cualquier script. Recibe la tabla y el número de buses, y regresa la matriz. Dentro, <code>i</code> y <code>j</code> son nodos, por eso el contador es <code>r</code>.</p></div>
         </div>
@@ -279,7 +281,7 @@ Newton-Raphson convergió en 3 iteraciones
     2-3  -229.0 -148.1j   238.9 +167.7j    9.85 +19.69j
 Pérdidas totales: 18.42 MW y 37.03 Mvar</code></pre></div>
         <div class="claves">
-          <div class="clave"><b>3 <small>vs 12</small></b><p>Los dos métodos llegan a lo mismo, con una diferencia de 3 × 10⁻⁷ pu, pero Newton-Raphson lo hace en 3 vueltas y Gauss-Seidel en 12.</p></div>
+          <div class="clave"><b>3 <small>vs 12</small></b><p>Los dos métodos llegan a lo mismo, con una diferencia de 3 × 10⁻⁷ pu, pero <a class="glos" href="../glosario/#newton-raphson">Newton-Raphson</a> lo hace en 3 vueltas y Gauss-Seidel en 12.</p></div>
           <div class="clave"><b>218.42 <small>MW</small></b><p>Es lo que entrega el compensador: los 200 MW de carga que no cubre el generador, más 18.42 MW de pérdidas.</p></div>
           <div class="clave"><b>146.18 <small>Mvar</small></b><p>Es lo que tiene que dar el generador 3 para sostener 1.04 pu. En un estudio real se revisa que quepa en su curva de capabilidad.</p></div>
           <div class="clave"><b>0.9717 <small>pu</small></b><p>Es la tensión del bus de carga, dentro del rango usual de 0.95 a 1.05.</p></div>
@@ -318,6 +320,52 @@ Pérdidas totales: 18.42 MW y 37.03 Mvar</code></pre></div>
     </section>
 
     <section class="aparece">
+<!-- autoeval -->
+      <div class="autoeval" id="autoevaluacion">
+        <div class="antetitulo">Autoevaluación</div>
+        <h2>4 preguntas rápidas</h2>
+        <p>Escoge una opción. Al dar clic ves si es correcta y por qué.</p>
+        <ol class="ae-lista">
+          <li class="ae" data-correcta="0">
+            <p class="ae-q"><span class="num">1</span><span>¿Qué bus fija la referencia de ángulo y cubre las pérdidas?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 1">
+              <button type="button" class="ae-op">El slack (compensador)</button>
+              <button type="button" class="ae-op">El PV (generador)</button>
+              <button type="button" class="ae-op">El PQ (carga)</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>El bus 1 es el compensador a 1.05∠0°: cubre lo que falte de P y Q, pérdidas incluidas.</p>
+          </li>
+          <li class="ae" data-correcta="0">
+            <p class="ae-q"><span class="num">2</span><span>¿Cuántas vueltas necesita cada método en el sistema de 3 buses?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 2">
+              <button type="button" class="ae-op">Newton-Raphson 3 y Gauss-Seidel 12</button>
+              <button type="button" class="ae-op">Newton-Raphson 12 y Gauss-Seidel 3</button>
+              <button type="button" class="ae-op">Los dos 3</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>Los dos llegan al mismo resultado, con 3 × 10⁻⁷ pu de diferencia, pero Newton-Raphson converge mucho más rápido.</p>
+          </li>
+          <li class="ae" data-correcta="1">
+            <p class="ae-q"><span class="num">3</span><span>¿Cuánto entrega el compensador?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 3">
+              <button type="button" class="ae-op">200 MW</button>
+              <button type="button" class="ae-op">218.42 MW</button>
+              <button type="button" class="ae-op">400 MW</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>Son los 200 MW de carga que no cubre el generador 3, más 18.42 MW de pérdidas.</p>
+          </li>
+          <li class="ae" data-correcta="1">
+            <p class="ae-q"><span class="num">4</span><span>En Newton-Raphson, ¿en qué buses va la ecuación de ΔQ?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 4">
+              <button type="button" class="ae-op">En los PV y los PQ</button>
+              <button type="button" class="ae-op">Solo en los PQ</button>
+              <button type="button" class="ae-op">Solo en el slack</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>ΔP va en los buses PV y PQ. Los PV no llevan ecuación de Q porque su |V| ya está fija.</p>
+          </li>
+        </ol>
+        <div class="ae-pie"><span class="ae-total" aria-live="polite"></span><button type="button" class="ae-otra boton claro chico" hidden style="min-height:34px;padding:0 14px;font-size:13px">Contestar otra vez</button></div>
+      </div>
+<!-- /autoeval -->
       <div class="cierre">
         <div class="antetitulo" style="color:var(--naranja)">Para cerrar</div>
         <h2>La misma Ybus, tres problemas</h2>
@@ -426,5 +474,6 @@ calcular();
 }
 </script>
 <script src="../assets/sitio.js"></script>
+<script src="../assets/autoeval.js"></script>
 </body>
 </html>

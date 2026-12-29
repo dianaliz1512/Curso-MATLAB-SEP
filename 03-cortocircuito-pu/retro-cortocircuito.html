@@ -21,6 +21,7 @@
   <a class="marca" href="../"><img src="../img/logo-epsol.png" alt="EPSOL"><span>Curso MATLAB para SEP</span></a>
   <nav aria-label="Navegación del curso">
     <a href="../02-matrices-ybus-zbus/ejercicios-diapos-42-61.html" class="opc">← 02</a>
+    <a href="../glosario/">Glosario</a>
     <a href="../#modulos">Todos los módulos</a>
   </nav>
 </header>
@@ -35,7 +36,8 @@
 <div class="cuerpo">
   <aside class="indice" aria-label="En esta página">
     <b>EN ESTA PÁGINA</b>
-    <ol><li><a href="#sistema">El sistema</a></li><li><a href="#por-unidad">Todo a por unidad</a></li><li><a href="#simulador">Simulador</a></li><li><a href="#basico">Código básico</a></li><li><a href="#zbus">Código con Zbus</a></li><li><a href="#repaso">Preguntas de repaso</a></li><li><a href="#sube-baja">¿Sube o baja?</a></li><li><a href="#comandos">Comandos</a></li></ol>
+    <ol><li><a href="#sistema">El sistema</a></li><li><a href="#por-unidad">Todo a por unidad</a></li><li><a href="#simulador">Simulador</a></li><li><a href="#basico">Código básico</a></li><li><a href="#zbus">Código con Zbus</a></li><li><a href="#repaso">Preguntas de repaso</a></li><li><a href="#sube-baja">¿Sube o baja?</a></li><li><a href="#comandos">Comandos</a></li>  <li><a href="#autoevaluacion">Autoevaluación</a></li>
+    </ol>
   </aside>
   <article>
     <section id="sistema" class="aparece">
@@ -60,7 +62,7 @@
     <section id="por-unidad" class="aparece">
       <div class="antetitulo">Paso 3 y 4</div>
       <h2>Cada equipo trae su dato de una forma distinta</h2>
-      <p>Por eso cada uno tiene su fórmula para pasarlo a por unidad. Con S<sub>base</sub> = 100 MVA:</p>
+      <p>Por eso cada uno tiene su fórmula para pasarlo a <a class="glos" href="../glosario/#pu">por unidad</a>. Con S<sub>base</sub> = 100 MVA:</p>
       <div class="tipos" style="grid-template-columns:repeat(4,1fr)">
         <div class="tipo"><div class="eti" style="color:var(--cian)">RED</div><h4>j0.1 pu</h4><p>Z = S<sub>base</sub> / S<sub>cc</sub> = 100 / 1000</p></div>
         <div class="tipo"><div class="eti" style="color:var(--naranja-2)">T1</div><h4>j10 pu</h4><p>Z = (Z%/100)·(S<sub>base</sub>/S<sub>n</sub>) = 0.05 · 100/0.5. Su 5 % viene en su propia base de 500 kVA.</p></div>
@@ -75,7 +77,7 @@
       <div class="simulador aparece">
         <div class="antetitulo" style="color:var(--naranja)">Pruébalo</div>
         <h2>Simulador de la falla trifásica</h2>
-        <p>Es el mismo modelo de <code style="background:rgba(255,255,255,.1);color:#fff">cortocircuito_pu_avanzado.m</code>: arma la Ybus, la invierte y saca la falla con la Zbus. Toca un bus del diagrama para mover la falla.</p>
+        <p>Es el mismo modelo de <code style="background:rgba(255,255,255,.1);color:#fff">cortocircuito_pu_avanzado.m</code>: arma la Ybus, la invierte y saca la falla con la <a class="glos" href="../glosario/#zbus">Zbus</a>. Toca un bus del diagrama para mover la falla.</p>
         <div class="sim-top">
           <div><span class="mando-titulo">Corriente de falla</span><div class="cuenta" id="cIcc">12.84<small>kA</small></div></div>
           <div><span class="mando-titulo">Falla en</span>
@@ -198,7 +200,7 @@ ZT = 1 / (1/Z1 + 1/Z2);                       <span class="c">% Thévenin en el 
 <span class="n">fprintf</span>('  Zeq (polar) = %.4f ∠ %.2f°\n\n', <span class="n">abs</span>(ZT), <span class="n">angle</span>(ZT)*180/pi);</code></pre></div>
         <div class="porque">
           <div class="que"><b>Qué hace</b><p>Reduce el diagrama: serie, paralelo y otra vez paralelo hasta llegar a Z<sub>T</sub> = 0.0203 + j9.3656 pu.</p></div>
-          <div class="sep"><b>Para qué en SEP</b><p>Z<sub>T</sub> es el Thévenin de todo el sistema visto desde la falla. Su ángulo de 89.88° dice que el circuito es casi puramente reactivo.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Z<sub>T</sub> es el <a class="glos" href="../glosario/#thevenin">Thévenin</a> de todo el sistema visto desde la falla. Su ángulo de 89.88° dice que el circuito es casi puramente reactivo.</p></div>
           <div class="mat"><b>Por qué así en MATLAB</b><p>MATLAB opera con complejos igual que con reales. <code>abs</code> da la magnitud y <code>angle</code> el ángulo en radianes, por eso se multiplica por 180/π.</p></div>
         </div>
       </div>
@@ -252,7 +254,7 @@ Zbus = <span class="n">inv</span>(Ybus);</code></pre></div>
     kappa  = 1.02 + 0.98 * <span class="n">exp</span>(-3 / XR);        <span class="c">% IEC 60909-0, ec. (55)</span>
 <span class="k">end</span></code></pre></div>
         <div class="porque">
-          <div class="que"><b>Qué hace</b><p>Recorre la diagonal de la Zbus. Para cada bus saca la corriente, su base, la X/R, el factor κ y el pico.</p></div>
+          <div class="que"><b>Qué hace</b><p>Recorre la diagonal de la Zbus. Para cada bus saca la corriente, su base, la X/R, el factor <a class="glos" href="../glosario/#kappa">κ</a> y el pico.</p></div>
           <div class="sep"><b>Para qué en SEP</b><p>El pico ip = κ·√2·I"k se compara contra la capacidad de cierre del interruptor y la resistencia mecánica de barras. En 0.48 kV da 36.21 kA.</p></div>
           <div class="mat"><b>Por qué así en MATLAB</b><p><code>max(real(Zth), eps)</code> evita dividir entre cero cuando la impedancia es reactancia pura. <code>eps</code> es el número más chico que MATLAB distingue de cero.</p></div>
         </div>
@@ -396,6 +398,52 @@ ZT   = par(1i*10.1, (Zcab + 1i*250)/2);
         <p class="vacio" hidden>No encontré ese comando en este módulo.</p>
       </div>
 
+<!-- autoeval -->
+      <div class="autoeval" id="autoevaluacion">
+        <div class="antetitulo">Autoevaluación</div>
+        <h2>4 preguntas rápidas</h2>
+        <p>Escoge una opción. Al dar clic ves si es correcta y por qué.</p>
+        <ol class="ae-lista">
+          <li class="ae" data-correcta="1">
+            <p class="ae-q"><span class="num">1</span><span>¿Qué elemento limita más la falla en el bus de 0.48 kV?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 1">
+              <button type="button" class="ae-op">La red de 1000 MVA (j0.1 pu)</button>
+              <button type="button" class="ae-op">El transformador T1 (j10 pu)</button>
+              <button type="button" class="ae-op">El cable de los motores</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>T1 vale j10 pu contra j0.1 pu de la red, así que casi toda la impedancia de la falla es del transformador.</p>
+          </li>
+          <li class="ae" data-correcta="1">
+            <p class="ae-q"><span class="num">2</span><span>¿Cuánto da la falla trifásica en el bus de 0.48 kV?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 2">
+              <button type="button" class="ae-op">0.27 kA</button>
+              <button type="button" class="ae-op">12.84 kA</button>
+              <button type="button" class="ae-op">36.21 kA</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>Son 12.84 kA. Con la corriente base de 23 kV saldría 0.27 kA, que no tiene sentido; 36.21 kA es el pico ip.</p>
+          </li>
+          <li class="ae" data-correcta="1">
+            <p class="ae-q"><span class="num">3</span><span>¿Cuánto aporta cada motor de 100 HP a la falla?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 3">
+              <button type="button" class="ae-op">0 %, porque es una carga</button>
+              <button type="button" class="ae-op">3.6 %</button>
+              <button type="button" class="ae-op">14 %</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>Cada motor aporta 3.6 % (0.467 kA) y la red 92.7 %. El motor sigue girando por su inercia y por unos ciclos actúa como fuente.</p>
+          </li>
+          <li class="ae" data-correcta="0">
+            <p class="ae-q"><span class="num">4</span><span>Durante la falla en 0.48 kV, ¿qué tensión queda en el bus de 23 kV?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 4">
+              <button type="button" class="ae-op">99.01 %</button>
+              <button type="button" class="ae-op">50 %</button>
+              <button type="button" class="ae-op">4.15 %</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>La red de 1000 MVA es muy fuerte y casi no se mueve. Los motores, que están junto a la falla, quedan en 4.15 %.</p>
+          </li>
+        </ol>
+        <div class="ae-pie"><span class="ae-total" aria-live="polite"></span><button type="button" class="ae-otra boton claro chico" hidden style="min-height:34px;padding:0 14px;font-size:13px">Contestar otra vez</button></div>
+      </div>
+<!-- /autoeval -->
       <div class="cierre" style="margin-top:56px">
         <div class="antetitulo" style="color:var(--naranja)">Para cerrar</div>
         <h2>Lo esencial del módulo</h2>
@@ -419,6 +467,7 @@ ZT   = par(1i*10.1, (Zcab + 1i*250)/2);
 <script src="../assets/matriz.js"></script>
 <script src="../assets/sistema.js"></script>
 <script src="../assets/sitio.js"></script>
+<script src="../assets/autoeval.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);

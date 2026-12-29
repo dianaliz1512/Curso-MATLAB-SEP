@@ -21,6 +21,7 @@
   <a class="marca" href="../"><img src="../img/logo-epsol.png" alt="EPSOL"><span>Curso MATLAB para SEP</span></a>
   <nav aria-label="Navegación del curso">
     <a href="../07-flujos-de-carga/flujos-de-carga-explicacion.html" class="opc">← 07</a>
+    <a href="../glosario/">Glosario</a>
     <a href="../#modulos">Todos los módulos</a>
   </nav>
 </header>
@@ -35,13 +36,14 @@
 <div class="cuerpo">
   <aside class="indice" aria-label="En esta página">
     <b>EN ESTA PÁGINA</b>
-    <ol><li><a href="#idea">Del fasor al tiempo</a></li><li><a href="#modelo">El modelo, bloque por bloque</a></li><li><a href="#simulador">La falla en el tiempo</a></li><li><a href="#resultados">Qué dicen los resultados</a></li><li><a href="#paso">Paso fijo y powergui</a></li><li><a href="#armar">Armar el modelo</a></li><li><a href="#codigo">El código</a></li><li><a href="#repaso">Preguntas de repaso</a></li><li><a href="#sube-baja">¿Qué pasa si…?</a></li><li><a href="#comandos">Comandos</a></li></ol>
+    <ol><li><a href="#idea">Del fasor al tiempo</a></li><li><a href="#modelo">El modelo, bloque por bloque</a></li><li><a href="#simulador">La falla en el tiempo</a></li><li><a href="#resultados">Qué dicen los resultados</a></li><li><a href="#paso">Paso fijo y powergui</a></li><li><a href="#armar">Armar el modelo</a></li><li><a href="#codigo">El código</a></li><li><a href="#repaso">Preguntas de repaso</a></li><li><a href="#sube-baja">¿Qué pasa si…?</a></li><li><a href="#comandos">Comandos</a></li>  <li><a href="#autoevaluacion">Autoevaluación</a></li>
+    </ol>
   </aside>
   <article>
     <section id="idea" class="aparece">
       <div class="antetitulo">El problema</div>
       <h2>Un fasor no tiene pico, el TC sí lo ve</h2>
-      <p>En el módulo 03 la falla trifásica en el bus de 0.48 kV dio 12.84 kA. Ese número es la magnitud de un fasor: la corriente ya estable, varios ciclos después de la falla. Pero en el instante de la falla la corriente no puede saltar de golpe en una inductancia, y aparece una componente de CD que se va apagando. Con ella el primer pico casi llega al doble.</p>
+      <p>En el módulo 03 la falla trifásica en el bus de 0.48 kV dio 12.84 kA. Ese número es la magnitud de un fasor: la corriente ya estable, varios ciclos después de la falla. Pero en el instante de la falla la corriente no puede saltar de golpe en una inductancia, y aparece una <a class="glos" href="../glosario/#cd">componente de CD</a> que se va apagando. Con ella el primer pico casi llega al doble.</p>
       <p>Eso es lo que reciben los TC, lo que tiene que soportar el interruptor y lo que el relevador filtra antes de decidir. Simulink lo calcula paso a paso en el tiempo, y es el mismo modelo que en el módulo 09 se lleva a tiempo real.</p>
       <div class="tipos" style="grid-template-columns:repeat(3,1fr)">
         <div class="tipo"><div class="eti" style="color:var(--cian)">FASORES · MÓDULOS 03 A 07</div><h4>Régimen permanente</h4><p>Una frecuencia, números complejos y álgebra. Rápido y suficiente para ajustar relevadores y calcular flujos.</p></div>
@@ -170,13 +172,13 @@
       <h2>El rms coincide, el pico es otra historia</h2>
       <div class="claves panel">
         <div class="clave"><b>12.85<small> kA</small></b><p><b>Fourier del último ciclo, fase A.</b> Contra los 12.84 kA del módulo 03 la diferencia es de 0.08 %. El cálculo en p.u. y la simulación dicen lo mismo en régimen permanente.</p></div>
-        <div class="clave"><b>36.18<small> kA</small></b><p><b>El primer pico.</b> Es 2.8 veces el rms. Con X/R = 380 la CD casi no se apaga en el primer medio ciclo, y el pico llega a casi el doble de √2 · 12.84.</p></div>
+        <div class="clave"><b>36.18<small> kA</small></b><p><b>El primer pico.</b> Es 2.8 veces el rms. Con <a class="glos" href="../glosario/#xr">X/R</a> = 380 la CD casi no se apaga en el primer medio ciclo, y el pico llega a casi el doble de √2 · 12.84.</p></div>
         <div class="clave"><b>1 <small>ciclo</small></b><p><b>Lo que tarda en medir el relevador.</b> La curva punteada sube durante un ciclo y luego oscila un poco, porque la CD que queda se cuela en el filtro de Fourier.</p></div>
       </div>
       <div class="tipos" style="grid-template-columns:repeat(4,1fr);margin-top:20px">
         <div class="tipo"><div class="eti" style="color:var(--cian)">LA CD</div><p>Su tamaño depende del instante de la falla. Es máxima en la fase cuya tensión pasa por cero, porque ahí la corriente de régimen estaría en su pico.</p></div>
         <div class="tipo"><div class="eti" style="color:var(--naranja)">EL X/R</div><p>Fija qué tan rápido se apaga la CD: τ = L/R = X/(ωR). Con X/R = 4 se va en un par de ciclos; con 380 dura casi toda la simulación.</p></div>
-        <div class="tipo"><div class="eti" style="color:var(--verde)">LA IEC 60909</div><p>κ = 1.02 + 0.98·e<sup>−3R/X</sup> da el peor pico sin simular. La simulación llega a ese valor solo en el peor ángulo.</p></div>
+        <div class="tipo"><div class="eti" style="color:var(--verde)">LA IEC 60909</div><p><a class="glos" href="../glosario/#kappa">κ</a> = 1.02 + 0.98·e<sup>−3R/X</sup> da el peor pico sin simular. La simulación llega a ese valor solo en el peor ángulo.</p></div>
         <div class="tipo"><div class="eti" style="color:var(--tinta)">LOS MOTORES</div><p>Aportan 0.93 kA de los 12.84. En este modelo su fuente no se apaga; en un motor real la aportación cae en pocos ciclos.</p></div>
       </div>
     </section>
@@ -184,7 +186,7 @@
     <section id="paso" class="aparece">
       <div class="antetitulo">Paso fijo y powergui</div>
       <h2>¿Cada cuánto calcular?</h2>
-      <p>El powergui en modo discreto convierte cada R-L en una ecuación de diferencias con la regla trapezoidal, y la resuelve cada Ts segundos. Con paso fijo el resultado no depende del solver, se puede comparar contra un relevador que también muestrea fijo y es lo único que acepta el tiempo real del módulo 09.</p>
+      <p>El powergui en modo discreto convierte cada R-L en una ecuación de diferencias con la regla trapezoidal, y la resuelve cada <a class="glos" href="../glosario/#ts">Ts</a> segundos. Con paso fijo el resultado no depende del solver, se puede comparar contra un relevador que también muestrea fijo y es lo único que acepta el tiempo real del módulo 09.</p>
       <div class="panel" style="overflow-x:auto;margin-top:18px">
         <table class="tabla-mini">
           <thead><tr><th>Ts</th><th style="text-align:right">Puntos por ciclo</th><th style="text-align:right">Fourier fase A</th><th style="text-align:right">Pico</th><th style="text-align:right">Error del pico</th></tr></thead>
@@ -234,7 +236,7 @@
     <section id="codigo" class="aparece">
       <div class="antetitulo">falla_3f_en_el_tiempo.m</div>
       <h2>El código, sección por sección</h2>
-      <p>El script hace con unas cuantas líneas lo que el powergui hace por dentro. No necesita Simulink, así que sirve para revisar el modelo o para explicar qué pasa en cada paso.</p>
+      <p>El script hace con unas cuantas líneas lo que el <a class="glos" href="../glosario/#powergui">powergui</a> hace por dentro. No necesita Simulink, así que sirve para revisar el modelo o para explicar qué pasa en cada paso.</p>
       <div class="pestanas" role="tablist" aria-label="Secciones del código">
         <button role="tab" aria-selected="true" aria-controls="c1" id="tc1">1 · A ohms y henrys</button>
         <button role="tab" aria-selected="false" aria-controls="c2" id="tc2" tabindex="-1">2 · Paso a paso</button>
@@ -387,7 +389,7 @@ COMPARACIÓN
           <details class="pregunta" data-tema="codigo"><summary><span class="num">11</span><span>¿Por qué el script usa clearvars -except out y no clear?</span><span class="mas">+</span></summary><div class="resp">
             <p>Porque <code>clear</code> borraría <code>out</code>, que es donde Simulink deja su resultado. Así se puede correr el modelo y luego el script para comparar.</p></div></details>
           <details class="pregunta" data-tema="codigo"><summary><span class="num">12</span><span>¿Cómo saca el script el fasor de un ciclo?</span><span class="mas">+</span></summary><div class="resp">
-            <p>Multiplica las muestras del último ciclo por e<sup>−jωt</sup> y las suma, y luego multiplica por 2/N. Es la DFT en la frecuencia fundamental.</p>
+            <p>Multiplica las muestras del último ciclo por e<sup>−jωt</sup> y las suma, y luego multiplica por 2/N. Es la <a class="glos" href="../glosario/#dft">DFT</a> en la frecuencia fundamental.</p>
             <p>La magnitud del resultado es el pico de la senoidal, y al dividir entre √2 queda el rms.</p></div></details>
         </div>
       </div>
@@ -428,6 +430,52 @@ COMPARACIÓN
         <p class="vacio" hidden>No encontré ese comando en este módulo.</p>
       </div>
 
+<!-- autoeval -->
+      <div class="autoeval" id="autoevaluacion">
+        <div class="antetitulo">Autoevaluación</div>
+        <h2>4 preguntas rápidas</h2>
+        <p>Escoge una opción. Al dar clic ves si es correcta y por qué.</p>
+        <ol class="ae-lista">
+          <li class="ae" data-correcta="2">
+            <p class="ae-q"><span class="num">1</span><span>En la falla 3F simulada, ¿cuánto vale el primer pico de corriente?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 1">
+              <button type="button" class="ae-op">12.85 kA</button>
+              <button type="button" class="ae-op">18.16 kA (√2 · 12.84)</button>
+              <button type="button" class="ae-op">36.18 kA</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>El primer pico es 36.18 kA, 2.8 veces el rms. Con X/R = 380 la CD casi no se apaga en el primer medio ciclo.</p>
+          </li>
+          <li class="ae" data-correcta="0">
+            <p class="ae-q"><span class="num">2</span><span>¿Qué fija qué tan rápido se apaga la componente de CD?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 2">
+              <button type="button" class="ae-op">La relación X/R</button>
+              <button type="button" class="ae-op">El ángulo de la falla</button>
+              <button type="button" class="ae-op">El paso Ts</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>τ = L/R = X/(ωR). Con X/R = 4 se va en un par de ciclos; con 380 dura casi toda la simulación.</p>
+          </li>
+          <li class="ae" data-correcta="0">
+            <p class="ae-q"><span class="num">3</span><span>¿Por qué se simula con paso fijo y el powergui en modo discreto?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 3">
+              <button type="button" class="ae-op">El resultado no depende del solver y es lo que acepta el tiempo real</button>
+              <button type="button" class="ae-op">Siempre es más rápido</button>
+              <button type="button" class="ae-op">Da más puntos por ciclo</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>Con paso fijo se puede comparar contra un relevador que también muestrea fijo, y es lo único que acepta el tiempo real del módulo 09.</p>
+          </li>
+          <li class="ae" data-correcta="0">
+            <p class="ae-q"><span class="num">4</span><span>¿Qué da la fórmula κ = 1.02 + 0.98·e^(−3R/X) de la IEC 60909?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 4">
+              <button type="button" class="ae-op">El peor pico sin simular</button>
+              <button type="button" class="ae-op">El rms de régimen permanente</button>
+              <button type="button" class="ae-op">La constante de tiempo de la CD</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>Da el factor del peor pico. La simulación llega a ese valor solo con el peor ángulo de falla.</p>
+          </li>
+        </ol>
+        <div class="ae-pie"><span class="ae-total" aria-live="polite"></span><button type="button" class="ae-otra boton claro chico" hidden style="min-height:34px;padding:0 14px;font-size:13px">Contestar otra vez</button></div>
+      </div>
+<!-- /autoeval -->
       <div class="cierre" style="margin-top:56px">
         <div class="antetitulo" style="color:var(--naranja)">Para cerrar</div>
         <h2>Lo esencial del módulo</h2>
@@ -450,6 +498,7 @@ COMPARACIÓN
 
 <script src="../assets/falla.js"></script>
 <script src="../assets/sitio.js"></script>
+<script src="../assets/autoeval.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);

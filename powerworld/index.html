@@ -22,6 +22,7 @@
   <a class="marca" href="../inicio/"><img src="../img/logo-epsol.png" alt="EPSOL"><span>Curso MATLAB para SEP</span></a>
   <nav aria-label="Navegación del curso">
     <a href="../matpower/" class="opc">← 10</a>
+    <a href="../glosario/">Glosario</a>
     <a href="../inicio/">Todos los temas</a>
   </nav>
 </header>
@@ -51,6 +52,7 @@
       <li><a href="#repaso">Repaso</a></li>
       <li><a href="#ejercicios">¿Qué pasa si…?</a></li>
       <li><a href="#comandos">Comandos</a></li>
+      <li><a href="#autoevaluacion">Autoevaluación</a></li>
     </ol>
   </aside>
 
@@ -61,7 +63,7 @@
       <p>En un estudio real casi nunca se trabaja con un solo programa. CENACE usa PSS®E, en EPSOL usamos ETAP, en la universidad se usa PowerWorld y en investigación MATPOWER. Cuando un resultado se pasa de un programa a otro, la primera pregunta es si los dos dan lo mismo con los mismos datos.</p>
       <p>Comparar sirve para dos cosas: <b>encontrar errores de captura</b> (un dato mal puesto se nota de inmediato como una diferencia en un bus) y <b>entender los supuestos</b> de cada programa, por ejemplo qué tensión de prefalla usa o cómo modela las cargas en una falla.</p>
       <div class="formula tex"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable width="100%"><mtr><mtd width="50%"></mtd><mtd><mrow><mi mathvariant="normal">Δ</mi><mi>V</mi><mo>=</mo><msub><mi>V</mi><mtext>PowerWorld</mtext></msub><mo>−</mo><msub><mi>V</mi><mtext>MATLAB</mtext></msub></mrow></mtd><mtd width="50%"></mtd><mtd><mtext>(1)</mtext></mtd></mtr></mtable><annotation encoding="application/x-tex">\Delta V = V_{\text{PowerWorld}} - V_{\text{MATLAB}} \tag{1}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">Δ</span><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">PowerWorld</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">MATLAB</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span><span class="tag"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">(</span><span class="mord"><span class="mord">1</span></span><span class="mord">)</span></span></span></span></span></span><small>Si los datos son iguales, la diferencia en el flujo de carga debe quedar abajo de 0.001 pu en todos los buses.</small></div>
-      <p>PowerWorld solo corre en Windows. Si tu computadora es Mac, se puede usar en una máquina virtual o en una computadora del laboratorio. La versión de evaluación gratuita tiene un límite de buses, pero el IEEE 9 buses cabe sin problema.</p>
+      <p>PowerWorld solo corre en Windows. Si tu computadora es Mac, se puede usar en una máquina virtual o en una computadora del laboratorio. La versión de evaluación gratuita tiene un límite de buses, pero el <a class="glos" href="../glosario/#ieee9">IEEE 9 buses</a> cabe sin problema.</p>
     </section>
 
     <section id="pasos" class="aparece">
@@ -109,7 +111,7 @@ r   = nrCurso(mpc);
 <span class="k">fprintf</span>('Generador 1 (slack): %.2f MW, %.2f Mvar\n', <span class="k">real</span>(r.S(1)), <span class="k">imag</span>(r.S(1)));
 <span class="k">fprintf</span>('Pérdidas: %.3f MW\n\n', <span class="k">real</span>(r.perd));</code></pre></div>
         <div class="porque">
-          <div class="que"><b>Qué hace</b><p>Resuelve el IEEE 9 buses con el Newton-Raphson del curso e imprime la tensión de cada bus, lo que entrega el slack y las pérdidas.</p></div>
+          <div class="que"><b>Qué hace</b><p>Resuelve el IEEE 9 buses con el <a class="glos" href="../glosario/#newton-raphson">Newton-Raphson</a> del curso e imprime la tensión de cada bus, lo que entrega el slack y las pérdidas.</p></div>
           <div class="sep"><b>Para qué en SEP</b><p>Estos son los valores contra los que se revisa PowerWorld. Si el flujo no coincide, no tiene caso comparar las fallas, porque la prefalla ya sería distinta.</p></div>
           <div class="mat"><b>Por qué así en MATLAB</b><p>Es la misma función <code>nrCurso</code> de la sesión 10, copiada al final del script para que funcione solo. <code>rad2deg(angle(...))</code> convierte el ángulo a grados para imprimirlo.</p></div>
         </div>
@@ -134,7 +136,7 @@ I3 = <span class="k">zeros</span>(9,1);
 <span class="k">fprintf</span>('\n');</code></pre></div>
         <div class="porque">
           <div class="que"><b>Qué hace</b><p>Arma la Ybus de secuencia positiva, le agrega la X″ de cada generador y las cargas como admitancia, la invierte y saca la corriente de falla trifásica en cada bus.</p></div>
-          <div class="sep"><b>Para qué en SEP</b><p>Es el método de la Zbus del módulo 03, ahora en una red de 9 buses: I<sub>f</sub> = V<sub>prefalla</sub> / Z<sub>kk</sub>. La corriente base en 345 kV es 0.167 kA, y la potencia de cortocircuito en MVA es I<sub>f</sub> en pu por 100.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>Es el método de la <a class="glos" href="../glosario/#zbus">Zbus</a> del módulo 03, ahora en una red de 9 buses: I<sub>f</sub> = V<sub>prefalla</sub> / Z<sub>kk</sub>. La corriente base en 345 kV es 0.167 kA, y la potencia de cortocircuito en MVA es I<sub>f</sub> en pu por 100.</p></div>
           <div class="mat"><b>Por qué así en MATLAB</b><p>La carga como admitancia es <code>conj(S)/|V|²</code>, y <code>diag(Ycarga)</code> la pone en la diagonal de un jalón. <code>Z1 = inv(Y1)</code> sí se justifica aquí, porque necesitamos todos los Z<sub>kk</sub> de la diagonal.</p></div>
         </div>
       </div>
@@ -319,6 +321,52 @@ Coinciden: diferencia máxima 5.5e-05 pu</code></pre></div>
         <p class="vacio" hidden>No encontré ese comando en esta sesión.</p>
       </div>
 
+<!-- autoeval -->
+      <div class="autoeval" id="autoevaluacion">
+        <div class="antetitulo">Autoevaluación</div>
+        <h2>4 preguntas rápidas</h2>
+        <p>Escoge una opción. Al dar clic ves si es correcta y por qué.</p>
+        <ol class="ae-lista">
+          <li class="ae" data-correcta="0">
+            <p class="ae-q"><span class="num">1</span><span>Con los mismos datos, ¿qué diferencia de tensión se espera entre PowerWorld y MATLAB?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 1">
+              <button type="button" class="ae-op">Abajo de 0.001 pu</button>
+              <button type="button" class="ae-op">Abajo de 0.05 pu</button>
+              <button type="button" class="ae-op">Abajo de 0.1 pu</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>Si los datos son iguales, la diferencia en el flujo debe quedar abajo de 0.001 pu en todos los buses.</p>
+          </li>
+          <li class="ae" data-correcta="0">
+            <p class="ae-q"><span class="num">2</span><span>¿En qué bus sale la falla trifásica más alta del IEEE 9 buses?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 2">
+              <button type="button" class="ae-op">Bus 1, con 3.366 kA</button>
+              <button type="button" class="ae-op">Bus 5</button>
+              <button type="button" class="ae-op">Bus 9</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>En el bus 1 está el generador más fuerte (X″ de 0.0608 pu) conectado directo. La más baja es en el bus 5, con 1.370 kA.</p>
+          </li>
+          <li class="ae" data-correcta="0">
+            <p class="ae-q"><span class="num">3</span><span>En el bus 5, ¿por qué la monofásica (1.090 kA) es menor que la trifásica (1.370 kA)?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 3">
+              <button type="button" class="ae-op">Z0 es más grande que Z1 en ese bus</button>
+              <button type="button" class="ae-op">La carga del bus 5 la limita</button>
+              <button type="button" class="ae-op">PowerWorld no incluye la secuencia cero</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>La reactancia de Z0 en el bus 5 es 0.208 pu, más grande que Z1, y en la 1F las tres redes quedan en serie.</p>
+          </li>
+          <li class="ae" data-correcta="0">
+            <p class="ae-q"><span class="num">4</span><span>En secuencia cero, ¿qué hacen los transformadores Δ–Yg de los generadores?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 4">
+              <button type="button" class="ae-op">Aterrizan el lado de 345 kV y aíslan a los generadores</button>
+              <button type="button" class="ae-op">Dejan pasar la I0 hasta los generadores</button>
+              <button type="button" class="ae-op">No cambian nada</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>Por eso los buses 1, 2 y 3 se quedan fuera de Z0.</p>
+          </li>
+        </ol>
+        <div class="ae-pie"><span class="ae-total" aria-live="polite"></span><button type="button" class="ae-otra boton claro chico" hidden style="min-height:34px;padding:0 14px;font-size:13px">Contestar otra vez</button></div>
+      </div>
+<!-- /autoeval -->
       <div class="cierre" style="margin-top:56px">
         <div class="antetitulo" style="color:var(--naranja)">Para cerrar</div>
         <h2>Mismos datos, mismos resultados</h2>
@@ -340,5 +388,6 @@ Coinciden: diferencia máxima 5.5e-05 pu</code></pre></div>
 </footer>
 
 <script src="../assets/sitio.js"></script>
+<script src="../assets/autoeval.js"></script>
 </body>
 </html>

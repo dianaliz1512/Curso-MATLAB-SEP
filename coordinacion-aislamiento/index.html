@@ -22,6 +22,7 @@
   <a class="marca" href="../inicio/"><img src="../img/logo-epsol.png" alt="EPSOL"><span>Curso MATLAB para SEP</span></a>
   <nav aria-label="Navegación del curso">
     <a href="../alta-impedancia/sesion-14.html" class="opc">← 14</a>
+    <a href="../glosario/">Glosario</a>
     <a href="../inicio/">Todos los temas</a>
   </nav>
 </header>
@@ -53,6 +54,7 @@
       <li><a href="#repaso">Repaso</a></li>
       <li><a href="#ejercicios">¿Qué pasa si…?</a></li>
       <li><a href="#comandos">Comandos</a></li>
+      <li><a href="#autoevaluacion">Autoevaluación</a></li>
     </ol>
   </aside>
 
@@ -64,7 +66,7 @@
       <div class="tipos">
         <div class="tipo"><div class="eti" style="color:var(--verde)">TEMPORAL</div><h4>Frecuencia industrial</h4><p>Fallas a tierra, rechazo de carga, ferroresonancia.</p><dl><dt>Duración</dt><dd>ms a segundos</dd><dt>Depende de</dt><dd>el factor k</dd></dl></div>
         <div class="tipo"><div class="eti" style="color:var(--cian)">MANIOBRA</div><h4>Frente lento</h4><p>Energizar o recerrar líneas, abrir cargas inductivas.</p><dl><dt>Onda</dt><dd>250/2500 µs</dd><dt>Importa en</dt><dd>230 kV y más</dd></dl></div>
-        <div class="tipo"><div class="eti" style="color:var(--naranja-2)">RAYO</div><h4>Frente rápido</h4><p>Descargas sobre la línea o el blindaje.</p><dl><dt>Onda</dt><dd>1.2/50 µs</dd><dt>Manda en</dt><dd>115 kV</dd></dl></div>
+        <div class="tipo"><div class="eti" style="color:var(--naranja-2)">RAYO</div><h4>Frente rápido</h4><p>Descargas sobre la línea o el blindaje.</p><dl><dt>Onda</dt><dd><a class="glos" href="../glosario/#onda-rayo">1.2/50</a> µs</dd><dt>Manda en</dt><dd>115 kV</dd></dl></div>
       </div>
       <p>El resultado de la coordinación es el <b>nivel de aislamiento normalizado</b> del equipo: la tensión que aguanta a frecuencia industrial y al impulso de rayo, por ejemplo 230/550 kV. Eso es lo que se pide en la especificación de compra del transformador, los interruptores y los aisladores.</p>
     </section>
@@ -94,7 +96,7 @@
       <h2>Puebla está a 2135 m</h2>
       <p>El aire de arriba es menos denso y aísla menos. Por eso el aislamiento <b>externo</b> (aisladores, boquillas, distancias en aire) se pide más alto según la altitud del sitio. El interno, en aceite, papel o SF6, no se corrige.</p>
       <div class="formula tex"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable width="100%"><mtr><mtd width="50%"></mtd><mtd><mrow><msub><mi>K</mi><mi>a</mi></msub><mo>=</mo><msup><mi>e</mi><mrow><mtext> </mtext><mi>m</mi><mtext> </mtext><mi>H</mi><mi mathvariant="normal">/</mi><mn>8150</mn></mrow></msup></mrow></mtd><mtd width="50%"></mtd><mtd><mtext>(3)</mtext></mtd></mtr></mtable><annotation encoding="application/x-tex">K_a = e^{\,m\,H/8150} \tag{3}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">a</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.938em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.938em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mspace mtight" style="margin-right:0.1952em;"></span><span class="mord mathnormal mtight">m</span><span class="mspace mtight" style="margin-right:0.1952em;"></span><span class="mord mathnormal mtight" style="margin-right:0.08125em;">H</span><span class="mord mtight">/8150</span></span></span></span></span></span></span></span></span></span><span class="tag"><span class="strut" style="height:1.188em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">(</span><span class="mord"><span class="mord">3</span></span><span class="mord">)</span></span></span></span></span></span><small>H en metros (L0000-06, inciso 4.4.2). m = 1 para rayo y frecuencia del sistema; para maniobra, m sale de la figura 6 de la L0000-06.</small></div>
-      <p>En Puebla, K<sub>a</sub> = 1.299: el aislamiento externo debe ser 30 % más fuerte que al nivel del mar. En la sesión 16 veremos que eso se come el margen: en Puebla el apartarrayos tiene que quedar más cerca del transformador que en la costa.</p>
+      <p>En Puebla, <a class="glos" href="../glosario/#ka">K<sub>a</sub></a> = 1.299: el aislamiento externo debe ser 30 % más fuerte que al nivel del mar. En la sesión 16 veremos que eso se come el margen: en Puebla el apartarrayos tiene que quedar más cerca del transformador que en la costa.</p>
       <div class="nota"><b>Lo que dice la L0000-06 (2019):</b> la corrección es la exponencial de arriba (inciso 4.4.2) y se aplica directo al rayo y a 60 Hz (4.4.3 y 4.4.5). Para maniobra, el exponente m sale de la figura 6 (4.4.4). En sitios de hasta 1000 m, el equipo normalizado se corrige a 1000 m (4.5.1); Puebla está arriba, así que se usa su altitud real.</div>
     </section>
 
@@ -102,7 +104,7 @@
       <div class="antetitulo">Sección 4</div>
       <h2>Distancia de fuga</h2>
       <p>Es el camino por la superficie del aislador, de un extremo al otro. Con polvo, sal o contaminación industrial, la superficie se vuelve conductora con la humedad, y un camino corto puede flamear aun a tensión normal.</p>
-      <div class="formula tex"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable width="100%"><mtr><mtd width="50%"></mtd><mtd><mrow><msub><mi>d</mi><mi>f</mi></msub><mo>=</mo><msub><mi>K</mi><mrow><mi>f</mi><mi>e</mi></mrow></msub><mtext> </mtext><msub><mi>V</mi><mi>d</mi></msub><mtext> </mtext><msub><mi>K</mi><mi>d</mi></msub></mrow></mtd><mtd width="50%"></mtd><mtd><mtext>(4)</mtext></mtd></mtr></mtable><annotation encoding="application/x-tex">d_f = K_{fe}\, V_d\, K_d \tag{4}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9805em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.10764em;">f</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.10764em;">f</span><span class="mord mathnormal mtight">e</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">d</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">d</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span><span class="tag"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord text"><span class="mord">(</span><span class="mord"><span class="mord">4</span></span><span class="mord">)</span></span></span></span></span></span><small>K<sub>fe</sub> en mm/kV según la contaminación. V<sub>d</sub> = 123 kV, la tensión máxima de diseño entre fases para 115 kV. K<sub>d</sub> corrige por el diámetro del aislador.</small></div>
+      <div class="formula tex"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable width="100%"><mtr><mtd width="50%"></mtd><mtd><mrow><msub><mi>d</mi><mi>f</mi></msub><mo>=</mo><msub><mi>K</mi><mrow><mi>f</mi><mi>e</mi></mrow></msub><mtext> </mtext><msub><mi>V</mi><mi>d</mi></msub><mtext> </mtext><msub><mi>K</mi><mi>d</mi></msub></mrow></mtd><mtd width="50%"></mtd><mtd><mtext>(4)</mtext></mtd></mtr></mtable><annotation encoding="application/x-tex">d_f = K_{fe}\, V_d\, K_d \tag{4}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9805em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.10764em;">f</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.10764em;">f</span><span class="mord mathnormal mtight">e</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">d</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">d</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span><span class="tag"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord text"><span class="mord">(</span><span class="mord"><span class="mord">4</span></span><span class="mord">)</span></span></span></span></span></span><small><a class="glos" href="../glosario/#kfe">K<sub>fe</sub></a> en mm/kV según la contaminación. <a class="glos" href="../glosario/#vd">V<sub>d</sub></a> = 123 kV, la tensión máxima de diseño entre fases para 115 kV. <a class="glos" href="../glosario/#kd">K<sub>d</sub></a> corrige por el diámetro del aislador.</small></div>
       <p>Los valores de K<sub>fe</sub> son los de la tabla 7 de la L0000-06 (2019): 16 mm/kV para contaminación ligera, 20 para media, 25 para alta y 31 para muy alta, referidos a la tensión entre fases. K<sub>d</sub> sale de la tabla 8: 1.0 para aisladores de menos de 300 mm de diámetro promedio, 1.1 de 300 a 500 mm y 1.2 arriba de 500 mm; se aplica a aisladores tipo poste y a los de transformadores de instrumento. La tabla 6 de la misma especificación clasifica el nivel por el ambiente del sitio. Una zona urbana con industria, como parte de Puebla, puede caer en nivel medio o alto.</p>
     </section>
 
@@ -211,7 +213,7 @@ r0 = [0 1 2];  x0 = <span class="k">linspace</span>(0.5, 8, 80);  K = <span clas
 <span class="k">end</span></code></pre></div>
         <div class="porque">
           <div class="que"><b>Qué hace</b><p>Calcula k para varias relaciones X0/X1 y R0/X1, con las redes de secuencia en serie de una falla monofásica franca.</p></div>
-          <div class="sep"><b>Para qué en SEP</b><p>k multiplica la tensión de fase para dar la sobretensión temporal, que define la MCOV del apartarrayos y la prueba a frecuencia industrial del equipo.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>k multiplica la tensión de fase para dar la sobretensión temporal, que define la <a class="glos" href="../glosario/#mcov">MCOV</a> del apartarrayos y la prueba a frecuencia industrial del equipo.</p></div>
           <div class="mat"><b>Por qué así en MATLAB</b><p>La función recibe Z1 y Z0 como complejos en pu de X1. <code>a = exp(1j*2*pi/3)</code> es el operador de 120° del módulo 04, y <code>max(abs([Vb Vc]))</code> toma la fase sana que más sube.</p></div>
         </div>
       </div>
@@ -251,7 +253,7 @@ Kd = 1.1;                         <span class="c">% tabla 8: 1.0 (&lt; 300 mm), 
 <span class="k">end</span></code></pre></div>
         <div class="porque">
           <div class="que"><b>Qué hace</b><p>Multiplica la distancia específica de cada nivel de contaminación por 123 kV y por K<sub>d</sub>.</p></div>
-          <div class="sep"><b>Para qué en SEP</b><p>El resultado es la distancia de fuga mínima que se pide al proveedor de aisladores y boquillas. Se compara contra la hoja de datos del aislador.</p></div>
+          <div class="sep"><b>Para qué en SEP</b><p>El resultado es la <a class="glos" href="../glosario/#fuga">distancia de fuga</a> mínima que se pide al proveedor de aisladores y boquillas. Se compara contra la hoja de datos del aislador.</p></div>
           <div class="mat"><b>Por qué así en MATLAB</b><p>Otra celda de dos columnas. <code>%-9s</code> deja el nombre alineado a la izquierda en 9 espacios.</p></div>
         </div>
       </div>
@@ -289,7 +291,7 @@ Distancia de fuga para Vd = 123 kV, Kd = 1.1:
   Alta      25 mm/kV  -&gt;   3383 mm
   Muy alta  31 mm/kV  -&gt;   4194 mm</code></pre></div>
         <div class="claves">
-          <div class="clave"><b>1.249 <small></small></b><p>Es k con X0/X1 = 3 y R0 = 0: el límite de un sistema efectivamente aterrizado queda abajo de 1.4.</p></div>
+          <div class="clave"><b>1.249 <small></small></b><p>Es k con X0/X1 = 3 y R0 = 0: el límite de un sistema <a class="glos" href="../glosario/#aterrizado">efectivamente aterrizado</a> queda abajo de 1.4.</p></div>
           <div class="clave"><b>1.299 <small></small></b><p>Es K<sub>a</sub> en Puebla: el aislamiento externo debe ser 30 % más fuerte que al nivel del mar.</p></div>
           <div class="clave"><b>2706 <small>mm</small></b><p>Es la fuga mínima con contaminación media para 115 kV.</p></div>
           <div class="clave"><b>1.0372 <small></small></b><p>Es A del rayo: la doble exponencial no llega sola a 1 pu y hay que escalarla.</p></div>
@@ -362,6 +364,52 @@ Distancia de fuga para Vd = 123 kV, Kd = 1.1:
         <p class="vacio" hidden>No encontré ese comando en esta sesión.</p>
       </div>
 
+<!-- autoeval -->
+      <div class="autoeval" id="autoevaluacion">
+        <div class="antetitulo">Autoevaluación</div>
+        <h2>4 preguntas rápidas</h2>
+        <p>Escoge una opción. Al dar clic ves si es correcta y por qué.</p>
+        <ol class="ae-lista">
+          <li class="ae" data-correcta="1">
+            <p class="ae-q"><span class="num">1</span><span>¿Cuánto vale Ka en Puebla, a 2135 m?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 1">
+              <button type="button" class="ae-op">1.00</button>
+              <button type="button" class="ae-op">1.299</button>
+              <button type="button" class="ae-op">1.39</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>El aislamiento externo debe ser 30 % más fuerte que al nivel del mar. Toluca pide 39 %.</p>
+          </li>
+          <li class="ae" data-correcta="0">
+            <p class="ae-q"><span class="num">2</span><span>¿Con qué valor de k se considera efectivamente aterrizado un sistema?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 2">
+              <button type="button" class="ae-op">k ≤ 1.4</button>
+              <button type="button" class="ae-op">k ≥ 1.73</button>
+              <button type="button" class="ae-op">k = 1</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>En la práctica pide X0/X1 ≤ 3 y R0/X1 ≤ 1. Con X0/X1 = 3 y R0 = 0 el script da 1.249.</p>
+          </li>
+          <li class="ae" data-correcta="1">
+            <p class="ae-q"><span class="num">3</span><span>¿Cuál es la distancia de fuga mínima para 115 kV con contaminación media?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 3">
+              <button type="button" class="ae-op">1968 mm</button>
+              <button type="button" class="ae-op">2706 mm</button>
+              <button type="button" class="ae-op">3813 mm</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>Es 20 mm/kV × 123 kV × Kd 1.1 = 2706 mm.</p>
+          </li>
+          <li class="ae" data-correcta="0">
+            <p class="ae-q"><span class="num">4</span><span>¿Qué onda se usa para el impulso de rayo?</span></p>
+            <div class="ae-ops" role="group" aria-label="Opciones de la pregunta 4">
+              <button type="button" class="ae-op">1.2/50 µs</button>
+              <button type="button" class="ae-op">250/2500 µs</button>
+              <button type="button" class="ae-op">8/20 µs</button>
+            </div>
+            <p class="ae-exp" hidden><span class="ae-veredicto"></span>La 250/2500 µs es la de maniobra. La 8/20 µs es la onda de corriente con la que se da el nivel de protección del apartarrayos.</p>
+          </li>
+        </ol>
+        <div class="ae-pie"><span class="ae-total" aria-live="polite"></span><button type="button" class="ae-otra boton claro chico" hidden style="min-height:34px;padding:0 14px;font-size:13px">Contestar otra vez</button></div>
+      </div>
+<!-- /autoeval -->
       <div class="cierre" style="margin-top:56px">
         <div class="antetitulo" style="color:var(--naranja)">Para cerrar</div>
         <h2>Las piezas, listas</h2>
@@ -383,6 +431,7 @@ Distancia de fuga para Vd = 123 kV, Kd = 1.1:
 </footer>
 
 <script src="../assets/sitio.js"></script>
+<script src="../assets/autoeval.js"></script>
 <script>
 {
 
