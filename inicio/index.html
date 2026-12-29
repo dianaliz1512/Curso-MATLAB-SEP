@@ -175,6 +175,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .sub { margin-top: 46px; font: 600 clamp(26px, 2.6vw, 34px)/1.15 var(--serif); scroll-margin-top: 90px; }
 .sub + .contra { margin-top: 18px; }
 .contra.cuatro { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.estudios small { display: block; margin-top: 5px; font-size: 15px; color: var(--oro-osc); } .estudios a { color: inherit; text-underline-offset: 3px; }
 .contra.previo { margin: 24px 0 26px; } .contra.previo li:last-child b, .contra.cuatro li:last-child b { color: var(--tinta); }
 .temario { width: 100%; margin-top: 26px; border-collapse: collapse; line-height: 1.4; }
 .temario th, .temario td { padding: 16px 24px 16px 0; text-align: left; vertical-align: top; border-top: 1px solid var(--linea); font-weight: 400; }
@@ -182,6 +183,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .temario .num { width: 84px; font: 600 26px/1.1 var(--sans); color: var(--oro-osc); }
 .temario tbody th { width: 40%; } .temario tbody th a { font-weight: 600; font-size: 19px; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .temario span { display: block; color: var(--tinta-2); font-size: 16px; }
+.temario .norma { margin-top: 4px; font-size: 15px; color: var(--oro-osc); }
 .arch + .arch { margin-top: 12px; }
 .arch a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; text-underline-offset: 4px; }
 .arch .bajar { gap: 9px; padding: 8px 14px; border: 1px solid var(--oro-osc); border-radius: 6px; text-decoration: none; font: 500 14px/1.35 var(--mono); display: inline-block; min-height: 0; padding-block: 11px; overflow-wrap: anywhere; }
@@ -353,7 +355,19 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
           <details class="hip"><summary>En por unidad, potencia neta de cada bus</summary><dl><div><dt>Unidades</dt><dd>Y, V y S en pu. V es un vector de fasores.</dd></div><div><dt>Vale si</dt><dd>La red es balanceada y está en régimen permanente. S es lo que se genera menos lo que se consume en cada bus.</dd></div><div><dt>Fuente</dt><dd><a href="../02-matrices-ybus-zbus/retro-diapos-42-61.html">Módulo 02</a> y <a href="../07-flujos-de-carga/flujos-de-carga-explicacion.html">módulo 07</a></dd></div></dl></details>
         </div>
       </div>
-      <h3 class="sub">Qué usa cada estudio</h3>
+      <h3 class="sub" id="estudios">Qué estudia un ingeniero de potencia</h3>
+      <p class="intro" style="margin-top:8px">Cada estudio responde una pregunta distinta sobre la misma red. Los cuatro primeros los programamos en el curso; los otros cuatro los conocerás en tu trabajo. El capítulo es el de la norma IEEE&nbsp;399-1997, el <em>Brown Book</em>.</p>
+      <ul class="contra cuatro estudios">
+        <li><b>Modelo del sistema</b>¿Cómo se representa cada equipo para poder calcular?<small>Cap. 4 · <a href="../02-matrices-ybus-zbus/retro-diapos-42-61.html">Módulo 02</a></small></li>
+        <li><b>Flujos de carga</b>¿Qué tensión hay en cada bus y qué tan cargada va cada línea?<small>Cap. 6 · <a href="../07-flujos-de-carga/flujos-de-carga-explicacion.html">Módulo 07</a></small></li>
+        <li><b>Cortocircuito</b>¿Cuánta corriente pasa cuando algo falla?<small>Cap. 7 · <a href="../03-cortocircuito-pu/retro-cortocircuito.html">Módulos 03</a> y <a href="../04-fallas-asimetricas/retro-fallas-asimetricas.html">04</a></small></li>
+        <li><b>Coordinación de protecciones</b>¿Quién debe abrir primero y quién espera?<small>Cap. 15 · <a href="../06-proteccion-51/proteccion-51-explicacion.html">Módulo 06</a></small></li>
+        <li><b>Estabilidad</b>¿Los generadores siguen girando juntos después de una falla?<small>Cap. 8</small></li>
+        <li><b>Arranque de motores</b>¿Cuánto baja la tensión cuando arranca un motor grande?<small>Cap. 9</small></li>
+        <li><b>Armónicos</b>¿Qué tanto deforman la onda los equipos conectados?<small>Cap. 10</small></li>
+        <li><b>Transitorios de maniobra</b>¿Qué sobretensión aparece al abrir o cerrar un equipo?<small>Cap. 11</small></li>
+      </ul>
+      <h3 class="sub">Con qué se calcula cada uno</h3>
       <ul class="contra cuatro">
         <li><b>Flujos de carga</b>La Ybus, con la potencia y la tensión de cada bus.</li>
         <li><b>Falla trifásica</b>La Zbus, que es la inversa de la Ybus con las reactancias de falla.</li>
@@ -630,7 +644,7 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
 <footer>
   <span>Curso de Sistemas Eléctricos de Potencia · EPSOL · Puebla, 2026</span>
   <a href="../">Ir al curso de MATLAB</a>
-  <p class="fuente">Conceptos y valores de diseño de líneas consultados en: Comisión Federal de Electricidad, <cite>Manual para diseño electromecánico de líneas de transmisión aéreas</cite>, 2012. Los temas de la subestación siguen el <cite>Manual de diseño electromecánico para subestaciones de transmisión</cite>, de la misma comisión. El radio de la esfera usa la fórmula de la guía IEEE 998. Los textos y dibujos de esta página son propios. <strong>Los simuladores son modelos de clase, no herramientas de diseño.</strong> Para un proyecto usa la edición vigente de los manuales, de la CFE L0000-06 (aquí se usa la de octubre de 2019) y de la norma que aplique.</p>
+  <p class="fuente">Conceptos y valores de diseño de líneas consultados en: Comisión Federal de Electricidad, <cite>Manual para diseño electromecánico de líneas de transmisión aéreas</cite>, 2012. Los temas de la subestación siguen el <cite>Manual de diseño electromecánico para subestaciones de transmisión</cite>, de la misma comisión. Los estudios de sistemas de potencia siguen la división por capítulos de la <cite>IEEE Std 399-1997, Recommended Practice for Industrial and Commercial Power Systems Analysis</cite>. El radio de la esfera usa la fórmula de la guía IEEE 998. Los textos y dibujos de esta página son propios. <strong>Los simuladores son modelos de clase, no herramientas de diseño.</strong> Para un proyecto usa la edición vigente de los manuales, de la CFE L0000-06 (aquí se usa la de octubre de 2019) y de la norma que aplique.</p>
 </footer>
 
 <script src="../assets/matriz.js"></script>
@@ -693,6 +707,8 @@ const TEMARIO = [
   ['15', 'Fundamentos de coordinación de aislamiento', '../coordinacion-aislamiento/', 'Formas de onda, factor de falla a tierra, altitud y fuga.', [['coordinacion-aislamiento/sesion15_fundamentos_aislamiento.m', T18]]],
   ['16', 'Memoria de cálculo de 115 kV', '../coordinacion-aislamiento/sesion-16.html', 'Apartarrayos, onda viajera y nivel de aislamiento.', [['coordinacion-aislamiento/sesion16_memoria_115kV.m', T18]]]
 ];
+// Capítulo de la IEEE Std 399-1997 que respalda el tema; donde no hay uno directo no se pone nada
+const RESPALDO = { '02': 'IEEE 399, cap. 4', '03': 'IEEE 399, cap. 7', '04': 'IEEE 399, cap. 7', '06': 'IEEE 399, cap. 15', '07': 'IEEE 399, cap. 6', '10': 'IEEE 399, cap. 6', '11': 'IEEE 399, caps. 6 y 7', '15': 'CFE L0000-06 (2019)', '16': 'CFE L0000-06 (2019)' };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -708,7 +724,7 @@ function tema(t) {
   return `<section class="tema fila" id="${t.id}">${cuando}<div>${cuerpo}</div><div class="lado">${partes}<p class="pie">${esc(t.pie)}</p>${t.partes ? '' : entrar}</div></section>`;
 }
 $('paradas').innerHTML = TEMAS.map(tema).join('');
-$('temario-t').innerHTML = TEMARIO.map(([n, titulo, href, d, archivos, sin]) => `<tr><td class="num">${n}</td><th scope="row"><a href="${href}">${esc(titulo)}</a><span>${esc(d)}</span></th><td>${archivos.map(([ruta, v, nota]) => {
+$('temario-t').innerHTML = TEMARIO.map(([n, titulo, href, d, archivos, sin]) => `<tr><td class="num">${n}</td><th scope="row"><a href="${href}">${esc(titulo)}</a><span>${esc(d)}</span>${RESPALDO[n] ? `<span class="norma">Para consultar: ${RESPALDO[n]}</span>` : ''}</th><td>${archivos.map(([ruta, v, nota]) => {
   const req = [v === LIBRE ? 'MATLAB, ' + v : v && `MATLAB ${v} o posterior`, nota].filter(Boolean).join('; ');
   return `<div class="arch"><a class="bajar" href="../${ruta}" download>${esc(ruta.split('/').pop()).replace(/_/g, '_<wbr>')}</a><span>${esc(req[0].toUpperCase() + req.slice(1))}</span></div>`; }).join('') || `<div class="arch"><a href="${sin[0]}">${sin[1]}</a><span>No lleva script</span></div>`}</td></tr>`).join('');
 const nListos = TEMAS.filter(t => t.estado === 'listo').length;
