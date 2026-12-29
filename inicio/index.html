@@ -12,6 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
 <style>
 :root {
   color-scheme: light;
@@ -159,6 +160,13 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .partes b { display: block; font-weight: 600; }
 .partes a b { width: fit-content; color: var(--oro-osc); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 .pie { color: var(--tinta-2); }
+
+/* ---------- Fórmulas ---------- */
+.formula { background: var(--noche-2); color: #fff; border-radius: 8px; padding: 12px 14px; overflow-x: auto; overflow-y: hidden; font-size: 17px; }
+.formula .katex-display { margin: 0; } .formula .katex { font-size: 1.2em; }
+.formula + .codigo { margin-top: 8px; }
+.hip .katex { font-size: 1.06em; white-space: nowrap; } .hip code { font: 400 13.5px/1.5 var(--mono); overflow-wrap: anywhere; }
+.sesiones .formula { font-size: 19px; }
 
 /* ---------- Unidades, hipótesis y fuente ---------- */
 .hip { margin-top: 8px; font-size: 14.5px; line-height: 1.42; color: var(--suave-noche); }
@@ -351,8 +359,9 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
         <div>
           <table class="ybus" id="ybus" aria-label="Matriz Ybus en por unidad"></table>
           <p class="pie" id="ybus-t" aria-live="polite"></p>
+          <div class="formula" data-tex="\textcolor{#F4BC64}{Y_{ii}}=\sum_{j\neq i}y_{ij}\qquad \textcolor{#F4BC64}{Y_{ij}}=-y_{ij}">Yii = suma de yij; Yij = -yij</div>
           <code class="codigo">Y = armarYbus(linea, n);<br>S = V .* conj(Y*V)</code>
-          <details class="hip"><summary>En por unidad, potencia neta de cada bus</summary><dl><div><dt>Unidades</dt><dd>Y, V y S en pu. V es un vector de fasores.</dd></div><div><dt>Vale si</dt><dd>La red es balanceada y está en régimen permanente. S es lo que se genera menos lo que se consume en cada bus.</dd></div><div><dt>Fuente</dt><dd><a href="../02-matrices-ybus-zbus/retro-diapos-42-61.html">Módulo 02</a> y <a href="../07-flujos-de-carga/flujos-de-carga-explicacion.html">módulo 07</a></dd></div></dl></details>
+          <details class="hip"><summary>En por unidad, potencia neta de cada bus</summary><dl><div><dt>Unidades</dt><dd>$y_{ij}=1/z_{ij}$ es la admitancia de la línea $i$–$j$. $Y$, $V$ y $S$ en pu; $V$ es un vector de fasores.</dd></div><div><dt>Vale si</dt><dd>La red es balanceada, está en régimen permanente y las líneas no llevan capacitancia. $S$ es lo que se genera menos lo que se consume en cada bus.</dd></div><div><dt>Fuente</dt><dd><a href="../02-matrices-ybus-zbus/retro-diapos-42-61.html">Módulo 02</a> y <a href="../07-flujos-de-carga/flujos-de-carga-explicacion.html">módulo 07</a></dd></div></dl></details>
         </div>
       </div>
       <h3 class="sub" id="estudios">Qué estudia un ingeniero de potencia</h3>
@@ -435,8 +444,8 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
         </dl>
         <p class="dice" id="altitud-t"></p>
       </div>
-      <code class="codigo">n = ceil(max(20*Vmax*1.1/292, aire/0.146))</code>
-      <details class="hip"><summary>Manda el mayor: fuga o distancia en aire</summary><dl><div><dt>Unidades</dt><dd>Vmax en kV entre fases, aire en m, n en piezas.</dd></div><div><dt>Fuga</dt><dd>El camino por la superficie del aislador. df&nbsp;=&nbsp;Kfe·Vd·Kd, con Kfe&nbsp;=&nbsp;20&nbsp;mm/kV entre fases (contaminación media), Vd&nbsp;=&nbsp;Vmax y Kd&nbsp;=&nbsp;1.1, como en la sesión 15. 292&nbsp;mm es la fuga de cada pieza.</dd></div><div><dt>Aire</dt><dd>La distancia recta de la fase al acero. Cada pieza mide 0.146&nbsp;m. La altitud solo corrige esta parte.</dd></div><div><dt>Fuente</dt><dd>CFE L0000-06, octubre de 2019, Tabla 7 (Kfe) y Tabla 8 (Kd); <a href="../coordinacion-aislamiento/">sesión 15</a>. Distancias en aire: manual de líneas de CFE.</dd></div></dl></details>
+      <div class="formula" data-tex="\textcolor{#F4BC64}{n}=\left\lceil\max\left(\frac{20\cdot V_{\text{máx}}\cdot 1.1}{292},\;\frac{d_{\text{aire}}}{0.146}\right)\right\rceil">n = ceil(max(20·Vmax·1.1/292, aire/0.146))</div>
+      <details class="hip"><summary>Manda el mayor: fuga o distancia en aire</summary><dl><div><dt>MATLAB</dt><dd><code>n = ceil(max(20*Vmax*1.1/292, aire/0.146))</code></dd></div><div><dt>Unidades</dt><dd>$V_{\text{máx}}$ en kV entre fases, $d_{\text{aire}}$ en m, $n$ en piezas.</dd></div><div><dt>Fuga</dt><dd>El camino por la superficie del aislador. $d_f=K_{fe}\,V_d\,K_d$, con $K_{fe}=20$&nbsp;mm/kV entre fases (contaminación media), $V_d=V_{\text{máx}}$ y $K_d=1.1$, como en la sesión 15. 292&nbsp;mm es la fuga de cada pieza.</dd></div><div><dt>Aire</dt><dd>La distancia recta de la fase al acero. Cada pieza mide 0.146&nbsp;m. La altitud solo corrige esta parte.</dd></div><div><dt>Fuente</dt><dd>CFE L0000-06, octubre de 2019, Tabla 7 ($K_{fe}$) y Tabla 8 ($K_d$); <a href="../coordinacion-aislamiento/">sesión 15</a>. Distancias en aire: manual de líneas de CFE.</dd></div></dl></details>
       <div class="ligas"><a href="../coordinacion-aislamiento/">Sesión 15 · Altitud y fuga</a><a href="../coordinacion-aislamiento/sesion-16.html">Sesión 16 · Memoria</a></div>
     </div>
   </section>
@@ -457,8 +466,8 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
         <p class="dice" id="flecha-t"></p>
         <p class="nota">Ejemplo con ACSR 336, tendido a 20 % de su ruptura a 25 °C. La escena no está a escala.</p>
       </div>
-      <code class="codigo">f = C*(cosh(L/(2*C)) - 1)  % C = H/w</code>
-      <details class="hip"><summary>Claro a nivel, sin viento ni hielo</summary><dl><div><dt>Unidades</dt><dd>H en kgf, w en kgf/m; L, C y f en m.</dd></div><div><dt>Vale si</dt><dd>Los dos apoyos están a la misma altura y el cable solo carga su peso. H cambia con la temperatura.</dd></div><div><dt>Fuente</dt><dd>Catenaria y ecuación de cambio de estado. Datos típicos de tabla del ACSR 336.</dd></div></dl></details>
+      <div class="formula" data-tex="\textcolor{#F4BC64}{f}=C\left[\cosh\!\left(\frac{L}{2C}\right)-1\right]\qquad C=\frac{H}{w}">f = C·(cosh(L/2C) − 1), C = H/w</div>
+      <details class="hip"><summary>Claro a nivel, sin viento ni hielo</summary><dl><div><dt>MATLAB</dt><dd><code>f = C*(cosh(L/(2*C)) - 1)</code></dd></div><div><dt>Unidades</dt><dd>$H$ en kgf, $w$ en kgf/m; $L$, $C$ y $f$ en m.</dd></div><div><dt>Vale si</dt><dd>Los dos apoyos están a la misma altura y el cable solo carga su peso. $H$ cambia con la temperatura.</dd></div><div><dt>Fuente</dt><dd>Catenaria y ecuación de cambio de estado. Datos típicos de tabla del ACSR 336.</dd></div></dl></details>
       <div class="ligas"><a href="#diseno">Pasos del diseño</a><a href="#temario">Temario del curso</a></div>
     </div>
   </section>
@@ -480,8 +489,8 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
         <input type="range" id="carga" min="100" max="800" step="10" value="400">
         <p class="dice" id="carga-t"></p>
       </div>
-      <code class="codigo">S = V .* conj(Y*V)</code>
-      <details class="hip"><summary>En por unidad, sistema balanceado</summary><dl><div><dt>Unidades</dt><dd>Y, V y S en pu, con base de 100&nbsp;MVA.</dd></div><div><dt>Vale si</dt><dd>S es la potencia neta que entra en cada bus: generación menos carga.</dd></div><div><dt>Fuente</dt><dd>Newton-Raphson del módulo 07.</dd></div></dl></details>
+      <div class="formula" data-tex="\textcolor{#F4BC64}{S_i}=V_i\Bigl(\sum_{j=1}^{n}Y_{ij}V_j\Bigr)^{*}">Si = Vi·conj(suma de Yij·Vj)</div>
+      <details class="hip"><summary>En por unidad, sistema balanceado</summary><dl><div><dt>MATLAB</dt><dd><code>S = V .* conj(Y*V)</code></dd></div><div><dt>Unidades</dt><dd>$Y$, $V$ y $S$ en pu, con base de 100&nbsp;MVA.</dd></div><div><dt>Vale si</dt><dd>$S_i$ es la potencia neta que entra en cada bus: generación menos carga.</dd></div><div><dt>Fuente</dt><dd>Newton-Raphson del módulo 07.</dd></div></dl></details>
       <div class="ligas"><a href="../02-matrices-ybus-zbus/retro-diapos-42-61.html">Módulo 02 · Ybus</a><a href="../07-flujos-de-carga/flujos-de-carga-explicacion.html">Módulo 07 · Flujos</a></div>
     </div>
   </section>
@@ -502,7 +511,7 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
         </fieldset>
         <p class="dice alta" id="equipo-t" aria-live="polite"></p>
       </div>
-      <code class="codigo" id="equipo-c"></code>
+      <div id="equipo-c"></div>
       <div id="equipo-h"></div>
       <div class="ligas" id="equipo-l"></div>
     </div>
@@ -550,8 +559,8 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
         </fieldset>
         <p class="dice" id="rueda-t" style="margin-top:10px"></p>
       </div>
-      <code class="codigo">R = 8 * I^0.65   % m, con I en kA</code>
-      <details class="hip"><summary>Es un modelo, no todo el blindaje</summary><dl><div><dt>Unidades</dt><dd>R en m, I en kA (corriente pico).</dd></div><div><dt>Vale si</dt><dd>Usa el modelo electrogeométrico con k&nbsp;=&nbsp;1. Un rayo de menor corriente tiene menor radio y puede colarse.</dd></div><div><dt>Falta</dt><dd>La corriente que aguanta el equipo, la densidad de rayos y el riesgo aceptable.</dd></div><div><dt>Fuente</dt><dd>IEEE 998</dd></div></dl></details>
+      <div class="formula" data-tex="\textcolor{#F4BC64}{R}=8\,I^{\,0.65}">R = 8·I^0.65</div>
+      <details class="hip"><summary>Es un modelo, no todo el blindaje</summary><dl><div><dt>MATLAB</dt><dd><code>R = 8 * I^0.65</code></dd></div><div><dt>Unidades</dt><dd>$R$ en m, $I$ en kA (corriente pico).</dd></div><div><dt>Vale si</dt><dd>Usa el modelo electrogeométrico con $k=1$. Un rayo de menor corriente tiene menor radio y puede colarse.</dd></div><div><dt>Falta</dt><dd>La corriente que aguanta el equipo, la densidad de rayos y el riesgo aceptable.</dd></div><div><dt>Fuente</dt><dd>IEEE 998</dd></div></dl></details>
       <div class="ligas"><a href="../coordinacion-aislamiento/">Sesión 15 · Formas de onda</a></div>
     </div>
   </section>
@@ -566,8 +575,8 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
         <input type="range" id="falla" min="0" max="100" value="100">
         <p class="dice" id="falla-t"></p>
       </div>
-      <code class="codigo">t = TMS * 13.5/(I/Is - 1)</code>
-      <details class="hip"><summary>Curva IEC muy inversa: hay otras</summary><dl><div><dt>Unidades</dt><dd>t en s; I e Is en A del mismo lado del TC; TMS sin unidades.</dd></div><div><dt>Vale si</dt><dd>I es mayor que Is. No incluye el tiempo que tarda en abrir el interruptor.</dd></div><div><dt>Otras</dt><dd>IEC normal y extremadamente inversa, y las tres de la IEEE C37.112.</dd></div><div><dt>Fuente</dt><dd>IEC 60255-151, módulo 06</dd></div></dl></details>
+      <div class="formula" data-tex="\textcolor{#F4BC64}{t}=\text{TMS}\cdot\frac{13.5}{\dfrac{I}{I_s}-1}">t = TMS·13.5/(I/Is − 1)</div>
+      <details class="hip"><summary>Curva IEC muy inversa: hay otras</summary><dl><div><dt>MATLAB</dt><dd><code>t = TMS * 13.5/(I/Is - 1)</code></dd></div><div><dt>Unidades</dt><dd>$t$ en s; $I$ e $I_s$ en A del mismo lado del TC; TMS sin unidades.</dd></div><div><dt>Vale si</dt><dd>$I$ es mayor que $I_s$. No incluye el tiempo que tarda en abrir el interruptor.</dd></div><div><dt>Otras</dt><dd>IEC normal y extremadamente inversa, y las tres de la IEEE C37.112.</dd></div><div><dt>Fuente</dt><dd>IEC 60255-151, módulo 06</dd></div></dl></details>
       <div class="ligas"><a href="../06-proteccion-51/proteccion-51-explicacion.html">Módulo 06 · Protección 51</a></div>
     </div>
   </section>
@@ -588,8 +597,8 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
         <input type="range" id="scc" min="100" max="3000" step="50" value="1000">
         <p class="dice" id="scc-t"></p>
       </div>
-      <code class="codigo">Icc = 1/abs(Zth) * I_base</code>
-      <details class="hip"><summary>Solo falla trifásica franca</summary><dl><div><dt>Unidades</dt><dd>Zth en pu, I_base e Icc en kA. I_base = S_base/(√3·V_base).</dd></div><div><dt>Vale si</dt><dd>La tensión antes de la falla es 1&nbsp;pu y la falla no tiene impedancia.</dd></div><div><dt>Otras</dt><dd>Las fallas a tierra necesitan las redes de secuencia: <a href="../04-fallas-asimetricas/retro-fallas-asimetricas.html">módulo 04</a>.</dd></div><div><dt>Fuente</dt><dd>Módulo 03</dd></div></dl></details>
+      <div class="formula" data-tex="\textcolor{#F4BC64}{I_{cc}}=\frac{1}{\lvert Z_{th}\rvert}\,I_{\text{base}}\qquad I_{\text{base}}=\frac{S_{\text{base}}}{\sqrt{3}\,V_{\text{base}}}">Icc = Ibase/|Zth|</div>
+      <details class="hip"><summary>Solo falla trifásica franca</summary><dl><div><dt>MATLAB</dt><dd><code>Icc = 1/abs(Zth) * I_base</code></dd></div><div><dt>Unidades</dt><dd>$Z_{th}$ en pu, $I_{\text{base}}$ e $I_{cc}$ en kA, $S_{\text{base}}$ en MVA, $V_{\text{base}}$ en kV.</dd></div><div><dt>Vale si</dt><dd>La tensión antes de la falla es 1&nbsp;pu y la falla no tiene impedancia.</dd></div><div><dt>Otras</dt><dd>Las fallas a tierra necesitan las redes de secuencia: <a href="../04-fallas-asimetricas/retro-fallas-asimetricas.html">módulo 04</a>.</dd></div><div><dt>Fuente</dt><dd>Módulo 03</dd></div></dl></details>
       <div class="ligas"><a href="../03-cortocircuito-pu/retro-cortocircuito.html">Módulo 03 · Cortocircuito</a><a href="../">Curso de MATLAB</a></div>
     </div>
   </section>
@@ -614,8 +623,8 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
         <li><b>Qué tan expuesta está</b>La altura de la torre, el lugar de los cables de guarda, el ángulo de blindaje y la resistencia a tierra.</li>
         <li><b>Cuántas salidas se aceptan</b>El desempeño esperado, en salidas por cada 100&nbsp;km al año. Contra ese número se revisa el diseño.</li>
       </ul>
-      <code class="codigo">Ng = 0.04*Td^1.25</code>
-      <details class="hip"><summary>Estimación cuando no hay mediciones</summary><dl><div><dt>Unidades</dt><dd>Td en días de tormenta al año, Ng en rayos/km² al año.</dd></div><div><dt>Vale si</dt><dd>No hay datos medidos de la zona. Es un promedio: el valor local puede ser distinto.</dd></div><div><dt>Fuente</dt><dd>IEEE 1243</dd></div></dl></details>
+      <div class="formula" data-tex="\textcolor{#F4BC64}{N_g}=0.04\,T_d^{\,1.25}">Ng = 0.04·Td^1.25</div>
+      <details class="hip"><summary>Estimación cuando no hay mediciones</summary><dl><div><dt>MATLAB</dt><dd><code>Ng = 0.04*Td^1.25</code></dd></div><div><dt>Unidades</dt><dd>$T_d$ en días de tormenta al año, $N_g$ en rayos/km² al año.</dd></div><div><dt>Vale si</dt><dd>No hay datos medidos de la zona. Es un promedio: el valor local puede ser distinto.</dd></div><div><dt>Fuente</dt><dd>IEEE 1243</dd></div></dl></details>
       <ul class="rayos" id="rayos"></ul>
     </div>
   </section>
@@ -647,6 +656,7 @@ footer { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify
   <p class="fuente">Conceptos y valores de diseño de líneas consultados en: Comisión Federal de Electricidad, <cite>Manual para diseño electromecánico de líneas de transmisión aéreas</cite>, 2012. Los temas de la subestación siguen el <cite>Manual de diseño electromecánico para subestaciones de transmisión</cite>, de la misma comisión. Los estudios de sistemas de potencia siguen la división por capítulos de la <cite>IEEE Std 399-1997, Recommended Practice for Industrial and Commercial Power Systems Analysis</cite>. El radio de la esfera usa la fórmula de la guía IEEE 998. Los textos y dibujos de esta página son propios. <strong>Los simuladores son modelos de clase, no herramientas de diseño.</strong> Para un proyecto usa la edición vigente de los manuales, de la CFE L0000-06 (aquí se usa la de octubre de 2019) y de la norma que aplique.</p>
 </footer>
 
+<script src="vendor/katex/katex.min.js"></script>
 <script src="../assets/matriz.js"></script>
 <script src="../assets/sistema.js"></script>
 <script src="../assets/flujo.js"></script>
@@ -703,13 +713,35 @@ const TEMARIO = [
   ['11', 'PowerWorld', '../powerworld/', 'El mismo caso en otra herramienta, bus por bus.', [['powerworld/sesion11_comparar_powerworld.m', T16]]],
   ['12', 'IA con Claude para ingeniería', '../ia-claude/', 'Pedir código y revisarlo contra un resultado conocido.', [['ia-claude/sesion12_revisar_codigo_ia.m', T16]]],
   ['13', 'Fallas de alta impedancia', '../alta-impedancia/', 'La falla que el 51N no ve y el modelo de arco.', [['alta-impedancia/sesion13_alta_impedancia.m', T18]]],
-  ['14', 'Detector de alta impedancia', '../alta-impedancia/sesion-14.html', 'Un detector por 3.er armónico y su COMTRADE.', [['alta-impedancia/sesion14_deteccion_alta_impedancia.m', T18]]],
+  ['14', 'Detector de alta impedancia', '../alta-impedancia/sesion-14.html', 'Un detector por 3.er armónico y su COMTRADE.', [['alta-impedancia/sesion14_deteccion_alta_impedancia.m', T18], ['alta-impedancia/sesion14b_sdi_arc_sense.m', T16, 'detección por SDI']]],
   ['15', 'Fundamentos de coordinación de aislamiento', '../coordinacion-aislamiento/', 'Formas de onda, factor de falla a tierra, altitud y fuga.', [['coordinacion-aislamiento/sesion15_fundamentos_aislamiento.m', T18]]],
   ['16', 'Memoria de cálculo de 115 kV', '../coordinacion-aislamiento/sesion-16.html', 'Apartarrayos, onda viajera y nivel de aislamiento.', [['coordinacion-aislamiento/sesion16_memoria_115kV.m', T18]]]
 ];
 // Capítulo de la IEEE Std 399-1997 que respalda el tema; donde no hay uno directo no se pone nada
 const RESPALDO = { '02': 'IEEE 399, cap. 4', '03': 'IEEE 399, cap. 7', '04': 'IEEE 399, cap. 7', '06': 'IEEE 399, cap. 15', '07': 'IEEE 399, cap. 6', '10': 'IEEE 399, cap. 6', '11': 'IEEE 399, caps. 6 y 7', '15': 'CFE L0000-06 (2019)', '16': 'CFE L0000-06 (2019)' };
 const $ = id => document.getElementById(id);
+// Fórmulas con KaTeX: bloques .formula[data-tex] y $…$ dentro de .hip. Si KaTeX no carga, queda el texto plano.
+const TEXTO = /\$([^$]+)\$/g;
+function formulas(raiz) {
+  const hay = window.katex, op = { throwOnError: false, strict: false, trust: false };
+  if (hay) raiz.querySelectorAll('.formula[data-tex]:not(.lista)').forEach(e => { katex.render(e.dataset.tex, e, { ...op, displayMode: true }); e.classList.add('lista'); });
+  raiz.querySelectorAll('.hip dd').forEach(d => [...d.childNodes].filter(n => n.nodeType === 3 && n.data.includes('$')).forEach(n => {
+    const c = document.createElement('span');
+    c.innerHTML = esc(n.data).replace(TEXTO, (_, t) => hay ? katex.renderToString(t.replace(/&amp;/g, '&'), op) : t.replace(/\\text|\\,|[{}\\_]/g, ''));
+    n.replaceWith(...c.childNodes);
+  }));
+  if (hay) ajustar();
+}
+// Si una fórmula no cabe, se achica lo justo (la letra no baja de 13 px); si aun así no cabe, se desliza con el dedo
+function ajustar() {
+  document.querySelectorAll('.formula.lista').forEach(e => {
+    e.style.fontSize = '';
+    const px = parseFloat(getComputedStyle(e).fontSize), hueco = e.clientWidth - 28, ancho = e.scrollWidth - 28;
+    if (hueco > 0 && ancho > hueco + 1) e.style.fontSize = `${Math.max(11, px * hueco / ancho * .98)}px`;
+  });
+}
+addEventListener('resize', ajustar);
+document.fonts.ready.then(ajustar);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 function tema(t) {
@@ -723,6 +755,7 @@ function tema(t) {
     return `<li><${e}${listo ? ` href="${href}"` : ''}><b>${esc(s)}</b>${esc(d)}</${e}></li>`; }).join('')}</ul>` : '';
   return `<section class="tema fila" id="${t.id}">${cuando}<div>${cuerpo}</div><div class="lado">${partes}<p class="pie">${esc(t.pie)}</p>${t.partes ? '' : entrar}</div></section>`;
 }
+formulas(document);
 $('paradas').innerHTML = TEMAS.map(tema).join('');
 $('temario-t').innerHTML = TEMARIO.map(([n, titulo, href, d, archivos, sin]) => `<tr><td class="num">${n}</td><th scope="row"><a href="${href}">${esc(titulo)}</a><span>${esc(d)}</span>${RESPALDO[n] ? `<span class="norma">Para consultar: ${RESPALDO[n]}</span>` : ''}</th><td>${archivos.map(([ruta, v, nota]) => {
   const req = [v === LIBRE ? 'MATLAB, ' + v : v && `MATLAB ${v} o posterior`, nota].filter(Boolean).join('; ');
@@ -808,15 +841,21 @@ const EQUIPOS = {
   medicion: ['Llevan la corriente y la tensión a valores que un relevador puede medir. Con un TC 800/5, 720&nbsp;A se vuelven <strong>4.5&nbsp;A</strong>.', 'Isec = 720 / (800/5)  % 4.5 A', [PROT]],
   apartarrayos: ['Con tensión normal casi no conduce; con un rayo, lo manda a tierra. <strong>Más lejos protege menos</strong>: a 15&nbsp;m, el transformador ya ve 290&nbsp;kV.', 'UT = 240 + 2*500*15/300  % kV', [S16]]
 };
+const TEX = {
+  transformador: String.raw`\textcolor{#F4BC64}{Z_{pu}}=\frac{Z_{\%}}{100}\cdot\frac{S_{\text{base}}}{S_{T1}}`,
+  medicion: String.raw`\textcolor{#F4BC64}{I_{sec}}=\frac{720}{800/5}=4.5\ \text{A}`,
+  apartarrayos: String.raw`\begin{aligned}\textcolor{#F4BC64}{U_T}&=U_{pl}+\frac{2\,S\,d}{c}\\[10pt]&=240+\frac{2\cdot 500\cdot 15}{300}=290\ \text{kV}\end{aligned}`
+};
 const HIP = {
-  transformador: '<details class="hip"><summary>Pasa el dato de placa a la base del sistema</summary><dl><div><dt>Unidades</dt><dd>Z en %, S_base y S_T1 en MVA, Zpu en pu.</dd></div><div><dt>Vale si</dt><dd>La tensión base es la nominal del transformador.</dd></div><div><dt>Fuente</dt><dd>Módulo 03</dd></div></dl></details>',
+  transformador: '<details class="hip"><summary>Pasa el dato de placa a la base del sistema</summary><dl><div><dt>Unidades</dt><dd>$Z_{\\%}$ en %, $S_{\\text{base}}$ y $S_{T1}$ en MVA, $Z_{pu}$ en pu.</dd></div><div><dt>Vale si</dt><dd>La tensión base es la nominal del transformador.</dd></div><div><dt>Fuente</dt><dd>Módulo 03</dd></div></dl></details>',
   medicion: '<details class="hip"><summary>Relación nominal, sin saturación</summary><dl><div><dt>Unidades</dt><dd>Amperes primarios y secundarios.</dd></div><div><dt>Vale si</dt><dd>El TC no se satura y su error es despreciable.</dd></div><div><dt>Fuente</dt><dd>Módulo 06</dd></div></dl></details>',
-  apartarrayos: '<details class="hip"><summary>Fórmula simplificada de onda viajera</summary><dl><div><dt>Unidades</dt><dd>240 y UT en kV, 500 en kV/µs, 15 en m, 300 en m/µs.</dd></div><div><dt>Vale si</dt><dd>La onda llega por una sola línea y UT no pasa del doble del nivel del apartarrayos.</dd></div><div><dt>Fuente</dt><dd>IEC 60071-2, sesión 16</dd></div></dl></details>'
+  apartarrayos: '<details class="hip"><summary>Fórmula simplificada de onda viajera</summary><dl><div><dt>Unidades</dt><dd>$U_{pl}$ (nivel del apartarrayos) y $U_T$ en kV, pendiente $S$ en kV/µs, distancia $d$ en m, $c$ en m/µs.</dd></div><div><dt>Vale si</dt><dd>La onda llega por una sola línea y $U_T$ no pasa del doble del nivel del apartarrayos.</dd></div><div><dt>Fuente</dt><dd>IEC 60071-2, sesión 16</dd></div></dl></details>'
 };
 const pintaEquipo = elegir('equipo', v => {
   const [t, c, l] = EQUIPOS[v];
-  $('equipo-t').innerHTML = t; $('equipo-c').textContent = c;
-  $('equipo-h').innerHTML = HIP[v] || '';
+  $('equipo-t').innerHTML = t; $('equipo-c').innerHTML = TEX[v] ? `<div class="formula" data-tex="${TEX[v]}">${esc(c)}</div>` : `<code class="codigo">${esc(c)}</code>`;
+  $('equipo-h').innerHTML = (HIP[v] || '').replace('<dl>', `<dl><div><dt>MATLAB</dt><dd><code>${esc(c)}</code></dd></div>`);
+  formulas($('subestacion'));
   $('equipo-l').innerHTML = l.map(([h, n]) => `<a href="${h}">${n}</a>`).join('');
   if (paisaje) paisaje.ver(v);
 });
