@@ -35,6 +35,8 @@
   <div class="fichas aparece" style="--retraso:.15s">
     <a class="ficha" href="sesion10_matpower.m" download><small>CÓDIGO</small> sesion10_matpower.m</a>
     <a class="ficha" href="#n1"><small>TABLA</small> Contingencias N-1</a>
+    <a class="ficha" href="sesion10b_comparar_psse_powerworld.m" download><small>CÓDIGO</small> sesion10b_comparar_psse_powerworld.m</a>
+    <a class="ficha" href="#comparacion"><small>TABLA</small> PSS®E y PowerWorld</a>
     <a class="ficha" href="https://matpower.org"><small>DESCARGA</small> matpower.org</a>
   </div>
 </div>
@@ -49,6 +51,7 @@
       <li><a href="#codigo">El código</a></li>
       <li><a href="#resultados">Resultados</a></li>
       <li><a href="#n1">Contingencias N-1</a></li>
+      <li><a href="#comparacion">PSS®E y PowerWorld</a></li>
       <li><a href="#repaso">Repaso</a></li>
       <li><a href="#ejercicios">¿Qué pasa si…?</a></li>
       <li><a href="#comandos">Comandos</a></li>
@@ -325,6 +328,156 @@ Y(5,5) de case9 = 3.2242 -15.8409j pu (incluye la mitad de la B de las líneas 4
       </div>
     </section>
 
+    <section id="comparacion" class="aparece">
+      <div class="antetitulo">Mismo caso, tres programas</div>
+      <h2>MATPOWER contra PSS®E y PowerWorld</h2>
+      <p>Los capítulos 4 y 5 de Zamora y col., <i>Simulación de sistemas eléctricos</i>, traen resuelto el IEEE 14 buses en PSS®E (reportes <code>.DAT</code> del flujo y del ACCC) y en PowerWorld (<code>ieee14.pwb</code>), y un caso de 9 buses en PowerWorld (Ejemplo 4.1). Los mismos casos se corrieron en MATPOWER con <code>sesion10b_comparar_psse_powerworld.m</code> y se compararon bus por bus.</p>
+
+      <h3>IEEE 14 buses, caso base</h3>
+      <div style="overflow-x:auto">
+      <table class="tabla-mini">
+        <thead><tr><th>Bus</th><th>|V| MATPOWER</th><th>|V| PSS®E</th><th>|V| PowerWorld</th><th>Ángulo MATPOWER</th><th>Ángulo PSS®E</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td class="num">1.0600</td><td class="num">1.0600</td><td class="num">1.06000</td><td class="num">0.0000°</td><td class="num">0.0°</td></tr>
+          <tr><td>2</td><td class="num">1.0450</td><td class="num">1.0450</td><td class="num">1.04500</td><td class="num">−4.9826°</td><td class="num">−5.0°</td></tr>
+          <tr><td>3</td><td class="num">1.0100</td><td class="num">1.0100</td><td class="num">1.01000</td><td class="num">−12.7251°</td><td class="num">−12.7°</td></tr>
+          <tr><td>4</td><td class="num">1.0177</td><td class="num">1.0177</td><td class="num">1.01767</td><td class="num">−10.3129°</td><td class="num">−10.3°</td></tr>
+          <tr><td>5</td><td class="num">1.0195</td><td class="num">1.0195</td><td class="num">1.01951</td><td class="num">−8.7739°</td><td class="num">−8.8°</td></tr>
+          <tr><td>6</td><td class="num">1.0700</td><td class="num">1.0700</td><td class="num">1.07000</td><td class="num">−14.2209°</td><td class="num">−14.2°</td></tr>
+          <tr><td>7</td><td class="num">1.0615</td><td class="num">1.0615</td><td class="num">1.06152</td><td class="num">−13.3596°</td><td class="num">−13.4°</td></tr>
+          <tr><td>8</td><td class="num">1.0900</td><td class="num">1.0900</td><td class="num">1.09000</td><td class="num">−13.3596°</td><td class="num">−13.4°</td></tr>
+          <tr><td>9</td><td class="num">1.0559</td><td class="num">1.0559</td><td class="num">1.05593</td><td class="num">−14.9385°</td><td class="num">−14.9°</td></tr>
+          <tr><td>10</td><td class="num">1.0510</td><td class="num">1.0510</td><td class="num">1.05098</td><td class="num">−15.0973°</td><td class="num">−15.1°</td></tr>
+          <tr><td>11</td><td class="num">1.0569</td><td class="num">1.0569</td><td class="num">1.05691</td><td class="num">−14.7906°</td><td class="num">−14.8°</td></tr>
+          <tr><td>12</td><td class="num">1.0552</td><td class="num">1.0552</td><td class="num">1.05519</td><td class="num">−15.0756°</td><td class="num">−15.1°</td></tr>
+          <tr><td>13</td><td class="num">1.0504</td><td class="num">1.0504</td><td class="num">1.05038</td><td class="num">−15.1563°</td><td class="num">−15.2°</td></tr>
+          <tr><td>14</td><td class="num">1.0355</td><td class="num">1.0355</td><td class="num">1.03553</td><td class="num">−16.0336°</td><td class="num">−16.0°</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Contra PowerWorld la diferencia máxima es 4.6×10⁻⁶ pu y 5×10⁻⁵ grados, o sea el mismo resultado (por eso no se repite su columna de ángulos). Contra PSS®E queda en 3.2×10⁻⁵ pu y 0.044°, que es el redondeo del reporte: 4 decimales en tensión y uno en ángulo. Las pérdidas salen en 13.393 MW y 54.538 Mvar (PSS®E: 13.4 y 54.5) y la Q de los generadores de los buses 1, 2, 3, 6 y 8 en −16.55, 43.56, 25.08, 12.73 y 17.62 Mvar (PSS®E: −16.5, 43.6, 25.1, 12.7 y 17.6).</p>
+      <div class="nota"><b>La línea 1-2 son dos circuitos.</b> En el caso de PSS®E del libro, la 1-2 está como dos circuitos en paralelo (ckt 1 y ckt 2), igual que en el diagrama original de AEP. En <code>case14</code> de MATPOWER es una sola rama con la impedancia equivalente. Para el caso base da lo mismo, 156.88 MW en total y 78.4 MW por circuito, pero para el N-1 hay que separarla en dos ramas con 2R, 2X y B/2 cada una, porque PSS®E saca un circuito a la vez.</div>
+
+      <h3>N-1 en 230 kV contra el ACCC de PSS®E</h3>
+      <p>El ejemplo 2 del capítulo 5 corre el ACCC sacando una por una las ramas de 230 kV, con las capacidades de <code>informe_capacidad_disponible.DAT</code>. PSS®E reporta la carga como porcentaje de corriente, no de MVA:</p>
+      <div class="formula tex"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">%</mi><mi>I</mi><mo>=</mo><mfrac><mrow><mi>max</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mi mathvariant="normal">∣</mi><msub><mi>S</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi></mrow></msub><mi mathvariant="normal">∣</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">∣</mi><msub><mi>V</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi></mrow></msub><mi mathvariant="normal">∣</mi><mo separator="true">,</mo><mtext>  </mtext><mi mathvariant="normal">∣</mi><msub><mi>S</mi><mi mathvariant="normal">a</mi></msub><mi mathvariant="normal">∣</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">∣</mi><msub><mi>V</mi><mi mathvariant="normal">a</mi></msub><mi mathvariant="normal">∣</mi><mo fence="true">)</mo></mrow></mrow><msub><mi>S</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">m</mi></mrow></msub></mfrac><mo>×</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">\%I = \frac{\max\left(|S_{\mathrm{de}}|/|V_{\mathrm{de}}|,\; |S_{\mathrm{a}}|/|V_{\mathrm{a}}|\right)}{S_{\mathrm{nom}}}\times 100</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">%</span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.263em;vertical-align:-0.836em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">nom</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop">max</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;">(</span><span class="mord">∣</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">de</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">∣/∣</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">de</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">∣</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">∣</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathrm mtight">a</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">∣/∣</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathrm mtight">a</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">∣</span><span class="mclose delimcenter" style="top:0em;">)</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">100</span></span></span></span></span><small>S en MVA y V en pu en cada extremo; S<sub>nom</sub> es el rate A de la rama. Para la 1-2 ckt 1 en el caso base: 79.1 / 1.06 / 67.5 × 100 = 110.6 %. En MVA saldría 117.2 %.</small></div>
+      <div style="overflow-x:auto">
+      <table class="tabla-mini">
+        <thead><tr><th>Sale</th><th>Rama sobrecargada</th><th>S (MVA)</th><th>%I MATPOWER</th><th>%I PSS®E</th></tr></thead>
+        <tbody>
+          <tr><td>ninguna</td><td>1-2, cada circuito</td><td class="num">79.1</td><td class="num">110.6</td><td class="num">110.6</td></tr>
+          <tr><td>1-2, un circuito</td><td>1-2, el otro</td><td class="num">138.4</td><td class="num">193.4</td><td class="num">193.4</td></tr>
+          <tr><td>1-5</td><td>1-2, cada circuito</td><td class="num">120.5</td><td class="num">168.5</td><td class="num">168.4</td></tr>
+          <tr><td>1-5</td><td>2-4</td><td class="num">83.4</td><td class="num">119.3</td><td class="num">119.3</td></tr>
+          <tr><td>1-5</td><td>2-5</td><td class="num">78.0</td><td class="num">111.5</td><td class="num">111.5</td></tr>
+          <tr><td>2-3</td><td>3-4</td><td class="num">101.2</td><td class="num">270.3</td><td class="num">270.3</td></tr>
+          <tr><td>2-3</td><td>2-4</td><td class="num">93.7</td><td class="num">132.8</td><td class="num">132.8</td></tr>
+          <tr><td>2-3</td><td>4-5</td><td class="num">103.1</td><td class="num">114.0</td><td class="num">114.0</td></tr>
+          <tr><td>2-3</td><td>1-2, cada circuito</td><td class="num">74.7</td><td class="num">104.4</td><td class="num">104.4</td></tr>
+          <tr><td>2-4</td><td>4-5</td><td class="num">99.5</td><td class="num">109.8</td><td class="num">109.8</td></tr>
+          <tr><td>2-4</td><td>1-2, cada circuito</td><td class="num">71.7</td><td class="num">100.2</td><td class="num">100.2</td></tr>
+          <tr><td>2-5</td><td>2-4</td><td class="num">74.6</td><td class="num">105.7</td><td class="num">105.7</td></tr>
+          <tr><td>2-5</td><td>1-2, cada circuito</td><td class="num">71.6</td><td class="num">100.0</td><td class="num">100.0</td></tr>
+          <tr><td>3-4</td><td>1-2, cada circuito</td><td class="num">82.0</td><td class="num">114.6</td><td class="num">114.3</td></tr>
+          <tr><td>3-4</td><td>2-3</td><td class="num">98.4</td><td class="num">104.6</td><td class="num">104.3</td></tr>
+          <tr><td>4-5</td><td>2-4</td><td class="num">89.2</td><td class="num">126.7</td><td class="num">126.7</td></tr>
+          <tr><td>4-5</td><td>1-2, cada circuito</td><td class="num">89.7</td><td class="num">125.4</td><td class="num">125.4</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>MATPOWER encuentra las mismas sobrecargas que el informe de PSS®E y con el mismo porcentaje, salvo tres valores que difieren entre 0.1 y 0.3 puntos (con la 1-5 y la 3-4 fuera). Lo más probable es que venga de la tolerancia con la que PSS®E resolvió cada contingencia, que es más holgada que los 10⁻⁸ del script. Ninguna tensión baja de 0.95 pu en estas contingencias. El peor caso es la 2-3: la 3-4 queda en 270.3 %.</p>
+      <div class="nota"><b>Para que coincida hay que respetar los límites de Q.</b> PSS®E respeta los límites de Q de los generadores, así que en MATPOWER se activa <code>pf.enforce_q_lims = 1</code>. Con la 2-3 fuera, el condensador síncrono del bus 3 llega a su máximo de 40 Mvar y la tensión baja a 0.9538 pu. Sin límites, el bus 3 daría 65.2 Mvar y la 3-4 saldría en 278.2 % en vez de 270.3 %. Además, en <code>case14</code> el compensador tiene Qmín = 0 y PSS®E no limita la Q del compensador; por eso el script le abre los límites con <code>c14.gen(1,4:5) = [9999 -9999]</code>. Sin eso, el caso base ya no da lo mismo.</div>
+
+      <h3>9 buses del libro en PowerWorld</h3>
+      <p>El Ejemplo 4.1 usa las impedancias y cargas de <code>case9</code> (tablas 4.2 a 4.5 del libro) con otro punto de operación: generadores a 1.03, 1.02 y 1.02 pu, con 165 MW en G2 y 85 MW en G3. En <code>case9</code> son 1.04, 1.025 y 1.025 pu con 163 MW en G2, así que no se compara contra la tabla de resultados de arriba.</p>
+      <div style="overflow-x:auto">
+      <table class="tabla-mini">
+        <thead><tr><th>Bus</th><th>|V| MATPOWER</th><th>|V| PowerWorld</th><th>Ángulo MATPOWER</th><th>Ángulo PowerWorld</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td class="num">1.03000</td><td class="num">1.03000</td><td class="num">0.0000°</td><td class="num">0.0000°</td></tr>
+          <tr><td>2</td><td class="num">1.02000</td><td class="num">1.02000</td><td class="num">9.6511°</td><td class="num">9.6511°</td></tr>
+          <tr><td>3</td><td class="num">1.02000</td><td class="num">1.02000</td><td class="num">4.8370°</td><td class="num">4.8370°</td></tr>
+          <tr><td>4</td><td class="num">1.01633</td><td class="num">1.01633</td><td class="num">−2.2009°</td><td class="num">−2.2009°</td></tr>
+          <tr><td>5</td><td class="num">1.00388</td><td class="num">1.00388</td><td class="num">−3.6691°</td><td class="num">−3.6691°</td></tr>
+          <tr><td>6</td><td class="num">1.02620</td><td class="num">1.02620</td><td class="num">2.1094°</td><td class="num">2.1094°</td></tr>
+          <tr><td>7</td><td class="num">1.00941</td><td class="num">1.00941</td><td class="num">0.8987°</td><td class="num">0.8987°</td></tr>
+          <tr><td>8</td><td class="num">1.01942</td><td class="num">1.01942</td><td class="num">3.9594°</td><td class="num">3.9594°</td></tr>
+          <tr><td>9</td><td class="num">0.98656</td><td class="num">0.98656</td><td class="num">−3.9545°</td><td class="num">−3.9545°</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>La diferencia máxima es 3.7×10⁻⁶ pu y 5×10⁻⁵ grados. El compensador entrega 69.80 MW y 25.79 Mvar, y las pérdidas son 4.796 MW. El libro no trae este caso en PSS®E; con un caso de 9 buses en PSS®E se completa la tercera columna (ejercicio E).</p>
+      <p style="font-size:14px;color:var(--gris)">Los valores de PowerWorld se leyeron de los archivos <code>.pwb</code> del libro, donde quedan guardadas la tensión y el ángulo de cada bus del caso resuelto; no se volvió a resolver en PowerWorld. Los de PSS®E son los de <code>resultados_por_bus.DAT</code> e <code>informe_sobrecarga_tension.DAT</code>.</p>
+      <div class="codigo consola" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Command Window · sesion10b_comparar_psse_powerworld.m</span></div>
+<pre><code>=== IEEE 14 buses: MATPOWER, PSS/E y PowerWorld ===
+ Bus  |V| MATPOWER   PSS/E   PowerWorld   Áng MATPOWER   PSS/E   PowerWorld
+  1     1.0600     1.0600    1.06000        0.0000°      0.0°      0.0000°
+  2     1.0450     1.0450    1.04500       -4.9826°     -5.0°     -4.9826°
+  3     1.0100     1.0100    1.01000      -12.7251°    -12.7°    -12.7251°
+  4     1.0177     1.0177    1.01767      -10.3129°    -10.3°    -10.3129°
+  5     1.0195     1.0195    1.01951       -8.7739°     -8.8°     -8.7738°
+  6     1.0700     1.0700    1.07000      -14.2209°    -14.2°    -14.2209°
+  7     1.0615     1.0615    1.06152      -13.3596°    -13.4°    -13.3596°
+  8     1.0900     1.0900    1.09000      -13.3596°    -13.4°    -13.3596°
+  9     1.0559     1.0559    1.05593      -14.9385°    -14.9°    -14.9385°
+ 10     1.0510     1.0510    1.05098      -15.0973°    -15.1°    -15.0973°
+ 11     1.0569     1.0569    1.05691      -14.7906°    -14.8°    -14.7906°
+ 12     1.0552     1.0552    1.05519      -15.0756°    -15.1°    -15.0756°
+ 13     1.0504     1.0504    1.05038      -15.1563°    -15.2°    -15.1563°
+ 14     1.0355     1.0355    1.03553      -16.0336°    -16.0°    -16.0336°
+Diferencia máxima contra PSS/E:      3.2e-05 pu y 0.044°
+Diferencia máxima contra PowerWorld: 4.6e-06 pu y 5.4e-05°
+Q de generadores (Mvar), buses 1 2 3 6 8
+  MATPOWER:  -16.55  43.56  25.08  12.73  17.62
+  PSS/E:      -16.5   43.6   25.1   12.7   17.6
+Pérdidas: 13.393 MW y 54.538 Mvar (PSS/E: 13.4 MW y 54.5 Mvar)
+Carga capacitiva de las líneas: 24.416 Mvar (PSS/E: 24.4 Mvar)
+
+=== IEEE 14: N-1 en 230 kV contra el ACCC de PSS/E ===
+ Sale        Rama       S (MVA)   %I MATPOWER   %I PSS/E
+ ninguna     1-2 ckt 1     79.1       110.6        110.6
+ ninguna     1-2 ckt 2     79.1       110.6        110.6
+ 1-2 ckt 1   1-2 ckt 2    138.4       193.4        193.4
+ 1-2 ckt 2   1-2 ckt 1    138.4       193.4        193.4
+ 1-5         1-2 ckt 1    120.5       168.5        168.4
+ 1-5         1-2 ckt 2    120.5       168.5        168.4
+ 1-5         2-4 ckt 1     83.4       119.3        119.3
+ 1-5         2-5 ckt 1     78.0       111.5        111.5
+ 2-3         1-2 ckt 1     74.7       104.4        104.4
+ 2-3         1-2 ckt 2     74.7       104.4        104.4
+ 2-3         2-4 ckt 1     93.7       132.8        132.8
+ 2-3         3-4 ckt 1    101.2       270.3        270.3
+ 2-3         4-5 ckt 1    103.1       114.0        114.0
+             (con 2-3 fuera el condensador del bus 3 llega a su límite: Q = 40.0 Mvar, V = 0.9538 pu)
+ 2-4         1-2 ckt 1     71.7       100.2        100.2
+ 2-4         1-2 ckt 2     71.7       100.2        100.2
+ 2-4         4-5 ckt 1     99.5       109.8        109.8
+ 2-5         1-2 ckt 1     71.6       100.0        100.0
+ 2-5         1-2 ckt 2     71.6       100.0        100.0
+ 2-5         2-4 ckt 1     74.6       105.7        105.7
+ 3-4         1-2 ckt 1     82.0       114.6        114.3
+ 3-4         1-2 ckt 2     82.0       114.6        114.3
+ 3-4         2-3 ckt 1     98.4       104.6        104.3
+ 4-5         1-2 ckt 1     89.7       125.4        125.4
+ 4-5         1-2 ckt 2     89.7       125.4        125.4
+ 4-5         2-4 ckt 1     89.2       126.7        126.7
+Sin límites de Q, con 2-3 fuera: la 3-4 queda en 278.2 % y el bus 3 da 65.2 Mvar
+
+=== 9 buses del libro (Ejemplo 4.1): MATPOWER y PowerWorld ===
+ Bus  |V| MATPOWER  PowerWorld   Áng MATPOWER  PowerWorld
+  1     1.03000     1.03000       0.0000°     0.0000°
+  2     1.02000     1.02000       9.6511°     9.6511°
+  3     1.02000     1.02000       4.8370°     4.8370°
+  4     1.01633     1.01633      -2.2009°    -2.2009°
+  5     1.00388     1.00388      -3.6691°    -3.6691°
+  6     1.02620     1.02620       2.1094°     2.1094°
+  7     1.00941     1.00941       0.8987°     0.8987°
+  8     1.01942     1.01942       3.9594°     3.9594°
+  9     0.98656     0.98656      -3.9545°    -3.9545°
+Diferencia máxima: 3.7e-06 pu y 5.0e-05°
+Compensador: 69.80 MW y 25.79 Mvar; pérdidas 4.796 MW</code></pre></div>
+    </section>
+
     <section id="repaso" class="aparece">
       <div class="repaso" id="r10">
         <div class="antetitulo">Retroalimentación</div>
@@ -336,8 +489,9 @@ Y(5,5) de case9 = 3.2242 -15.8409j pu (incluye la mitad de la B de las líneas 4
             <button type="button" data-tema="mp" aria-pressed="false">MATPOWER</button>
             <button type="button" data-tema="datos" aria-pressed="false">Formato mpc</button>
             <button type="button" data-tema="n1" aria-pressed="false">N-1</button>
+            <button type="button" data-tema="comp" aria-pressed="false">PSS®E y PowerWorld</button>
           </div>
-          <div class="avance"><span class="pista"><i></i></span><b>0 de 8</b><button type="button" class="reiniciar-avance boton claro chico" style="min-height:30px;padding:0 12px;font-size:12px">Reiniciar</button></div>
+          <div class="avance"><span class="pista"><i></i></span><b>0 de 10</b><button type="button" class="reiniciar-avance boton claro chico" style="min-height:30px;padding:0 12px;font-size:12px">Reiniciar</button></div>
         </div>
         <div class="preguntas">
           <details class="pregunta" data-tema="mp"><summary><span class="num">1</span><span>¿Por qué primero resolvemos el sistema de 3 buses si ya lo conocíamos?</span><span class="mas">+</span></summary><div class="resp">
@@ -357,6 +511,10 @@ Y(5,5) de case9 = 3.2242 -15.8409j pu (incluye la mitad de la B de las líneas 4
             <p>Que esa rama es la única conexión del generador con el resto de la red. Al sacarla, el generador queda en una isla y el flujo de carga no tiene solución para esa parte. En case9 pasa con los transformadores elevadores 1-4, 3-6 y 8-2.</p></div></details>
           <details class="pregunta" data-tema="n1"><summary><span class="num">8</span><span>¿Por qué la peor contingencia es la línea 9-4?</span><span class="mas">+</span></summary><div class="resp">
             <p>Porque el bus 9 tiene la carga más grande (125 MW) y queda alimentado solo por la línea 8-9. Toda esa potencia viaja por un solo camino, la caída de tensión crece y el bus 9 baja a 0.839 pu, muy abajo de 0.95.</p></div></details>
+          <details class="pregunta" data-tema="comp"><summary><span class="num">9</span><span>La 1-2 lleva 79.1 MVA y su capacidad es 67.5 MVA. ¿Por qué PSS®E reporta 110.6 % y no 117.2 %?</span><span class="mas">+</span></summary><div class="resp">
+            <p>Porque el ACCC calcula el porcentaje con la corriente: divide los MVA entre la tensión en pu del extremo antes de compararlos con el rate. El bus 1 está a 1.06 pu, así que 79.1 / 1.06 / 67.5 da 110.6 %. Si la tensión fuera 1.0 pu, los dos porcentajes serían iguales.</p></div></details>
+          <details class="pregunta" data-tema="comp"><summary><span class="num">10</span><span>¿Por qué hay que separar la línea 1-2 en dos circuitos para comparar el N-1 y no el caso base?</span><span class="mas">+</span></summary><div class="resp">
+            <p>En el caso base dos circuitos iguales en paralelo equivalen a una rama con la mitad de R y X y el doble de B, y el flujo es el mismo. En el N-1, PSS®E saca un solo circuito: el otro sigue conectado y se lleva todo el flujo (193.4 %). Con una sola rama en MATPOWER, sacarla dejaría la 1-2 completa fuera, que es otra contingencia.</p></div></details>
         </div>
       </div>
     </section>
@@ -370,6 +528,7 @@ Y(5,5) de case9 = 3.2242 -15.8409j pu (incluye la mitad de la B de las líneas 4
         <details class="ejercicio"><summary><span class="letra">B</span><span>Se captura la B de todas las líneas de case9 como cero.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>Las tensiones bajan en toda la red: el bus 9 queda en 0.9507 pu, apenas arriba de 0.95, y el 5 en 0.9662. Los generadores pasan de dar 23 Mvar en total a dar 173 Mvar, y las pérdidas suben a 5.341 MW. La capacitancia de las líneas largas a 345 kV aporta reactivos, así que olvidarla da un caso más pesimista de lo real. Pruébalo con <code>mpc9.branch(:,5) = 0</code>.</p></div></details>
         <details class="ejercicio"><summary><span class="letra">C</span><span>Se duplica la carga del bus 9 de case9.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>Con 250 MW y 100 Mvar el bus 9 cae a 0.9177 pu en el caso base, antes de cualquier contingencia. El compensador sube de 71.64 a 200.71 MW, su transformador llega a 88.2 % y las pérdidas casi se duplican, a 8.708 MW. Pruébalo cambiando <code>mpc9.bus(9,3)</code> y <code>mpc9.bus(9,4)</code> antes de resolver.</p></div></details>
         <details class="ejercicio"><summary><span class="letra">D</span><span>¿Cómo correrías el N-1 en un caso de MATPOWER más grande, como case118?</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>Con el mismo <code>for</code>: solo cambia <code>loadcase('case118')</code>. Con 186 ramas tarda unos segundos. Conviene guardar los resultados en una tabla en vez de imprimirlos y ordenarla por la tensión mínima para ver primero las peores contingencias.</p></div></details>
+        <details class="ejercicio"><summary><span class="letra">E</span><span>Compara case9 con tu caso de 9 buses en PSS®E.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>Primero revisa el punto de operación del caso de PSS®E. Si los generadores están a 1.04, 1.025 y 1.025 pu con 163 y 85 MW, compáralo contra la tabla de Resultados; si están a 1.03, 1.02 y 1.02 pu con 165 y 85 MW, contra la del Ejemplo 4.1. Copia la |V| y el ángulo del reporte por bus de PSS®E en dos vectores y réstalos de las columnas 8 y 9 de la tabla <code>bus</code> que regresa runpf (<code>m9.bus</code> en el script 10, <code>r9.bus</code> en el 10b). Con el redondeo del reporte la diferencia debe quedar abajo de 10⁻⁴ pu y 0.05°; si es mayor, revisa la B de las líneas y la tensión base de cada bus.</p></div></details>
       </div>
     </section>
 
