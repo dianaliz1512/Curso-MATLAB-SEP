@@ -3,12 +3,15 @@
 %  Curso MATLAB para Sistemas Eléctricos de Potencia | EPSOL
 %
 %  IEEE 14 buses: flujo de carga contra PSS/E y PowerWorld; contingencias
-%  N-1 en 230 kV contra el informe ACCC de PSS/E.
-%  Entrada: case14 de MATPOWER; resultados de referencia abajo
+%  N-1 en 230 kV contra el informe ACCC de PSS/E. Sistema de 9 barras de
+%  Anderson y Fouad (datos del curso BUAP) contra case9, y 9 buses del libro
+%  contra el caso resuelto de PowerWorld.
+%  Entrada: case14 y case9 de MATPOWER; resultados de referencia abajo
 %  Salida:  tablas de diferencias por bus y sobrecargas por contingencia
-%  Ref.:    Zamora y col., Simulación de sistemas eléctricos, caps. 4 y 5
+%  Ref.:    BUAP, Sistemas de prueba para flujos de potencia (2026);
+%           Zamora y col., Simulación de sistemas eléctricos, caps. 4 y 5
 %           (resultados_por_bus.DAT, informe_sobrecarga_tension.DAT,
-%           ieee14.pwb)
+%           ieee14.pwb, Ejemplo 4_1.pwb)
 %  Nota:    PSS/E imprime |V| con 4 decimales y el ángulo con 1. Los
 %           valores de PowerWorld son los que quedaron guardados en el .pwb.
 %           Requiere MATPOWER.
@@ -104,5 +107,66 @@ mc = c14;  mc.branch(4, 11) = 0;
 s = runpf(mc, mpopt);
 Vb = s.bus(:,8);
 I34 = max(abs(s.branch(7,14) + 1j*s.branch(7,15))/Vb(3), abs(s.branch(7,16) + 1j*s.branch(7,17))/Vb(4));
-fprintf('Sin límites de Q, con 2-3 fuera: la 3-4 queda en %.1f %% y el bus 3 da %.1f Mvar\n', ...
+fprintf('Sin límites de Q, con 2-3 fuera: la 3-4 queda en %.1f %% y el bus 3 da %.1f Mvar\n\n', ...
         100*I34/s.branch(7,6), s.gen(3,3));
+
+%% 5. 9 BARRAS DE ANDERSON Y FOUAD CONTRA case9
+% Datos del curso BUAP (tablas 4 a 7), con la numeración de Anderson y Fouad:
+% cargas en 5, 6 y 8; transformadores 1-4, 2-7 y 3-9. Red en 230 kV.
+af.version = '2';  af.baseMVA = 100;
+%          bus tipo  Pd   Qd  Gs Bs área  Vm   Va  kV  zona Vmax Vmin
+af.bus = [  1   3     0    0  0  0   1   1.040 0  16.5  1   1.1  0.9;
+            2   2     0    0  0  0   1   1.025 0  18.0  1   1.1  0.9;
+            3   2     0    0  0  0   1   1.025 0  13.8  1   1.1  0.9;
+            4   1     0    0  0  0   1   1     0  230   1   1.1  0.9;
+            5   1   125   50  0  0   1   1     0  230   1   1.1  0.9;
+            6   1    90   30  0  0   1   1     0  230   1   1.1  0.9;
+            7   1     0    0  0  0   1   1     0  230   1   1.1  0.9;
+            8   1   100   35  0  0   1   1     0  230   1   1.1  0.9;
+            9   1     0    0  0  0   1   1     0  230   1   1.1  0.9];
+%          bus  Pg  Qg  Qmax Qmin   Vg   mBase st Pmax  Pmin
+af.gen = [  1    0   0  300 -300  1.040  100   1  9999 -9999;
+            2  163   0  100 -100  1.025  100   1  9999 -9999;
+            3   85   0  100 -100  1.025  100   1  9999 -9999];
+af.gen(:, 11:21) = 0;
+%            de a     R       X       B     rA rB rC tap áng st
+af.branch = [ 4  5  0.0100  0.0850  0.176  0  0  0  0   0  1;
+              4  6  0.0170  0.0920  0.158  0  0  0  0   0  1;
+              5  7  0.0320  0.1610  0.306  0  0  0  0   0  1;
+              6  9  0.0390  0.1700  0.358  0  0  0  0   0  1;
+              7  8  0.0085  0.0720  0.149  0  0  0  0   0  1;
+              8  9  0.0119  0.1008  0.209  0  0  0  0   0  1;
+              1  4  0       0.0576  0      0  0  0  0   0  1;
+              2  7  0       0.0625  0      0  0  0  0   0  1;
+              3  9  0       0.0586  0      0  0  0  0   0  1];
+af.branch(:, 12:13) = repmat([-360 360], 9, 1);
+raf = runpf(af, mpoptQ);
+r9c = runpf(loadcase('case9'), mpopt);
+mapa = [1 2 3 4 9 5 8 7 6];          % barra de Anderson y Fouad -> bus de case9
+fprintf('=== 9 barras (Anderson y Fouad, datos BUAP) contra case9 ===\n');
+fprintf(' Barra  Bus case9   |V| (pu)   Ángulo\n');
+for k = 1:9
+    fprintf('   %d       %d       %.4f   %8.4f°\n', k, mapa(k), raf.bus(k,8), raf.bus(k,9));
+end
+fprintf('Diferencia máxima contra case9: %.1e pu y %.1e°\n', ...
+        max(abs(raf.bus(:,8) - r9c.bus(mapa,8))), max(abs(raf.bus(:,9) - r9c.bus(mapa,9))));
+lossAF = get_losses(raf);
+fprintf('Compensador: %.2f MW y %.2f Mvar; G2 %.2f Mvar; G3 %.2f Mvar; pérdidas %.3f MW\n\n', ...
+        raf.gen(1,2), raf.gen(1,3), raf.gen(2,3), raf.gen(3,3), sum(real(lossAF)));
+
+%% 6. SISTEMA DE 9 BUSES DEL LIBRO CONTRA POWERWORLD
+% Mismas impedancias y cargas que case9; despacho y consignas de la tabla 4.5
+m9 = loadcase('case9');
+m9.gen(:,2) = [65; 165; 85];
+m9.gen(:,6) = [1.03; 1.02; 1.02];
+r9 = runpf(m9, mpopt);
+Vpw9 = [1.03000 1.02000 1.02000 1.01633 1.00388 1.02620 1.00941 1.01942 0.98656]';
+Apw9 = [0 9.6511 4.8370 -2.2009 -3.6691 2.1094 0.8987 3.9594 -3.9545]';
+fprintf('=== 9 buses del libro (Ejemplo 4.1): MATPOWER y PowerWorld ===\n');
+fprintf(' Bus  |V| MATPOWER  PowerWorld   Áng MATPOWER  PowerWorld\n');
+for i = 1:9
+    fprintf('  %d     %.5f     %.5f     %8.4f°   %8.4f°\n', i, r9.bus(i,8), Vpw9(i), r9.bus(i,9), Apw9(i));
+end
+fprintf('Diferencia máxima: %.1e pu y %.1e°\n', max(abs(r9.bus(:,8) - Vpw9)), max(abs(r9.bus(:,9) - Apw9)));
+[loss9, f9, t9] = get_losses(r9);
+fprintf('Compensador: %.2f MW y %.2f Mvar; pérdidas %.3f MW\n', r9.gen(1,2), r9.gen(1,3), sum(real(loss9)));
