@@ -406,7 +406,8 @@ Y(5,5) de case9 = 3.2242 -15.8409j pu (incluye la mitad de la B de las líneas 4
         </tbody>
       </table>
       </div>
-      <p>El compensador entrega 71.64 MW y 27.05 Mvar y las pérdidas son 4.641 MW, igual que en case9. En el documento G2 y G3 tienen límites de ±100 Mvar en vez de ±300, pero no cambian nada: G2 da 6.65 Mvar y G3 −10.86 Mvar. El documento no trae resultados de PSS®E en texto, así que esta tabla no tiene esa columna.</p>
+      <p>El compensador entrega 71.64 MW y 27.05 Mvar y las pérdidas son 4.641 MW, igual que en case9. En el documento G2 y G3 tienen límites de ±100 Mvar en vez de ±300, pero no cambian nada: G2 da 6.65 Mvar y G3 −10.86 Mvar. El documento no trae resultados de PSS®E en texto, así que el mismo caso se exportó a un <code>.raw</code> (formato v33) y se corrió en PSS®E Xplore 34.</p>
+      <p>Con FNSL desde arranque plano, PSS®E converge en 3 iteraciones y el compensador queda en 71.6 MW y 27.0 Mvar, igual que MATPOWER. El primer desajuste, 1.63 pu en la barra 2, son los 163 MW de G2 contra un arranque plano. MATPOWER también hace 3 iteraciones con una tolerancia de 10⁻³ pu, que equivale a la de 0.1 MW de PSS®E; con los 10⁻⁸ del script hace 4. Para comparar |V| y ángulo barra por barra falta el reporte por bus de PSS®E.</p>
 
       <h3>Ejemplo 4.1 del libro en PowerWorld</h3>
       <p>El Ejemplo 4.1 usa las impedancias y cargas de <code>case9</code>, con la misma numeración de MATPOWER (tablas 4.2 a 4.5 del libro), pero con otro punto de operación: generadores a 1.03, 1.02 y 1.02 pu, con 165 MW en G2 y 85 MW en G3. En <code>case9</code> son 1.04, 1.025 y 1.025 pu con 163 MW en G2, así que este caso no se compara contra la tabla anterior.</p>
