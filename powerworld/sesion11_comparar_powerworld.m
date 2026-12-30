@@ -82,7 +82,9 @@ end
 
 %% ======================= DATOS Y FUNCIONES ==============================
 function mpc = caso9()
-% IEEE 9 buses, mismos datos que case9.m de MATPOWER (lo que se captura en PowerWorld)
+% IEEE 9 buses (lo que se captura en PowerWorld). Ramas y cargas iguales a case9.m de MATPOWER;
+% los tres generadores a 1.0 pu (en case9.m están a 1.04/1.025/1.025, por eso las pérdidas
+% dan 4.955 MW aquí y 4.641 MW en la sesión 10).
 mpc.baseMVA = 100;
 mpc.bus = [1 3 0 0 0 0 1 1 0 345 1 1.1 0.9;  2 2 0 0 0 0 1 1 0 345 1 1.1 0.9;
            3 2 0 0 0 0 1 1 0 345 1 1.1 0.9;  4 1 0 0 0 0 1 1 0 345 1 1.1 0.9;
