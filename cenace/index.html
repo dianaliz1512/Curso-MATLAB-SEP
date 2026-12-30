@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MATLAB para Sistemas Eléctricos de Potencia · CENACE</title>
+<meta name="claude:search" content="Portada del curso de MATLAB para sistemas eléctricos de potencia para CENACE. Muestra un unifilar animado, una rueda de módulos que gira y cambia de color, y un índice con buscador de todo el material. Fondo azul marino con acentos cian y naranja.">
+<meta name="description" content="Curso de MATLAB para sistemas eléctricos de potencia: cortocircuito, fallas asimétricas, COMTRADE, protección 51 y flujos de carga, con códigos y páginas de apoyo por módulo.">
+<meta name="theme-color" content="#021A3A">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/estilo.css">
+<style>
+  body { background: var(--marino); }
+
+  /* ---------- Portada ---------- */
+  .portada { position: relative; color: #fff; background: var(--marino); overflow: hidden; isolation: isolate; }
+  .portada::before { content: ""; position: absolute; inset: 0; z-index: -1;
+    background-image: linear-gradient(rgba(127,211,236,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(127,211,236,.07) 1px, transparent 1px);
+    background-size: 44px 44px; mask-image: radial-gradient(ellipse 80% 70% at 70% 40%, #000 30%, transparent 75%); }
+  .portada::after { content: ""; position: absolute; z-index: -1; width: 720px; height: 720px; right: -160px; top: -120px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(31,160,200,.28), transparent 62%); filter: blur(10px); }
+  .portada .contenido { max-width: 1240px; margin: 0 auto; padding: clamp(40px, 7vh, 90px) max(4vw, 16px) 56px;
+    display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center; }
+  .portada .antetitulo { color: var(--cian-claro); }
+  .portada h1 { font-size: clamp(46px, 7.4vw, 104px); font-weight: 800; letter-spacing: -.035em; line-height: .96; margin: 18px 0 26px; }
+  .portada h1 em { font-style: normal; color: transparent; background: linear-gradient(100deg, var(--cian-claro), var(--cian) 45%, var(--verde)); -webkit-background-clip: text; background-clip: text; }
+  .portada .bajada { font-size: clamp(17px, 1.5vw, 20px); color: #C5D4E6; max-width: 34em; margin-bottom: 34px; }
+  .portada .acciones { display: flex; flex-wrap: wrap; gap: 12px; }
+  .portada .boton.claro { color: #fff; }
+  .cifras { display: flex; flex-wrap: wrap; gap: 14px 40px; margin-top: 48px; padding-top: 26px; border-top: 1px solid rgba(255,255,255,.12); }
+  .cifras div b { display: block; font: 700 34px/1 var(--display); letter-spacing: -.02em; }
+  .cifras div span { font-size: 14px; color: #9DB3CC; }
+  .linea-sec { position: relative; display: flex; justify-content: center; }
+  .unifilar { width: min(100%, 440px); height: auto; overflow: visible; }
+  .unifilar .traza { fill: none; stroke: #CFE3F5; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: dibujar .9s var(--curva) forwards; animation-delay: var(--d, 0s); }
+  .unifilar .barra-bus { stroke: var(--cian); stroke-width: 7; }
+  .unifilar .rele { stroke: var(--naranja); }
+  .unifilar .punteada { stroke-dasharray: none; stroke: var(--naranja); stroke-width: 1.6; opacity: 0; animation: mostrar .6s forwards; }
+  .unifilar text { font: 500 13px var(--mono); fill: #9DB3CC; opacity: 0; animation: mostrar .6s forwards; animation-delay: var(--d, 0s); }
+  .unifilar text.fuerte { fill: #fff; font-weight: 600; }
+  .unifilar .rayo { fill: var(--naranja); opacity: 0; transform-box: fill-box; transform-origin: center; animation: chispa 2.4s 2.5s infinite; }
+  .unifilar .pulso { fill: var(--naranja); filter: drop-shadow(0 0 6px var(--naranja)); }
+  .unifilar .falla text { fill: var(--naranja); }
+  @keyframes dibujar { to { stroke-dashoffset: 0; } }
+  @keyframes mostrar { to { opacity: 1; } }
+  @keyframes chispa { 0%, 100% { opacity: 0; transform: scale(.7); } 8%, 30% { opacity: 1; transform: scale(1); } 45% { opacity: .2; } }
+  .nota-dibujo { position: absolute; bottom: -6px; left: 0; right: 0; text-align: center; font: 500 12px var(--mono); color: #7D93AE; }
+  @media (max-width: 900px) {
+    .portada .contenido { grid-template-columns: 1fr; }
+    .linea-sec { order: -1; max-width: 300px; margin: 0 auto; }
+    .nota-dibujo { display: none; }
+  }
+
+  /* ---------- Rueda de módulos ---------- */
+  .modulos { --fondo: #021A3A; background: var(--fondo); color: #fff; transition: --fondo .9s var(--curva); padding: 90px 0 70px; overflow: hidden; position: relative; }
+  .modulos .cabecera { max-width: 1240px; margin: 0 auto; padding: 0 max(4vw, 16px); display: flex; flex-wrap: wrap; gap: 20px; align-items: end; justify-content: space-between; }
+  .modulos .cabecera p { color: rgba(255,255,255,.72); max-width: 36em; margin-top: 12px; }
+  .modulos .antetitulo { color: var(--naranja); }
+  .mandos { display: flex; align-items: center; gap: 10px; }
+  .mandos button { width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.35); background: transparent; color: #fff; cursor: pointer; display: grid; place-items: center; transition: background .2s, border-color .2s, transform .2s var(--salida); }
+  .mandos button:hover { background: rgba(255,255,255,.1); border-color: #fff; }
+  .mandos button:active { transform: scale(.94); }
+  .mandos svg { width: 20px; height: 20px; }
+  .mandos output { font: 600 14px var(--mono); min-width: 74px; text-align: center; color: rgba(255,255,255,.8); }
+
+  .arco { --D: 1900px; --m: 148px; --paso: 15deg; --arriba: 120px; position: relative; height: calc(var(--arriba) + var(--m) / 2 + 96px); margin-top: 26px;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(#000 72%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(#000 72%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect;
+    touch-action: pan-y; cursor: grab; user-select: none; }
+  .arco.arrastrando { cursor: grabbing; }
+  .rueda, .letrero { position: absolute; left: 50%; top: var(--arriba); width: var(--D); height: var(--D); margin-left: calc(var(--D) / -2); transition: transform .9s var(--curva); }
+  .rueda::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1px dashed rgba(255,255,255,.18); }
+  .letrero { width: calc(var(--D) + var(--m) + 150px); height: calc(var(--D) + var(--m) + 150px); margin-left: calc((var(--D) + var(--m) + 150px) / -2); top: calc(var(--arriba) - var(--m) / 2 - 75px); pointer-events: none; }
+  .letrero text { font: 600 15px var(--mono); letter-spacing: .32em; fill: rgba(255,255,255,.34); text-transform: uppercase; }
+  .pieza { position: absolute; left: 50%; top: 0; width: var(--m); margin-left: calc(var(--m) / -2); margin-top: calc(var(--m) / -2);
+    transform-origin: 50% calc(var(--D) / 2 + var(--m) / 2); transform: rotate(calc(var(--i) * var(--paso)));
+    background: none; border: 0; color: inherit; cursor: pointer; font: inherit; text-align: center; padding: 0; }
+  .pieza .flota { display: block; animation: flotar 5s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -.7s); }
+  @keyframes flotar { from { transform: translateY(-5px) rotate(-1.5deg); } to { transform: translateY(5px) rotate(1.5deg); } }
+  .medalla { width: var(--m); height: var(--m); border-radius: 50%; display: grid; place-items: center; position: relative;
+    background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.22), rgba(255,255,255,.04) 60%), rgba(255,255,255,.06);
+    border: 1.5px solid rgba(255,255,255,.28); box-shadow: 0 30px 40px -18px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.25);
+    transition: transform .6s var(--salida), border-color .4s, background .4s; }
+  .medalla svg { width: 46%; height: 46%; stroke: #fff; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .medalla b { position: absolute; top: -6px; right: -2px; font: 700 13px var(--mono); background: #fff; color: var(--marino); border-radius: 99px; padding: 3px 9px; }
+  .pieza.pendiente .medalla { border-style: dashed; background: rgba(255,255,255,.03); box-shadow: none; }
+  .pieza.pendiente .medalla svg { opacity: .55; }
+  .pieza .nombre { display: block; margin-top: 14px; font: 600 14px/1.25 var(--texto); color: rgba(255,255,255,.62); transition: color .4s; }
+  .pieza[aria-current="true"] .medalla { transform: scale(1.14); border-color: var(--naranja); background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.3), rgba(255,255,255,.06) 60%), rgba(247,137,30,.16); }
+  .pieza[aria-current="true"] .nombre { color: #fff; }
+
+  .detalle { position: relative; max-width: 760px; margin: -6px auto 0; padding: 0 max(4vw, 16px); text-align: center; }
+  .detalle .cuerpo { transition: opacity .35s, transform .45s var(--salida); }
+  .detalle .cuerpo.saliendo { opacity: 0; transform: translateY(10px); }
+  .detalle .estado { display: inline-block; font: 600 12px var(--mono); letter-spacing: .1em; padding: 5px 12px; border-radius: 99px; background: rgba(255,255,255,.12); }
+  .detalle .estado.pend { background: transparent; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
+  .detalle h3 { font-size: clamp(30px, 3.6vw, 44px); margin: 16px 0 12px; }
+  .detalle p { color: rgba(255,255,255,.8); }
+  .temas { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 20px 0 26px; }
+  .temas span { font-size: 13.5px; padding: 5px 13px; border-radius: 99px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); }
+  .recursos { display: grid; gap: 8px; text-align: left; max-width: 620px; margin: 0 auto; }
+  .recursos a { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 14px; background: rgba(255,255,255,.07); text-decoration: none; transition: background .2s, transform .25s var(--salida); }
+  .recursos a:hover { background: rgba(255,255,255,.14); transform: translateX(4px); }
+  .recursos small { flex: none; width: 70px; text-align: center; font: 600 11px var(--mono); letter-spacing: .06em; padding: 4px 0; border-radius: 99px; background: #fff; color: var(--marino); }
+  .recursos small.m { background: var(--naranja); } .recursos small.c { background: #C8B6FF; } .recursos small.d { background: #9BE3C9; }
+  .recursos span { font-weight: 500; overflow-wrap: anywhere; }
+  .recursos .flecha { margin-left: auto; opacity: .5; }
+  .puntos { display: flex; justify-content: center; gap: 8px; margin-top: 34px; }
+  .puntos button { width: 10px; height: 10px; border-radius: 99px; border: 0; padding: 0; background: rgba(255,255,255,.28); cursor: pointer; transition: width .4s var(--salida), background .3s; }
+  .puntos button.visto { background: rgba(255,255,255,.55); }
+  .puntos button[aria-current="true"] { width: 30px; background: var(--naranja); }
+  @media (max-width: 700px) { .arco { --D: 1050px; --m: 100px; --paso: 24deg; --arriba: 96px; } .medalla b { font-size: 11px; } .pieza .nombre { font-size: 12.5px; } }
+
+  /* ---------- Índice completo y apoyo ---------- */
+  .claro-sec { background: var(--papel); color: var(--tinta); padding: 90px max(4vw, 16px); }
+  .claro-sec .in { max-width: 1140px; margin: 0 auto; }
+  .indice-cab { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; justify-content: space-between; margin-bottom: 26px; }
+  .indice-cab input { flex: 0 1 360px; font: 16px var(--texto); padding: 13px 18px; border-radius: 99px; border: 1.5px solid var(--linea); background: #fff; color: var(--tinta); }
+  .indice-cab input:focus { outline: none; border-color: var(--cian); box-shadow: 0 0 0 4px rgba(31,160,200,.15); }
+  .lista details { border-top: 1px solid var(--linea); }
+  .lista details:last-child { border-bottom: 1px solid var(--linea); }
+  .lista summary { list-style: none; display: grid; grid-template-columns: 64px 1fr auto 28px; gap: 16px; align-items: center; padding: 20px 4px; cursor: pointer; }
+  .lista summary::-webkit-details-marker { display: none; }
+  .lista summary .num { font: 600 15px var(--mono); color: var(--gris); }
+  .lista summary .tit { font: 700 clamp(19px, 2vw, 24px)/1.2 var(--display); letter-spacing: -.01em; transition: color .2s; }
+  .lista summary:hover .tit { color: var(--cian); }
+  .lista summary .est { font: 600 11.5px var(--mono); letter-spacing: .08em; color: var(--verde); }
+  .lista summary .est.pend { color: var(--gris); }
+  .lista summary .mas { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--linea); display: grid; place-items: center; transition: transform .35s var(--salida), background .2s; }
+  .lista details[open] .mas { transform: rotate(45deg); background: var(--marino); border-color: var(--marino); color: #fff; }
+  .lista .abierto { padding: 0 4px 26px 80px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .lista .abierto p { color: var(--gris); }
+  .lista .abierto ul { list-style: none; display: grid; gap: 6px; }
+  .lista .abierto li a { display: flex; gap: 10px; align-items: baseline; text-decoration: none; font-weight: 500; }
+  .lista .abierto li a:hover span { text-decoration: underline; }
+  .lista .abierto li small { flex: none; font: 600 10.5px var(--mono); letter-spacing: .06em; color: var(--naranja-2); width: 58px; }
+  .sin-resultados { display: none; color: var(--gris); padding: 18px 0; }
+  @media (max-width: 760px) { .lista summary { grid-template-columns: 44px 1fr 28px; } .lista summary .est { display: none; } .lista .abierto { padding-left: 4px; grid-template-columns: 1fr; } }
+
+  .apoyo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; margin-top: 70px; }
+  .tarjeta { background: #fff; border-radius: 22px; padding: 28px; box-shadow: var(--sombra); }
+  .tarjeta h3 { margin-bottom: 14px; }
+  .tarjeta ol, .tarjeta ul { padding-left: 20px; display: grid; gap: 8px; color: var(--gris); }
+  .tarjeta li::marker { color: var(--naranja-2); font-weight: 600; }
+  .tarjeta a { color: var(--tinta); font-weight: 600; text-decoration-color: var(--cian); text-underline-offset: 3px; }
+  .pie { background: var(--papel); }
+</style>
+</head>
+<body>
+<div class="progreso" aria-hidden="true"></div>
+
+<header class="barra oscura">
+  <a class="marca" href="./"><span>Curso MATLAB para SEP</span></a>
+  <nav aria-label="Secciones">
+    <a href="#modulos">Módulos</a>
+    <a href="#indice" class="opc">Índice</a>
+    <a href="#apoyo" class="opc">Antes de empezar</a>
+  </nav>
+</header>
+
+<section class="portada">
+  <div class="contenido">
+    <div>
+      <div class="antetitulo">CENACE · Curso 2026</div>
+      <h1>MATLAB para sistemas eléctricos de <em>potencia</em></h1>
+      <p class="bajada">Programamos lo que ETAP y PSS®E calculan por dentro: cortocircuito, fallas, protección 51 y flujos de carga. Todo sobre el mismo sistema de ejemplo, para que cada módulo use lo del anterior hasta llegar a la prueba HIL.</p>
+      <div class="acciones">
+        <a class="boton" href="#modulos">Ver los módulos <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="boton claro" href="01-fundamentos/retro-sesion-1.html">Empezar en el 01</a>
+      </div>
+      <div class="cifras" id="cifras"></div>
+    </div>
+
+    <div class="linea-sec">
+      <svg class="unifilar" viewBox="0 0 440 540" role="img" aria-labelledby="tUni">
+        <title id="tUni">Diagrama unifilar del sistema de ejemplo: red de 1000 MVA, bus de 23 kV con relevador 51, transformador de 500 kVA 23/0.48 kV, bus de 0.48 kV con dos motores de 100 HP y una falla trifásica de 12.84 kA.</title>
+        <circle class="traza" pathLength="1" cx="210" cy="46" r="26" style="--d:.1s"/>
+        <path class="traza" pathLength="1" d="M196 46 q7 -12 14 0 t14 0" style="--d:.5s"/>
+        <text x="250" y="42" class="fuerte" style="--d:.7s">Red</text><text x="250" y="60" style="--d:.8s">1000 MVA</text>
+        <path class="traza" pathLength="1" d="M210 72 V118" style="--d:.5s"/>
+        <path class="traza barra-bus" pathLength="1" d="M118 120 H302" style="--d:.8s"/>
+        <text x="106" y="125" text-anchor="end" style="--d:1s">23 kV</text>
+        <path class="traza" pathLength="1" d="M210 122 V156" style="--d:1s"/>
+        <rect class="traza" pathLength="1" x="198" y="156" width="24" height="24" rx="3" style="--d:1.1s"/>
+        <path class="traza" pathLength="1" d="M210 180 V196" style="--d:1.2s"/>
+        <circle class="traza" pathLength="1" cx="210" cy="205" r="9" style="--d:1.25s"/>
+        <path class="punteada" d="M219 205 H272" stroke-dasharray="4 4" style="animation-delay:1.4s"/>
+        <rect class="traza rele" pathLength="1" x="272" y="190" width="50" height="30" rx="6" style="--d:1.35s"/>
+        <text x="297" y="210" text-anchor="middle" class="fuerte" style="--d:1.6s">51</text>
+        <path class="traza" pathLength="1" d="M210 214 V246" style="--d:1.3s"/>
+        <circle class="traza" pathLength="1" cx="210" cy="272" r="26" style="--d:1.4s"/>
+        <circle class="traza" pathLength="1" cx="210" cy="306" r="26" style="--d:1.5s"/>
+        <text x="250" y="284" class="fuerte" style="--d:1.7s">T1 · 500 kVA</text><text x="250" y="302" style="--d:1.8s">23 / 0.48 kV</text>
+        <path class="traza" pathLength="1" d="M210 332 V378" style="--d:1.6s"/>
+        <path class="traza barra-bus" pathLength="1" d="M96 380 H324" style="--d:1.8s"/>
+        <text x="84" y="385" text-anchor="end" style="--d:2s">0.48 kV</text>
+        <path class="traza" pathLength="1" d="M150 382 V436" style="--d:2s"/>
+        <path class="traza" pathLength="1" d="M270 382 V436" style="--d:2s"/>
+        <circle class="traza" pathLength="1" cx="150" cy="460" r="24" style="--d:2.1s"/>
+        <circle class="traza" pathLength="1" cx="270" cy="460" r="24" style="--d:2.1s"/>
+        <text x="150" y="465" text-anchor="middle" class="fuerte" style="--d:2.3s">M</text><text x="270" y="465" text-anchor="middle" class="fuerte" style="--d:2.3s">M</text>
+        <text x="150" y="508" text-anchor="middle" style="--d:2.4s">100 HP</text><text x="270" y="508" text-anchor="middle" style="--d:2.4s">100 HP</text>
+        <g class="falla">
+          <path class="rayo" d="M346 352 l-16 30 h12 l-8 24 l24 -34 h-12 l10 -20z"/>
+          <text x="364" y="372" class="fuerte" style="--d:2.6s">Falla 3F</text>
+          <text x="364" y="392" style="--d:2.7s"><tspan id="ka">12.84</tspan> kA</text>
+        </g>
+        <circle class="pulso" r="5" opacity="0">
+          <set attributeName="opacity" to="1" begin="2.6s"/>
+          <animateMotion id="viaje" dur="2.4s" begin="2.6s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".65 0 .35 1" path="M210 46 V380 H336"/>
+        </circle>
+      </svg>
+      <div class="nota-dibujo">El sistema de ejemplo que usamos en todo el curso</div>
+    </div>
+  </div>
+</section>
+
+<section class="modulos" id="modulos" aria-roledescription="carrusel" aria-label="Módulos del curso">
+  <div class="cabecera">
+    <div>
+      <div class="antetitulo">La ruta</div>
+      <h2>De MATLAB a la prueba HIL</h2>
+      <p>Gira la rueda con las flechas, el teclado o arrastrando. Cada módulo trae su página de apoyo y los códigos que corrimos en clase.</p>
+    </div>
+    <div class="mandos">
+      <button type="button" id="ant" aria-label="Módulo anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <output id="contador" aria-live="polite">07 / 09</output>
+      <button type="button" id="sig" aria-label="Módulo siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+  </div>
+  <div class="arco" id="arco">
+    <svg class="letrero" id="letrero" viewBox="0 0 1000 1000" aria-hidden="true">
+      <defs><path id="circulo" d="M500 500 m-490 0 a490 490 0 1 1 980 0 a490 490 0 1 1 -980 0"/></defs>
+      <text><textPath href="#circulo" id="letreroTxt"></textPath></text>
+    </svg>
+    <div class="rueda" id="rueda"></div>
+  </div>
+  <div class="detalle" aria-live="polite"><div class="cuerpo" id="detalle"></div></div>
+  <div class="puntos" id="puntos" role="tablist" aria-label="Ir a un módulo"></div>
+</section>
+
+<section class="claro-sec" id="indice">
+  <div class="in">
+    <div class="indice-cab aparece">
+      <div>
+        <div class="antetitulo">Todo el material</div>
+        <h2>Índice del curso</h2>
+      </div>
+      <input id="buscar" type="search" placeholder="Busca un tema: Zbus, COMTRADE, 51N…" aria-label="Buscar en el índice">
+    </div>
+    <div class="lista aparece" id="lista"></div>
+    <p class="sin-resultados" id="sinRes">No encontré ese tema en ningún módulo.</p>
+
+    <div class="apoyo" id="apoyo">
+      <div class="tarjeta aparece">
+        <h3>Antes de correr los códigos</h3>
+        <ol>
+          <li>Descarga los .m de un módulo en una misma carpeta y ábrela como carpeta actual en MATLAB.</li>
+          <li>Córrelos completos con <b>Run</b> o por secciones con <code>Ctrl + Enter</code>.</li>
+          <li>Los simuladores con ventana (<code>simulador_fallas_*.m</code>) piden MATLAB R2021a o más reciente. Lo demás también corre en GNU Octave.</li>
+        </ol>
+      </div>
+      <div class="tarjeta aparece" style="--retraso:.1s">
+        <h3>Referencias</h3>
+        <ul>
+          <li><a href="https://drive.google.com/drive/folders/1wm32Rsjip7R2LV8WZjUp-Pgxz_G-e5OD" target="_blank" rel="noopener">Temario, guía y referencia de funciones</a></li>
+          <li><a href="https://drive.google.com/drive/folders/1ztK7q4A5VInf7HKTrK3PtM2xFmd00Ujn" target="_blank" rel="noopener">Libros de MATLAB</a></li>
+          <li><a href="https://drive.google.com/drive/folders/13brCgxot4s9WU8VZn4hoi0bsnsPfedwu" target="_blank" rel="noopener">Carpeta completa del curso</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="pie">
+  <span>Curso MATLAB para Sistemas Eléctricos de Potencia · 2026</span>
+</footer>
+
+<script>
+{
+const DRIVE = id => 'https://drive.google.com/drive/folders/' + id;
+const MODULOS = [
+  { n: '01', titulo: 'Fundamentos de MATLAB', estado: 'visto', ico: 'onda',
+    desc: 'Entorno de MATLAB, variables, vectores y matrices, números complejos y fasores, sistema en por unidad y por qué MATLAB es la base para llegar a las pruebas HIL.',
+    temas: ['Entorno', 'Fasores', 'Por unidad', 'Fortescue', 'MATLAB y HIL'],
+    rec: [
+      { t: 'p', txt: 'Retroalimentación de la sesión 1', href: '01-fundamentos/retro-sesion-1.html' },
+      { t: 'p', txt: 'Práctica 1 · Análisis de un sistema eléctrico', href: '01-fundamentos/practica-1.html' },
+      { t: 'm', txt: 'practica_1_sistema_electrico.m', href: '01-fundamentos/practica_1_sistema_electrico.m' },
+      { t: 'c', txt: 'Presentación · MATLAB para SEP, sesión 1', href: 'https://www.canva.com/design/DAHavf99YEQ/view' },
+      { t: 'd', txt: 'Carpeta del módulo', href: DRIVE('197eRkSr0VzytR0MZ6mO_SgdAS7tksiAh') } ] },
+  { n: '02', titulo: 'Matrices, Ybus y Zbus', estado: 'visto', ico: 'red',
+    desc: 'Componentes simétricas, vectores, índices, operaciones con punto, sistemas de ecuaciones, armado de la Ybus con un for, modelo π y falla trifásica con la Zbus.',
+    temas: ['Componentes simétricas', 'Índices lógicos', '* contra .*', 'A\\b', 'Ybus', 'Zbus'],
+    rec: [
+      { t: 'p', txt: 'Retroalimentación (diapositivas 42 a 61)', href: '02-matrices-ybus-zbus/retro-diapos-42-61.html' },
+      { t: 'p', txt: '5 ejercicios con solución', href: '02-matrices-ybus-zbus/ejercicios-diapos-42-61.html' },
+      { t: 'c', txt: 'Presentación · diapositivas 42 a 76', href: 'https://www.canva.com/design/DAHavf99YEQ/view' },
+      { t: 'd', txt: 'Carpeta del módulo', href: DRIVE('1tIa47eihxgTNMFV4Q6AOG8-BzEMUPkmb') } ] },
+  { n: '03', titulo: 'Cortocircuito trifásico en p.u.', estado: 'visto', ico: 'rayo',
+    desc: 'El ejemplo de 12.84 kA resuelto a mano, con un código básico paso a paso y con una versión avanzada con Zbus, X/R, pico, aportaciones, validación y reporte.',
+    temas: ['Por unidad', 'Reducción serie-paralelo', 'Zbus', 'X/R e ip', 'Sensibilidad', 'Reporte'],
+    rec: [
+      { t: 'p', txt: 'Retroalimentación de cortocircuito', href: '03-cortocircuito-pu/retro-cortocircuito.html' },
+      { t: 'm', txt: 'cortocircuito_pu_sencillo.m (básico)', href: '03-cortocircuito-pu/cortocircuito_pu_sencillo.m' },
+      { t: 'm', txt: 'cortocircuito_pu_avanzado.m (Zbus y reporte estilo ETAP)', href: '03-cortocircuito-pu/cortocircuito_pu_avanzado.m' },
+      { t: 'm', txt: 'cortocircuito_pu_memoria.m (memoria de cálculo)', href: '03-cortocircuito-pu/cortocircuito_pu_memoria.m' },
+      { t: 'c', txt: 'Presentación · Cortocircuito por el método en p.u.', href: 'https://www.canva.com/design/DAHcggcV68c/view' },
+      { t: 'd', txt: 'Carpeta del módulo', href: DRIVE('1XMxCJnee7qirajhBe_1MaGtBLen-aL8F') } ] },
+  { n: '04', titulo: 'Fallas asimétricas', estado: 'visto', ico: 'torre',
+    desc: 'Redes de secuencia, Zbus1, Zbus2 y Zbus0, fallas 1F, 2F y 2FT, efecto de la conexión del transformador y de la resistencia de falla. Incluye dos simuladores interactivos.',
+    temas: ['Redes de secuencia', 'Δ–Y', '1F · 2F · 2FT', 'Aterrizamiento', '√3/2'],
+    rec: [
+      { t: 'p', txt: 'Retroalimentación de fallas asimétricas', href: '04-fallas-asimetricas/retro-fallas-asimetricas.html' },
+      { t: 'm', txt: 'fallas_asimetricas_paso_a_paso.m (código en vivo)', href: '04-fallas-asimetricas/fallas_asimetricas_paso_a_paso.m' },
+      { t: 'm', txt: 'simulador_fallas_sencillo.m (ventana sencilla)', href: '04-fallas-asimetricas/simulador_fallas_sencillo.m' },
+      { t: 'm', txt: 'simulador_fallas_asimetricas.m (versión completa)', href: '04-fallas-asimetricas/simulador_fallas_asimetricas.m' },
+      { t: 'd', txt: 'Carpeta del módulo', href: DRIVE('1ARKHxbC7-eaZLyKk0qob9O3OHFTqDtgb') } ] },
+  { n: '05', titulo: 'De MATLAB a COMTRADE', estado: 'visto', ico: 'onda',
+    desc: 'La falla calculada se convierte en formas de onda (prefalla, falla con CD e interruptor abierto) y se guarda en COMTRADE para reproducirla en la maleta de pruebas.',
+    temas: ['IEEE C37.111', '.cfg y .dat', 'Formas de onda', 'Maleta de pruebas', 'HIL'],
+    rec: [
+      { t: 'p', txt: 'Explicación paso a paso', href: '05-comtrade/comtrade-explicacion.html' },
+      { t: 'm', txt: 'exportar_comtrade_falla.m', href: '05-comtrade/exportar_comtrade_falla.m' },
+      { t: 'm', txt: 'falla_1F_demo_TC2000.cfg (COMTRADE de ejemplo)', href: '05-comtrade/falla_1F_demo_TC2000.cfg' },
+      { t: 'm', txt: 'falla_1F_demo_TC2000.dat', href: '05-comtrade/falla_1F_demo_TC2000.dat' },
+      { t: 'd', txt: 'Carpeta del módulo', href: DRIVE('1EARwOYk5x5YnLd8M1DCoHnMqVbX6cyQz') } ] },
+  { n: '06', titulo: 'Protección 51 / 51N y coordinación', estado: 'visto', ico: 'sub',
+    desc: 'Arranque, curvas IEC e IEEE, dial y margen de coordinación entre el primario y el secundario de T1, curva de daño, inrush y puntos de prueba para la maleta.',
+    temas: ['50 · 51 · 51N', 'Curvas IEC/IEEE', 'Coordinación', 'TCC', 'Puntos de prueba'],
+    rec: [
+      { t: 'p', txt: 'Explicación con gráficas y ejercicios', href: '06-proteccion-51/proteccion-51-explicacion.html' },
+      { t: 'm', txt: 'proteccion_51_coordinacion.m', href: '06-proteccion-51/proteccion_51_coordinacion.m' },
+      { t: 'd', txt: 'Carpeta del módulo', href: DRIVE('1Rg7k7fCkf9990m4tF2HFY8EiIE2q6l5V') } ] },
+  { n: '07', titulo: 'Flujos de carga', estado: 'visto', ico: 'red',
+    desc: 'Tipos de bus, ecuaciones de potencia y los métodos de Gauss-Seidel y Newton-Raphson programados con la Ybus. Compensador, flujos, pérdidas y convergencia.',
+    temas: ['Slack · PV · PQ', 'Gauss-Seidel', 'Newton-Raphson', 'Jacobiano', 'Pérdidas', 'MATPOWER'],
+    rec: [
+      { t: 'p', txt: 'Explicación con resultados y ejercicios', href: '07-flujos-de-carga/flujos-de-carga-explicacion.html' },
+      { t: 'm', txt: 'flujos_de_carga_gs_nr.m', href: '07-flujos-de-carga/flujos_de_carga_gs_nr.m' },
+      { t: 'd', txt: 'Carpeta del módulo', href: DRIVE('1ftLCVUqu5VuIKbrdKzrWwa5YCV7fkCqW') } ] },
+  { n: '08', titulo: 'Simulink y Simscape Electrical', estado: 'listo', ico: 'eolico',
+    desc: 'El mismo sistema en Simulink: la falla trifásica en el tiempo, el pico con la componente de CD y el paso fijo, comparados contra los 12.84 kA.',
+    temas: ['Simulink', 'Simscape', 'powergui', 'Paso fijo', 'Pico asimétrico', 'Fourier'],
+    rec: [
+      { t: 'p', txt: 'Explicación con simulador y ejercicios', href: '08-simulink/simulink-explicacion.html' },
+      { t: 'm', txt: 'falla_3f_en_el_tiempo.m', href: '08-simulink/falla_3f_en_el_tiempo.m' } ] },
+  { n: '09', titulo: 'De Simulink a RT-LAB / OPAL-RT', estado: 'listo', ico: 'sub',
+    desc: 'El modelo del módulo 08 organizado para tiempo real (SM_, SS_, SC_), el presupuesto de cada paso y la prueba en lazo cerrado del relevador R1.',
+    temas: ['RT-LAB', 'Tiempo real', 'OpComm', 'Overrun', 'HIL'],
+    rec: [
+      { t: 'p', txt: 'Explicación con simuladores y ejercicios', href: '09-rtlab-hil/rtlab-hil-explicacion.html' },
+      { t: 'm', txt: 'preparar_rtlab_hil.m', href: '09-rtlab-hil/preparar_rtlab_hil.m' } ] }
+];
+
+const COLORES = { '01': '#021A3A', '02': '#06324F', '03': '#4A2408', '04': '#063E46', '05': '#13285A', '06': '#0B3F37', '07': '#0A3358', '08': '#1D2735', '09': '#1D2735' };
+const ICONOS = {
+  '01': '<path d="M4 12h3l2-6 4 12 2-6h5"/>',
+  '02': '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16M15 4v16"/>',
+  '03': '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  '04': '<path d="M3 8q3-5 6 0t6 0 6 0M3 13q3-5 6 0t6 0 6 0M3 18q3-5 6 0t6 0 6 0"/>',
+  '05': '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M8 15l2-3 2 4 2-5 2 4"/>',
+  '06': '<path d="M4 4v16h16"/><path d="M7 6c1 7 5 10 12 11"/><path d="M7 9c2 5 5 7 12 8" opacity=".5"/>',
+  '07': '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="11" cy="18" r="2.5"/><path d="M8.4 6.4l7.2 1.2M7 8.3l2.9 7.4M16.6 10.1l-4.2 5.9"/>',
+  '08': '<rect x="3" y="8" width="6" height="8" rx="1"/><rect x="15" y="8" width="6" height="8" rx="1"/><path d="M9 12h6M12 4v4M12 16v4"/>',
+  '09': '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4M10 10h4v4h-4z"/>'
+};
+const TIPO = { p: ['PÁGINA', ''], m: ['CÓDIGO', 'm'], c: ['CANVA', 'c'], d: ['DRIVE', 'd'] };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = id => document.getElementById(id);
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const vistos = MODULOS.filter(m => m.estado === 'visto');
+const enlace = r => { const ext = /^https?:/.test(r.href); return `href="${esc(r.href)}"${ext ? ' target="_blank" rel="noopener"' : ''}${r.t === 'm' ? ' download' : ''}`; };
+
+// Cifras de la portada
+const nCod = MODULOS.flatMap(m => m.rec).filter(r => r.t === 'm' && r.href.endsWith('.m')).length;
+const nPag = MODULOS.flatMap(m => m.rec).filter(r => r.t === 'p').length;
+$('cifras').innerHTML = [[`${vistos.length}<small style="font-size:.5em;opacity:.6"> / ${MODULOS.length}</small>`, 'módulos vistos'], [nCod, 'códigos .m'], [nPag, 'páginas de apoyo']]
+  .map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
+
+// Contador de la falla en la portada
+if (!quieto) {
+  const ka = $('ka'), meta = 12.84; ka.textContent = '0.00';
+  setTimeout(() => { const t0 = performance.now(); const paso = t => { const k = Math.min(1, (t - t0) / 1100); ka.textContent = (meta * (1 - Math.pow(1 - k, 3))).toFixed(2); if (k < 1) requestAnimationFrame(paso); }; requestAnimationFrame(paso); }, 2600);
+} else { try { document.querySelector('.unifilar').pauseAnimations(); } catch (e) {} }
+
+// Rueda
+const rueda = $('rueda'), arco = $('arco'), letrero = $('letrero'), sec = $('modulos');
+$('letreroTxt').textContent = ('MATLAB · fasores · por unidad · Ybus · Zbus · cortocircuito · fallas · COMTRADE · protección 51 · flujos de carga · Simulink · RT-LAB · HIL · ').repeat(2);
+rueda.innerHTML = MODULOS.map((m, i) => `
+  <button type="button" class="pieza ${m.estado === 'pendiente' ? 'pendiente' : ''}" style="--i:${i}" data-i="${i}" aria-label="Módulo ${m.n}: ${esc(m.titulo)}">
+    <span class="flota"><span class="medalla"><b>${m.n}</b><svg viewBox="0 0 24 24" aria-hidden="true">${ICONOS[m.n] || ''}</svg></span></span>
+    <span class="nombre">${esc(m.titulo)}</span>
+  </button>`).join('');
+$('puntos').innerHTML = MODULOS.map((m, i) => `<button type="button" role="tab" data-i="${i}" class="${m.estado === 'visto' ? 'visto' : ''}" aria-label="Módulo ${m.n}"></button>`).join('');
+const piezas = [...rueda.children], puntos = [...$('puntos').children];
+
+// El letrero vive en un viewBox de 1000: se ajusta para que siempre se lea a unos 13 px reales.
+function medirLetrero() {
+  const w = letrero.getBoundingClientRect().width || letrero.clientWidth;
+  if (w) letrero.querySelector('text').style.fontSize = (13 * 1000 / w).toFixed(2) + 'px';
+}
+medirLetrero();
+addEventListener('resize', medirLetrero);
+
+function pasoActual() { return parseFloat(getComputedStyle(arco).getPropertyValue('--paso')) || 15; }
+let actual = Math.max(0, vistos.length - 1), primera = true;
+function ir(i) {
+  actual = (i + MODULOS.length) % MODULOS.length;
+  const m = MODULOS[actual], g = pasoActual();
+  rueda.style.transform = `rotate(${-actual * g}deg)`;
+  letrero.style.transform = `rotate(${-actual * g / 2}deg)`;
+  sec.style.setProperty('--fondo', COLORES[m.n] || '#021A3A');
+  piezas.forEach((p, k) => p.setAttribute('aria-current', k === actual));
+  puntos.forEach((p, k) => p.setAttribute('aria-current', k === actual));
+  $('contador').textContent = `${m.n} / ${String(MODULOS.length).padStart(2, '0')}`;
+  const caja = $('detalle');
+  const pintar = () => {
+    caja.innerHTML = `
+      <span class="estado ${m.estado === 'visto' ? '' : 'pend'}">MÓDULO ${m.n} · ${{ visto: 'VISTO EN CLASE', listo: 'MATERIAL LISTO' }[m.estado] || 'PRÓXIMAMENTE'}</span>
+      <h3>${esc(m.titulo)}</h3>
+      <p>${esc(m.desc)}</p>
+      <div class="temas">${m.temas.map(t => `<span>${esc(t)}</span>`).join('')}</div>
+      ${m.rec.length ? `<div class="recursos">${m.rec.map(r => `<a ${enlace(r)}><small class="${TIPO[r.t][1]}">${TIPO[r.t][0]}</small><span>${esc(r.txt)}</span><span class="flecha">→</span></a>`).join('')}</div>`
+        : `<p style="opacity:.7">El material de este módulo se sube después de la clase.</p>`}`;
+    caja.classList.remove('saliendo');
+  };
+  if (primera || quieto) { primera = false; pintar(); } else { caja.classList.add('saliendo'); setTimeout(pintar, 260); }
+}
+$('ant').onclick = () => ir(actual - 1);
+$('sig').onclick = () => ir(actual + 1);
+piezas.forEach(p => p.addEventListener('click', () => { if (!arrastre) ir(+p.dataset.i); }));
+puntos.forEach(p => p.addEventListener('click', () => ir(+p.dataset.i)));
+sec.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { ir(actual + 1); e.preventDefault(); } if (e.key === 'ArrowLeft') { ir(actual - 1); e.preventDefault(); } });
+
+// Arrastrar para girar
+let x0 = null, arrastre = false;
+arco.addEventListener('pointerdown', e => { x0 = e.clientX; arrastre = false; });
+addEventListener('pointermove', e => { if (x0 !== null && Math.abs(e.clientX - x0) > 12) { arrastre = true; arco.classList.add('arrastrando'); } });
+addEventListener('pointerup', e => {
+  if (x0 === null) return;
+  const dx = e.clientX - x0; x0 = null; arco.classList.remove('arrastrando');
+  if (arrastre) { const n = Math.max(1, Math.round(Math.abs(dx) / 140)); ir(actual + (dx < 0 ? n : -n)); setTimeout(() => arrastre = false, 0); }
+});
+addEventListener('resize', () => ir(actual));
+ir(actual);
+
+// Índice completo con búsqueda
+function pintarLista() {
+  const q = $('buscar').value.trim().toLowerCase();
+  const lista = MODULOS.filter(m => !q || [m.titulo, m.desc, ...m.temas, ...m.rec.map(r => r.txt)].join(' ').toLowerCase().includes(q));
+  $('sinRes').style.display = lista.length ? 'none' : 'block';
+  $('lista').innerHTML = lista.map(m => `
+    <details ${q ? 'open' : ''}>
+      <summary><span class="num">${m.n}</span><span class="tit">${esc(m.titulo)}</span><span class="est ${m.estado === 'visto' ? '' : 'pend'}">${{ visto: 'VISTO', listo: 'LISTO' }[m.estado] || 'PRÓXIMO'}</span><span class="mas" aria-hidden="true">+</span></summary>
+      <div class="abierto">
+        <p>${esc(m.desc)}</p>
+        ${m.rec.length ? `<ul>${m.rec.map(r => `<li><a ${enlace(r)}><small>${TIPO[r.t][0]}</small><span>${esc(r.txt)}</span></a></li>`).join('')}</ul>` : '<p>Material en preparación.</p>'}
+      </div>
+    </details>`).join('');
+}
+$('buscar').addEventListener('input', pintarLista);
+pintarLista();
+}
+</script>
+<script src="assets/sitio.js"></script>
+</body>
+</html>
