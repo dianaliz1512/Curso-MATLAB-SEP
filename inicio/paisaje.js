@@ -83,7 +83,7 @@ const TOMAS = [
 // Etiquetas sobre la escena: [toma, punto en la escena, nombre, qué hace, lado, altura de obra a la que aparece, acomodo de fases]
 const ETIQUETAS = [
   [T.viaje, [0, 4, Z_SUB + 20], 'Subestación', 'Protege y baja la tensión'],
-  [T.viaje, [0, 20, -210], 'Torres', 'Una cada 70 m'],
+  [T.viaje, [0, 20, -210], 'Torres', 'Una cada 115 m'],
   [T.viaje, [0, 0, 0], 'Inicio de la obra', 'Aquí trabaja la grúa'],
   [T.torre, [4.6, -.6, 4.6], 'Puesta a tierra', 'Lleva el rayo al suelo', '', 0, 'vertical delta'],
   [T.torre, [4.6, -.6, .9], 'Puesta a tierra', 'Lleva el rayo al suelo', '', 0, 'horizontal'],
