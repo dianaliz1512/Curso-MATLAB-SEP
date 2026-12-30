@@ -220,9 +220,9 @@
       </div>
       <p style="margin-top:16px">La conversión se hace con <code>spsConversionAssistant</code>, incluida desde R2025b. Reemplaza cada bloque de Specialized Power Systems por su equivalente de Simscape Electrical, conserva parámetros y conexiones, guarda una copia del modelo con el sufijo <code>_simscape</code> y genera un reporte HTML con los bloques convertidos por completo, los convertidos en parte y los que no tienen equivalente. Esos últimos se cambian a mano; <code>spsConversionFindBlocks</code> lista los bloques de la librería vieja que quedan en el modelo. Para R2024b y R2025a hay un complemento en File Exchange, <i>Specialized Power Systems (SPS) Conversion Add-On</i>, con funciones parecidas.</p>
       <div class="codigo" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Convertir el modelo (R2025b o posterior)</span></div>
-<pre><code><span class="k">version</span>                                  <span class="c">% qué versión está instalada</span>
-<span class="k">spsConversionAssistant</span>('falla_3f')     <span class="c">% crea falla_3f_simscape.slx y el reporte</span>
-<span class="k">spsConversionFindBlocks</span>('falla_3f_simscape')   <span class="c">% bloques viejos que faltan por cambiar</span></code></pre></div>
+<pre><code><span class="k">version</span>                                       <span class="c">% qué versión está instalada</span>
+<span class="k">spsConversionAssistant</span>('falla_3f')            <span class="c">% crea falla_3f_simscape.slx y el reporte</span>
+<span class="k">spsConversionFindBlocks</span>('falla_3f_simscape')  <span class="c">% bloques viejos que faltan por cambiar</span></code></pre></div>
       <p class="nota"><b>Lo que cambia en el modelo convertido.</b> En Simscape Electrical no hay powergui. Su papel lo toma el bloque Solver Configuration: ahí se activa <i>Use local solver</i>, con regla trapezoidal o Backward Euler y paso de 50e-6, para mantener el paso fijo de esta guía. La red también necesita un bloque Electrical Reference como tierra. Los valores de la tabla de abajo siguen siendo los mismos; lo que cambia son los nombres de los bloques y dónde se captura cada dato. El nombre <code>falla_3f</code> es un ejemplo: usa el de tu modelo.</p>
     </section>
 
