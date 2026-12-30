@@ -331,7 +331,7 @@ Y(5,5) de case9 = 3.2242 -15.8409j pu (incluye la mitad de la B de las líneas 4
     <section id="comparacion" class="aparece">
       <div class="antetitulo">Mismo caso, tres programas</div>
       <h2>MATPOWER contra PSS®E y PowerWorld</h2>
-      <p>Los capítulos 4 y 5 de Zamora y col., <i>Simulación de sistemas eléctricos</i>, traen resuelto el IEEE 14 buses en PSS®E (reportes <code>.DAT</code> del flujo y del ACCC) y en PowerWorld (<code>ieee14.pwb</code>), y un caso de 9 buses en PowerWorld (Ejemplo 4.1). Los mismos casos se corrieron en MATPOWER con <code>sesion10b_comparar_psse_powerworld.m</code> y se compararon bus por bus.</p>
+      <p>Los capítulos 4 y 5 de Zamora y col., <i>Simulación de sistemas eléctricos</i>, traen resuelto el IEEE 14 buses en PSS®E (reportes <code>.DAT</code> del flujo y del ACCC) y en PowerWorld (<code>ieee14.pwb</code>). El mismo caso se corrió en MATPOWER con <code>sesion10b_comparar_psse_powerworld.m</code> y se compararon bus por bus.</p>
 
       <h3>IEEE 14 buses, caso base</h3>
       <div style="overflow-x:auto">
@@ -388,26 +388,7 @@ Y(5,5) de case9 = 3.2242 -15.8409j pu (incluye la mitad de la B de las líneas 4
       <p>MATPOWER encuentra las mismas sobrecargas que el informe de PSS®E y con el mismo porcentaje, salvo tres valores que difieren entre 0.1 y 0.3 puntos (con la 1-5 y la 3-4 fuera). Lo más probable es que venga de la tolerancia con la que PSS®E resolvió cada contingencia, que es más holgada que los 10⁻⁸ del script. Ninguna tensión baja de 0.95 pu en estas contingencias. El peor caso es la 2-3: la 3-4 queda en 270.3 %.</p>
       <div class="nota"><b>Para que coincida hay que respetar los límites de Q.</b> PSS®E respeta los límites de Q de los generadores, así que en MATPOWER se activa <code>pf.enforce_q_lims = 1</code>. Con la 2-3 fuera, el condensador síncrono del bus 3 llega a su máximo de 40 Mvar y la tensión baja a 0.9538 pu. Sin límites, el bus 3 daría 65.2 Mvar y la 3-4 saldría en 278.2 % en vez de 270.3 %. Además, en <code>case14</code> el compensador tiene Qmín = 0 y PSS®E no limita la Q del compensador; por eso el script le abre los límites con <code>c14.gen(1,4:5) = [9999 -9999]</code>. Sin eso, el caso base ya no da lo mismo.</div>
 
-      <h3>9 buses del libro en PowerWorld</h3>
-      <p>El Ejemplo 4.1 usa las impedancias y cargas de <code>case9</code> (tablas 4.2 a 4.5 del libro) con otro punto de operación: generadores a 1.03, 1.02 y 1.02 pu, con 165 MW en G2 y 85 MW en G3. En <code>case9</code> son 1.04, 1.025 y 1.025 pu con 163 MW en G2, así que no se compara contra la tabla de resultados de arriba.</p>
-      <div style="overflow-x:auto">
-      <table class="tabla-mini">
-        <thead><tr><th>Bus</th><th>|V| MATPOWER</th><th>|V| PowerWorld</th><th>Ángulo MATPOWER</th><th>Ángulo PowerWorld</th></tr></thead>
-        <tbody>
-          <tr><td>1</td><td class="num">1.03000</td><td class="num">1.03000</td><td class="num">0.0000°</td><td class="num">0.0000°</td></tr>
-          <tr><td>2</td><td class="num">1.02000</td><td class="num">1.02000</td><td class="num">9.6511°</td><td class="num">9.6511°</td></tr>
-          <tr><td>3</td><td class="num">1.02000</td><td class="num">1.02000</td><td class="num">4.8370°</td><td class="num">4.8370°</td></tr>
-          <tr><td>4</td><td class="num">1.01633</td><td class="num">1.01633</td><td class="num">−2.2009°</td><td class="num">−2.2009°</td></tr>
-          <tr><td>5</td><td class="num">1.00388</td><td class="num">1.00388</td><td class="num">−3.6691°</td><td class="num">−3.6691°</td></tr>
-          <tr><td>6</td><td class="num">1.02620</td><td class="num">1.02620</td><td class="num">2.1094°</td><td class="num">2.1094°</td></tr>
-          <tr><td>7</td><td class="num">1.00941</td><td class="num">1.00941</td><td class="num">0.8987°</td><td class="num">0.8987°</td></tr>
-          <tr><td>8</td><td class="num">1.01942</td><td class="num">1.01942</td><td class="num">3.9594°</td><td class="num">3.9594°</td></tr>
-          <tr><td>9</td><td class="num">0.98656</td><td class="num">0.98656</td><td class="num">−3.9545°</td><td class="num">−3.9545°</td></tr>
-        </tbody>
-      </table>
-      </div>
-      <p>La diferencia máxima es 3.7×10⁻⁶ pu y 5×10⁻⁵ grados. El compensador entrega 69.80 MW y 25.79 Mvar, y las pérdidas son 4.796 MW. El libro no trae este caso en PSS®E; con un caso de 9 buses en PSS®E se completa la tercera columna (ejercicio E).</p>
-      <p style="font-size:14px;color:var(--gris)">Los valores de PowerWorld se leyeron de los archivos <code>.pwb</code> del libro, donde quedan guardadas la tensión y el ángulo de cada bus del caso resuelto; no se volvió a resolver en PowerWorld. Los de PSS®E son los de <code>resultados_por_bus.DAT</code> e <code>informe_sobrecarga_tension.DAT</code>.</p>
+      <p style="font-size:14px;color:var(--gris)">Los valores de PowerWorld se leyeron de los archivos <code>ieee14.pwb</code> del libro, donde quedan guardadas la tensión y el ángulo de cada bus del caso resuelto; no se volvió a resolver en PowerWorld. Los de PSS®E son los de <code>resultados_por_bus.DAT</code> e <code>informe_sobrecarga_tension.DAT</code>.</p>
       <div class="codigo consola" data-copiar><div class="cabeza"><i></i><i></i><i></i><span>Command Window · sesion10b_comparar_psse_powerworld.m</span></div>
 <pre><code>=== IEEE 14 buses: MATPOWER, PSS/E y PowerWorld ===
  Bus  |V| MATPOWER   PSS/E   PowerWorld   Áng MATPOWER   PSS/E   PowerWorld
@@ -461,21 +442,7 @@ Carga capacitiva de las líneas: 24.416 Mvar (PSS/E: 24.4 Mvar)
  4-5         1-2 ckt 1     89.7       125.4        125.4
  4-5         1-2 ckt 2     89.7       125.4        125.4
  4-5         2-4 ckt 1     89.2       126.7        126.7
-Sin límites de Q, con 2-3 fuera: la 3-4 queda en 278.2 % y el bus 3 da 65.2 Mvar
-
-=== 9 buses del libro (Ejemplo 4.1): MATPOWER y PowerWorld ===
- Bus  |V| MATPOWER  PowerWorld   Áng MATPOWER  PowerWorld
-  1     1.03000     1.03000       0.0000°     0.0000°
-  2     1.02000     1.02000       9.6511°     9.6511°
-  3     1.02000     1.02000       4.8370°     4.8370°
-  4     1.01633     1.01633      -2.2009°    -2.2009°
-  5     1.00388     1.00388      -3.6691°    -3.6691°
-  6     1.02620     1.02620       2.1094°     2.1094°
-  7     1.00941     1.00941       0.8987°     0.8987°
-  8     1.01942     1.01942       3.9594°     3.9594°
-  9     0.98656     0.98656      -3.9545°    -3.9545°
-Diferencia máxima: 3.7e-06 pu y 5.0e-05°
-Compensador: 69.80 MW y 25.79 Mvar; pérdidas 4.796 MW</code></pre></div>
+Sin límites de Q, con 2-3 fuera: la 3-4 queda en 278.2 % y el bus 3 da 65.2 Mvar</code></pre></div>
     </section>
 
     <section id="repaso" class="aparece">
@@ -528,7 +495,6 @@ Compensador: 69.80 MW y 25.79 Mvar; pérdidas 4.796 MW</code></pre></div>
         <details class="ejercicio"><summary><span class="letra">B</span><span>Se captura la B de todas las líneas de case9 como cero.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>Las tensiones bajan en toda la red: el bus 9 queda en 0.9507 pu, apenas arriba de 0.95, y el 5 en 0.9662. Los generadores pasan de dar 23 Mvar en total a dar 173 Mvar, y las pérdidas suben a 5.341 MW. La capacitancia de las líneas largas a 345 kV aporta reactivos, así que olvidarla da un caso más pesimista de lo real. Pruébalo con <code>mpc9.branch(:,5) = 0</code>.</p></div></details>
         <details class="ejercicio"><summary><span class="letra">C</span><span>Se duplica la carga del bus 9 de case9.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>Con 250 MW y 100 Mvar el bus 9 cae a 0.9177 pu en el caso base, antes de cualquier contingencia. El compensador sube de 71.64 a 200.71 MW, su transformador llega a 88.2 % y las pérdidas casi se duplican, a 8.708 MW. Pruébalo cambiando <code>mpc9.bus(9,3)</code> y <code>mpc9.bus(9,4)</code> antes de resolver.</p></div></details>
         <details class="ejercicio"><summary><span class="letra">D</span><span>¿Cómo correrías el N-1 en un caso de MATPOWER más grande, como case118?</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>Con el mismo <code>for</code>: solo cambia <code>loadcase('case118')</code>. Con 186 ramas tarda unos segundos. Conviene guardar los resultados en una tabla en vez de imprimirlos y ordenarla por la tensión mínima para ver primero las peores contingencias.</p></div></details>
-        <details class="ejercicio"><summary><span class="letra">E</span><span>Compara case9 con tu caso de 9 buses en PSS®E.</span><span class="mas" aria-hidden="true">+</span></summary><div class="resp"><p>Primero revisa el punto de operación del caso de PSS®E. Si los generadores están a 1.04, 1.025 y 1.025 pu con 163 y 85 MW, compáralo contra la tabla de Resultados; si están a 1.03, 1.02 y 1.02 pu con 165 y 85 MW, contra la del Ejemplo 4.1. Copia la |V| y el ángulo del reporte por bus de PSS®E en dos vectores y réstalos de las columnas 8 y 9 de la tabla <code>bus</code> que regresa runpf (<code>m9.bus</code> en el script 10, <code>r9.bus</code> en el 10b). Con el redondeo del reporte la diferencia debe quedar abajo de 10⁻⁴ pu y 0.05°; si es mayor, revisa la B de las líneas y la tensión base de cada bus.</p></div></details>
       </div>
     </section>
 
